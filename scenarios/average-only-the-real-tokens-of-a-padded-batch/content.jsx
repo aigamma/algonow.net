@@ -283,7 +283,12 @@ export const content = {
           mean where the mask is 1, with a green box. Then the query,
           which is embedded alone, and its closest text both ways. Amber
           shows the practice variation, the dot product of vectors with
-          a length of one. Step through with the buttons. The figure
+          a length of one. In motion, every vector drops into its place
+          as the batch is filled, a line is drawn out under the vectors
+          that a mean takes before the mean drops in (red under the whole
+          row, green under the real tokens), a ring closes on the pads of
+          each row once the mask is said, and the query rings the mean
+          that each way finds. Step through with the buttons. The figure
           rests for two minutes before it plays again, and the motion
           setting in the site header can slow or stop it. Every result
           comes from the same functions in the browser and is compared

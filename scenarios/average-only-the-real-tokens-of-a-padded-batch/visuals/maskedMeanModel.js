@@ -6,6 +6,8 @@
 // python/fixtures/expected-trace.json, which the Python suite derives from
 // the real functions, so the picture cannot drift.
 
+import { ease, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -159,8 +161,8 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+export const DROP = 8, CLOSE_IN = 6;   // px a text drops (or rises) into place, at full strength; px a ring closes in from
+const LAND = 0.35, SWEEP = 0.4, FADE = 0.4, RING_CLOSE = 0.3, RING_FADE = 0.4;
 
 // A line for each text: its name, the vectors of its row with the mask under them, its mean as shipped and its
 // mean by the rule. Under the lines stand the sentence about the mask and the query.
@@ -169,6 +171,13 @@ export const ROWS = { head: 72, top: 100, pitch: 56, cell: 160, wide: 74, mask: 
 export const LINES = { mask: 262, query: 280 };
 export const rowY = (place) => ROWS.top + ROWS.pitch * place;
 export const cellX = (place) => ROWS.cell + ROWS.wide * place;
+// The width of a text at 6.3 px a character, and the line that a mean takes its vectors from: under a row, from its
+// first vector to the end of its last one, the whole row as shipped and only the real tokens with the rule.
+const textWidth = (text) => Math.ceil(text.length * 6.3);
+export const sweepLine = (text, place, upTo) => [cellX(0), rowY(place) + 5, cellX(upTo - 1) + textWidth(cell(text.row[upTo - 1])) - cellX(0), 2];
+// The boxes the rings close on: the pads of a row with their zeros under them, and a mean as the picture writes it.
+export const padsBox = (text, place) => [cellX(text.real) - 5, rowY(place) - 12, cellX(text.row.length - 1) + textWidth(cell(text.row[text.row.length - 1])) + 10 - cellX(text.real), 12 + ROWS.mask + 4];
+export const meanBox = (words, x, y) => [x - 3, y - 11, textWidth(words) + 6, 15];
 
 // The drawable state at `elapsed` seconds: how many real tokens and how many pads are there, how many texts have
 // their mean as shipped and their mean by the rule, how much of each fading part is drawn, and the caption.
@@ -183,7 +192,43 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const state = (kind, from, duration) => (beatIndex > indexOf_(kind) ? 1 : (beatIndex === indexOf_(kind) ? ramp(local, from, duration) : 0));
   const size = trace.texts.length;
   const real = trace.texts.reduce((total, text) => total + text.real, 0);
-  return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace,
+  const padCount = size * trace.longest - real;
+  // A token, a pad, or a mean comes when its count first reaches it, and drops into place in LAND seconds.
+  const cameAt = (from, duration, place, count) => from + duration * place / count;
+  const into = (kind, from, duration, place, count) => (beatIndex > indexOf_(kind) ? 1 : (beatIndex === indexOf_(kind) ? ramp(local, cameAt(from, duration, place, count), LAND) : 0));
+  // The line under the vectors a mean takes: drawn out in the SWEEP before the mean comes, and faded once it is in place.
+  const sweep = (kind, place) => {
+    if (beatIndex !== indexOf_(kind)) return null;
+    const at = cameAt(0.47, 2.7, place, size);
+    const reach = ramp(local, at - SWEEP, SWEEP);
+    const gone = ramp(local, at + LAND, FADE);
+    return reach > 0 && gone < 1 ? { reach, gone } : null;
+  };
+  // A ring closes on a box `at` seconds into the step and fades from `goneAt`. The mask: the pads of each row that has
+  // them. The query: the mean as shipped that it finds, and then the mean of the rule that it finds.
+  const rings = [];
+  const ring = (box, color, at, goneAt) => {
+    const close = ramp(local, at, RING_CLOSE);
+    const gone = ramp(local, goneAt, RING_FADE);
+    if (close > 0 && gone < 1) rings.push({ box, color, close, gone });
+  };
+  if (beat.kind === 'mask') trace.texts.map((text, place) => [text, place]).filter(([text]) => text.real < trace.longest)
+    .forEach(([text, place], k) => ring(padsBox(text, place), DIM, 2.3 + k * 0.15, 3.0 + k * 0.15));
+  if (beat.kind === 'query') {
+    const wrong = trace.texts.findIndex((text) => text.name === trace.shipped.closest);
+    const right = trace.texts.findIndex((text) => text.name === trace.rule.closest);
+    ring(meanBox(trace.texts[wrong].shown[0], ROWS.shipped, rowY(wrong)), RED, 1.65, 2.4);
+    ring(meanBox(trace.texts[right].shown[1], ROWS.rule, rowY(right)), GREEN, 2.85, 3.5);
+  }
+  const motion = { rings,
+    tokens: Array.from({ length: real }, (_, k) => into('tokens', 0.47, 2.71, k, real)),
+    pads: Array.from({ length: padCount }, (_, k) => into('pads', 0.47, 2.71, k, padCount)),
+    shipped: trace.texts.map((_, place) => into('shipped', 0.47, 2.7, place, size)),
+    ruled: trace.texts.map((_, place) => into('rule', 0.47, 2.7, place, size)),
+    sweeps: { shipped: trace.texts.map((_, place) => sweep('shipped', place)), rule: trace.texts.map((_, place) => sweep('rule', place)) },
+    lines: { maskDigits: state('mask', 0.4, 0.5), maskLine: state('mask', 1.6, 0.5), queryLine: state('query', 0.4, 0.5), oldResult: state('query', 1.6, 0.5), newResult: state('query', 2.8, 0.5),
+      practiceLine: state('practice', 0.4, 0.5), practiceResult: state('practice', 2.6, 0.5) } };
+  return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace, motion,
     tokens: Math.ceil(state('tokens', 0.47, 2.71) * real),
     pads: Math.ceil(state('pads', 0.47, 2.71) * (size * trace.longest - real)),
     shipped: Math.ceil(state('shipped', 0.47, 2.7) * size),
@@ -203,6 +248,11 @@ export function sceneAt(timeline, trace, data, elapsed) {
 const INK = '#e9edf6', DIM = '#9aa5bd', BG = '#0d1119';
 const GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c';
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
+export const COLOR = { ink: INK, dim: DIM, green: GREEN, red: RED };
+const away = (value) => DROP * (1 - ease(value));
+// How far a part has come into its place: a scene without motion is at rest, which is how every step ends.
+const REST = { rings: [], tokens: [], pads: [], shipped: [], ruled: [], sweeps: { shipped: [], rule: [] }, lines: {} };
+const got = (list, place) => (list[place] === undefined ? 1 : list[place]);
 
 function label_(ctx, text, x, y, color = DIM, size = 10.5) {
   ctx.font = `${size}px ${MONO}`;
@@ -226,6 +276,7 @@ export function drawScene(ctx, scene) {
   const say = (alpha, text, x, y, color) => faded(alpha, () => label_(ctx, text, x, y, color));
   const bar = (x, y, wide, high, color) => { ctx.fillStyle = color; ctx.fillRect(x, y, wide, high); };
   const { trace } = scene;
+  const m = scene.motion || REST;
   const [asKept, product] = largest(trace.practice.shipped.rows, 1);
   const [asUnit, score] = largest(trace.practice.answer.rows, 2);
   label_(ctx, `the query finds "${trace.shipped.closest}" as shipped, and "${trace.rule.closest}" with the rule`, X_NOTE, 30, INK, 13);
@@ -238,39 +289,57 @@ export function drawScene(ctx, scene) {
   // The texts. A real token comes in its turn, counted through the batch, and so does a pad, which is dim. Under
   // each vector stands its place in the mask, a 1 in green or a 0. The mean as shipped is red, with a red box,
   // where it is not the mean of the rule; the mean of the rule is green, with a green box.
+  // A token, a pad, and a mean drop into place as they come; a text's name comes with its first token. Before a
+  // mean comes, a line is drawn out under the vectors it takes, red under the whole row as shipped and green under
+  // the real tokens with the rule; it fades once the mean is in place.
   let real = 0;
   let pads = 0;
+  const swept = (line, color, sweep) => {
+    if (!sweep) return;
+    const [x, y, wide, high] = line;
+    ctx.globalAlpha = 1 - sweep.gone;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.rect(x, y, wide * (sweep.reach === 1 ? 1 : ease(sweep.reach)), high);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  };
   trace.texts.forEach((text, place) => {
     const y = rowY(place);
-    if (real < scene.tokens) label_(ctx, text.name, X_NOTE, y, INK);
+    if (real < scene.tokens) label_(ctx, text.name, X_NOTE, y - away(got(m.tokens, real)), INK);
     text.row.forEach((vector, at) => {
       const keep = text.mask[at] === 1;
       const there = keep ? real < scene.tokens : pads < scene.pads;
+      const lift = away(keep ? got(m.tokens, real) : got(m.pads, pads));
       if (keep) real += 1; else pads += 1;
       if (!there) return;
-      label_(ctx, cell(vector), cellX(at), y, keep ? INK : DIM);
-      say(scene.maskDigits, keep ? '1' : '0', cellX(at), y + ROWS.mask, keep ? GREEN : DIM);
+      label_(ctx, cell(vector), cellX(at), y - lift, keep ? INK : DIM);
+      say(scene.maskDigits, keep ? '1' : '0', cellX(at), y + ROWS.mask - away(got(m.lines, 'maskDigits')), keep ? GREEN : DIM);
     });
+    swept(sweepLine(text, place, text.row.length), RED, m.sweeps.shipped[place]);
+    swept(sweepLine(text, place, text.real), GREEN, m.sweeps.rule[place]);
     if (place < scene.shipped) {
       const same = text.shipped.every((value, at) => value === text.rule[at]);
-      label_(ctx, text.shown[0], ROWS.shipped, y, same ? INK : RED);
-      if (!same) bar(ROWS.shipped - ROWS.boxLeft, y - ROWS.boxUp, ROWS.box, ROWS.box, RED);
+      const lift = away(got(m.shipped, place));
+      label_(ctx, text.shown[0], ROWS.shipped, y - lift, same ? INK : RED);
+      if (!same) bar(ROWS.shipped - ROWS.boxLeft, y - ROWS.boxUp - lift, ROWS.box, ROWS.box, RED);
     }
     if (place < scene.ruled) {
-      label_(ctx, text.shown[1], ROWS.rule, y, GREEN);
-      bar(ROWS.rule - ROWS.boxLeft, y - ROWS.boxUp, ROWS.box, ROWS.box, GREEN);
+      const lift = away(got(m.ruled, place));
+      label_(ctx, text.shown[1], ROWS.rule, y - lift, GREEN);
+      bar(ROWS.rule - ROWS.boxLeft, y - ROWS.boxUp - lift, ROWS.box, ROWS.box, GREEN);
     }
   });
-  // The sentence about the mask, and the query.
-  say(scene.maskLine, 'the mask has a 1 for each real token and a 0 for each pad: the rule takes the mean where it is 1', X_NOTE, LINES.mask, GREEN);
-  say(scene.queryLine, `the query has ${some(trace.query.tokens.length, 'token', 'tokens')} and is embedded alone, without pads: ${trace.query.shown}`, X_NOTE, LINES.query, INK);
+  // The sentence about the mask, and the query: each rises into place.
+  say(scene.maskLine, 'the mask has a 1 for each real token and a 0 for each pad: the rule takes the mean where it is 1', X_NOTE, LINES.mask + away(got(m.lines, 'maskLine')), GREEN);
+  say(scene.queryLine, `the query has ${some(trace.query.tokens.length, 'token', 'tokens')} and is embedded alone, without pads: ${trace.query.shown}`, X_NOTE, LINES.query + away(got(m.lines, 'queryLine')), INK);
 
-  // The practice variation, and the three results.
-  say(scene.practiceLine, `practice: as kept the largest dot product is that of "${asKept}", ${product}`, X_NOTE, 342, AMBER);
-  say(scene.practiceLine, `practice: with a length of one it is that of "${asUnit}", ${score}`, X_NOTE, 364, AMBER);
-  say(scene.oldResult, `as shipped: the closest text is "${trace.shipped.closest}", cosine ${trace.shipped.text}; "${trace.rule.closest}" has ${trace.shipped.own}`, X_NOTE, 386, RED);
-  say(scene.newResult, `with the rule: the closest text is "${trace.rule.closest}", cosine ${trace.rule.text}`, X_NOTE, 404, GREEN);
-  say(scene.practiceResult, 'practice: with a length of one the dot product is the cosine', X_NOTE, 422, AMBER);
+  // The practice variation, which drops in, and the three results, which rise in.
+  say(scene.practiceLine, `practice: as kept the largest dot product is that of "${asKept}", ${product}`, X_NOTE, 342 - away(got(m.lines, 'practiceLine')), AMBER);
+  say(scene.practiceLine, `practice: with a length of one it is that of "${asUnit}", ${score}`, X_NOTE, 364 - away(got(m.lines, 'practiceLine')), AMBER);
+  say(scene.oldResult, `as shipped: the closest text is "${trace.shipped.closest}", cosine ${trace.shipped.text}; "${trace.rule.closest}" has ${trace.shipped.own}`, X_NOTE, 386 + away(got(m.lines, 'oldResult')), RED);
+  say(scene.newResult, `with the rule: the closest text is "${trace.rule.closest}", cosine ${trace.rule.text}`, X_NOTE, 404 + away(got(m.lines, 'newResult')), GREEN);
+  say(scene.practiceResult, 'practice: with a length of one the dot product is the cosine', X_NOTE, 422 + away(got(m.lines, 'practiceResult')), AMBER);
 
   // The key.
   bar(30, 446, 18, 2, RED);
@@ -279,4 +348,18 @@ export function drawScene(ctx, scene) {
   label_(ctx, 'the rule: the mean of the real tokens', 355, 451);
   bar(778, 446, 18, 2, AMBER);
   label_(ctx, 'practice', 803, 451);
+
+  // The rings, last: each closes in on its box from CLOSE_IN px out, then fades once it has made its point.
+  ctx.lineWidth = 1.5;
+  for (const item of m.rings) {
+    const out = CLOSE_IN * (1 - ease(item.close));
+    const [rx, ry, rw, rh] = item.box;
+    ctx.globalAlpha = 1 - item.gone;
+    ctx.strokeStyle = item.color;
+    ctx.beginPath();
+    ctx.rect(rx - out, ry - out, rw + 2 * out, rh + 2 * out);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  ctx.lineWidth = 1;
 }

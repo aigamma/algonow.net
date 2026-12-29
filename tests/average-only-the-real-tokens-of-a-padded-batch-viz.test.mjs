@@ -8,6 +8,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, meanOfRow, meanOfReal, cosine, closest, twoPlaces, shown, dot, unit, dotsOf, joined, some, cell, largest, rowY, cellX, X_NOTE, ROWS, LINES, ROOM, W, H,
   STEP_MS } from '../scenarios/average-only-the-real-tokens-of-a-padded-batch/visuals/maskedMeanModel.js';
+import { DROP, CLOSE_IN } from '../scenarios/average-only-the-real-tokens-of-a-padded-batch/visuals/maskedMeanModel.js';
+import { near as within, frame } from './helpers/lesson-motion.mjs';
 
 const from = (relative) => new URL(`../scenarios/average-only-the-real-tokens-of-a-padded-batch/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(from('batch.json'), 'utf8'));
@@ -41,6 +43,9 @@ function recorder() {
   return { ctx, calls, written: written_, rects, clears };
 }
 const drawn = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, of(seconds)); return out; };
+// The picture at rest with the same counts: the scene drawn without its motion. Every step ends on it, and the tests
+// of what has come in at a moment read it; the tests of the motion further down read the moving picture.
+const still = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, { ...of(seconds), motion: undefined }); return out; };
 // A place in the picture, kept to four decimals.
 const four = (value) => (typeof value === 'number' ? Math.round(value * 1e4) / 1e4 : value);
 // The lesson, written out here: the three texts with the vectors of their rows as the picture writes them, their masks, and their means as shipped and by the rule.
@@ -298,14 +303,14 @@ test('the tokens of the three texts come one after the other, then the pads that
   const early = drawn(0.1);
   assert.deepEqual([early.written.map((entry) => [entry.text, entry.x, entry.y, entry.color]).slice(0, 2), table(early), boxes(early), early.written.filter((entry) => entry.y > 80 && entry.y < 430).length],
     [[[TITLE, 28, 30, INK], [SECOND, 28, 50, DIM]], [['text', 28, 72, DIM, 1], [HEAD_TOKENS, 160, 72, DIM, 1]], [], 0], 'at first the heading is there, and two headings of the texts');
-  const some_ = drawn(at('tokens', 1.1));
+  const some_ = still(at('tokens', 1.1));
   assert.deepEqual([[0.4, 0.5, 0.7, 0.8, 1.0, 1.1, 2.9, 3.0, 3.1].map((seconds) => scene(at('tokens', seconds)).tokens), table(some_), boxes(some_), table(some_).slice(2)],
     [[0, 1, 1, 2, 3, 3, 10, 11, 11], wantedTable({ tokens: 3 }), [], [['reset a password', 28, 100, INK, 1], ['5.0, 1.0', 160, 100, INK, 1], ['3.0, 1.0', 234, 100, INK, 1], ['billing and plans', 28, 156, INK, 1], ['2.0, 4.0', 160, 156, INK, 1]]],
     'after 1.1 seconds three token vectors are there: the two of the first text and the first of the second, whose name comes with it');
   const all = drawn(endOf('tokens'));
   assert.deepEqual([table(all), boxes(all), table(all).filter((entry) => entry[2] === 212).map((entry) => [entry[0], entry[1]]), table(all).filter((entry) => entry[3] === DIM && entry[2] > 72).length],
     [wantedTable({ tokens: 11 }), [], [['export your data', 28], ['0.0, 5.0', 160], ['2.0, 3.0', 234], ['1.0, 4.0', 308]], 0], 'eleven token vectors: two, six and three, and no pad yet');
-  const padded = drawn(at('pads', 1.1));
+  const padded = still(at('pads', 1.1));
   assert.deepEqual([[0.4, 0.5, 0.8, 0.9, 1.1, 1.2, 2.7, 2.8, 2.9, 3.0].map((seconds) => scene(at('pads', seconds)).pads), table(padded), boxes(padded), table(padded).filter((entry) => entry[3] === DIM && entry[2] > 72), table(padded)[1]],
     [[0, 1, 1, 2, 2, 2, 6, 7, 7, 7], wantedTable({ tokens: 11, pads: 2 }), [], [[PAD_, 308, 100, DIM, 1], [PAD_, 382, 100, DIM, 1]], [HEAD_ROW, 160, 72, DIM, 1]],
     'the first row is filled up from its third place on with the vector of a pad, dim; with the first pad the heading over the vectors speaks of pads');
@@ -313,7 +318,7 @@ test('the tokens of the three texts come one after the other, then the pads that
   assert.deepEqual([table(pads), boxes(pads), table(pads).filter((entry) => entry[0] === PAD_).map((entry) => [entry[1], entry[2]]), table(pads).filter((entry) => entry[2] === 156).length],
     [wantedTable({ tokens: 11, pads: 7 }), [], [[308, 100], [382, 100], [456, 100], [530, 100], [382, 212], [456, 212], [530, 212]], 7], 'seven pads: four in the first row and three in the third; the second row, the longest, has none');
   const state = { tokens: 11, pads: 7 };
-  const mean = drawn(at('shipped', 1.4));
+  const mean = still(at('shipped', 1.4));
   assert.deepEqual([[0.4, 0.5, 1.3, 1.4, 2.2, 2.3].map((seconds) => scene(at('shipped', seconds)).shipped), table(mean), boxes(mean), table(mean).filter((entry) => entry[1] === 620 || entry[1] === 608)],
     [[0, 1, 1, 2, 2, 3], wantedTable({ ...state, shipped: 2 }), wantedBoxes({ shipped: 2 }), [['as shipped', 608, 72, DIM, 1], ['[ 0.00,  1.67]', 620, 100, RED, 1], ['[ 3.00,  3.00]', 620, 156, INK, 1]]],
     'the mean of the first row is 0.00 and 1.67, in red with a red box, since it is not the mean of the two real tokens; the mean of the second row, which has no pad, is bright');
@@ -328,13 +333,13 @@ test('the mask comes under every vector, the rule takes the mean where it is 1, 
   const before = { tokens: 11, pads: 7, shipped: 3 };
   const masked = drawn(endOf('mask'));
   assert.deepEqual([[0.35, 0.65, 0.95].map((seconds) => Math.round(scene(at('mask', seconds)).maskDigits * 100)), [1.55, 1.85, 2.15].map((seconds) => Math.round(scene(at('mask', seconds)).maskLine * 100)),
-    table(drawn(at('mask', 0.65))).filter((entry) => entry[2] === 118).map((entry) => [entry[0], entry[1], entry[3], entry[4]]), table(drawn(at('mask', 1.85))).slice(-1), table(masked), boxes(masked), table(masked).filter((entry) => entry[2] === 230).map((entry) => entry[0]),
+    table(still(at('mask', 0.65))).filter((entry) => entry[2] === 118).map((entry) => [entry[0], entry[1], entry[3], entry[4]]), table(still(at('mask', 1.85))).slice(-1), table(masked), boxes(masked), table(masked).filter((entry) => entry[2] === 230).map((entry) => entry[0]),
     table(masked).filter((entry) => entry[0] === '1').length, table(masked).filter((entry) => entry[0] === '0').length, table(drawn(at('mask', 0.3))).filter((entry) => entry[0] === '1' || entry[0] === '0').length],
     [[0, 50, 100], [0, 50, 100], [['1', 160, GREEN, 0.5], ['1', 234, GREEN, 0.5], ['0', 308, DIM, 0.5], ['0', 382, DIM, 0.5], ['0', 456, DIM, 0.5], ['0', 530, DIM, 0.5]], [[MASK_LINE, 28, 262, GREEN, 0.5]], wantedTable({ ...before, maskDigits: 1, maskLine: 1 }), wantedBoxes(before),
       ['1', '1', '1', '0', '0', '0'], 11, 7, 0],
     'under every vector comes its place in the mask, a 1 in green under a real token and a 0 under a pad: eleven ones and seven zeros; then the sentence about the mask, in green');
   const ready = { ...before, maskDigits: 1, maskLine: 1 };
-  const ruled_ = drawn(at('rule', 1.4));
+  const ruled_ = still(at('rule', 1.4));
   assert.deepEqual([[0.4, 0.5, 1.3, 1.4, 2.2, 2.3].map((seconds) => scene(at('rule', seconds)).ruled), table(ruled_), boxes(ruled_), table(ruled_).filter((entry) => entry[1] === 760 || entry[1] === 748), boxes(ruled_).filter((box) => box[4] === GREEN)],
     [[0, 1, 1, 2, 2, 3], wantedTable({ ...ready, ruled: 2 }), wantedBoxes({ ...before, ruled: 2 }), [['the rule', 748, 72, DIM, 1], ['[ 4.00,  1.00]', 760, 100, GREEN, 1], ['[ 3.00,  3.00]', 760, 156, GREEN, 1]], [[748, 93, 6, 6, GREEN, 1], [748, 149, 6, 6, GREEN, 1]]],
     'with the rule the first text is 4.00 and 1.00, in green with a green box; the second, which has no pad, is 3.00 and 3.00 both ways');
@@ -344,7 +349,7 @@ test('the mask comes under every vector, the rule takes the mean where it is 1, 
     [wantedTable(done), wantedBoxes({ ...before, ruled: 3 }), 3, ['[ 4.00,  1.00]', '[ 3.00,  3.00]', '[ 1.00,  4.00]']], 'three green boxes, one before the mean of each text');
   const asked = drawn(endOf('query'));
   assert.deepEqual([[0.35, 0.65, 0.95].map((seconds) => Math.round(scene(at('query', seconds)).queryLine * 100)), [1.55, 1.85, 2.15].map((seconds) => Math.round(scene(at('query', seconds)).oldResult * 100)), [2.75, 3.05, 3.35].map((seconds) => Math.round(scene(at('query', seconds)).newResult * 100)),
-    table(drawn(at('query', 0.65))).slice(-1), results(drawn(at('query', 1.85))).map((entry) => [entry.text, four(entry.alpha)]), results(drawn(at('query', 3.05))).map((entry) => [entry.text, four(entry.alpha)]), results(drawn(at('query', 1.5))).length,
+    table(still(at('query', 0.65))).slice(-1), results(drawn(at('query', 1.85))).map((entry) => [entry.text, four(entry.alpha)]), results(drawn(at('query', 3.05))).map((entry) => [entry.text, four(entry.alpha)]), results(drawn(at('query', 1.5))).length,
     results(asked).map((entry) => [entry.text, entry.x, entry.y, entry.color]), asked.written.filter((entry) => entry.color === AMBER).length, table(asked), boxes(asked)],
     [[0, 50, 100], [0, 50, 100], [0, 50, 100], [[QUERY_LINE, 28, 280, INK, 0.5]], [[OLD_LINE, 0.5]], [[OLD_LINE, 1], [NEW_LINE, 0.5]], 0, [[OLD_LINE, 28, 386, RED], [NEW_LINE, 28, 404, GREEN]], 0, wantedTable({ ...done, queryLine: 1 }), wantedBoxes({ ...before, ruled: 3 })],
     'the query comes under the sentence about the mask, then the result as shipped in red, and then the result of the rule in green under it');
@@ -385,15 +390,17 @@ test('the steps come in order: the tokens, the pads, the means as shipped, the m
     [[11, 11], [7, 7], [3, 3], [3, 3]], 'the tokens and the pads take 2.71 seconds to come, and the three means of each kind 2.7');
   // At every moment the picture agrees with itself: the texts, their vectors, the mask, the means, the boxes, the two lines under them, and each line of text.
   for (let t = 0; t <= timeline.duration; t += 0.1) {
-    const picture = drawn(t);
+    const picture = still(t);
+    const moving = drawn(t);
     const now = scene(t);
     const where_ = `at ${t.toFixed(1)}`;
     assert.deepEqual([table(picture), boxes(picture)], [wantedTable(now), wantedBoxes(now)], where_);
     assert.deepEqual([picture.written.filter((entry) => entry.color === AMBER && entry.y < 380).map((entry) => [entry.y, four(entry.alpha)]), results(picture).map((entry) => [entry.y, four(entry.alpha)])],
       [now.practiceLine > 0 ? [[342, four(now.practiceLine)], [364, four(now.practiceLine)]] : [], [...(now.oldResult > 0 ? [[386, four(now.oldResult)]] : []), ...(now.newResult > 0 ? [[404, four(now.newResult)]] : []), ...(now.practiceResult > 0 ? [[422, four(now.practiceResult)]] : [])]], where_);
-    assert.ok(picture.written.every((entry) => rightOf(entry) <= W && entry.x >= 0 && entry.align === 'left'), where_);
-    assert.deepEqual(meeting(picture), [], where_);
-    assert.ok(picture.written.filter((entry) => entry.y === 451 || entry.y < 60 || [72, 100, 156, 212].includes(entry.y)).every((entry) => entry.alpha === 1) && picture.rects.every((rect) => rect.alpha === 1), `what does not fade in is drawn in full, ${where_}`);
+    assert.ok(moving.written.every((entry) => rightOf(entry) <= W && entry.x >= 0 && entry.align === 'left'), where_);
+    assert.deepEqual([meeting(picture), meeting(moving)], [[], []], where_);
+    assert.ok(moving.written.filter((entry) => entry.y === 451 || entry.y < 60 || (entry.y > 60 && entry.y < 220 && !/^[01]$/.test(entry.text))).every((entry) => entry.alpha === 1)
+      && moving.rects.every((rect) => rect.alpha === 1), `what does not fade in is drawn in full, also while it moves, ${where_}`);
   }
 });
 
@@ -416,7 +423,7 @@ test('the final scene holds the three texts with their rows, masks and means, th
   for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, scene(t));
   said.length = 0;
   drawScene(ctx, scene(timeline.duration));
-  assert.deepEqual([...calls].sort(), ['fillRect', 'fillText']);
+  assert.deepEqual([...calls].sort(), ['beginPath', 'fill', 'fillRect', 'fillText', 'rect', 'stroke'], 'boxes and texts, and the lines and rings of the motion');
   const saidAll = said.map((entry) => entry.text);
   for (const words of [TITLE, SECOND, 'text', HEAD_ROW, 'as shipped', 'the rule', ...TEXTS.map((line) => line.name), ...TEXTS.flatMap((line) => line.cells), ...TEXTS.map((line) => line.shipped), ...TEXTS.map((line) => line.rule), '1', '0', MASK_LINE, QUERY_LINE, PRACTICE, PRACTICE_UNIT, OLD_LINE,
     NEW_LINE, PRACTICE_LINE, 'as shipped: the mean of the whole row', 'the rule: the mean of the real tokens', 'practice']) assert.ok(saidAll.includes(words), words);
@@ -439,4 +446,169 @@ test('the final scene holds the three texts with their rows, masks and means, th
   assert.deepEqual([faint.clears, faint.written.length > 5 && faint.written.every((entry) => entry.alpha === 1)], [[[0, 0, BG, 1, 0]], true], 'a context that comes in faint is set right before the canvas is cleared');
   const picture = (seconds) => { const out = drawn(seconds); return JSON.stringify([out.written, out.rects]); };
   assert.equal(picture(timeline.duration), picture(timeline.duration + 60), 'the still picture is the frame the animation rests on');
+});
+
+// ---------------------------------------------------------------- motion
+
+const drawnAt = (seconds) => frame(W, H, scene, drawScene, seconds);
+// Every 0.02 s of a step, and its very last moment.
+const framesOf = (beat) => {
+  const out = [];
+  for (let t = beat.start; t < beat.start + beat.duration - 1e-6; t += 0.02) out.push([t, drawnAt(t)]);
+  out.push([beat.start + beat.duration - 1e-6, drawnAt(beat.start + beat.duration - 1e-6)]);
+  return out;
+};
+const oneWay = (values, what) => values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, `${what} only goes one way`));
+const howMany = (values) => new Set(values.map((value) => value.toFixed(2))).size;
+// A text that drops (or, with `below`, rises) DROP px into its place and settles there within `soon` seconds of coming in; gives when it was first drawn.
+const settles = (frames, find, rest, what, below = false, soon = 0.5) => {
+  const items = frames.map(([t, drawn]) => [t, drawn.texts.find((item) => item.alpha > 0 && find(item))]).filter(([, item]) => item);
+  const values = items.map(([, item]) => item.y);
+  assert.ok(values.length > 0, `${what} is drawn`);
+  oneWay(below ? values.map((y) => -y) : values, what);
+  assert.ok(howMany(values) >= 5 && within(values[0], rest + (below ? DROP : -DROP), 1) && within(values.at(-1), rest), `${what} comes ${DROP} px into place`);
+  assert.ok(items.find(([, item]) => within(item.y, rest))[0] - items[0][0] <= soon, `${what} is in place within ${soon} seconds of coming in`);
+  return items[0][0];
+};
+// A ring that closes in on its box from CLOSE_IN px out, in its colour, and fades once it has closed; gives when it was first drawn.
+const closesOn = (frames, color, box, what) => {
+  const own = (drawn) => drawn.paths.find((item) => item.kind === 'stroke' && item.color === color && item.alpha > 0 && item.box[2] - item.box[0] > 8 && item.box[3] - item.box[1] > 8
+    && within((item.box[0] + item.box[2]) / 2, box[0] + box[2] / 2, 1e-6) && within((item.box[1] + item.box[3]) / 2, box[1] + box[3] / 2, 1e-6)
+    && within(item.box[3] - item.box[1] - (item.box[2] - item.box[0]), box[3] - box[2], 1e-6));
+  const items = frames.map(([, drawn]) => own(drawn)).filter(Boolean);
+  const widths = items.map((item) => item.box[2] - item.box[0]);
+  assert.ok(widths.length > 0, `${what} is ringed`);
+  oneWay(widths.map((w) => -w), `the ring on ${what}`);
+  assert.ok(howMany(widths) >= 5 && within(widths[0], box[2] + 2 * CLOSE_IN, 0.6) && within(widths.at(-1), box[2]), `the ring on ${what} is seen closing in`);
+  const alphas = items.filter((item) => within(item.box[2] - item.box[0], box[2])).map((item) => item.alpha);
+  oneWay(alphas.map((alpha) => -alpha), `the ring on ${what}, fading`);
+  assert.ok(alphas[0] === 1 && alphas.at(-1) < 0.1, `the ring on ${what} fades once it has closed`);
+  return frames.find(([, drawn]) => own(drawn))[0];
+};
+// The rings drawn in a step, each once, by colour and centre.
+const ringsOf = (frames) => new Set(frames.flatMap(([, drawn]) => drawn.paths.filter((item) => item.kind === 'stroke' && item.alpha > 0)
+  .map((item) => `${item.color} ${((item.box[0] + item.box[2]) / 2).toFixed(1)} ${((item.box[1] + item.box[3]) / 2).toFixed(1)}`)));
+// A line drawn out under the vectors a mean takes, a filled bar 2 high and 5 under the row: it grows from the left
+// to its full width, holds, and then fades. Gives when it was first drawn, when it was whole, and when it was last drawn.
+const swept = (frames, color, line, what) => {
+  const [x, y, wide, high] = line;
+  const items = frames.map(([t, drawn]) => [t, drawn.paths.find((item) => item.kind === 'fill' && item.color === color && within(item.box[0], x) && within(item.box[1], y) && within(item.box[3], y + high))]).filter(([, item]) => item);
+  assert.ok(items.length > 0, `${what} is drawn`);
+  const widths = items.map(([, item]) => item.box[2] - item.box[0]);
+  oneWay(widths, `${what}, growing`);
+  assert.ok(howMany(widths) >= 5 && widths[0] < wide / 4 && within(widths.at(-1), wide), `${what} grows to its full ${wide} px`);
+  const whole = items.find(([, item]) => within(item.box[2] - item.box[0], wide));
+  assert.ok(items.filter(([t]) => t < whole[0]).every(([, item]) => item.alpha === 1), `${what} is drawn in full while it grows`);
+  const alphas = items.filter(([t]) => t >= whole[0]).map(([, item]) => item.alpha);
+  oneWay(alphas.map((alpha) => -alpha), `${what}, fading`);
+  assert.ok(alphas[0] === 1 && alphas.at(-1) < 0.1 && howMany(alphas) >= 5, `${what} fades once it is whole`);
+  return [items[0][0], whole[0], items.at(-1)[0]];
+};
+// Worked out apart from the model: a text is 6.3 px a character; the line under the first `upTo` vectors of a row runs
+// from the first vector to the end of the last; a ring on the pads of a row holds them with their zeros; a ring on a
+// mean holds its text.
+const wide_ = (words) => Math.ceil(words.length * 6.3);
+const lineUnder = (text, place, upTo) => [CX(0), Y(place) + 5, CX(upTo - 1) + wide_(text.cells[upTo - 1]) - CX(0), 2];
+const realOf = (text) => text.mask.filter((keep) => keep === 1).length;
+const padsAt = (text, place) => [CX(realOf(text)) - 5, Y(place) - 12, CX(5) + wide_(text.cells[5]) + 10 - CX(realOf(text)), 12 + 18 + 4];
+const meanAt = (words, x, y) => [x - 3, y - 11, wide_(words) + 6, 15];
+// The vectors in the order the batch fills them: every text's tokens, and then every row's pads.
+const spots = (keep) => TEXTS.flatMap((text, place) => text.cells.map((words, spot) => ({ words, spot, place })).filter(({ spot, place: row }) => TEXTS[row].mask[spot] === keep));
+const TOKENS = spots(1);
+const PADS = spots(0);
+
+test('the tokens come one after another through the batch: each vector drops into place, and a text\'s name drops in with its first token', () => {
+  const frames = framesOf(beatOf('tokens'));
+  const came = TOKENS.map(({ words, spot, place }) => settles(frames, (item) => item.text === words && item.x === CX(spot) && item.y <= Y(place) && item.y >= Y(place) - DROP, Y(place), `token ${spot + 1} of "${TEXTS[place].name}"`));
+  oneWay(came, 'the tokens, in the order of the batch');
+  assert.equal(howMany(came), 11);
+  assert.ok(came[0] > beatOf('tokens').start + 0.4, 'the first token comes once the heading has been read');
+  TEXTS.forEach((text, place) => {
+    const named = settles(frames, (item) => item.text === text.name && item.x === 28, Y(place), `the name "${text.name}"`);
+    assert.ok(within(named, came[TOKENS.findIndex((token) => token.place === place)]), `the name "${text.name}" drops in with its first token`);
+  });
+});
+
+test('the pads come one after another, dim: each drops into place, the first row and then the third, while every token stays where it is', () => {
+  const frames = framesOf(beatOf('pads'));
+  const came = PADS.map(({ words, spot, place }) => settles(frames, (item) => item.text === words && item.x === CX(spot) && item.color === DIM && item.y <= Y(place) && item.y >= Y(place) - DROP, Y(place), `pad ${spot + 1} of "${TEXTS[place].name}"`));
+  oneWay(came, 'the pads, row by row');
+  assert.equal(howMany(came), 7);
+  for (const [, drawn] of frames) assert.ok(TOKENS.every(({ words, spot, place }) => drawn.texts.some((item) => item.text === words && item.x === CX(spot) && item.y === Y(place))), 'every token stays in its place');
+});
+
+test('as shipped: a red line is drawn out under the whole row, pads and all, then the mean of the row drops in, with its red box when it is not the mean of the rule; the line fades once the mean is in place', () => {
+  const frames = framesOf(beatOf('shipped'));
+  const times = TEXTS.map((text, place) => {
+    const [first, whole, last] = swept(frames, RED, lineUnder(text, place, 6), `the red line under the row of "${text.name}"`);
+    const came = settles(frames, (item) => item.text === text.shipped && item.x === 620, Y(place), `the mean of "${text.name}" as shipped`);
+    assert.ok(came >= whole - 1e-9 && came - whole <= 0.05 && last > came, `the mean of "${text.name}" comes as its line is whole, and the line fades after`);
+    for (const [, drawn] of frames) {
+      const mean = drawn.texts.find((item) => item.text === text.shipped && item.x === 620);
+      if (mean) assert.equal(drawn.rects.filter((rect) => rect.color === RED && rect.x === 608 && rect.w === 6 && within(rect.y, mean.y - 7, 1e-6)).length, text.same ? 0 : 1, `the red box of "${text.name}" moves with its mean`);
+    }
+    return [first, came];
+  });
+  oneWay(times.flat(), 'the lines and the means, from the top');
+  assert.ok(lineUnder(TEXTS[0], 0, 6)[2] === 530 + 57 - 160 && lineUnder(TEXTS[1], 1, 6)[2] === 530 + 51 - 160, 'a line as shipped runs under all six vectors, the pads too');
+});
+
+test('the mask: its digits drop in under every vector, the sentence about it rises in, and then a ring closes on the pads of each row that has them, from the top', () => {
+  const frames = framesOf(beatOf('mask'));
+  const digits = TEXTS.flatMap((text, place) => text.mask.map((keep, spot) => settles(frames, (item) => item.text === String(keep) && item.x === CX(spot) && item.y <= Y(place) + 18 && item.y >= Y(place) + 18 - DROP, Y(place) + 18,
+    `the mask under vector ${spot + 1} of "${text.name}"`, false, 0.6)));
+  assert.equal(howMany(digits), 1, 'the digits come all at once');
+  const said = settles(frames, (item) => item.text === MASK_LINE, 262, 'the sentence about the mask', true, 0.6);
+  assert.ok(said > digits[0], 'the sentence comes after the digits');
+  const ringed = TEXTS.map((text, place) => [text, place]).filter(([text]) => text.mask.includes(0)).map(([text, place]) => closesOn(frames, DIM, padsAt(text, place), `the pads of "${text.name}"`));
+  assert.ok(ringed.length === 2 && ringed[0] > said && ringed[1] > ringed[0], 'a ring on the pads of the first row and then of the third, once the sentence is said');
+  assert.equal(ringsOf(frames).size, 2, 'a ring on each row with pads, and none on the row that has none');
+  const [px, py, pw, ph] = padsAt(TEXTS[0], 0);
+  assert.ok(px < CX(2) && px > CX(1) + wide_(TEXTS[0].cells[1]) && px + pw > CX(5) + wide_(PAD_) && px + pw < 608 && py < Y(0) - 9 && py + ph > Y(0) + 18 + 2 && py + ph < Y(1) - 9,
+    'a ring holds the pads with their zeros, and nothing of the real tokens, of the means, or of the next row');
+});
+
+test('the rule: a green line is drawn out under the real tokens only, then the mean of the rule drops in with its green box; the line fades once the mean is in place', () => {
+  const frames = framesOf(beatOf('rule'));
+  const times = TEXTS.map((text, place) => {
+    const [first, whole, last] = swept(frames, GREEN, lineUnder(text, place, realOf(text)), `the green line under the tokens of "${text.name}"`);
+    const came = settles(frames, (item) => item.text === text.rule && item.x === 760, Y(place), `the mean of "${text.name}" by the rule`);
+    assert.ok(came >= whole - 1e-9 && came - whole <= 0.05 && last > came, `the mean of "${text.name}" comes as its line is whole, and the line fades after`);
+    for (const [, drawn] of frames) {
+      const mean = drawn.texts.find((item) => item.text === text.rule && item.x === 760);
+      if (mean) assert.equal(drawn.rects.filter((rect) => rect.color === GREEN && rect.x === 748 && rect.w === 6 && within(rect.y, mean.y - 7, 1e-6)).length, 1, `the green box of "${text.name}" moves with its mean`);
+    }
+    return [first, came];
+  });
+  oneWay(times.flat(), 'the lines and the means, from the top');
+  assert.deepEqual(TEXTS.map((text, place) => lineUnder(text, place, realOf(text))[2]), [234 + 51 - 160, 530 + 51 - 160, 308 + 51 - 160], 'a line of the rule ends at the last real token: the second, the sixth and the third');
+  assert.equal(frames.filter(([, drawn]) => drawn.paths.some((item) => item.kind === 'fill' && item.color === RED)).length, 0, 'no red line in this step');
+});
+
+test('the query: its line rises in, then the result as shipped rises in and a red ring closes on the mean as shipped it finds, then the result of the rule and a green ring on the mean of the rule it finds', () => {
+  const frames = framesOf(beatOf('query'));
+  const asked = settles(frames, (item) => item.text === QUERY_LINE, 280, 'the query', true, 0.6);
+  const old = settles(frames, (item) => item.text === OLD_LINE, 386, 'the result as shipped', true, 0.6);
+  const fresh = settles(frames, (item) => item.text === NEW_LINE, 404, 'the result of the rule', true, 0.6);
+  const wrong = closesOn(frames, RED, meanAt(TEXTS[1].shipped, 620, Y(1)), 'the mean of "billing and plans" as shipped');
+  const right = closesOn(frames, GREEN, meanAt(TEXTS[0].rule, 760, Y(0)), 'the mean of "reset a password" by the rule');
+  assert.ok(asked < old && old < wrong && wrong < fresh && fresh < right, 'the query, then each result with its ring');
+  assert.equal(ringsOf(frames).size, 2, 'one ring for each result');
+  const [mx, my, mw, mh] = meanAt(TEXTS[0].rule, 760, Y(0));
+  assert.ok(mx < 760 && mx > 748 + 6 && mx + mw > 760 + TEXTS[0].rule.length * 6.3 && mx + mw < W && my < Y(0) - 9 && my + mh > Y(0) + 2 && my + mh < Y(0) + 18 - 8,
+    'a ring holds the text of its mean, and not its box or the mask under it');
+});
+
+test('the practice lines drop in together and their result rises in; every ring and line has gone and every part is in place before its step ends', () => {
+  const frames = framesOf(beatOf('practice'));
+  const lines = [[PRACTICE, 342], [PRACTICE_UNIT, 364]].map(([words, y]) => settles(frames, (item) => item.text === words, y, `the practice line at ${y}`, false, 0.6));
+  assert.ok(within(lines[0], lines[1]), 'the two practice lines come together');
+  assert.ok(settles(frames, (item) => item.text === PRACTICE_LINE, 422, 'the practice result', true, 0.6) > lines[0]);
+  for (const beat of timeline.beats) {
+    const { motion } = scene(beat.start + beat.duration - 1e-6);
+    assert.deepEqual(motion.rings, [], `no ring at the end of ${beat.kind}`);
+    assert.ok([...motion.sweeps.shipped, ...motion.sweeps.rule].every((sweep) => sweep === null), `no line under a row at the end of ${beat.kind}`);
+    const values = [...motion.tokens, ...motion.pads, ...motion.shipped, ...motion.ruled, ...Object.values(motion.lines)];
+    assert.ok(values.length === 11 + 7 + 3 + 3 + 7 && values.every((value) => value === 0 || value === 1), `every part is in place at the end of ${beat.kind}`);
+  }
 });

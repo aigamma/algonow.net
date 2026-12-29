@@ -6,7 +6,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { buildTrace, buildTimeline, sceneAt, drawScene, plain, stem, stemmed, counted, best, told, joined, wordsSaid, findings, example, changed, columnX, rowY, X_NOTE, PAGES, GRID, ROOM, W, H, STEP_MS } from '../scenarios/match-a-word-and-its-plural-on-both-sides/visuals/pluralMatchModel.js';
+import { buildTrace, buildTimeline, sceneAt, drawScene, plain, stem, stemmed, counted, best, told, joined, wordsSaid, findings, example, changed, columnX, rowY, X_NOTE, PAGES, GRID, ROOM, W, H, STEP_MS,
+  DROP, CLOSE_IN, linesOf, pairOf, widthOf, CHAR } from '../scenarios/match-a-word-and-its-plural-on-both-sides/visuals/pluralMatchModel.js';
+import { near as within, frame } from './helpers/lesson-motion.mjs';
 
 const from = (relative) => new URL(`../scenarios/match-a-word-and-its-plural-on-both-sides/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(from('search.json'), 'utf8'));
@@ -18,6 +20,8 @@ const trace = buildTrace(data);
 const timeline = buildTimeline(trace);
 const kinds = timeline.beats.map((beat) => beat.kind);
 const scene = (seconds) => sceneAt(timeline, trace, data, seconds);
+// The scene without its motion: every part that is there stands in its place, as the still picture draws it.
+const still = (seconds) => ({ ...scene(seconds), motion: undefined });
 const beatOf = (kind) => timeline.beats.find((beat) => beat.kind === kind);
 const endOf = (kind) => beatOf(kind).start + beatOf(kind).duration - 0.01;
 const at = (kind, seconds) => beatOf(kind).start + seconds;
@@ -39,7 +43,8 @@ function recorder() {
   });
   return { ctx, calls, written, rects, clears };
 }
-const drawn = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, of(seconds)); return out; };
+// The picture at rest at a moment, as the still picture draws it: every part that is there in its place, and no ring. The tests at the end of this file hold the motion.
+const drawn = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, { ...of(seconds), motion: undefined }); return out; };
 // A place in the picture, kept to four decimals.
 const four = (value) => (typeof value === 'number' ? Math.round(value * 1e4) / 1e4 : value);
 // The lesson, written out here: the four pages with their words as written and with the rule, and the four queries with the page that each is for, what the search finds for it both ways, how many of its words each page has both ways, and its words with the rule.
@@ -343,10 +348,13 @@ test('the final scene holds the pages both ways, the queries with what they find
     before = values;
   }
   const { ctx, calls, written } = recorder();
-  for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, scene(t));
+  for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, still(t));
   written.length = 0;
   drawScene(ctx, scene(timeline.duration));
-  assert.deepEqual([...calls].sort(), ['fillRect', 'fillText']);
+  assert.deepEqual([...calls].sort(), ['fillRect', 'fillText'], 'at rest nothing but boxes and texts');
+  const moving = recorder();
+  for (let t = 0; t <= timeline.duration; t += 0.1) drawScene(moving.ctx, scene(t));
+  assert.deepEqual([...moving.calls].sort(), ['beginPath', 'fillRect', 'fillText', 'measureText', 'rect', 'stroke'], 'in motion the rings are drawn too, and a word is placed where the canvas measures it');
   const saidAll = written.map((entry) => entry.text);
   for (const text of [TITLE, SECOND, 'page', 'its words as written', 'its words with the rule', ...NAMES, ...TEXTS, CUT[0], 'query', 'finds', ...ASKED.map((query) => query.text), ...ASKED.map((query) => query.old), ...ASKED.map((query) => query.cut), ...ASKED.map((query) => query.fresh), PRACTICE,
     PRACTICE_QUERY, OLD_LINE, NEW_LINE, PRACTICE_LINE, 'as shipped: the words as written', 'the rule: without plural endings', 'practice']) assert.ok(saidAll.includes(text), text);
@@ -365,8 +373,282 @@ test('the final scene holds the pages both ways, the queries with what they find
     [[[0, 0, BG, 1, 0]], true, [[0, 0, BG, 1, 0]]], 'the canvas is cleared once, before anything is drawn; the heading is larger than every other text');
   const faint = recorder();
   faint.ctx.globalAlpha = 0.3;
-  drawScene(faint.ctx, scene(5));
+  drawScene(faint.ctx, still(5));
   assert.deepEqual([faint.clears, faint.written.length > 5 && faint.written.every((entry) => entry.alpha === 1)], [[[0, 0, BG, 1, 0]], true], 'a context that comes in faint is set right before the canvas is cleared');
-  const picture = (seconds) => { const out = drawn(seconds); return JSON.stringify([out.written, out.rects]); };
-  assert.equal(picture(timeline.duration), picture(timeline.duration + 60), 'the still picture is the frame the animation rests on');
+  const picture = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, of(seconds)); return JSON.stringify([out.written, out.rects]); };
+  assert.deepEqual([picture(timeline.duration), picture(timeline.duration + 60)], [picture(timeline.duration, still), picture(timeline.duration, still)], 'the still picture is the frame the animation rests on');
+});
+
+// ---------------------------------------------------------------- motion
+
+const drawnAt = (seconds, of = scene) => frame(W, H, of, drawScene, seconds);
+const restingAt = (seconds, of = scene) => frame(W, H, (moment) => ({ ...of(moment), motion: undefined }), drawScene, seconds);
+// Every 0.02 s of a step, and its very last moment.
+const momentsOf = (beat, of = scene) => {
+  const out = [];
+  for (let t = beat.start; t < beat.start + beat.duration - 1e-6; t += 0.02) out.push([t, drawnAt(t, of)]);
+  out.push([beat.start + beat.duration - 1e-6, drawnAt(beat.start + beat.duration - 1e-6, of)]);
+  return out;
+};
+const oneWay = (values, what) => values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, `${what} only goes one way`));
+const howMany = (values) => new Set(values.map((value) => value.toFixed(2))).size;
+// An eased run, sampled every 0.02 s: the steps from one frame to the next rise to one peak and then fall, with no
+// jump at either end, and the first and the last step are small beside the largest: it starts slowly and settles
+// slowly, which a run at an even pace does not.
+const smooth = (values, what) => {
+  const steps = values.slice(1).map((value, k) => value - values[k]);
+  const peak = steps.indexOf(Math.max(...steps));
+  steps.forEach((step, k) => k === 0 || assert.ok(k <= peak ? step >= steps[k - 1] - 1e-9 : step <= steps[k - 1] + 1e-9, `${what} runs smoothly, with no jump`));
+  const moving = steps.filter((step) => step > 1e-9);
+  assert.ok(moving.length >= 5 && moving[0] < steps[peak] / 2 && moving.at(-1) < steps[peak] / 2, `${what} starts slowly and settles slowly`);
+};
+// One part through the moments of a step: when it is drawn, and how.
+const track = (moments, pick) => moments.map(([t, picture]) => [t, pick(picture)]).filter(([, item]) => item);
+// A text that rises DROP px into its place (or, with `above`, drops into it) and settles there `soon` seconds after
+// coming in, no sooner and no later, fading in as it comes; gives when it was first drawn.
+const settlesOn = (items, rest, what, above = false, soon = 0.4) => {
+  const values = items.map(([, item]) => item.y);
+  assert.ok(values.length > 0, `${what} is drawn`);
+  oneWay(above ? values : values.map((y) => -y), what);
+  assert.ok(howMany(values) >= 5 && within(values[0], rest + (above ? -DROP : DROP), 1) && within(values.at(-1), rest), `${what} comes ${DROP} px into place`);
+  smooth(above ? values : values.map((y) => -y), what);
+  assert.ok(within(items.find(([, item]) => within(item.y, rest))[0] - items[0][0], soon, 0.03), `${what} is in place ${soon} seconds after coming in, no sooner and no later`);
+  const alphas = items.map(([, item]) => item.alpha);
+  oneWay(alphas, `${what}, fading in`);
+  assert.ok(alphas[0] < 0.2 && alphas.at(-1) === 1, `${what} fades in as it comes`);
+  return items[0][0];
+};
+// A text anywhere from DROP px under its place (or, with `above`, over it).
+const textOf = (text, x, y, above = false) => (picture) => picture.texts.find((item) => item.alpha > 0 && item.text === text && within(item.x, x, 1e-6) && (above ? item.y <= y && item.y >= y - DROP : item.y >= y && item.y <= y + DROP));
+// A word of a text: drawn on its own while the text comes in, 6.3 px a character from where the text starts, and as
+// part of the whole text once every word of it is in.
+const wordOf = (words, place, x, y) => (picture) => textOf(words[place], x + [...words.slice(0, place).join(' ')].length * 6.3 + (place > 0 ? 6.3 : 0), y)(picture)
+  ?? picture.texts.find((item) => item.text === words.join(' ') && within(item.x, x, 1e-6) && within(item.y, y, 1e-6) && item.alpha > 0);
+// A box, `high` high and in `color`, whose left edge is at (x, y), however wide it has grown.
+const boxAt = (x, y, high, color) => (picture) => picture.rects.find((rect) => within(rect.x, x, 1e-6) && within(rect.y, y, 1e-6) && rect.h === high && rect.color === color);
+// A box that grows from its left edge to its full width with an eased run, in `soon` seconds, no faster and no slower;
+// gives when it was first drawn.
+const grows = (items, wide, what, soon = 0.2) => {
+  const widths = items.map(([, item]) => item.w);
+  assert.ok(widths.length > 0, `${what} is drawn`);
+  oneWay(widths, what);
+  assert.ok(howMany(widths) >= 5 && widths[0] < wide * 0.1 && within(widths.at(-1), wide), `${what} grows from its left edge to its full width`);
+  smooth(widths, what);
+  assert.ok(within(items.find(([, item]) => within(item.w, wide))[0] - items[0][0], soon, 0.03), `${what} grows in ${soon} seconds`);
+  return items[0][0];
+};
+// A ring that closes in on its box from CLOSE_IN px out in 0.3 seconds, and then fades in 0.4 more; gives when it came.
+const closesOn = (moments, color, box, what) => {
+  const own = (picture) => picture.paths.find((item) => item.kind === 'stroke' && item.color === color && item.alpha > 0 && within((item.box[0] + item.box[2]) / 2, box[0] + box[2] / 2, 1e-6)
+    && within((item.box[1] + item.box[3]) / 2, box[1] + box[3] / 2, 1e-6) && within(item.box[3] - item.box[1] - (item.box[2] - item.box[0]), box[3] - box[2], 1e-6));
+  const items = moments.map(([t, picture]) => [t, own(picture)]).filter(([, item]) => item);
+  const widths = items.map(([, item]) => item.box[2] - item.box[0]);
+  assert.ok(widths.length > 0, `${what} is ringed`);
+  oneWay(widths.map((w) => -w), `the ring on ${what}`);
+  assert.ok(howMany(widths) >= 5 && within(widths[0], box[2] + 2 * CLOSE_IN, 0.6) && within(widths.at(-1), box[2], 1e-6), `the ring on ${what} is seen closing in`);
+  smooth(widths.map((w) => -w), `the ring on ${what}`);
+  assert.ok(within(items.find(([, item]) => within(item.box[2] - item.box[0], box[2], 1e-6))[0] - items[0][0], 0.29, 0.03), `the ring on ${what} closes in 0.3 seconds`);
+  const alphas = items.filter(([, item]) => within(item.box[2] - item.box[0], box[2], 1e-6)).map(([, item]) => item.alpha);
+  oneWay(alphas.map((alpha) => -alpha), `the ring on ${what}, fading`);
+  assert.ok(alphas[0] === 1 && alphas.at(-1) < 0.1, `the ring on ${what} fades once it has closed`);
+  assert.ok(within(items.at(-1)[0] - items[0][0], 0.73, 0.03), `the ring on ${what} is gone 0.75 seconds after it came`);
+  return items[0][0];
+};
+// The rings of a step, each counted once: by its colour and its middle.
+const ringsOf = (moments) => {
+  const seen = [];
+  for (const [, picture] of moments) {
+    for (const item of picture.paths) {
+      if (item.kind !== 'stroke' || item.alpha <= 0) continue;
+      const x = (item.box[0] + item.box[2]) / 2, y = (item.box[1] + item.box[3]) / 2;
+      if (!seen.some((one) => one.color === item.color && Math.abs(one.x - x) < 0.5 && Math.abs(one.y - y) < 0.5)) seen.push({ color: item.color, x, y });
+    }
+  }
+  return seen;
+};
+// Worked out here, where the canvas cannot measure and a sign of a 10.5 px text is 6.3 px wide: the box of a part of
+// a text, 2 px out, from its top (9 px over its foot) to a little under its foot.
+const partBox = (x, y, before, text) => [x + [...before].length * 6.3 - 2, y - 9 - 2, [...text].length * 6.3 + 4, 11 + 4];
+const PAGE_Y = (place) => 88 + 15 * place;
+
+test('in motion the pages come one after another, 0.6 seconds apart: the name of each rises into place, and its words rise in one after another, 0.05 seconds apart; white rings then close on the words of the first page, one word after another', () => {
+  const moments = momentsOf(beatOf('pages'));
+  TEXTS.forEach((text, place) => {
+    const words = text.split(' '), from = 0.45 + 0.6 * place;
+    assert.ok(within(settlesOn(track(moments, textOf(NAMES[place], 28, PAGE_Y(place))), PAGE_Y(place), `the name of the page ${NAMES[place]}`), at('pages', from), 0.03), `the page ${NAMES[place]} comes ${from.toFixed(2)} seconds into the step`);
+    words.forEach((word, spot) => assert.ok(within(settlesOn(track(moments, wordOf(words, spot, 110, PAGE_Y(place))), PAGE_Y(place), `word ${spot + 1} of the page ${NAMES[place]}`), at('pages', from + 0.05 * spot), 0.03), `word ${spot + 1} of ${NAMES[place]} comes after the one before it`));
+  });
+  const words = TEXTS[0].split(' ');
+  const rung = words.map((word, spot) => closesOn(moments, INK, partBox(110, 88, words.slice(0, spot).join(' ') + (spot > 0 ? ' ' : ''), word), `the word ${word} of the first page`));
+  assert.ok(rung.every((came, spot) => within(came, at('pages', 2.6 + 0.1 * spot), 0.03)), 'the eight words of the page refunds, one after another');
+  assert.ok(moments.every(([, picture]) => picture.texts.every((item) => item.y < 150 || item.y > 440) && picture.rects.every((rect) => rect.y > 440 || (rect.w === W && rect.h === H))), 'nothing of the queries yet');
+  assert.equal(ringsOf(moments).length, 8, 'eight rings in this step');
+});
+
+test('in motion the headings of the queries drop into place, and the queries come one after another, 0.6 seconds apart: each rises in, the count of each page rises in after it, one page after another, then the red box grows before the count of the page found and what the query finds rises in, and a red ring closes on it as it lands', () => {
+  const moments = momentsOf(beatOf('plain'));
+  for (const [text, x] of [['query', 28], ['finds', 250], ...NAMES.map((name, place) => [name, COL(place)])]) assert.ok(within(settlesOn(track(moments, textOf(text, x, 164, true)), 164, `the heading ${text}`, true), at('plain', 0.45), 0.03), `the heading ${text} comes with the first query`);
+  ASKED.forEach((query, row) => {
+    const from = 0.45 + 0.6 * row, y = ROW(row);
+    assert.ok(within(settlesOn(track(moments, textOf(query.text, 28, y)), y, `the query ${query.text}`), at('plain', from), 0.03), `the query ${query.text} comes ${from.toFixed(2)} seconds into the step`);
+    query.counts.forEach((count, place) => assert.ok(within(settlesOn(track(moments, textOf(String(count), COL(place), y)), y, `the count of ${NAMES[place]} for ${query.text}`), at('plain', from + 0.1 + 0.06 * place), 0.03), 'one page after another'));
+    assert.ok(within(settlesOn(track(moments, textOf(query.old, 250, y)), y, `what ${query.text} finds`), at('plain', from + 0.45), 0.03), 'what it finds comes after the counts');
+    if (query.found !== null) assert.ok(within(grows(track(moments, boxAt(COL(query.found) - 12, y - 7, 6, RED)), 6, `the red box of ${query.text}`), at('plain', from + 0.45), 0.03), 'the box grows as what it finds comes');
+    assert.ok(within(closesOn(moments, RED, partBox(250, y, '', query.old), `what ${query.text} finds`), at('plain', from + 0.85), 0.03), 'rung as it lands');
+  });
+  assert.ok(moments.every(([, picture]) => !picture.rects.some((rect) => rect.color === DIM && rect.h === 1)), 'no line under a page yet');
+  assert.equal(ringsOf(moments).length, 4, 'four rings in this step');
+});
+
+test('in motion the line under the page that each query is for grows from its left, one query after another, and a white ring closes on the count of that page; the result as written rises in, a red ring closes on how many queries find their page, and white rings on a word of a query and its plural on the page that the query is for', () => {
+  const moments = momentsOf(beatOf('miss'));
+  ASKED.forEach((query, row) => {
+    assert.ok(within(grows(track(moments, boxAt(COL(query.for) - 14, ROW(row) + 19, 1, DIM)), 44, `the line under the page that ${query.text} is for`, 0.3), at('miss', 0.4 + 0.2 * row), 0.03), 'one query after another');
+    assert.ok(within(closesOn(moments, INK, partBox(COL(query.for), ROW(row), '', String(query.counts[query.for])), `the count of the page that ${query.text} is for`), at('miss', 0.7 + 0.2 * row), 0.03), 'rung once its line has grown');
+  });
+  assert.ok(within(settlesOn(track(moments, textOf(OLD_LINE, 28, 386)), 386, 'the result as written', false, 0.5), at('miss', 1.6), 0.03), 'the result comes 1.6 seconds into the step');
+  assert.ok(within(closesOn(moments, RED, partBox(28, 386, 'as written: the right page for ', '1 of 4 queries'), 'how many queries find their page as written'), at('miss', 2.2), 0.03), 'then how many find their page');
+  assert.ok(within(closesOn(moments, INK, partBox(28, 184, '', 'refund'), 'refund in the first query'), at('miss', 2.9), 0.03) && within(closesOn(moments, INK, partBox(110, 88, 'how ', 'refunds'), 'refunds on the page refunds'), at('miss', 3.3), 0.03), 'then the word and its plural');
+  assert.equal(ringsOf(moments).length, 7, 'seven rings in this step');
+});
+
+test('in motion the heading of the words with the rule drops into place, the words of each page with the rule rise in one after another, then those of each query under it, 0.4 seconds apart; a green ring closes on refund as it comes, the only word of a page that the rule cuts, and then on the first query as the rule reads it', () => {
+  const moments = momentsOf(beatOf('stems'));
+  assert.ok(within(settlesOn(track(moments, textOf('its words with the rule', 480, 72, true)), 72, 'the heading of the words with the rule', true), at('stems', 0.45), 0.03), 'the heading comes with the first page');
+  CUT.forEach((text, place) => {
+    const words = text.split(' ');
+    words.forEach((word, spot) => assert.ok(within(settlesOn(track(moments, wordOf(words, spot, 480, PAGE_Y(place))), PAGE_Y(place), `word ${spot + 1} of the page ${NAMES[place]} with the rule`), at('stems', 0.45 + 0.4 * place + 0.05 * spot), 0.03), 'one word after another'));
+  });
+  ASKED.forEach((query, row) => {
+    const words = query.cut.split(' ');
+    words.forEach((word, spot) => assert.ok(within(settlesOn(track(moments, wordOf(words, spot, 28, ROW(row) + 14)), ROW(row) + 14, `word ${spot + 1} of ${query.text} with the rule`), at('stems', 2.35 + 0.4 * row + 0.05 * spot), 0.03), 'one word after another'));
+  });
+  assert.ok(within(closesOn(moments, GREEN, partBox(480, 88, 'how ', 'refund'), 'refund on the page refunds'), at('stems', 0.9), 0.03), 'refund is rung as it comes');
+  assert.ok(within(closesOn(moments, GREEN, partBox(28, 198, '', 'refund for my card'), 'the first query with the rule'), at('stems', 2.9), 0.03), 'then the query that the caption reads, once its last word has come');
+  assert.equal(ringsOf(moments).length, 2, 'two rings in this step');
+});
+
+test('in motion every query is searched again with the rule, 0.6 seconds apart: the counts rise in one page after another, then the green box grows and what the query finds rises in, and a green ring closes on it as it lands', () => {
+  const moments = momentsOf(beatOf('rule'));
+  ASKED.forEach((query, row) => {
+    const from = 0.45 + 0.6 * row, y = ROW(row) + 14;
+    query.again.forEach((count, place) => assert.ok(within(settlesOn(track(moments, textOf(String(count), COL(place), y)), y, `the count of ${NAMES[place]} for ${query.text} with the rule`), at('rule', from + 0.1 + 0.06 * place), 0.03), 'one page after another'));
+    assert.ok(within(settlesOn(track(moments, textOf(query.fresh, 250, y)), y, `what ${query.text} finds with the rule`), at('rule', from + 0.45), 0.03), 'what it finds comes after the counts');
+    assert.ok(within(grows(track(moments, boxAt(COL(query.now) - 12, y - 7, 6, GREEN)), 6, `the green box of ${query.text}`), at('rule', from + 0.45), 0.03), 'the box grows as what it finds comes');
+    assert.ok(within(closesOn(moments, GREEN, partBox(250, y, '', query.fresh), `what ${query.text} finds with the rule`), at('rule', from + 0.85), 0.03), 'rung as it lands');
+  });
+  assert.equal(ringsOf(moments).length, 4, 'four rings in this step');
+});
+
+test('in motion the result with the rule rises in; a green ring closes on how many queries find their page with it and a red one on how many as written, then green rings on refund in the first query with the rule and on refund on its page, one word now on both sides', () => {
+  const moments = momentsOf(beatOf('both'));
+  assert.ok(within(settlesOn(track(moments, textOf(NEW_LINE, 28, 404)), 404, 'the result with the rule', false, 0.5), at('both', 0.4), 0.03), 'the result comes 0.4 seconds into the step');
+  const standing = (picture) => JSON.stringify([picture.rects, picture.texts.filter((item) => item.text !== NEW_LINE)]);
+  const rest = standing(restingAt(at('both', 4.1)));
+  assert.ok(moments.every(([, picture]) => standing(picture) === rest), 'nothing else moves');
+  assert.ok(within(closesOn(moments, GREEN, partBox(28, 404, 'with the rule on both sides: the right page for ', '4 of 4 queries'), 'how many queries find their page with the rule'), at('both', 1.0), 0.03)
+    && within(closesOn(moments, RED, partBox(28, 386, 'as written: the right page for ', '1 of 4 queries'), 'how many queries find their page as written'), at('both', 1.5), 0.03), 'four with the rule, and then one as written');
+  assert.ok(within(closesOn(moments, GREEN, partBox(28, 198, '', 'refund'), 'refund in the first query with the rule'), at('both', 2.2), 0.03) && within(closesOn(moments, GREEN, partBox(480, 88, 'how ', 'refund'), 'refund on the page refunds with the rule'), at('both', 2.6), 0.03), 'then the word on both sides');
+  assert.equal(ringsOf(moments).length, 4, 'four rings in this step');
+});
+
+test('in motion the two lines of the practice variation rise in, amber rings close on boxe, box and what the query finds each way, and the result of the practice variation rises in and is rung', () => {
+  const moments = momentsOf(beatOf('practice'));
+  assert.ok([[PRACTICE, 342], [PRACTICE_QUERY, 364]].every(([text, y]) => within(settlesOn(track(moments, textOf(text, 28, y)), y, `the line ${text}`, false, 0.5), at('practice', 0.4), 0.03)), 'the two lines come together');
+  assert.ok(within(settlesOn(track(moments, textOf(PRACTICE_LINE, 28, 422)), 422, 'the result of the practice variation', false, 0.5), at('practice', 2.6), 0.03), 'the result comes later');
+  const rung = [[342, 'practice: as shipped boxes gives ', 'boxe'], [342, 'practice: as shipped boxes gives boxe; with the answer it gives ', 'box'], [364, 'practice: "addresses on accounts" finds ', 'address (2 words)'],
+    [364, 'practice: "addresses on accounts" finds address (2 words) as shipped, and ', 'address (3 words)'], [422, 'practice: ', 'the ending es is cut after ss and after x']].map(([y, before, text]) => closesOn(moments, AMBER, partBox(28, y, before, text), text));
+  assert.ok([1.0, 1.4, 1.8, 2.2, 3.2].every((seconds, k) => within(rung[k], at('practice', seconds), 0.03)), 'one after another');
+  assert.equal(ringsOf(moments).length, 5, 'five rings in this step');
+});
+
+test('every step ends on the picture at rest: no ring is left, every part is either not there yet or in place, and the frame is the one drawn without motion', () => {
+  assert.deepEqual([DROP, CLOSE_IN, CHAR], [8, 6, 6.3], 'a part comes 8 px into its place, a ring closes in from 6 px out, and a sign is counted 6.3 px wide');
+  const picture = (out) => JSON.stringify([out.rects, out.strokes, out.texts, out.paths]);
+  for (const beat of timeline.beats) {
+    const end = beat.start + beat.duration - 1e-6;
+    const { motion } = scene(end);
+    assert.deepEqual(motion.rings, [], `${beat.kind}: no ring`);
+    const values = [...motion.names, ...motion.words.flat(), ...Object.values(motion.heads), ...motion.queries, ...motion.oldCounts.flat(), ...motion.oldBoxes, ...motion.oldTold, ...motion.under, ...motion.cut.flat(), ...motion.cutQueries.flat(),
+      ...motion.newCounts.flat(), ...motion.newBoxes, ...motion.newTold, ...Object.values(motion.texts)];
+    assert.ok(values.length === 4 + 26 + 2 + 4 + 16 + 4 + 4 + 4 + 26 + 13 + 16 + 4 + 4 + 4 && values.every((value) => value === 0 || value === 1), `${beat.kind}: every part is either not there yet or in place`);
+    assert.equal(picture(drawnAt(end)), picture(restingAt(end)), `${beat.kind}: the moving picture ends on the picture at rest`);
+  }
+  const lines = linesOf(trace);
+  assert.deepEqual([lines, lines.oldResult.join(''), lines.newResult.join(''), lines.practiceStem.join(''), lines.practiceFind.join(''), lines.practiceResult.join('')],
+    [{ oldResult: ['as written: the right page for ', '1 of 4 queries', ', by 1 word at most'], newResult: ['with the rule on both sides: the right page for ', '4 of 4 queries'], practiceStem: ['practice: as shipped boxes gives ', 'boxe', '; with the answer it gives ', 'box'],
+      practiceFind: ['practice: "addresses on accounts" finds ', 'address (2 words)', ' as shipped, and ', 'address (3 words)', ' with the answer'], practiceResult: ['practice: ', 'the ending es is cut after ss and after x'] }, OLD_LINE, NEW_LINE, PRACTICE, PRACTICE_QUERY, PRACTICE_LINE],
+    'the pieces that the rings point into make up the lines that are drawn');
+  assert.deepEqual(pairOf(trace), { row: 0, word: 0, place: 0, there: 1 }, 'refund, the first word of the first query, is refunds on the page refunds, the second word there');
+  assert.deepEqual([widthOf({ measureText: () => ({ width: 42 }) }, 'abc'), widthOf({ measureText: () => undefined }, 'abc')], [42, 3 * 6.3], 'a width where the canvas can measure, and where it cannot');
+});
+
+test('for other inputs too every step ends on the picture at rest, and the motion follows the words: two pages and one query, a query read by the caption that comes late, a query with no word written otherwise on its page, a word and its plural on a page other than the first, a page of twenty words, a query longer than every page whose right page has nine words of it as written and ten with the rule, and the room at its edge', () => {
+  const picture = (out) => JSON.stringify([out.rects, out.strokes, out.texts, out.paths]);
+  const long = 'q r t v w x y z qs rs tss';
+  const variants = {
+    two: other({ pages: data.pages.slice(0, 2), queries: [data.queries[0]] }),
+    late: other({ queries: [['late delivery', 'policy'], ['refund for my cards', 'refunds']] }),
+    none: other({ queries: [['late delivery', 'policy']] }),
+    policy: other({ queries: [['deliveries and policies', 'policy']] }),
+    nine: other({ pages: [['abc', 'a b c d e f g h i cards'], ['def', 'c d']], queries: [['a b c d e f g h i card x', 'abc']] }),
+    twenty: other({ pages: [['abc', 'a b c d e f g h i j k l m n o p q r s t'], ['policy', 'our policy for a late delivery']], queries: [['a b', 'abc']] }),
+    wide: other({ pages: [['abcdefgw', 'q r t v w x y z qs rs ts'], ['abcdefgx', `x${'e'.repeat(38)}s`], ['abcdefgy', 'a b'], ['abcdefgz', 'c d']], queries: ['abcdefgz', 'abcdefgy', 'abcdefgx', 'abcdefgw'].map((name) => [long, name]),
+      practice: { query: long, words: ['a', 'b', 'c', 'd', 'e', `${'m'.repeat(8)}sses`] } }),
+  };
+  for (const some of Object.values(variants)) {
+    for (const beat of some.line.beats) {
+      const end = beat.start + beat.duration - 1e-6;
+      assert.deepEqual(some.of(end).motion.rings, [], `${beat.kind}: no ring`);
+      assert.equal(picture(drawnAt(end, some.of)), picture(restingAt(end, some.of)), `${beat.kind}: the picture at rest`);
+    }
+  }
+  const beatIn = (some, kind) => some.line.beats.find((beat) => beat.kind === kind);
+  const atIn = (some, kind, seconds) => beatIn(some, kind).start + seconds;
+  const stepOf = (some, kind) => momentsOf(beatIn(some, kind), some.of);
+  // The rings of a step; every ring, text and box inside the picture as it moves.
+  const count = (some, kind) => {
+    const moments = stepOf(some, kind);
+    moments.forEach(([t, drawnThen]) => {
+      drawnThen.paths.forEach((path) => assert.ok(path.box[0] >= 0 && path.box[2] <= W && path.box[1] >= 55 && path.box[3] <= H && path.box.every(Number.isFinite), `a ring inside the picture at ${t.toFixed(2)}`));
+      drawnThen.texts.forEach((item) => assert.ok(item.x >= 0 && item.x + [...item.text].length * 6.3 * (item.y === 30 ? 13 / 10.5 : 1) <= W && item.y >= 20 && item.y <= H, `a text inside the picture at ${t.toFixed(2)}`));
+      drawnThen.rects.forEach((rect) => assert.ok(rect.x >= 0 && rect.x + rect.w <= W && rect.y >= 0 && rect.y + rect.h <= H, `a box inside the picture at ${t.toFixed(2)}`));
+    });
+    return ringsOf(moments).length;
+  };
+  assert.deepEqual(Object.fromEntries(Object.entries(variants).map(([name, some]) => [name, kinds.map((kind) => count(some, kind))])), {
+    two: [8, 1, 4, 2, 1, 4, 5], late: [8, 2, 5, 2, 2, 4, 5], none: [8, 1, 2, 2, 1, 2, 5], policy: [8, 1, 4, 2, 1, 4, 5], nine: [10, 1, 4, 2, 1, 4, 5], twenty: [20, 1, 2, 1, 1, 2, 5], wide: [11, 4, 5, 2, 4, 2, 5] });
+  const { two, late, none, policy, nine, twenty, wide } = variants;
+  // Two pages: they come 1.2 seconds apart, and with one query its line grows from 0.4 seconds into its step.
+  assert.ok(within(settlesOn(track(stepOf(two, 'pages'), textOf('policy', 28, PAGE_Y(1))), PAGE_Y(1), 'the name of the second of two pages'), atIn(two, 'pages', 0.45 + 1.2), 0.03)
+    && within(grows(track(stepOf(two, 'miss'), boxAt(COL(0) - 14, ROW(0) + 19, 1, DIM)), 44, 'the line under the one page asked for', 0.3), atIn(two, 'miss', 0.4), 0.03), 'two pages and one query');
+  // The query that the caption reads is the second of two, which the rule reads from 3.15 seconds on and has read at
+  // 3.7: its ring closes in late in the step, at 3.6, and the word and its plural are rung in its row.
+  assert.deepEqual([example(late.traced).text, pairOf(late.traced)], ['refund for my cards', { row: 1, word: 0, place: 0, there: 1 }]);
+  assert.ok(within(closesOn(stepOf(late, 'stems'), GREEN, partBox(28, ROW(1) + 14, '', 'refund for my card'), 'the second query with the rule'), atIn(late, 'stems', 3.6), 0.03)
+    && within(closesOn(stepOf(late, 'miss'), INK, partBox(28, ROW(1), '', 'refund'), 'refund in the second query'), atIn(late, 'miss', 2.9), 0.03)
+    && within(closesOn(stepOf(late, 'both'), GREEN, partBox(28, ROW(1) + 14, '', 'refund'), 'refund in the second query with the rule'), atIn(late, 'both', 2.2), 0.03), 'a query read by the caption that comes late');
+  // No word of the query is written otherwise on its page: nothing to ring as a word and its plural, and the caption
+  // reads the first query, whose words the rule leaves as they are.
+  assert.deepEqual([pairOf(none.traced), example(none.traced).text], [null, 'late delivery']);
+  assert.ok(within(closesOn(stepOf(none, 'stems'), GREEN, partBox(28, ROW(0) + 14, '', 'late delivery'), 'the query with the rule'), atIn(none, 'stems', 2.35 + 0.05 + 0.4), 0.03), 'a query with no word written otherwise');
+  // The word and its plural on the second page: deliveries in the query is delivery on the page policy, the sixth word there.
+  assert.deepEqual(pairOf(policy.traced), { row: 0, word: 0, place: 1, there: 5 });
+  assert.ok(within(closesOn(stepOf(policy, 'miss'), INK, partBox(28, ROW(0), '', 'deliveries'), 'deliveries in the query'), atIn(policy, 'miss', 2.9), 0.03)
+    && within(closesOn(stepOf(policy, 'miss'), INK, partBox(110, PAGE_Y(1), 'our policy for a late ', 'delivery'), 'delivery on the page policy'), atIn(policy, 'miss', 3.3), 0.03)
+    && within(closesOn(stepOf(policy, 'both'), GREEN, partBox(480, PAGE_Y(1), 'our policy for a late ', 'delivery'), 'delivery on the page policy with the rule'), atIn(policy, 'both', 2.6), 0.03), 'a word and its plural on a page other than the first');
+  // A query of eleven words, longer than every page: its words come 0.4 / 10 seconds apart, so that the last of them
+  // with the rule comes 0.4 seconds after the first; its right page has nine of its words as written, and the ring
+  // under that page closes on the 9, one sign wide; card and cards are its tenth words.
+  const nineWords = 'a b c d e f g h i card x'.split(' ');
+  assert.ok(within(settlesOn(track(stepOf(nine, 'stems'), wordOf(nineWords, 10, 28, ROW(0) + 14)), ROW(0) + 14, 'the last word of a query of eleven words with the rule'), atIn(nine, 'stems', 2.35 + 0.4), 0.03)
+    && within(closesOn(stepOf(nine, 'miss'), INK, partBox(COL(0), ROW(0), '', '9'), 'the nine words of the query on its page as written'), atIn(nine, 'miss', 0.7), 0.03)
+    && within(closesOn(stepOf(nine, 'miss'), INK, partBox(28, ROW(0), 'a b c d e f g h i ', 'card'), 'card in the query'), atIn(nine, 'miss', 2.9), 0.03), 'a query longer than every page');
+  // Twenty words on a page: they come 0.4 / 19 seconds apart, so that the page is in 0.8 seconds after its first word.
+  assert.ok(within(settlesOn(track(stepOf(twenty, 'pages'), wordOf('a b c d e f g h i j k l m n o p q r s t'.split(' '), 19, 110, PAGE_Y(0))), PAGE_Y(0), 'the twentieth word'), atIn(twenty, 'pages', 0.45 + 0.4), 0.03), 'a page of twenty words');
+  // The room at its edge: eleven words in a query, 0.04 seconds apart, so that the last query has its words with the
+  // rule by 4.35 seconds into a step of 4.4; the word of forty letters loses its s and is rung as it comes.
+  const lastWord = long.split(' ').length - 1;
+  assert.ok(within(settlesOn(track(stepOf(wide, 'stems'), wordOf(long.split(' '), lastWord, 28, ROW(3) + 14)), ROW(3) + 14, 'the last word of the last query with the rule'), atIn(wide, 'stems', 2.35 + 1.2 + 0.04 * lastWord), 0.03)
+    && within(closesOn(stepOf(wide, 'stems'), GREEN, partBox(480, PAGE_Y(1), '', `x${'e'.repeat(38)}`), 'the word of forty letters with the rule'), atIn(wide, 'stems', 0.45 + 0.4 + 0.4), 0.03), 'the room at its edge');
 });

@@ -289,7 +289,20 @@ export const content = {
           queries stand again without their plural endings, each query is
           searched again, and every green box stands over the line of its
           query. Amber shows the practice variation, the ending es. Three
-          lines give the results. Step through with the buttons. The
+          lines give the results. In motion, each page comes in turn: its
+          name and then its words rise into place, one word after another.
+          Each query rises in, then the count of each page, then the small
+          box grows and what the query finds rises in beside it. The thin
+          lines grow from the left, and the words with the rule rise in
+          the same way, first those of the pages and then those of the
+          queries. The result lines rise in. Rings close on what each step
+          points at: white on the words of the first page, on the count of
+          each right page, and on refund and refunds, a word and its plural;
+          red on what each query finds as shipped and on 1 of 4; green on
+          refund as the rule cuts it, on the first query as the rule reads
+          it, on what each query finds with the rule, on 4 of 4, and on
+          refund on both sides; and amber on the practice variation. Step
+          through with the buttons. The
           figure rests for two minutes before it plays again, and the
           motion setting in the site header can slow or stop it. Every
           result comes from the same functions in the browser and is

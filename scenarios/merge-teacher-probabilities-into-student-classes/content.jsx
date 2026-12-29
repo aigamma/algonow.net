@@ -223,14 +223,16 @@ export const content = {
       <figcaption className="fig-cap">
         <span className="fig-caption-text">
           The functions from the file, run on their own tickets at a reading pace: about thirty-five seconds
-          in all. Nine bars at the top are the teacher&apos;s probabilities for the first ticket, in three
-          groups of three, one group for each class of the student. First an amber outline marks the largest
-          bar of each group, and three amber bars under them show what shipped made of those: access comes
-          out on top. Then the bars of billing are added up, and the sum is written under the group in green,
-          with a green bar for the student above the amber one. Access and bug follow. Two lines then state
-          the class the student is taught, and the class it was taught as shipped. A table of the four tickets
-          shows both results for each, with the two wrong classes marked in red. The last two steps give the
-          count from two thousand random teacher outputs and state the practice variation. Step through with
+          in all. Nine bars grow at the top, one after another: the teacher&apos;s probabilities for the first
+          ticket, in three groups of three, one group for each class of the student. First an amber outline
+          closes in on the largest bar of each group, and three amber bars grow under them to show what shipped
+          made of those: access comes out on top, and a ring marks it. Then the bars of billing are added up, a
+          green ring closing on each in turn, and the sum drops in under the group in green, with a green bar
+          for the student above the amber one. Access and bug follow. Two lines then drop in to state the class
+          the student is taught and the class it was taught as shipped, while rings mark the two answers and
+          the largest piece of each class. The four tickets rise into a table that shows both results for each,
+          with the two wrong classes marked in red. The last two steps give the count from two thousand random
+          teacher outputs and state the practice variation, rings marking the parts they name. Step through with
           the buttons. The figure rests for two minutes before it plays again, and the motion setting in the
           site header can slow or stop it. Every result comes from the same functions run in the browser and
           is compared with the Python run.

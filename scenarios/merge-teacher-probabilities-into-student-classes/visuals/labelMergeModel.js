@@ -10,6 +10,8 @@
 // of outputs whose top class changes is carried in tickets.json, pinned by a
 // Python test that draws them again.
 
+import { ease, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -110,6 +112,13 @@ const two = (text) => Number(text).toFixed(2);
 const thousands = (count) => count.toLocaleString('en-US');
 const list = (parts) => (parts.length > 2 ? `${parts.slice(0, -1).join(', ')}, and ${parts.at(-1)}` : parts.join(' and '));
 
+// The ticket where what shipped teaches the right class with a clearly wrong probability: the caption's example.
+export function rightClassWrongShare(trace) {
+  const { classes } = trace;
+  return trace.tickets.findIndex((entry) => entry.topAdded === entry.topShipped && two(entry.added[classes.indexOf(entry.topAdded)]) !== two(entry.shipped[classes.indexOf(entry.topAdded)])
+    && Math.abs(Number(entry.added[classes.indexOf(entry.topAdded)]) - Number(entry.shipped[classes.indexOf(entry.topAdded)])) > 0.05);
+}
+
 export function buildTimeline(trace) {
   const beats = [];
   let t = 0;
@@ -119,8 +128,7 @@ export function buildTimeline(trace) {
   const inClass = (name) => intents.map((intent, index) => ({ ...intent, share: ticket.fine[index] })).filter((intent) => intent.class === name);
   const largest = classes.map((name) => inClass(name).map((intent) => intent.share).sort().at(-1));
   const at = (shares, name) => two(shares[classes.indexOf(name)]);
-  const same = tickets.find((entry) => entry.topAdded === entry.topShipped && two(entry.added[classes.indexOf(entry.topAdded)]) !== two(entry.shipped[classes.indexOf(entry.topAdded)])
-    && Math.abs(Number(entry.added[classes.indexOf(entry.topAdded)]) - Number(entry.shipped[classes.indexOf(entry.topAdded)])) > 0.05);
+  const same = tickets[rightClassWrongShare(trace)];
   push('intro', `The teacher's ${intents.length} probabilities for one ticket. Three intents belong to each of the student's classes: ${list(classes)}.`);
   push('shipped', `What shipped took the largest intent of each class, ${list(largest)}, and scaled them to add up to one. That makes ${ticket.topShipped} the top class, with ${at(ticket.shipped, ticket.topShipped)}.`);
   push('first', `Add the probabilities up. ${classes[0][0].toUpperCase()}${classes[0].slice(1)} has three intents that each got about a fifth: ${inClass(classes[0]).map((intent) => intent.share).join(' plus ')} is ${at(ticket.added, classes[0])}.`);
@@ -134,8 +142,26 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// How the figure moves: the teacher's bars grow up from the base one after another, each value riding its bar, and
+// each group's line grows as its last bar comes in, its class name rising into place. What shipped closes an amber
+// outline on the largest bar of each group; the student's labels drop in as its bars grow, and a ring marks the top
+// class. Each class is added up with a green ring closing on each of its bars in turn while its sum drops in; then a
+// ring marks where the weight went. The comparison lines drop in under rings on the two answers and on the largest
+// piece of each class; the tickets rise in, rings marking the wrong classes and the right class with the wrong
+// probability; the random count and the practice rise in, and rings mark the parts they name.
+export const DROP = 8, CLOSE_IN = 6, RING_CLOSE = 0.3, RING_FADE = 0.4;
+const TOP_RING_AT = 3.4, TOP_RING_GONE_AT = 4.1;
+const ADD_RING_EACH = 0.3, ADD_RING_HOLD = 0.2;
+const MOST_RING_AT = 3.0, MOST_RING_GONE_AT = 3.6;
+const COMPARE_RING_AT = 1.1, COMPARE_RING_GAP = 0.4, PIECE_RING_AT = 2.3, COMPARE_RING_GONE_AT = 3.8;
+const TICKET_AT = 0.4, TICKET_EACH = 0.6, TICKET_IN = 0.4, TICKET_RING_DELAY = 0.45, SAME_RING_AT = 2.9, TICKET_RING_GONE_AT = 3.8;
+const RANDOM_RING_AT = 1.1, RANDOM_RING_GAP = 0.5, RANDOM_RING_GONE_AT = 3.2;
+const PRACTICE_RING_AT = 1.4, PRACTICE_RING_GAP = 0.5, PRACTICE_RING_GONE_AT = 2.9;
+export const PRACTICE_LINE = 'practice: for a teacher that gives logits, add up their exponentials and take the logarithm of each sum';
+export const PRACTICE_STEPS = ['add up their exponentials', 'take the logarithm of each sum'];
+export const randomLine = (random) => `${thousands(random.runs)} random teacher outputs: what shipped changes the top class for ${random.flips} of them (${random.percent}%)`;
+// When a class is added up: its beat, when its green bar starts to grow, and for how long.
+const addWindow = (group) => (group === 0 ? ['first', 0.6, 1.4] : ['rest', 0.5 + (group - 1) * 1.4, 1.0]);
 
 // The drawable state at `elapsed` seconds: which bars are on show, which
 // class is being added up, how far the student's bars have grown, and the
@@ -157,14 +183,47 @@ export function sceneAt(timeline, trace, data, elapsed) {
     const largest = inGroup.reduce((best, item) => (Number(ticket.fine[item.position]) > Number(ticket.fine[best.position]) ? item : best)).position === index;
     return { ...intent, share: ticket.fine[index], group, shown: state('intro', 0.3 + index * 0.25, 0.3), picked: largest ? state('shipped', 0.5 + group * 0.6, 0.4) : 0 };
   });
-  const added = classes.map((name, group) => (group === 0 ? state('first', 0.6, 1.4) : state('rest', 0.5 + (group - 1) * 1.4, 1.0)));
+  const added = classes.map((name, group) => state(...addWindow(group)));
   const student = classes.map((name, group) => ({ name, added: ticket.added[group], shipped: ticket.shipped[group], addedGrown: added[group], shippedGrown: state('shipped', 2.4 + group * 0.4, 0.6) }));
+
+  // The rings of this beat, each closing in and then fading before the beat ends.
+  const ring = (spec, at, goneAt) => ({ ...spec, close: ramp(local, at, RING_CLOSE), gone: ramp(local, goneAt, RING_FADE) });
+  const indicesOf = (group) => fine.map((bar, index) => index).filter((index) => fine[index].group === group);
+  const largestOf = (group) => indicesOf(group).reduce((best, index) => (Number(fine[index].share) > Number(fine[best].share) ? index : best));
+  const answered = classes.indexOf(ticket.topAdded);
+  const shippedTop = classes.indexOf(ticket.topShipped);
+  const rings = [];
+  if (beat.kind === 'shipped') rings.push(ring({ kind: 'student', group: shippedTop, row: 'shipped', color: 'amber' }, TOP_RING_AT, TOP_RING_GONE_AT));
+  if (beat.kind === 'first' || beat.kind === 'rest') {
+    classes.forEach((name, group) => {
+      const [kind, from, duration] = addWindow(group);
+      if (kind === beat.kind) indicesOf(group).forEach((index, k) => rings.push(ring({ kind: 'teacher', index, color: 'green' }, from + k * ADD_RING_EACH, from + duration + ADD_RING_HOLD)));
+    });
+    if (beat.kind === 'rest') rings.push(ring({ kind: 'student', group: answered, row: 'added', color: 'green' }, MOST_RING_AT, MOST_RING_GONE_AT));
+  }
+  if (beat.kind === 'compare') {
+    rings.push(ring({ kind: 'student', group: answered, row: 'added', color: 'green' }, COMPARE_RING_AT, COMPARE_RING_GONE_AT));
+    rings.push(ring({ kind: 'student', group: shippedTop, row: 'shipped', color: 'amber' }, COMPARE_RING_AT + COMPARE_RING_GAP, COMPARE_RING_GONE_AT));
+    rings.push(ring({ kind: 'teacher', index: largestOf(answered), color: 'ink' }, PIECE_RING_AT, COMPARE_RING_GONE_AT));
+    rings.push(ring({ kind: 'teacher', index: largestOf(shippedTop), color: 'ink' }, PIECE_RING_AT + COMPARE_RING_GAP, COMPARE_RING_GONE_AT));
+  }
+  if (beat.kind === 'tickets') {
+    trace.tickets.forEach((entry, k) => {
+      if (entry.topAdded !== entry.topShipped) rings.push(ring({ kind: 'wrong', ticket: k, color: 'red' }, TICKET_AT + k * TICKET_EACH + TICKET_RING_DELAY, TICKET_RING_GONE_AT));
+    });
+    rings.push(ring({ kind: 'shippedText', ticket: rightClassWrongShare(trace), color: 'amber' }, SAME_RING_AT, TICKET_RING_GONE_AT));
+  }
+  if (beat.kind === 'random') {
+    rings.push(ring({ kind: 'runs', color: 'ink' }, RANDOM_RING_AT, RANDOM_RING_GONE_AT));
+    rings.push(ring({ kind: 'flips', color: 'red' }, RANDOM_RING_AT + RANDOM_RING_GAP, RANDOM_RING_GONE_AT));
+  }
+  if (beat.kind === 'practice') PRACTICE_STEPS.forEach((part, k) => rings.push(ring({ kind: 'practice', part, color: 'amber' }, PRACTICE_RING_AT + k * PRACTICE_RING_GAP, PRACTICE_RING_GONE_AT)));
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, text: ticket.text, fine, student,
     sums: classes.map((name, group) => ({ name, parts: fine.filter((bar) => bar.group === group).map((bar) => bar.share), total: ticket.added[group], alpha: added[group] })),
     compare: { alpha: state('compare', 0.5, 0.5), topAdded: ticket.topAdded, topShipped: ticket.topShipped },
-    tickets: trace.tickets.map((entry, index) => ({ ...entry, alpha: state('tickets', 0.4 + index * 0.6, 0.4) })),
+    tickets: trace.tickets.map((entry, index) => ({ ...entry, alpha: state('tickets', TICKET_AT + index * TICKET_EACH, TICKET_IN) })),
     random: { alpha: state('random', 0.5, 0.5), ...trace.random },
-    practice: finished ? 1 : state('practice', 0.6, 0.5), classes, finished };
+    practice: finished ? 1 : state('practice', 0.6, 0.5), classes, rings, finished };
 }
 
 // ------------------------------------------------------------------ drawing
@@ -173,6 +232,42 @@ const INK = '#e9edf6', DIM = '#9aa5bd', LINE = '#232c40', BG = '#0d1119';
 const GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c', TINT = '#8696b8';
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
 const LEFT = 28, GROUP_X = [70, 345, 620], BAR_STEP = 78, BAR_W = 52, BASE = 178, SCALE = 300, PANEL_X = [150, 400, 650];
+export const COLOR = { ink: INK, dim: DIM, line: LINE, green: GREEN, amber: AMBER, red: RED, tint: TINT };
+export { LEFT, GROUP_X, BAR_STEP, BAR_W, BASE, SCALE, PANEL_X };
+export const ROW_Y = { added: 273, shipped: 293 };     // the tops of the student's two bars
+export const TICKET_Y = 356, TICKET_PITCH = 16, RANDOM_Y = 436, PRACTICE_Y = 458, COMPARE_Y = 328;
+// How far a thing that comes in still is from its place.
+const away = (value) => DROP * (1 - ease(value));
+// How far a box that closes in still stands outside its place.
+const outside = (value) => CLOSE_IN * (1 - ease(value));
+const widthOf = (ctx, text) => {
+  const measured = ctx.measureText(text);
+  return measured && measured.width ? measured.width : text.length * 6.3;
+};
+export const shippedText = (scene, entry) => `as shipped: ${entry.topShipped} ${two(entry.shipped[scene.classes.indexOf(entry.topShipped)])}`;
+const textBox = (ctx, x, y, text) => [x - 4, y - 11, widthOf(ctx, text) + 8, 15];
+// The box a ring closes in on: a teacher's bar with its value, a student's bar with its value, or a piece of text.
+export function ringBox(ctx, scene, ring) {
+  ctx.font = `10.5px ${MONO}`;
+  if (ring.kind === 'teacher') {
+    const bar = scene.fine[ring.index];
+    const x = GROUP_X[bar.group] + (ring.index % 3) * BAR_STEP;
+    const height = Math.max(1, Number(bar.share) * SCALE);
+    return [x - 4, BASE - height - 18, BAR_W + 8, height + 21];
+  }
+  if (ring.kind === 'student') {
+    const entry = scene.student[ring.group];
+    const share = ring.row === 'added' ? entry.added : entry.shipped;
+    const width = Math.max(2, Number(share) * 180);
+    return [PANEL_X[ring.group] - 3, ROW_Y[ring.row] - 3, width + 8 + widthOf(ctx, two(share)) + 6, 18];
+  }
+  if (ring.kind === 'wrong') return textBox(ctx, 680, TICKET_Y + ring.ticket * TICKET_PITCH, 'the wrong class');
+  if (ring.kind === 'shippedText') return textBox(ctx, 450, TICKET_Y + ring.ticket * TICKET_PITCH, shippedText(scene, scene.tickets[ring.ticket]));
+  if (ring.kind === 'runs') return textBox(ctx, LEFT, RANDOM_Y, `${thousands(scene.random.runs)} random teacher outputs`);
+  const [line, part, y] = ring.kind === 'flips' ? [randomLine(scene.random), `${scene.random.flips} of them (${scene.random.percent}%)`, RANDOM_Y] : [PRACTICE_LINE, ring.part, PRACTICE_Y];
+  const box = textBox(ctx, LEFT + widthOf(ctx, line.slice(0, line.indexOf(part))), y, part);
+  return box;
+}
 
 function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
   ctx.font = `${size}px ${MONO}`;
@@ -200,15 +295,16 @@ export function drawScene(ctx, scene) {
   scene.fine.forEach((bar, index) => {
     if (bar.shown <= 0) return;
     const x = GROUP_X[bar.group] + (index % 3) * BAR_STEP;
-    const height = Math.max(1, Number(bar.share) * SCALE);
+    const height = Math.max(1, Number(bar.share) * SCALE * ease(bar.shown));     // the bar grows up from the base
     ctx.globalAlpha = bar.shown;
     ctx.fillStyle = TINT;
     ctx.fillRect(x, BASE - height, BAR_W, height);
     if (bar.picked > 0) {
+      const out = outside(bar.picked);     // the amber outline closes in on the largest bar of its group
       ctx.globalAlpha = bar.picked;
       ctx.strokeStyle = AMBER;
       ctx.lineWidth = 2;
-      ctx.strokeRect(x - 2, BASE - height - 2, BAR_W + 4, height + 4);
+      ctx.strokeRect(x - 2 - out, BASE - height - 2 - out, BAR_W + 4 + 2 * out, height + 4 + 2 * out);
       ctx.lineWidth = 1;
     }
     ctx.globalAlpha = 1;
@@ -223,24 +319,26 @@ export function drawScene(ctx, scene) {
     ctx.globalAlpha = shown;
     ctx.strokeStyle = LINE;
     ctx.beginPath();
-    ctx.moveTo(from, BASE + 22.5); ctx.lineTo(to, BASE + 22.5);
+    ctx.moveTo(from, BASE + 22.5); ctx.lineTo(from + (to - from) * ease(shown), BASE + 22.5);     // the group's line grows
     ctx.stroke();
     ctx.globalAlpha = 1;
-    say(shown, name, (from + to) / 2, BASE + 38, INK, 10.5, 'center');
+    say(shown, name, (from + to) / 2, BASE + 38 + away(shown), INK, 10.5, 'center');     // the class name rises into place
     const entry = scene.sums[group];
-    say(entry.alpha, `${entry.parts.join(' + ')} = ${two(entry.total)}`, (from + to) / 2, BASE + 56, GREEN, 10.5, 'center');
+    say(entry.alpha, `${entry.parts.join(' + ')} = ${two(entry.total)}`, (from + to) / 2, BASE + 56 - away(entry.alpha), GREEN, 10.5, 'center');
   });
 
   // The student's three probabilities: added up, and as shipped.
   const started = scene.student.some((entry) => entry.shippedGrown > 0 || entry.addedGrown > 0);
   if (started) {
-    label(ctx, 'the student', LEFT, 262);
-    if (scene.student.some((entry) => entry.addedGrown > 0)) label(ctx, 'added up', LEFT, 283, GREEN);
-    label(ctx, 'as shipped', LEFT, 303, AMBER);
+    // The labels drop in as the first bar grows: the amber one first, the green one when billing is added up.
+    const headIn = scene.student[0].shippedGrown;
+    say(headIn, 'the student', LEFT, 262 - away(headIn), DIM);
+    if (scene.student.some((entry) => entry.addedGrown > 0)) say(scene.student[0].addedGrown, 'added up', LEFT, 283 - away(scene.student[0].addedGrown), GREEN);
+    say(headIn, 'as shipped', LEFT, 303 - away(headIn), AMBER);
   }
   scene.student.forEach((entry, group) => {
     const x = PANEL_X[group];
-    if (entry.shippedGrown > 0 || entry.addedGrown > 0) label(ctx, entry.name, x, 262, INK);
+    if (entry.shippedGrown > 0 || entry.addedGrown > 0) say(entry.shippedGrown, entry.name, x, 262 - away(entry.shippedGrown), INK);
     const bar = (grown, share, y, color) => {
       if (grown <= 0) return;
       const width = Math.max(2, Number(share) * 180 * grown);
@@ -252,20 +350,34 @@ export function drawScene(ctx, scene) {
     bar(entry.shippedGrown, entry.shipped, 293, AMBER);
   });
   const { compare } = scene;
-  say(compare.alpha, `the student is taught: ${compare.topAdded}`, LEFT, 328, GREEN);
-  say(compare.alpha, `as shipped it was taught: ${compare.topShipped}`, 330, 328, RED);
+  say(compare.alpha, `the student is taught: ${compare.topAdded}`, LEFT, COMPARE_Y - away(compare.alpha), GREEN);
+  say(compare.alpha, `as shipped it was taught: ${compare.topShipped}`, 330, COMPARE_Y - away(compare.alpha), RED);
 
   // All four tickets.
   scene.tickets.forEach((entry, index) => {
-    const y = 356 + index * 16;
+    const y = TICKET_Y + index * TICKET_PITCH + away(entry.alpha);     // each ticket rises into its row
     const wrong = entry.topAdded !== entry.topShipped;
     say(entry.alpha, entry.text, LEFT, y, INK);
     say(entry.alpha, `${entry.topAdded} ${two(entry.added[scene.classes.indexOf(entry.topAdded)])}`, 330, y, GREEN);
-    say(entry.alpha, `as shipped: ${entry.topShipped} ${two(entry.shipped[scene.classes.indexOf(entry.topShipped)])}`, 450, y, AMBER);
+    say(entry.alpha, shippedText(scene, entry), 450, y, AMBER);
     if (wrong) say(entry.alpha, 'the wrong class', 680, y, RED);
   });
   const { random } = scene;
-  say(random.alpha, `${thousands(random.runs)} random teacher outputs: what shipped changes the top class for ${random.flips} of them (${random.percent}%)`, LEFT, 436, INK);
-  say(scene.practice, 'practice: for a teacher that gives logits, add up their exponentials and take the logarithm of each sum', LEFT, 458, AMBER);
+  say(random.alpha, randomLine(random), LEFT, RANDOM_Y + away(random.alpha), INK);
+  say(scene.practice, PRACTICE_LINE, LEFT, PRACTICE_Y + away(scene.practice), AMBER);
   ctx.globalAlpha = 1;
+
+  // The rings, drawn last so they sit over what they mark.
+  const RING_COLOR = { green: GREEN, amber: AMBER, red: RED, ink: INK };
+  for (const ring of scene.rings) {
+    if (ring.close <= 0 || ring.gone >= 1) continue;
+    const [x, y, w, h] = ringBox(ctx, scene, ring);
+    const out = outside(ring.close);
+    ctx.globalAlpha = 1 - ring.gone;
+    ctx.strokeStyle = RING_COLOR[ring.color];
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.rect(x - out, y - out, w + 2 * out, h + 2 * out); ctx.stroke();
+    ctx.lineWidth = 1;
+    ctx.globalAlpha = 1;
+  }
 }

@@ -5,6 +5,7 @@
 // a drawable scene for any moment. Tests compare the trace with
 // python/fixtures/expected-trace.json, which the Python suite derives from
 // the real functions, so the picture cannot drift.
+import { ramp, ease, got, away, ringsFor, drawRings } from '../../../src/viz/lessonMotion.js';
 
 export const W = 900;
 export const H = 486;
@@ -182,8 +183,8 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// How long a part takes to come into its place.
+export const COME = 0.4;
 
 // One bar for each day, a week after a week with a gap between them, as high as the count of the day. Under a
 // bar a red mark where the check as shipped fires and a green mark where the rule fires, and the first letter of
@@ -206,6 +207,18 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const finished = t >= timeline.duration;
   const indexOf_ = (kind) => timeline.beats.findIndex((b) => b.kind === kind);
   const state = (kind, from, duration) => (beatIndex > indexOf_(kind) ? 1 : (beatIndex === indexOf_(kind) ? ramp(local, from, duration) : 0));
+  // In motion the k-th of `many` parts that come one after another in `over` seconds from 0.45 comes in COME seconds.
+  const each = (kind, many, over) => Array.from({ length: many }, (_, k) => state(kind, 0.45 + over * k / many, COME));
+  // Rings close on the place under the day that the check as shipped lets through, on the mark of the rule there, on
+  // the mark as shipped of the quiet day, on every mark of the rule as the results come, and on the day that only
+  // the answer of the practice variation finds.
+  const { missed, quiet, high } = story(trace), [rings, ring] = ringsFor(beat.kind, local), around = (day, y) => ({ box: [xOf(day) - 2, y - 2, BARS.wide + 4, BARS.mark + 4] });
+  const top = yOf(practiceDay(trace, high).count);
+  ring(around(missed, BARS.old), RED, 'missed', 1.2);
+  ring(around(missed, BARS.fresh), GREEN, 'rule', 3.0);
+  ring(around(quiet, BARS.old), RED, 'quiet', 3.0);
+  trace.alerts.rule.forEach((day) => ring(around(day, BARS.fresh), GREEN, 'both', 2.0));
+  ring({ box: [xOf(high) - 2, top - 2, BARS.wide + 4, BARS.base - top + 4] }, AMBER, 'practice', 2.8);
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace, practiceCounts: data.practice.counts,
     bars: Math.ceil(state('counts', 0.45, 3.0) * trace.days.length),
     judged: Math.ceil(state('shipped', 0.45, 3.0) * trace.days.length),
@@ -222,6 +235,9 @@ export function sceneAt(timeline, trace, data, elapsed) {
     grown: state('practice', 0.45, 1.2),
     practiceLine: state('practice', 1.9, 0.5),
     practiceResult: state('practice', 2.8, 0.5),
+    // In motion each bar grows from the line it stands on as it comes, each red mark grows from its middle as its day
+    // is judged, and each day that the rule looks at grows lit up its bar.
+    motion: { bars: each('counts', trace.days.length, 3), marks: each('shipped', trace.days.length, 3), ruleLit: each('rule', trace.weeks, 1.6), quietLit: each('quiet', trace.weeks, 1.6), rings },
     finished };
 }
 
@@ -250,13 +266,17 @@ export function drawScene(ctx, scene) {
     draw();
     ctx.globalAlpha = 1;
   };
-  const say = (alpha, text, x, y, color) => faded(alpha, () => label_(ctx, text, x, y, color));
+  // In motion a text rises into its place as it fades in, a lit bar grows up from the line it stands on, a mark grows
+  // from its middle, and a line is drawn from its left.
+  const m = scene.motion, grow = (alpha) => (m ? ease(alpha) : 1);
+  const say = (alpha, text, x, y, color) => faded(alpha, () => label_(ctx, text, x, y + (m ? away(alpha) : 0), color));
   const bar = (x, y, wide, high, color) => { ctx.fillStyle = color; ctx.fillRect(x, y, wide, high); };
-  const column = (day, count, color) => bar(xOf(day), yOf(count), BARS.wide, BARS.base - yOf(count), color);
+  const column = (day, count, color, p = 1) => bar(xOf(day), yOf(count * p), BARS.wide, BARS.base - yOf(count * p), color);
+  const mark = (day, y, color, p) => bar(xOf(day) + BARS.wide * (1 - p) / 2, y, BARS.wide * p, BARS.mark, color);
   // A line across the days that the rule looks at and the day itself, whole or broken.
-  const line = (day, count, color, broken) => {
+  const line = (day, count, color, broken, p = 1) => {
     const from = xOf(day - 7 * scene.trace.weeks);
-    const to = xOf(day) + BARS.wide;
+    const to = from + (xOf(day) + BARS.wide - from) * p;
     if (!broken) bar(from, yOf(count), to - from, 1, color);
     else for (let x = from; x < to; x += BARS.step) bar(x, yOf(count), Math.min(BARS.dash, to - x), 1, color);
   };
@@ -272,23 +292,25 @@ export function drawScene(ctx, scene) {
   bar(BARS.left, BARS.base, xOf(trace.days.length - 1) + BARS.wide - BARS.left, 1, TRACK);
   trace.days.slice(0, scene.bars).forEach((row) => {
     const other = scene.practiceCounts[row.day];
-    if (scene.grown > 0 && other !== row.count) column(row.day, row.count + (other - row.count) * scene.grown, AMBER);
-    else column(row.day, row.count, TRACK);
-    label_(ctx, [...weekdayOf(trace, row.day)][0], xOf(row.day) + 3, BARS.letters);
+    if (scene.grown > 0 && other !== row.count) column(row.day, row.count + (other - row.count) * (m ? ease(scene.grown) : scene.grown), AMBER);
+    else column(row.day, row.count, TRACK, ease(got(m?.bars, row.day)));
+    say(m ? got(m.bars, row.day) : 1, [...weekdayOf(trace, row.day)][0], xOf(row.day) + 3, BARS.letters, DIM);
   });
 
   // The day that the check as shipped lets through and the day before it, lit; then the days that the rule looks
   // at for it, and for the quiet day, which is lit with its line.
-  faded(scene.pair, () => { column(missed - 1, lost.yesterday, INK); column(missed, lost.count, INK); });
-  lookedAt(trace, missed).slice(0, scene.ruleLit).forEach((day) => column(day, trace.days[day].count, INK));
-  lookedAt(trace, quiet).slice(0, scene.quietLit).forEach((day) => column(day, trace.days[day].count, INK));
-  faded(scene.ruleLine, () => { line(missed, lost.usual, GREEN, false); line(missed, lost.usual * trace.low / 100, GREEN, true); });
-  faded(scene.quietLine, () => { column(quiet, calm.count, INK); line(quiet, calm.usual, GREEN, false); line(quiet, calm.usual * trace.low / 100, GREEN, true); });
-  faded(scene.practiceLine, () => line(high, twice.usual * trace.practice.high / 100, AMBER, true));
+  const pair = grow(scene.pair), ruled = grow(scene.ruleLine), quieted = grow(scene.quietLine);
+  faded(scene.pair, () => { column(missed - 1, lost.yesterday, INK, pair); column(missed, lost.count, INK, pair); });
+  lookedAt(trace, missed).slice(0, scene.ruleLit).forEach((day, k) => column(day, trace.days[day].count, INK, ease(got(m?.ruleLit, k))));
+  lookedAt(trace, quiet).slice(0, scene.quietLit).forEach((day, k) => column(day, trace.days[day].count, INK, ease(got(m?.quietLit, k))));
+  faded(scene.ruleLine, () => { line(missed, lost.usual, GREEN, false, ruled); line(missed, lost.usual * trace.low / 100, GREEN, true, ruled); });
+  faded(scene.quietLine, () => { column(quiet, calm.count, INK, quieted); line(quiet, calm.usual, GREEN, false, quieted); line(quiet, calm.usual * trace.low / 100, GREEN, true, quieted); });
+  faded(scene.practiceLine, () => line(high, twice.usual * trace.practice.high / 100, AMBER, true, grow(scene.practiceLine)));
 
   // The marks under the days: red as far as the check as shipped has judged, green for the rule.
-  trace.alerts.shipped.filter((day) => day < scene.judged).forEach((day) => bar(xOf(day), BARS.old, BARS.wide, BARS.mark, RED));
-  faded(scene.ruleMark, () => trace.alerts.rule.forEach((day) => bar(xOf(day), BARS.fresh, BARS.wide, BARS.mark, GREEN)));
+  trace.alerts.shipped.filter((day) => day < scene.judged).forEach((day) => mark(day, BARS.old, RED, ease(got(m?.marks, day))));
+  faded(scene.ruleMark, () => trace.alerts.rule.forEach((day) => mark(day, BARS.fresh, GREEN, grow(scene.ruleMark))));
+  if (m) drawRings(ctx, m.rings, (one) => one.box);
 
   // What each check makes of the two days, in words.
   say(scene.missedNote, `as shipped: ${lost.name} has ${lost.count} after ${lost.yesterday} the day before: ${inHundred(lost.count, lost.yesterday)} in 100, no alert`, BARS.left, NOTES.missed, RED);

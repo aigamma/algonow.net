@@ -20,7 +20,7 @@ const NOT_YET_ANIMATED = new Set([
   'ask-the-teacher-with-the-options-in-every-order',
   'bind-claims-to-evidence',
   'break-even-volume-for-a-distilled-student',
-  'check-a-daily-count-against-the-same-weekday', 'check-a-metric-against-people-by-rank-not-by-value',
+  'check-a-metric-against-people-by-rank-not-by-value',
   'check-paged-model-usage',
   'compare-recipes-over-several-seeds',
   'compare-vectors-of-one-embedding-model-only', 'correct-a-judged-pass-rate-with-a-checked-sample',

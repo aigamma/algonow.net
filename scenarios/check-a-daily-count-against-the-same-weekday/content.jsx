@@ -278,19 +278,22 @@ export const content = {
       <figcaption className="fig-cap">
         <span className="fig-caption-text">
           The functions from the file, really run in the browser at a reading pace: about
-          thirty seconds in all. Six weeks of counts stand as bars, a week
-          after a week, with the letter of the weekday under each. In red,
-          as shipped, a mark comes under every day that has fewer than 70
-          in 100 of the day before: six Saturdays, and not the Monday that
-          lost half its tickets. Then the rule: the five Mondays before
-          light up, a green line shows what they make the rule expect and
-          a broken line its limit, and the Monday ends under it and gets a
-          green mark. The last Saturday, held the same way, ends above its
-          limit. Amber shows the practice variation, a Thursday that was
-          loaded twice. Three lines give the results. Step through with the
-          buttons. The figure rests for two minutes before it plays again,
-          and the motion setting in the site header can slow or stop it.
-          Every result comes from the same functions in the browser and is
+          thirty seconds in all. Six weeks of counts stand as bars, a week after a week,
+          with the letter of the weekday under each. In red, as shipped, a mark comes
+          under every day that has fewer than 70 in 100 of the day before: six Saturdays,
+          and not the Monday that lost half its tickets. Then the rule: the five Mondays
+          before light up, a green line shows what they make the rule expect and a broken
+          line its limit, and the Monday ends under it and gets a green mark. The last
+          Saturday, held the same way, ends above its limit. Amber shows the practice
+          variation, a Thursday that was loaded twice. Three lines give the results. In
+          motion, each bar grows from the line it stands on as the letter of its weekday
+          rises in, each red mark grows from its middle, the days that the rule looks at
+          grow lit one after another, each line is drawn from its left, and rings close
+          on the place under the Monday where no red mark comes, on its green mark, on
+          the red mark of the last Saturday, and on the Thursday of the practice
+          variation. Step through with the buttons. The figure rests for two minutes
+          before it plays again, and the motion setting in the site header can slow or
+          stop it. Every result comes from the same functions in the browser and is
           compared with the Python run.
         </span>
       </figcaption>

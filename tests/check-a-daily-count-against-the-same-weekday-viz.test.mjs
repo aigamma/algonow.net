@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, yesterday, median, sameWeekday, off, offBothWays, alerts, dayNumber, dateOf, startNumber, namedDay, story, joined, inHundred, alertsSaid, weekdayOf, byWeekday, lookedAt, practiceDay, xOf, yOf, X_NOTE, BARS, NOTES,
   ROOM, W, H, STEP_MS } from '../scenarios/check-a-daily-count-against-the-same-weekday/visuals/sameWeekdayModel.js';
+import { DROP, ease } from '../src/viz/lessonMotion.js';
 
 const from = (relative) => new URL(`../scenarios/check-a-daily-count-against-the-same-weekday/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(from('counts.json'), 'utf8'));
@@ -23,10 +24,10 @@ const beatOf = (kind) => timeline.beats.find((beat) => beat.kind === kind);
 const endOf = (kind) => beatOf(kind).start + beatOf(kind).duration - 0.01;
 const at = (kind, seconds) => beatOf(kind).start + seconds;
 const INK = '#e9edf6', DIM = '#9aa5bd', BG = '#0d1119', TRACK = '#33405c', GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c';
-// A context that writes down what is drawn: texts and filled boxes, and apart from them the boxes that clear the canvas.
+// A context that writes down what is drawn: texts and filled boxes, apart from them the boxes that clear the canvas, and the rings that are stroked.
 function recorder() {
   const calls = new Set();
-  const written = [], rects = [], clears = [];
+  const written = [], rects = [], clears = [], strokes = [];
   const state = { globalAlpha: 1 };
   const ctx = new Proxy({}, {
     get: (target_, name) => (name === 'canvas' ? { width: W, height: H } : (...args) => {
@@ -34,13 +35,17 @@ function recorder() {
       if (name === 'fillText') written.push({ text: String(args[0]), x: args[1], y: args[2], color: state.fillStyle, alpha: state.globalAlpha, align: state.textAlign, font: state.font, base: state.textBaseline });
       if (name === 'fillRect' && args[2] === W && args[3] === H) clears.push([args[0], args[1], state.fillStyle, state.globalAlpha, written.length + rects.length]);
       if (name === 'fillRect' && !(args[2] === W && args[3] === H)) rects.push({ x: args[0], y: args[1], w: args[2], h: args[3], color: state.fillStyle, alpha: state.globalAlpha });
+      if (name === 'rect') strokes.push({ x: args[0], y: args[1], w: args[2], h: args[3], color: state.strokeStyle, alpha: state.globalAlpha, width: state.lineWidth });
       return undefined;
     }),
     set: (target_, name, value) => { state[name] = value; return true; },
   });
-  return { ctx, calls, written, rects, clears };
+  return { ctx, calls, written, rects, clears, strokes };
 }
-const drawn = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, of(seconds)); return out; };
+// The scene without its motion: the picture at rest, which the figure draws for a reader who has turned motion off, and on which every step starts and ends.
+const resting = (seconds, of = scene) => ({ ...of(seconds), motion: undefined });
+const drawn = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, resting(seconds, of)); return out; };
+const moving = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, of(seconds)); return out; };
 // A place in the picture, kept to four decimals: the model and this file work a place out in other ways, and they agree to far more than that.
 const four = (value) => (typeof value === 'number' ? Math.round(value * 1e4) / 1e4 : value);
 // The lesson, written out here: 42 counts from a Monday on, the six Saturdays on which the check as shipped fires, and the five Mondays and five Saturdays that the rule looks at for the last Monday and the last Saturday.
@@ -476,9 +481,9 @@ test('the final scene holds the bars, the lit days, the two lines of the rule wi
     before = values;
   }
   const { ctx, calls, written } = recorder();
-  for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, scene(t));
+  for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, resting(t));
   written.length = 0;
-  drawScene(ctx, scene(timeline.duration));
+  drawScene(ctx, resting(timeline.duration));
   assert.deepEqual([...calls].sort(), ['fillRect', 'fillText']);
   const saidAll = written.map((entry) => entry.text);
   for (const text of [TITLE, SECOND, 'M', 'T', 'W', 'F', 'S', MISSED_NOTE, RULE_NOTE, QUIET_NOTE, PRACTICE, PRACTICE_FIRES, OLD_LINE, NEW_LINE, PRACTICE_LINE, 'as shipped: against the day before', 'the rule: against its weekday', 'practice']) assert.ok(saidAll.includes(text), text);
@@ -501,4 +506,153 @@ test('the final scene holds the bars, the lit days, the two lines of the rule wi
   assert.deepEqual([faint.clears, faint.written.length > 5 && faint.written.every((entry) => entry.alpha === 1)], [[[0, 0, BG, 1, 0]], true], 'a context that comes in faint is set right before the canvas is cleared');
   const picture = (seconds) => { const out = drawn(seconds); return JSON.stringify([out.written, out.rects]); };
   assert.equal(picture(timeline.duration), picture(timeline.duration + 60), 'the still picture is the frame the animation rests on');
+});
+
+// ------------------------------------------------------------------ the motion
+// The motion, worked out here from the steps and from the moments at which the parts come, and not from the model: a part that starts `from` seconds into
+// the step of `kind` and lasts `long` seconds has not come before that step, has come all the way after it, and in it has come this far; a progress within
+// a billionth of its start or of its end is that start or that end. A part comes in 0.4 seconds, DROP px into its place as it fades in; a ring closes from
+// 6 px out in 0.3 seconds, holds, and fades in 0.4 seconds from 0.35 seconds after it came.
+const snapped = (p) => (p > 1 - 1e-9 ? 1 : (p < 1e-9 ? 0 : p));
+const stepAt = (line, t) => { const found = line.beats.findIndex((beat) => t < beat.start + beat.duration); return found < 0 ? line.beats.length - 1 : found; };
+const progressOf = (line, t, kind, from, long) => {
+  const now = stepAt(line, t), of = line.beats.findIndex((beat) => beat.kind === kind);
+  return now === of ? snapped(Math.max(0, Math.min(1, ((t - line.beats[of].start) - from) / long))) : (now > of ? 1 : 0);
+};
+const ringAt = (line, t, kind, start, [x, y, wide, high], color) => {
+  const of = line.beats.findIndex((beat) => beat.kind === kind);
+  if (stepAt(line, t) !== of) return [];
+  const local = t - line.beats[of].start, close = snapped(Math.max(0, Math.min(1, (local - start) / 0.3))), gone = snapped(Math.max(0, Math.min(1, (local - (start + 0.35)) / 0.4)));
+  const out = 6 * (1 - ease(close));
+  return close > 0 && gone < 1 ? [[x - out, y - out, wide + 2 * out, high + 2 * out, color, 1 - gone, 1.5]] : [];
+};
+// A run of the figure and what this file knows of it: its counts and those of the practice variation, the weeks that the rule looks back, its alerts, and
+// the three days that the story is told with, found here from the alerts: the first day that only the rule finds, the last day that only the check as
+// shipped finds and that the rule can judge, and the first day that only the answer of the practice variation finds.
+const caseOf = (run) => {
+  const { given, traced, line, of } = run, { weeks } = given, n = given.counts.length;
+  const shipped = traced.alerts.shipped, rule = traced.alerts.rule, answer = traced.practice.alerts.answer;
+  return { given, line, of, n, weeks, shipped, rule, missed: rule.filter((day) => !shipped.includes(day))[0], quiet: shipped.filter((day) => day >= 7 * weeks && !rule.includes(day)).slice(-1)[0],
+    high: answer.filter((day) => !traced.practice.alerts.shipped.includes(day))[0], back: (day) => Array.from({ length: weeks }, (unused, k) => day - 7 * weeks + 7 * k) };
+};
+// A line across the days that the rule looks at for `day` and across the day itself, drawn from its left as far as the ease of `alpha` takes it: whole, or
+// in pieces 6 wide that start 10 apart, the last one cut where the line ends.
+const across = (c, day, count, color, alpha, broken) => {
+  const from = X(day - 7 * c.weeks), long = (X(day) + 12 - from) * ease(alpha);
+  return broken ? Array.from({ length: Math.ceil(long / 10) }, (unused, k) => [from + 10 * k, Y(count), Math.min(6, long - 10 * k), 1, color, alpha]) : [[from, Y(count), long, 1, color, alpha]];
+};
+// A mark under a day, grown from its middle as far as p.
+const markOf = (day, y, color, alpha, p) => [X(day) + 6 - 6 * p, y, 12 * p, 4, color, alpha];
+// The picture in motion at t, worked out here: every box above the key, every text between the heading and the key, and every ring, in the order in which
+// the figure draws them. The words of the texts are those of the picture at rest, which the tests above hold; here each one stands where its part has
+// taken it. A bar grows from the line it stands on, and the letter of its weekday rises in with it; a lit bar grows up from that line too.
+function inMotion(c, t) {
+  const come = (kind, from, long) => progressOf(c.line, t, kind, from, long);
+  const { counts, low } = c.given, others = c.given.practice.counts, { n, weeks, missed, quiet, high } = c;
+  const usual = (day, list = counts) => usualOf(list, day, weeks), came = (day) => come('counts', 0.45 + 3 * day / n, 0.4);
+  const bars = Math.ceil(come('counts', 0.45, 3) * n), judged = Math.ceil(come('shipped', 0.45, 3) * n), pair = come('missed', 0.4, 0.5);
+  const ruleLit = Math.ceil(come('rule', 0.45, 1.6) * weeks), ruleLine = come('rule', 2.3, 0.5), ruleMark = come('rule', 3, 0.5);
+  const quietLit = Math.ceil(come('quiet', 0.45, 1.6) * weeks), quietLine = come('quiet', 2.3, 0.5), grown = come('practice', 0.45, 1.2), practiceLine = come('practice', 1.9, 0.5);
+  const parts = [[56, 296, X(n - 1) + 12 - 56, 1, TRACK, 1]];
+  for (let day = 0; day < bars; day += 1) parts.push(grown > 0 && others[day] !== counts[day] ? column(day, counts[day] + (others[day] - counts[day]) * ease(grown), AMBER) : column(day, counts[day] * ease(came(day)), TRACK));
+  if (pair > 0) parts.push(column(missed - 1, counts[missed - 1] * ease(pair), INK, pair), column(missed, counts[missed] * ease(pair), INK, pair));
+  c.back(missed).slice(0, ruleLit).forEach((day, k) => parts.push(column(day, counts[day] * ease(come('rule', 0.45 + 1.6 * k / weeks, 0.4)), INK)));
+  c.back(quiet).slice(0, quietLit).forEach((day, k) => parts.push(column(day, counts[day] * ease(come('quiet', 0.45 + 1.6 * k / weeks, 0.4)), INK)));
+  if (ruleLine > 0) parts.push(...across(c, missed, usual(missed), GREEN, ruleLine, false), ...across(c, missed, usual(missed) * low / 100, GREEN, ruleLine, true));
+  if (quietLine > 0) parts.push(column(quiet, counts[quiet] * ease(quietLine), INK, quietLine), ...across(c, quiet, usual(quiet), GREEN, quietLine, false), ...across(c, quiet, usual(quiet) * low / 100, GREEN, quietLine, true));
+  if (practiceLine > 0) parts.push(...across(c, high, usual(high, others) * c.given.practice.high / 100, AMBER, practiceLine, true));
+  c.shipped.filter((day) => day < judged).forEach((day) => parts.push(markOf(day, 300, RED, 1, ease(come('shipped', 0.45 + 3 * day / n, 0.4)))));
+  if (ruleMark > 0) c.rule.forEach((day) => parts.push(markOf(day, 306, GREEN, ruleMark, ease(ruleMark))));
+  const rise = { 76: come('missed', 1.2, 0.5), 94: ruleMark, 112: come('quiet', 3, 0.5), 342: practiceLine, 364: practiceLine, 386: come('both', 0.4, 0.5), 404: come('both', 2, 0.5), 422: come('practice', 2.8, 0.5) };
+  const texts = drawn(t, c.of).written.filter((entry) => entry.y > 60 && entry.y < 430).map((entry, k) => [entry, entry.y === 322 ? came(k) : rise[entry.y]])
+    .filter(([, q]) => q > 0).map(([entry, q]) => [entry.text, four(entry.x), four(entry.y + DROP * (1 - ease(q))), entry.color, four(q)]);
+  const rings = [...ringAt(c.line, t, 'missed', 1.2, [X(missed) - 2, 298, 16, 8], RED), ...ringAt(c.line, t, 'rule', 3, [X(missed) - 2, 304, 16, 8], GREEN), ...ringAt(c.line, t, 'quiet', 3, [X(quiet) - 2, 298, 16, 8], RED),
+    ...c.rule.flatMap((day) => ringAt(c.line, t, 'both', 2, [X(day) - 2, 304, 16, 8], GREEN)), ...ringAt(c.line, t, 'practice', 2.8, [X(high) - 2, Y(others[high]) - 2, 16, 296 - Y(others[high]) + 4], AMBER)];
+  return [parts.map((box) => box.map(four)), texts, rings.map((ring) => ring.map(four))];
+}
+// What the figure draws in motion at t, in the same form; and parts of it.
+const ringsOf = (picture) => picture.strokes.map((ring) => [ring.x, ring.y, ring.w, ring.h, ring.color, ring.alpha, ring.width].map(four));
+const seen = (c, t) => { const out = moving(t, c.of); return [boxes(out), out.written.filter((entry) => entry.y > 60 && entry.y < 440).map((entry) => [entry.text, four(entry.x), four(entry.y), entry.color, four(entry.alpha)]), ringsOf(out)]; };
+const sayAt = (picture, text) => picture.written.filter((entry) => entry.text === text).map((entry) => [four(entry.x), four(entry.y), entry.color, four(entry.alpha)]);
+const colored = (picture, color) => boxes(picture).filter((box) => box[4] === color);
+// The lesson, and five other runs: three weeks from a Wednesday with a rule that looks back two; a rule that looks back four, with three days that the
+// practice variation changes; two days that only the rule finds; a practice variation whose day that is too high is the Monday that only the rule finds;
+// and counts of twice the size, one of them at the top of the room, with names of weekdays that are faces.
+const changedAt = (changes, base = COUNTS) => base.map((count, day) => (day in changes ? changes[day] : count));
+const practicing = (counts, high = 140) => ({ practice: { high, counts } });
+const SHORT = [10, 10, 10, 10, 10, 4, 4, 11, 12, 10, 10, 10, 5, 4, 4, 11, 10, 10, 10, 4, 4];
+const DOUBLED = changedAt({ 10: 2400 }, COUNTS.map((count) => count * 2));
+const LESSON = caseOf({ given: data, traced: trace, line: timeline, of: scene });
+const RUNS = Object.fromEntries(Object.entries({
+  'three weeks': { start: '2028-02-23', weeks: 2, counts: SHORT, ...practicing(changedAt({ 16: 30 }, SHORT)) },
+  'four weeks back': { weeks: 4, counts: changedAt({ 30: 500, 41: 150 }) },
+  'two days that only the rule finds': { counts: changedAt({ 36: 600 }), ...practicing(changedAt({ 36: 600, 38: 2062 })) },
+  'the Monday too high': practicing(changedAt({ 35: 2400 })),
+  'faces': { start: '2000-02-01', names: Array.from({ length: 7 }, (unused, place) => String.fromCodePoint(0x1f600 + place).repeat(3)), counts: DOUBLED, ...practicing(changedAt({ 38: 2400 }, DOUBLED), 110) },
+}).map(([name, changed]) => [name, caseOf(other(changed))]));
+
+test('in motion each bar grows from the line it stands on as it comes, one after another, as the letter of its weekday rises in; and each red mark grows from its middle as the check as shipped judges its day', () => {
+  const half = moving(0.65), marked = moving(at('shipped', 0.65 + 15 / 42));
+  assert.deepEqual([boxes(half).length, boxes(half)[1], sayAt(half, 'M'), colored(marked, RED), colored(moving(at('shipped', 0.45 + 15 / 42 - 0.01)), RED)],
+    [4, [56, 251.35, 12, 44.65, TRACK, 1], [[59, 326, DIM, 0.5]], [[149, 300, 6, 4, RED, 1]], []]);
+});
+
+test('in motion the Sunday and the Monday grow lit as they fade in, the note on the Monday rises in, and a red ring closes on the place under the Monday where the check as shipped puts no mark', () => {
+  assert.deepEqual([colored(moving(at('missed', 0.65)), INK), sayAt(moving(at('missed', 1.45)), MISSED_NOTE), [1.1, 1.35, 1.75, 2].map((seconds) => ringsOf(moving(at('missed', seconds))))],
+    [[[700, 283.9271, 12, 12.0729, INK, 0.5], [726, 272.9625, 12, 23.0375, INK, 0.5]], [[56, 80, RED, 0.5]], [[], [[721, 295, 22, 14, RED, 1, 1.5]], [[724, 298, 16, 8, RED, 0.5, 1.5]], []]]);
+});
+
+test('in motion the rule lights the five Mondays one after another, each growing up its bar, draws its line and its limit from their left, and grows its green mark from its middle as a green ring closes on it and its note rises in', () => {
+  const green = colored(moving(at('rule', 2.55)), GREEN), marked = moving(at('rule', 3.25));
+  assert.deepEqual([colored(moving(at('rule', 0.65)), INK).slice(2), green.length, green[0], green[1], green[35], colored(marked, GREEN).filter((box) => box[1] === 306), sayAt(marked, RULE_NOTE),
+    [2.9, 3.15].map((seconds) => ringsOf(moving(at('rule', seconds))))],
+    [[[56, 251.35, 12, 44.65, INK, 1]], 36, [56, 206.0667, 341, 1, GREEN, 0.5], [56, 233.0467, 6, 1, GREEN, 0.5], [396, 233.0467, 1, 1, GREEN, 0.5], [[729, 306, 6, 4, GREEN, 0.5]], [[56, 98, GREEN, 0.5]],
+      [[], [[721, 301, 22, 14, GREEN, 1, 1.5]]]]);
+});
+
+test('in motion the five Saturdays before the last one light up one after another, the last Saturday grows lit as its line and its limit are drawn from their left, and a red ring closes on its red mark as its note rises in', () => {
+  assert.deepEqual([colored(moving(at('quiet', 0.65)), INK).slice(7), colored(moving(at('quiet', 2.55)), INK).slice(12), sayAt(moving(at('quiet', 3.25)), QUIET_NOTE), [2.9, 3.15].map((seconds) => ringsOf(moving(at('quiet', seconds))))],
+    [[[146, 280.7208, 12, 15.2792, INK, 1]], [[816, 280.9583, 12, 15.0417, INK, 0.5]], [[56, 116, GREEN, 0.5]], [[], [[811, 295, 22, 14, RED, 1, 1.5]]]]);
+});
+
+test('in motion the two results rise in, and a green ring closes on the mark of the rule as its result rises in', () => {
+  assert.deepEqual([sayAt(moving(at('both', 0.65)), OLD_LINE), sayAt(moving(at('both', 2.25)), NEW_LINE), [1.9, 2.15].map((seconds) => ringsOf(moving(at('both', seconds))))],
+    [[[28, 390, RED, 0.5]], [[28, 408, GREEN, 0.5]], [[], [[721, 301, 22, 14, GREEN, 1, 1.5]]]]);
+});
+
+test('in motion the Thursday grows eased to twice its count in amber, its upper limit is drawn from its left as the two lines of the practice variation rise in, and an amber ring closes on the Thursday as the result rises in', () => {
+  const drawing = moving(at('practice', 2.15)), amber = colored(drawing, AMBER);
+  assert.deepEqual([colored(moving(at('practice', 0.75)), AMBER), amber.length, amber[35], [PRACTICE, PRACTICE_FIRES].map((text) => sayAt(drawing, text)[0]), sayAt(moving(at('practice', 3.05)), PRACTICE_LINE),
+    [2.7, 2.95].map((seconds) => ringsOf(moving(at('practice', seconds))))],
+    [[[780, 209.2779, 12, 86.7221, AMBER, 1]], 36, [450, 183.5042, 1, 1, AMBER, 0.5], [[28, 346, AMBER, 0.5], [28, 368, AMBER, 0.5]], [[28, 426, AMBER, 0.5]], [[], [[775, 127.7583, 22, 173.2417, AMBER, 1, 1.5]]]]);
+});
+
+test('in motion every box, text and ring is where it is worked out here, every 0.02 s of the lesson and every 0.05 s of five other runs', () => {
+  assert.deepEqual([LESSON.missed, LESSON.quiet, LESSON.high, Object.values(RUNS).map((c) => [c.missed, c.quiet, c.high, c.rule.length, c.weeks, c.n])],
+    [35, 40, 38, [[14, 19, 16, 1, 2, 21], [35, 40, 38, 3, 4, 42], [35, 40, 38, 2, 5, 42], [35, 40, 35, 1, 5, 42], [35, 40, 38, 1, 5, 42]]]);
+  let samples = 0, ringed = 0, rising = 0;
+  for (const [name, c, every] of [['the lesson', LESSON, 0.02], ...Object.entries(RUNS).map(([name_, run]) => [name_, run, 0.05])]) {
+    for (let i = 0; i * every <= c.line.duration + 1e-9; i += 1) {
+      const t = Math.min(i * every, c.line.duration), wanted = inMotion(c, t);
+      assert.deepEqual(seen(c, t), wanted, `${name} at ${t}`);
+      samples += 1;
+      ringed += wanted[2].length > 0 ? 1 : 0;
+      rising += wanted[1].some((entry) => !Number.isInteger(entry[2])) ? 1 : 0;
+    }
+  }
+  assert.deepEqual([samples, ringed > 300, rising > 600], [1501 + 5 * 601, true, true], `${samples} moments, ${ringed} with a ring and ${rising} with a text on its way`);
+});
+
+test('every step starts and ends on the picture at rest, for the lesson and for the other runs; and without motion nothing moves and no ring is drawn', () => {
+  for (const c of [LESSON, ...Object.values(RUNS)]) {
+    for (const t of [...c.line.beats.flatMap((beat) => [beat.start, beat.start + beat.duration - 0.001]), c.line.duration]) {
+      const now = moving(t, c.of), still = drawn(t, c.of);
+      assert.deepEqual([now.written, now.rects, now.strokes], [still.written, still.rects, []], `at ${t}`);
+    }
+  }
+  const places = new Set([30, 50, 76, 94, 112, 322, 342, 364, 386, 404, 422, 451]);
+  for (let i = 0; i * 0.05 <= timeline.duration; i += 1) {
+    const still = drawn(i * 0.05);
+    assert.deepEqual([[...still.calls].sort(), still.strokes, still.written.every((entry) => places.has(entry.y))], [['fillRect', 'fillText'], [], true], `at ${i * 0.05}`);
+  }
 });

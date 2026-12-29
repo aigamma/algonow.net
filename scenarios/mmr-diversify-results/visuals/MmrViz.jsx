@@ -20,7 +20,7 @@ export default function MmrViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={drawScene}
-      ariaLabel="Maximal marginal relevance picking three of six chunks from the worked example, one round at a time"
+      ariaLabel="Maximal marginal relevance picking three of six chunks from the worked example, one round at a time. In motion, lines from each remaining row to the selected chunks show which one sets its penalty, rings mark each best pick and each landing, and in the practice red lines show the source that blocks each chip"
     />
   );
 }

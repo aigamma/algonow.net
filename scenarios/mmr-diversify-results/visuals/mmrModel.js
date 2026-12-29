@@ -6,6 +6,8 @@
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
 
+import { ease, ramp, lerp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -13,7 +15,6 @@ export const STEP_MS = 50;             // one animation tick; the motion prefere
 const round6 = (x) => Number(x.toFixed(6));
 const f2 = (x) => x.toFixed(2);
 const f3 = (x) => x.toFixed(3);
-const lerp = (from, to, p) => from + (to - from) * p;
 
 // top_by_relevance, score_round, mmr, pairwise_max, and sources_of from
 // solution.py; mmr takes the practice answer's optional cap per source.
@@ -173,16 +174,31 @@ export function buildTimeline(trace, data) {
 
 // ----------------------------------------------------------------- scene
 
-const easeInOut = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+const easeInOut = ease;
 
-const CX = 28, CW = 560, CY0 = 84, PITCH = 58, CH = 48;     // candidate rows
-const SX = 620, SW = 252, SY0 = 84, SPITCH = 58;              // selected slots
-const RX = 620, RY = 262, RW = 252, RH = 150;                 // readout panel
+export const CX = 28, CW = 560, CY0 = 84, PITCH = 58, CH = 48;     // candidate rows
+export const SX = 620, SW = 252, SY0 = 84, SPITCH = 58;              // selected slots
+export const RX = 620, RY = 262, RW = 252, RH = 150;                 // readout panel
 
-const homeOf = (index) => ({ x: CX, y: CY0 + index * PITCH, w: CW });
-const slotOf = (slot) => ({ x: SX, y: SY0 + slot * SPITCH, w: SW });
+export const homeOf = (index) => ({ x: CX, y: CY0 + index * PITCH, w: CW });
+export const slotOf = (slot) => ({ x: SX, y: SY0 + slot * SPITCH, w: SW });
+
+// How the figure moves. The rows drop in and their relevance bars grow, and a ring closes on the trio that shipped.
+// While the penalties grow, a line runs from each remaining row to every selected chunk: amber to the one it is most
+// like, which sets its penalty, and faint to the others. The scores and penalties rise in, the best line of the
+// readout drops in under a ring, and a ring closes on each slot as its pick lands. The outro's comparison drops in
+// under rings on the two results. The practice rings the two picks from one source, sends the third pick back to its
+// row, and fades each blocked chip to red while a red line runs to the slot that already holds its source; when the
+// allowed chip lands, rings close on the three sources.
+export const DROP = 8, CLOSE_IN = 6, RING_CLOSE = 0.3, RING_FADE = 0.4;
+const SCORE_FROM = 0.2;                       // when the penalty bars start to grow in a round (as before)
+const BAR_AFTER = 0.25, BAR_GROW = 0.6;       // a relevance bar grows once its row has landed
+const LINK_AT = 0.25, LINK_GAP = 0.1, LINK_GROW = 0.6, LINK_GONE_AT = 1.9;
+export const LINK_X0 = CX + CW + 3, LINK_X1 = SX - 3;
+const RETURN_GLIDE = 0.6;
+const BLOCK_AT = 0.7, BLOCK_GAP = 0.25, BLOCK_IN = 0.5;
+const ENTER = 0.4;
+export const readoutY = (index) => RY + 46 + index * 22;
 
 // The drawable state at `elapsed` seconds: six chips (at home, gliding, or
 // in a slot), the penalties and scores of the current round, the slots, the
@@ -207,6 +223,7 @@ export function sceneAt(timeline, trace, data, elapsed) {
   let round = null;            // the round whose penalties and scores are shown
   let scoreProgress = 1;       // how far the penalty bars have grown
   let blocked = [];
+  let returning = null;        // { id, progress, slot }: the worked third pick going back to its row for the practice
   if (beat.kind === 'intro') {
     settled = [];
   } else if (beat.kind === 'pick') {
@@ -231,6 +248,9 @@ export function sceneAt(timeline, trace, data, elapsed) {
     round = trace.practice.rounds[2];
     blocked = round.blocked;
     scoreProgress = easeInOut(ramp(local, 0.2, 0.8));
+    const leaving = workedPicks.find((id) => !settled.includes(id));
+    const back = easeInOut(ramp(local, 0, RETURN_GLIDE));
+    if (leaving && back < 1) returning = { id: leaving, progress: back, slot: workedPicks.indexOf(leaving) };
   } else if (beat.kind === 'practice-pick') {
     settled = practicePicks.slice(0, 2);
     round = trace.practice.rounds[2];
@@ -243,7 +263,6 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const slots = [null, null, null];
   settled.forEach((id, slot) => { slots[slot] = id; });
   const shippedAlpha = beat.kind === 'intro' ? ramp(local, INTRO_LATE_AT, 0.5) : (beat.kind === 'outro' ? ramp(local, 0.3, 0.6) : 0);
-  const comparisonAlpha = beat.kind === 'outro' ? ramp(local, 0.3, 0.6) : (inPractice ? 0.35 : 0);
 
   const pickScoreOf = (id) => {
     for (const r of trace.rounds.concat(trace.practice.rounds)) {
@@ -265,16 +284,41 @@ export function sceneAt(timeline, trace, data, elapsed) {
       state = 'gliding';
       const target = slotOf(gliding.slot);
       pos = { x: lerp(home.x, target.x, gliding.progress), y: lerp(home.y, target.y, gliding.progress), w: lerp(home.w, target.w, gliding.progress) };
+    } else if (returning && returning.id === id) {
+      state = 'returning';
+      const from = slotOf(returning.slot);
+      pos = { x: lerp(from.x, home.x, returning.progress), y: lerp(from.y, home.y, returning.progress), w: lerp(from.w, home.w, returning.progress) };
     } else if (blocked.includes(id)) {
       state = 'blocked';
     }
     const row = round ? round.rows.find((r) => r.id === id) : null;
     const penalty = row ? { value: row.penalty, shown: row.penalty * scoreProgress, alpha: scoreProgress } : { value: 0, shown: 0, alpha: 0 };
-    const score = row ? { value: row.score, alpha: scoreProgress } : { value: lerp(0, 0, 0), alpha: 0 };
+    const score = row ? { value: row.score, alpha: scoreProgress } : { value: 0, alpha: 0 };
     const shipped = trace.relevance_only.ids.includes(id);
     const isBest = round && round.picked === id && (beat.kind === 'choose' || beat.kind === 'practice-pick' || (beat.kind === 'pick' && local >= 1.0));
-    return { id, index, title: candidate.title, source: candidate.source, relevance: candidate.relevance, state, pos, alpha, penalty, score, pickedScore: pickScoreOf(id), shipped, isBest, slot: slot >= 0 ? slot : (gliding && gliding.id === id ? gliding.slot : null) };
+    const grow = beat.kind === 'intro' ? ramp(local, 0.15 + index * 0.25 + BAR_AFTER, BAR_GROW) : 1;
+    const blockedIn = blocked.includes(id) ? (beat.kind === 'practice-block' ? ramp(local, BLOCK_AT + blocked.indexOf(id) * BLOCK_GAP, BLOCK_IN) : 1) : 0;
+    return { id, index, title: candidate.title, source: candidate.source, relevance: candidate.relevance, state, pos, alpha, grow, blockedIn, penalty, score, pickedScore: pickScoreOf(id), shipped, isBest, slot: slot >= 0 ? slot : (gliding && gliding.id === id ? gliding.slot : null) };
   });
+
+  // The lines from each remaining row to the selected chunks: its highest similarity, in amber, is its penalty.
+  const links = [];
+  const rowMid = (id) => CY0 + idToIndex(id) * PITCH + CH / 2;
+  const slotMid = (id) => SY0 + settled.indexOf(id) * SPITCH + CH / 2;
+  if (round && round.selected.length && (beat.kind === 'score' || beat.kind === 'practice-block')) {
+    const gone = ramp(local, LINK_GONE_AT, RING_FADE);
+    round.rows.forEach((row, k) => {
+      const similarities = round.selected.map((chosen) => data.similarity[idToIndex(row.id)][idToIndex(chosen)]);
+      const most = similarities.indexOf(Math.max(...similarities));
+      const grow = ramp(local, LINK_AT + k * LINK_GAP, LINK_GROW);
+      round.selected.forEach((chosen, s) => links.push({ from: row.id, to: chosen, similarity: similarities[s], color: s === most ? 'amber' : 'dim', y0: rowMid(row.id), y1: slotMid(chosen), grow, gone }));
+    });
+    // In the practice, a red line from each blocked chip to the slot that already holds its source.
+    blocked.forEach((id, k) => {
+      const chosen = round.selected.find((pick) => data.candidates[idToIndex(pick)].source === data.candidates[idToIndex(id)].source);
+      links.push({ from: id, to: chosen, color: 'red', y0: rowMid(id), y1: slotMid(chosen), grow: ramp(local, BLOCK_AT + k * BLOCK_GAP, BLOCK_IN), gone });
+    });
+  }
 
   let readout;
   if (!round) {
@@ -290,8 +334,49 @@ export function sceneAt(timeline, trace, data, elapsed) {
     readout = { title: `pick ${number} of ${trace.k}${inPractice ? ', one per source' : ''}`, lines };
   }
 
+  // When each line of the readout drops in: the best pick when the scores are in, the cap's blocks with the first
+  // block, the whole comparison in the outro; a line carried over from the step before is already in place.
+  readout.enter = readout.lines.map(() => 1);
+  readout.titleEnter = 1;
+  const bestIndex = readout.lines.findIndex((line) => line.startsWith('best'));
+  const bestAt = { pick: SCORE_FROM + 0.8, score: SCORE_FROM + 1.0, 'practice-block': SCORE_FROM + 0.8 }[beat.kind];
+  if (bestAt !== undefined && bestIndex >= 0) readout.enter[bestIndex] = ramp(local, bestAt, ENTER);
+  if (beat.kind === 'practice-block') readout.enter[readout.lines.findIndex((line) => line.startsWith('blocked'))] = ramp(local, BLOCK_AT, ENTER);
+  if (beat.kind === 'outro') {
+    readout.titleEnter = ramp(local, 0, ENTER);
+    readout.enter = readout.lines.map((line, index) => ramp(local, 0.15 + index * 0.2, ENTER));
+  }
+
+  // The rings of this step, each closing in and then fading before the step ends.
+  const ring = (spec, at, goneAt) => ({ ...spec, close: ramp(local, at, RING_CLOSE), gone: ramp(local, goneAt, RING_FADE) });
+  const slotBox = (slot) => [SX - 4, SY0 + slot * SPITCH - 4, SW + 8, CH + 8];
+  const rings = [];
+  if (beat.kind === 'intro') {
+    const rows = trace.relevance_only.ids.map(idToIndex);
+    const top = CY0 + Math.min(...rows) * PITCH;
+    const bottom = CY0 + Math.max(...rows) * PITCH + CH;
+    rings.push(ring({ kind: 'box', box: [CX - 6, top - 6, CW + 12, bottom - top + 12], color: 'amber' }, INTRO_LATE_AT + 0.55, INTRO_LATE_AT + 1.2));
+  }
+  if (bestAt !== undefined && bestIndex >= 0) rings.push(ring({ kind: 'line', index: bestIndex, color: 'green' }, bestAt + ENTER, Math.max(bestAt + ENTER + 0.5, 1.9)));
+  if (beat.kind === 'pick') rings.push(ring({ kind: 'box', box: slotBox(0), color: 'green' }, 2.05, 2.35));
+  if (beat.kind === 'choose') rings.push(ring({ kind: 'box', box: slotBox(beat.round), color: 'green' }, 1.05, 1.6));
+  if (beat.kind === 'outro') {
+    rings.push(ring({ kind: 'line', index: 1, color: 'green' }, 1.2, 2.6));
+    rings.push(ring({ kind: 'line', index: 3, color: 'amber' }, 1.6, 2.6));
+  }
+  if (beat.kind === 'practice-intro') {
+    // The picks that share a source: the cap allows one of them.
+    const sources = slots.map((id) => (id === null ? null : data.candidates[idToIndex(id)].source));
+    const twice = sources.map((source, slot) => source !== null && sources.filter((other) => other === source).length > 1 ? slot : null).filter((slot) => slot !== null);
+    twice.forEach((slot, k) => rings.push(ring({ kind: 'source', slot, color: 'red' }, 0.05 + k * 0.1, 0.55)));
+  }
+  if (beat.kind === 'practice-pick') {
+    rings.push(ring({ kind: 'box', box: slotBox(2), color: 'green' }, 1.05, 1.5));
+    [0, 1, 2].forEach((slot) => rings.push(ring({ kind: 'source', slot, color: 'green' }, 1.6 + slot * 0.2, 2.6)));
+  }
+
   const caption = beat.kind === 'intro' && local >= INTRO_LATE_AT ? beat.captionLate : beat.caption;
-  return { t, beatIndex, beat: beat.kind, caption, chips, slots, readout, shippedAlpha, comparisonAlpha, inPractice, lambda: trace.lambda, k: trace.k, finished: t >= timeline.duration };
+  return { t, beatIndex, beat: beat.kind, caption, chips, slots, readout, links, rings, shippedAlpha, inPractice, lambda: trace.lambda, k: trace.k, finished: t >= timeline.duration };
 }
 
 // ------------------------------------------------------------------ drawing
@@ -300,6 +385,31 @@ const INK = '#e9edf6', DIM = '#9aa5bd', PANEL = '#1e2740', LINE = '#232c40', BG 
 const BLUE = '#5da2ff', GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e06767';
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
 const BAR = 180;
+export const COLOR = { ink: INK, dim: DIM, panel: PANEL, line: LINE, blue: BLUE, green: GREEN, amber: AMBER, red: RED };
+export { BAR };
+
+// How far a thing that comes in still is from its place.
+const away = (value) => DROP * (1 - ease(value));
+// How far a ring that closes in still stands outside its box.
+const outside = (value) => CLOSE_IN * (1 - ease(value));
+const textWidth = (ctx, text) => {
+  const measured = ctx.measureText(text);
+  return measured && measured.width ? measured.width : text.length * 6.6;
+};
+// The box a ring closes in on: a fixed box, a line of the readout (without its leading spaces), or the source of the
+// chip in a slot.
+export function ringBox(ctx, scene, ring) {
+  if (ring.kind === 'box') return ring.box;
+  if (ring.kind === 'line') {
+    ctx.font = `11px ${MONO}`;
+    const text = truncate(scene.readout.lines[ring.index], 38);
+    const lead = textWidth(ctx, text.slice(0, text.length - text.trimStart().length));
+    return [RX + 12 + lead - 4, readoutY(ring.index) - 11, textWidth(ctx, text.trim()) + 8, 15];
+  }
+  ctx.font = `10px ${MONO}`;
+  const chip = scene.chips.find((item) => item.id === scene.slots[ring.slot]);
+  return [SX + 40 - 4, SY0 + ring.slot * SPITCH + 36 - 10, textWidth(ctx, chip.source) + 8, 14];
+}
 
 function rounded(ctx, x, y, w, h, r) {
   ctx.beginPath();
@@ -352,21 +462,31 @@ export function drawScene(ctx, scene) {
 
   // The chips themselves: settled and gliding ones are drawn last so they sit on top.
   const order = scene.chips.filter((chip) => chip.state === 'home' || chip.state === 'blocked')
-    .concat(scene.chips.filter((chip) => chip.state === 'selected'), scene.chips.filter((chip) => chip.state === 'gliding'));
+    .concat(scene.chips.filter((chip) => chip.state === 'selected'), scene.chips.filter((chip) => chip.state === 'gliding' || chip.state === 'returning'));
   for (const chip of order) {
     if (chip.alpha <= 0) continue;
     ctx.save();
-    ctx.globalAlpha = chip.alpha * (chip.state === 'blocked' ? 0.55 : 1);
-    const { x, y, w } = chip.pos;
+    const blockedNow = chip.state === 'blocked';
+    const fade = blockedNow ? 1 - 0.45 * ease(chip.blockedIn) : 1;     // a blocked chip fades to 0.55 as it is blocked
+    ctx.globalAlpha = chip.alpha * fade;
+    const { x, w } = chip.pos;
+    const y = chip.pos.y - away(chip.alpha);     // a row drops into place as it appears
     const compact = w < 400;
     ctx.fillStyle = PANEL;
     rounded(ctx, x, y, w, CH, 6); ctx.fill();
-    ctx.strokeStyle = chip.isBest ? GREEN : (chip.state === 'blocked' ? RED : (chip.shipped && scene.shippedAlpha > 0 ? AMBER : LINE));
-    ctx.lineWidth = chip.isBest ? 2 : 1;
-    if (chip.shipped && scene.shippedAlpha > 0 && !chip.isBest && chip.state !== 'blocked') ctx.globalAlpha = chip.alpha * (0.4 + 0.6 * scene.shippedAlpha);
-    rounded(ctx, x, y, w, CH, 6); ctx.stroke();
-    ctx.lineWidth = 1;
-    ctx.globalAlpha = chip.alpha * (chip.state === 'blocked' ? 0.55 : 1);
+    if (blockedNow && !chip.isBest) {
+      // The outline turns from the plain line to red as the chip is blocked.
+      const red = ease(chip.blockedIn);
+      if (red < 1) { ctx.globalAlpha = chip.alpha * fade * (1 - red); ctx.strokeStyle = LINE; rounded(ctx, x, y, w, CH, 6); ctx.stroke(); }
+      if (red > 0) { ctx.globalAlpha = chip.alpha * fade * red; ctx.strokeStyle = RED; rounded(ctx, x, y, w, CH, 6); ctx.stroke(); }
+    } else {
+      ctx.strokeStyle = chip.isBest ? GREEN : (chip.shipped && scene.shippedAlpha > 0 ? AMBER : LINE);
+      ctx.lineWidth = chip.isBest ? 2 : 1;
+      if (chip.shipped && scene.shippedAlpha > 0 && !chip.isBest) ctx.globalAlpha = chip.alpha * (0.4 + 0.6 * scene.shippedAlpha);
+      rounded(ctx, x, y, w, CH, 6); ctx.stroke();
+      ctx.lineWidth = 1;
+    }
+    ctx.globalAlpha = chip.alpha * fade;
     ctx.fillStyle = chip.state === 'selected' || chip.state === 'gliding' ? GREEN : INK;
     ctx.font = `bold 12px ${MONO}`;
     ctx.fillText(chip.id, x + 10, y + 19);
@@ -381,34 +501,35 @@ export function drawScene(ctx, scene) {
       ctx.fillRect(x + 40, y + 27, BAR, 6);
       ctx.fillRect(x + 40, y + 36, BAR, 6);
       ctx.fillStyle = BLUE;
-      ctx.fillRect(x + 40, y + 27, BAR * chip.relevance, 6);
+      ctx.fillRect(x + 40, y + 27, BAR * chip.relevance * ease(chip.grow), 6);     // grows as its row lands
       ctx.fillStyle = DIM;
       ctx.font = `10px ${MONO}`;
       ctx.fillText(`relevance ${f2(chip.relevance)}`, x + 228, y + 33);
       if (chip.penalty.alpha > 0) {
         ctx.save();
-        ctx.globalAlpha = chip.alpha * chip.penalty.alpha * (chip.state === 'blocked' ? 0.55 : 1);
+        ctx.globalAlpha = chip.alpha * chip.penalty.alpha * fade;
         ctx.fillStyle = AMBER;
         ctx.fillRect(x + 40, y + 36, BAR * chip.penalty.shown, 6);
         ctx.fillStyle = DIM;
-        ctx.fillText(`penalty ${f2(chip.penalty.value)}`, x + 228, y + 42);
+        ctx.fillText(`penalty ${f2(chip.penalty.value)}`, x + 228, y + 42 + away(chip.penalty.alpha));
         ctx.restore();
       }
       if (chip.score.alpha > 0) {
         ctx.save();
-        ctx.globalAlpha = chip.alpha * chip.score.alpha * (chip.state === 'blocked' ? 0.55 : 1);
+        ctx.globalAlpha = chip.alpha * chip.score.alpha * fade;
         ctx.fillStyle = chip.isBest ? GREEN : INK;
         ctx.font = `12px ${MONO}`;
         ctx.textAlign = 'right';
-        ctx.fillText(f3(chip.score.value), x + w - 14, y + 29);
+        ctx.fillText(f3(chip.score.value), x + w - 14, y + 29 + away(chip.score.alpha));
         ctx.textAlign = 'left';
         ctx.restore();
       }
-      if (chip.state === 'blocked') {
+      if (chip.state === 'blocked' && chip.blockedIn > 0) {
+        ctx.globalAlpha = chip.alpha * fade * ease(chip.blockedIn);
         ctx.fillStyle = RED;
         ctx.font = `10px ${MONO}`;
         ctx.textAlign = 'right';
-        ctx.fillText('blocked: source at cap', x + w - 14, y + 42);
+        ctx.fillText('blocked: source at cap', x + w - 14, y + 42 - away(chip.blockedIn));
         ctx.textAlign = 'left';
       }
     } else {
@@ -426,12 +547,46 @@ export function drawScene(ctx, scene) {
   rounded(ctx, RX, RY, RW, RH, 6); ctx.stroke();
   ctx.font = `11px ${MONO}`;
   ctx.fillStyle = DIM;
-  ctx.fillText(scene.readout.title, RX + 12, RY + 22);
+  if (scene.readout.titleEnter > 0) {
+    ctx.globalAlpha = scene.readout.titleEnter;
+    ctx.fillText(scene.readout.title, RX + 12, RY + 22 - away(scene.readout.titleEnter));
+    ctx.globalAlpha = 1;
+  }
   ctx.fillStyle = INK;
   ctx.font = `11px ${MONO}`;
   scene.readout.lines.forEach((line, index) => {
+    const enter = scene.readout.enter[index];
+    if (enter <= 0) return;
+    ctx.globalAlpha = enter;
     ctx.fillStyle = line.startsWith('best') ? GREEN : (line.startsWith('blocked') ? RED : INK);
-    ctx.fillText(truncate(line, 38), RX + 12, RY + 46 + index * 22);
+    ctx.fillText(truncate(line, 38), RX + 12, readoutY(index) - away(enter));
+    ctx.globalAlpha = 1;
   });
   ctx.globalAlpha = 1;
+
+  // The lines from the rows to the selected chunks, each growing from its row toward its slot.
+  for (const link of scene.links) {
+    if (link.grow <= 0 || link.gone >= 1) continue;
+    const reach = ease(link.grow);
+    ctx.globalAlpha = (link.color === 'dim' ? 0.55 : 0.9) * (1 - link.gone);
+    ctx.strokeStyle = link.color === 'red' ? RED : (link.color === 'amber' ? AMBER : DIM);
+    ctx.lineWidth = link.color === 'dim' ? 1 : 1.5;
+    ctx.beginPath(); ctx.moveTo(LINK_X0, link.y0); ctx.lineTo(lerp(LINK_X0, LINK_X1, reach), lerp(link.y0, link.y1, reach)); ctx.stroke();
+    ctx.lineWidth = 1;
+    ctx.globalAlpha = 1;
+  }
+
+  // The rings, drawn last so they sit over what they mark.
+  const RING_COLOR = { green: GREEN, amber: AMBER, red: RED };
+  for (const ring of scene.rings) {
+    if (ring.close <= 0 || ring.gone >= 1) continue;
+    const [rx, ry, rw, rh] = ringBox(ctx, scene, ring);
+    const out = outside(ring.close);
+    ctx.globalAlpha = 1 - ring.gone;
+    ctx.strokeStyle = RING_COLOR[ring.color];
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.rect(rx - out, ry - out, rw + 2 * out, rh + 2 * out); ctx.stroke();
+    ctx.lineWidth = 1;
+    ctx.globalAlpha = 1;
+  }
 }

@@ -6,6 +6,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, mmr, topByRelevance, pairwiseMax, W, H } from '../scenarios/mmr-diversify-results/visuals/mmrModel.js';
+import { DROP, CLOSE_IN, COLOR, BAR, CX, CW, CY0, PITCH, CH, SX, SW, SY0, SPITCH, RX, RY, LINK_X0, LINK_X1, readoutY } from '../scenarios/mmr-diversify-results/visuals/mmrModel.js';
+import { near as within, motionRecorder } from './helpers/lesson-motion.mjs';
 
 const read = (relative) => JSON.parse(fs.readFileSync(new URL(relative, import.meta.url), 'utf8'));
 const data = read('../scenarios/mmr-diversify-results/python/fixtures/candidates.json');
@@ -105,4 +107,212 @@ test('drawScene runs against a bare 2D context at sampled moments', () => {
     drawScene(ctx, sceneAt(timeline, trace, data, t));
   }
   for (const needed of ['fillRect', 'fillText', 'stroke', 'fill', 'beginPath', 'setLineDash']) assert.ok(calls.has(needed), needed);
+});
+
+// ---------------------------------------------------------------- motion
+
+// The recorder of the moving figures, measuring text as the QA recorder does (six pixels a character).
+const measureText = (text) => ({ width: String(text).length * 6 });
+const sceneOf = (seconds) => sceneAt(timeline, trace, data, seconds);
+const drawnAt = (seconds) => {
+  const out = motionRecorder(W, H);
+  const ctx = new Proxy(out.ctx, { get: (target, key) => (key === 'measureText' ? measureText : target[key]), set: (target, key, value) => { target[key] = value; return true; } });
+  drawScene(ctx, sceneOf(seconds));
+  return out;
+};
+const rising = (values, what) => values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, `${what} only goes one way`));
+const distinct = (values) => new Set(values.map((value) => value.toFixed(2))).size;
+// Every 0.02 s of a step, and its very last moment.
+const framesIn = (beat) => {
+  const out = [];
+  for (let t = beat.start; t < beat.start + beat.duration - 1e-6; t += 0.02) out.push([t, drawnAt(t)]);
+  out.push([beat.start + beat.duration - 1e-6, drawnAt(beat.start + beat.duration - 1e-6)]);
+  return out;
+};
+const beatsOf = (kind) => timeline.beats.filter((beat) => beat.kind === kind);
+// A text that drops (or, with `below`, rises) DROP px into its place and settles there; gives when it was first seen.
+const comesIn = (frames, find, rest, what, below = false) => {
+  const items = frames.map(([t, drawn]) => [t, drawn.texts.find((item) => item.alpha > 0 && find(item))]).filter(([, item]) => item);
+  const values = items.map(([, item]) => item.y);
+  assert.ok(values.length > 0, `${what} is drawn`);
+  rising(below ? values.map((y) => -y) : values, what);
+  assert.ok(distinct(values) >= 5 && within(values[0], rest + (below ? DROP : -DROP), 1) && within(values[values.length - 1], rest, 1e-9), `${what} comes ${DROP} px into place`);
+  return items[0][0];
+};
+// A ring path that closes in on its box from CLOSE_IN px out, in its colour; gives when it was first seen.
+const ringCloses = (frames, color, box, what) => {
+  const own = (drawn) => drawn.paths.find((item) => item.kind === 'stroke' && item.color === color && item.alpha > 0 && within((item.box[0] + item.box[2]) / 2, box[0] + box[2] / 2, 1e-6) && within((item.box[1] + item.box[3]) / 2, box[1] + box[3] / 2, 1e-6) && within(item.box[3] - item.box[1] - (item.box[2] - item.box[0]), box[3] - box[2], 1e-6));
+  const widths = frames.map(([, drawn]) => own(drawn)).filter(Boolean).map((item) => item.box[2] - item.box[0]);
+  assert.ok(widths.length > 0, `${what} is ringed`);
+  rising(widths.map((w) => -w), `the ring on ${what}`);
+  assert.ok(distinct(widths) >= 5 && within(widths[0], box[2] + 2 * CLOSE_IN, 0.6) && within(widths[widths.length - 1], box[2], 1e-9), `the ring on ${what} is seen closing in`);
+  return frames.find(([, drawn]) => own(drawn))[0];
+};
+const indexOf = (id) => data.candidates.findIndex((candidate) => candidate.id === id);
+const rowY = (index) => CY0 + index * PITCH;
+const slotY = (slot) => SY0 + slot * SPITCH;
+const slotBox = (slot) => [SX - 4, slotY(slot) - 4, SW + 8, CH + 8];
+// The box of a line of the readout, without its leading spaces, and of the source of the chip in a slot.
+const lineBox = (text, index) => {
+  const lead = text.length - text.trimStart().length;
+  return [RX + 12 + lead * 6 - 4, readoutY(index) - 11, text.trim().length * 6 + 8, 15];
+};
+const sourceBox = (slot, source) => [SX + 40 - 4, slotY(slot) + 36 - 10, source.length * 6 + 8, 14];
+const bestLine = (round) => `best: ${round.picked} at ${round.rows.find((row) => row.id === round.picked).score.toFixed(3)}`;
+// A line from a row (at y `from`) toward a slot (at y `to`), in its colour: how far it has reached, frame by frame.
+const reachOf = (frames, color, from, to) => frames.map(([, drawn]) => drawn.paths.find((item) => {
+  if (item.kind !== 'stroke' || item.color !== color || item.alpha <= 0 || !within(item.box[0], LINK_X0)) return false;
+  const share = (item.box[2] - LINK_X0) / (LINK_X1 - LINK_X0);
+  const end = to < from ? item.box[1] : item.box[3];
+  const start = to < from ? item.box[3] : item.box[1];
+  return within(start, from) && within(end, from + (to - from) * share, 1e-6);
+})).filter(Boolean).map((item) => (item.box[2] - LINK_X0) / (LINK_X1 - LINK_X0));
+const linkGrows = (frames, color, from, to, what) => {
+  const reach = reachOf(frames, color, from, to);
+  rising(reach, what);
+  assert.ok(distinct(reach) >= 5 && within(reach.at(-1), 1), `${what} grows all the way to its slot`);
+  return frames.find(([, drawn]) => reachOf([[0, drawn]], color, from, to).length)[0];
+};
+// A chip's name gliding from one place to another; gives the places it was seen at.
+const glides = (frames, id, from, to, what) => {
+  const seen = frames.map(([, drawn]) => drawn.texts.find((item) => item.text === id && item.alpha > 0)).filter(Boolean);
+  rising(seen.map((item) => (item.x - from[0]) * Math.sign(to[0] - from[0])), `${what} across`);
+  rising(seen.map((item) => (item.y - from[1]) * Math.sign(to[1] - from[1])), `${what} up or down`);
+  assert.ok(distinct(seen.map((item) => item.x)) >= 5 && within(seen[0].x, from[0]) && within(seen[0].y, from[1]) && within(seen.at(-1).x, to[0]) && within(seen.at(-1).y, to[1]), `${what} goes the whole way`);
+};
+
+test('the rows drop in one after another and their relevance bars grow to their scores, then a ring closes on the trio that shipped', () => {
+  const frames = framesIn(beatsOf('intro')[0]);
+  const landed = data.candidates.map((candidate, index) => comesIn(frames, (item) => item.text === candidate.id && within(item.x, CX + 10), rowY(index) + 19, `the row of ${candidate.id}`));
+  rising(landed, 'one row after another');
+  assert.equal(distinct(landed), data.candidates.length);
+  data.candidates.forEach((candidate, index) => {
+    const widths = frames.map(([, drawn]) => drawn.rects.find((item) => item.color === COLOR.blue && within(item.x, CX + 40) && item.y >= rowY(index) + 27 - DROP - 1e-9 && item.y <= rowY(index) + 27 + 1e-9)).filter(Boolean).map((item) => item.w);
+    rising(widths, `the relevance bar of ${candidate.id}`);
+    assert.ok(distinct(widths) >= 5 && within(widths[0], 0, 2) && within(widths.at(-1), BAR * candidate.relevance), `the relevance bar of ${candidate.id} grows to ${candidate.relevance}`);
+  });
+  const rows = trace.relevance_only.ids.map(indexOf);
+  const top = rowY(Math.min(...rows));
+  const bottom = rowY(Math.max(...rows)) + CH;
+  ringCloses(frames, COLOR.amber, [CX - 6, top - 6, CW + 12, bottom - top + 12], 'the trio that shipped');
+});
+
+test('pick 1: the scores and the zero penalties rise in, the best line of the readout drops in under a green ring, and a ring closes on the first slot as the pick lands', () => {
+  const frames = framesIn(beatsOf('pick')[0]);
+  const round = trace.rounds[0];
+  for (const row of round.rows) {
+    const y = rowY(indexOf(row.id));
+    comesIn(frames, (item) => item.text === row.score.toFixed(3) && within(item.x, CX + CW - 14), y + 29, `the score of ${row.id}`, true);
+    comesIn(frames, (item) => item.text === `penalty ${row.penalty.toFixed(2)}` && within(item.x, CX + 228) && item.y > y && item.y < y + PITCH, y + 42, `the penalty of ${row.id}`, true);
+  }
+  comesIn(frames, (item) => item.text === bestLine(round), readoutY(2), 'the best pick in the readout');
+  const named = ringCloses(frames, COLOR.green, lineBox(bestLine(round), 2), 'the best pick');
+  glides(frames, round.picked, [CX + 10, rowY(indexOf(round.picked)) + 19], [SX + 10, slotY(0) + 19], `the glide of ${round.picked}`);
+  const landed = ringCloses(frames, COLOR.green, slotBox(0), 'the first slot');
+  assert.ok(named < landed, 'the best pick is named, then it lands');
+});
+
+test('while the penalties grow, a line runs from each remaining row to every selected chunk, amber to the one it is most like, which sets its penalty; the best line drops in under a ring', () => {
+  for (const beat of beatsOf('score')) {
+    const frames = framesIn(beat);
+    const round = trace.rounds[beat.round];
+    for (const row of round.rows) {
+      const index = indexOf(row.id);
+      const from = rowY(index) + CH / 2;
+      const similarities = round.selected.map((chosen) => data.similarity[index][indexOf(chosen)]);
+      const most = similarities.indexOf(Math.max(...similarities));
+      assert.ok(within(similarities[most], row.penalty, 1e-6), `the penalty of ${row.id} is its highest similarity`);
+      round.selected.forEach((chosen, s) => linkGrows(frames, s === most ? COLOR.amber : COLOR.dim, from, slotY(trace.picks.ids.indexOf(chosen)) + CH / 2, `the line from ${row.id} to ${chosen} in pick ${beat.round + 1}`));
+      const widths = frames.map(([, drawn]) => drawn.rects.find((item) => item.color === COLOR.amber && within(item.x, CX + 40) && within(item.y, rowY(index) + 36))).filter(Boolean).map((item) => item.w);
+      rising(widths, `the penalty bar of ${row.id}`);
+      assert.ok(distinct(widths) >= 5 && within(widths.at(-1), BAR * row.penalty), `the penalty bar of ${row.id} grows to ${row.penalty}`);
+    }
+    comesIn(frames, (item) => item.text === bestLine(round), readoutY(2), `the best pick of pick ${beat.round + 1}`);
+    ringCloses(frames, COLOR.green, lineBox(bestLine(round), 2), `the best pick of pick ${beat.round + 1}`);
+  }
+  const third = trace.rounds[2];
+  assert.ok(third.selected.length === 2 && third.rows.every((row) => data.similarity[indexOf(row.id)][indexOf(third.selected[0])] > data.similarity[indexOf(row.id)][indexOf(third.selected[1])]), 'in pick 3 every row is still most like the first pick, so the second pick raises no penalty');
+});
+
+test('each choice glides its winner from its row into its slot, where a green ring closes on it', () => {
+  for (const beat of beatsOf('choose')) {
+    const frames = framesIn(beat);
+    const round = trace.rounds[beat.round];
+    glides(frames, round.picked, [CX + 10, rowY(indexOf(round.picked)) + 19], [SX + 10, slotY(beat.round) + 19], `the glide of ${round.picked}`);
+    ringCloses(frames, COLOR.green, slotBox(beat.round), `slot ${beat.round + 1}`);
+  }
+});
+
+test("the outro's comparison drops in line by line, under a green ring on what MMR picked and an amber ring on what relevance alone picked", () => {
+  const beat = beatsOf('outro')[0];
+  const frames = framesIn(beat);
+  const lines = sceneOf(beat.start + beat.duration - 1e-6).readout.lines;
+  comesIn(frames, (item) => item.text === 'compare', RY + 22, 'the title of the comparison');
+  const landed = lines.map((line, index) => comesIn(frames, (item) => item.text === line, readoutY(index), `the line "${line.trim()}"`));
+  rising(landed, 'one line after another');
+  assert.equal(distinct(landed), lines.length);
+  assert.ok(lines[1].includes(trace.picks.pairwise_max.toFixed(2)) && lines[3].includes(trace.relevance_only.pairwise_max.toFixed(2)));
+  const picked = ringCloses(frames, COLOR.green, lineBox(lines[1], 1), 'what MMR picked');
+  const shipped = ringCloses(frames, COLOR.amber, lineBox(lines[3], 3), 'what relevance alone picked');
+  assert.ok(picked < shipped, 'MMR, then relevance alone');
+});
+
+test('the practice rings the two picks that share a source, sends the third pick back to its row, and fades each blocked chip while a red line runs to the slot that holds its source', () => {
+  const sourceOf = (id) => data.candidates[indexOf(id)].source;
+  const worked = trace.picks.ids;
+  const shared = worked.map((id, slot) => (worked.filter((other) => sourceOf(other) === sourceOf(id)).length > 1 ? slot : null)).filter((slot) => slot !== null);
+  assert.deepEqual(shared, [1, 2]);
+  const intro = framesIn(beatsOf('practice-intro')[0]);
+  const rung = shared.map((slot) => ringCloses(intro, COLOR.red, sourceBox(slot, sourceOf(worked[slot])), `the source of ${worked[slot]}`));
+  rising(rung, 'one shared source, then the other');
+  const frames = framesIn(beatsOf('practice-block')[0]);
+  const round = trace.practice.rounds[2];
+  const kept = trace.practice.picks.ids.slice(0, 2);
+  const leaving = worked.find((id) => !kept.includes(id));
+  glides(frames, leaving, [SX + 10, slotY(worked.indexOf(leaving)) + 19], [CX + 10, rowY(indexOf(leaving)) + 19], `${leaving} going back to its row`);
+  const blockedAt = round.blocked.map((id) => {
+    const y = rowY(indexOf(id));
+    const at = comesIn(frames, (item) => item.text === 'blocked: source at cap' && within(item.x, CX + CW - 14) && item.y > y && item.y < y + CH, y + 42, `the block of ${id}`);
+    const label = frames.at(-1)[1].texts.find((item) => item.text === 'blocked: source at cap' && within(item.y, y + 42));
+    assert.ok(within(label.alpha, 0.55), `${id} fades to blocked`);
+    const holder = kept.find((pick) => sourceOf(pick) === sourceOf(id));
+    linkGrows(frames, COLOR.red, y + CH / 2, slotY(kept.indexOf(holder)) + CH / 2, `the red line from ${id} to ${holder}, which holds ${sourceOf(id)}`);
+    return at;
+  });
+  rising(blockedAt, 'one block after another');
+  assert.equal(distinct(blockedAt), round.blocked.length);
+  for (const row of round.rows) {
+    const index = indexOf(row.id);
+    const similarities = round.selected.map((chosen) => data.similarity[index][indexOf(chosen)]);
+    const most = similarities.indexOf(Math.max(...similarities));
+    round.selected.forEach((chosen, s) => linkGrows(frames, s === most ? COLOR.amber : COLOR.dim, rowY(index) + CH / 2, slotY(kept.indexOf(chosen)) + CH / 2, `the line from ${row.id} to ${chosen}`));
+  }
+  comesIn(frames, (item) => item.text === `blocked by the cap: ${round.blocked.join(', ')}`, readoutY(2), 'the blocks in the readout');
+  comesIn(frames, (item) => item.text === bestLine(round), readoutY(3), 'the best allowed pick in the readout');
+  ringCloses(frames, COLOR.green, lineBox(bestLine(round), 3), 'the best allowed pick');
+});
+
+test('when the allowed chip lands in the third slot a ring closes on it, and then rings close on the three sources one after another', () => {
+  const frames = framesIn(beatsOf('practice-pick')[0]);
+  const round = trace.practice.rounds[2];
+  const picks = trace.practice.picks.ids;
+  glides(frames, round.picked, [CX + 10, rowY(indexOf(round.picked)) + 19], [SX + 10, slotY(2) + 19], `the glide of ${round.picked}`);
+  const landed = ringCloses(frames, COLOR.green, slotBox(2), 'the third slot');
+  const sources = picks.map((id, slot) => ringCloses(frames, COLOR.green, sourceBox(slot, data.candidates[indexOf(id)].source), `the source of ${id}`));
+  rising([landed, ...sources], 'the slot, then the sources in order');
+  assert.equal(distinct(sources), 3);
+  assert.equal(new Set(picks.map((id) => data.candidates[indexOf(id)].source)).size, 3, 'three sources');
+});
+
+test('every step ends on its own picture: no ring and no line to a slot, every text in place', () => {
+  const rests = [36, 66, RY + 22, ...[0, 1, 2, 3, 4].map(readoutY), ...data.candidates.flatMap((candidate, index) => [19, 29, 33, 36, 42].map((dy) => rowY(index) + dy))];
+  for (const beat of timeline.beats) {
+    const drawn = drawnAt(beat.start + beat.duration - 1e-6);
+    assert.equal(drawn.paths.length, 0, `no ring and no line at the end of ${beat.kind}`);
+    for (const item of drawn.texts) assert.ok(rests.some((y) => within(item.y, y)), `"${item.text}" in place at the end of ${beat.kind}`);
+    for (const candidate of data.candidates) {
+      const bar = drawn.rects.find((item) => item.color === COLOR.blue && within(item.y, rowY(indexOf(candidate.id)) + 27));
+      if (bar) assert.ok(within(bar.w, BAR * candidate.relevance), `the relevance bar of ${candidate.id} whole at the end of ${beat.kind}`);
+    }
+  }
 });

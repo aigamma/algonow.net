@@ -48,7 +48,7 @@ const NOT_YET_ANIMATED = new Set([
   'label-an-example-only-after-its-window-has-closed', 'label-the-states-the-student-reaches', 'label-the-text-the-student-will-see',
   'match-a-word-and-its-plural-on-both-sides', 'match-batched-teacher-answers-by-id',
   'match-identifiers-exactly-before-ranking', 'measure-drift-bin-by-bin', 'measure-what-an-approximate-index-loses',
-  'mix-old-examples-into-the-new-fine-tuning-set', 'mmr-diversify-results', 'move-the-spans-when-you-clean-the-text',
+  'mix-old-examples-into-the-new-fine-tuning-set', 'move-the-spans-when-you-clean-the-text',
   'name-chunks-by-content-not-by-position',
   'notice-a-changed-teacher-with-a-canary-set',
   'one-call-for-identical-requests-in-flight', 'one-prompt-template-for-training-and-serving',

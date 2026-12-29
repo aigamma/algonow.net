@@ -265,12 +265,13 @@ export const content = {
       <figcaption className="fig-caption">
         <span className="fig-caption-text">
           The greedy loop from the file, run on its own six candidates at a reading pace: about three seconds per
-          decision, about twenty five seconds in all. Each candidate is a row with its relevance in blue; the trio
-          that shipped is outlined in amber. Pick one glides into the first slot, then for each later pick the
-          amber penalty bars grow to each remaining candidate&apos;s highest similarity to the selected chunks, the
-          scores appear, and the winner glides across. The outro compares the two lists, and the practice
-          variation replays the third pick with the per-source cap blocking c2, c3, and c5. Step through with the
-          buttons. Every penalty and score comes from the same loop run in the browser and is checked against the
+          decision, about twenty five seconds in all. Each candidate is a row with its relevance in blue; a ring
+          closes on the trio that shipped, outlined in amber. Pick one glides into the first slot, then for each
+          later pick the amber penalty bars grow to each remaining candidate&apos;s highest similarity to the
+          selected chunks, while a line runs from each row to every selected chunk, amber to the one it is most
+          like. The scores rise in and the winner glides across into a ring. The outro compares the two lists,
+          and the practice variation sends the third pick back and replays it with the per-source cap blocking
+          c2, c3, and c5, each with a red line to the slot that holds its source. Step through with the buttons. Every penalty and score comes from the same loop run in the browser and is checked against the
           Python run.
         </span>
       </figcaption>

@@ -237,10 +237,12 @@ export const content = {
           stands above it. Then the scores of the slow scorer are written beside those ten, and
           the five that it rates highest get their new place, the answer first. Lines at the
           bottom give the count for all four queries each way, and the last step gives the result
-          of the practice variation. Step through with the buttons. The figure rests for two
-          minutes before it plays again, and the motion setting in the site header can slow or
-          stop it. Every result comes from the same functions run in the browser and is compared
-          with the Python run.
+          of the practice variation. In motion, each cut grows from the left and a ring closes on
+          the answer: red when the cut as shipped leaves it out, white when the wider cut takes it
+          in; a green ring then closes on the highest slow score. Step through with the buttons.
+          The figure rests for two minutes before it plays again, and the motion setting in the
+          site header can slow or stop it. Every result comes from the same functions run in the
+          browser and is compared with the Python run.
         </span>
       </figcaption>
     </figure>

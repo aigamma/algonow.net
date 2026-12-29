@@ -22,7 +22,7 @@ export default function WideRerankViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={drawScene}
-      ariaLabel="A list of sixteen chunks for the query cancel subscription refund, in the order of the fast scorer, each with the number of words it shares with the query. The chunk that answers the query stands in place eight, on a band. A red line after the fifth chunk is the cut as shipped, so the answer was not passed to the model. A white line after the tenth chunk is the cut for the slow scorer, which gives each of those ten a score between 0 and 1: 0.93 for the answer, the highest. A last column gives the five that are kept, with the answer in place one"
+      ariaLabel="A list of sixteen chunks for the query cancel subscription refund, in the order of the fast scorer, each with the number of words it shares with the query. The chunk that answers the query stands in place eight, on a band. A red line after the fifth chunk is the cut as shipped, so the answer was not passed to the model. A white line after the tenth chunk is the cut for the slow scorer, which gives each of those ten a score between 0 and 1: 0.93 for the answer, the highest. A last column gives the five that are kept, with the answer in place one. In motion each cut grows from the left and a ring closes on the answer: red when the cut as shipped leaves it out, white when the wider cut takes it in; a green ring then closes on the highest slow score."
     />
   );
 }

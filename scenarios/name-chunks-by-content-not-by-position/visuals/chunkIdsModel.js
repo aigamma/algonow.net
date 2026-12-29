@@ -5,6 +5,7 @@
 // for any moment. Tests compare the trace with
 // python/fixtures/expected-trace.json, which the Python suite derives from the
 // real functions, so the picture cannot drift.
+import { clamp01, ramp, ease, lerp, away, ringsFor, drawRings } from '../../../src/viz/lessonMotion.js';
 
 export const W = 900;
 export const H = 486;
@@ -111,8 +112,10 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// The motion: how far a part drops into its place, and how far a ring closes in, the shared values of every lesson
+// figure; and in seconds how long a part takes to come into its place, and a chunk to slide or an arrow to grow.
+export { DROP, CLOSE_IN } from '../../../src/viz/lessonMotion.js';
+export const COME = 0.4, SLIDE = 0.7;
 
 // The drawable state at `elapsed` seconds: how many chunks of each column
 // are listed, how many arrows of each kind are drawn, and the caption.
@@ -125,8 +128,25 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const finished = t >= timeline.duration;
   const indexOf = (kind) => timeline.beats.findIndex((b) => b.kind === kind);
   const state = (kind, from, duration) => (beatIndex > indexOf(kind) ? 1 : (beatIndex === indexOf(kind) ? ramp(local, from, duration) : 0));
+  const n = trace.before.length, g = trace.gold.length;
+  // The motion, all of it on the way to the picture that the fields below describe. A part comes at its turn: the k-th
+  // of `length` parts comes `span` seconds times k / length after the first, and takes `duration` seconds. A chunk
+  // drops into its place; after the edit, a chunk that was there before comes in at its old place, they all slide
+  // down to their new places together, and each new text drops into the place that opens for it; an arrow grows from
+  // its gold chunk to where its id points; and rings close on what an id reaches, and on the gold chunk that is gone.
+  const each = (kind, from, span, length, duration) => Array.from({ length }, (_, k) => state(kind, from + span * k / length, duration));
+  const [rings, ringOn] = ringsFor(beat.kind, local);
+  trace.new.forEach((place, k) => ringOn({ x: X_AFTER, place }, VIOLET, 'edit', 2.4 + 0.3 * k));
+  trace.gold.forEach((entry, k) => {
+    const lands = 0.6 + 2 * k / g + SLIDE;
+    if (entry.shipped.to !== null) ringOn({ x: X_AFTER, place: entry.shipped.to }, entry.shipped.status === 'same text' ? GREEN : RED, 'shipped', lands);
+    if (entry.content.to !== null) ringOn({ x: X_AFTER, place: entry.content.to }, GREEN, 'content', lands);
+    else ringOn({ x: X_BEFORE, place: entry.place }, INK, 'gone', 1.1);
+  });
+  const motion = { rings, listed: each('intro', 0.4, 1.6, n, COME), old: each('edit', 0.4, 0.6, n, COME), slide: state('edit', 1.4, SLIDE),
+    fresh: each('edit', 2, 0.4, trace.new.length, COME), shipped: each('shipped', 0.6, 2, g, SLIDE), content: each('content', 0.6, 2, g, SLIDE) };
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, document: trace.document, before: trace.before, after: trace.after, moved: trace.moved, fresh: trace.new,
-    gold: trace.gold, totals: trace.totals, practice: trace.practice,
+    gold: trace.gold, totals: trace.totals, practice: trace.practice, motion,
     listed: state('intro', 0.4, 1.6) * trace.before.length,
     afterRows: state('edit', 0.4, 1.6) * trace.after.length,
     marks: state('edit', 2.2, 0.5),
@@ -188,10 +208,12 @@ export function drawScene(ctx, scene) {
   ctx.fillRect(0, 0, W, H);
   ctx.textBaseline = 'alphabetic';
   ctx.lineWidth = 1;
+  const m = scene.motion;
+  // A line of text that fades in, and in motion rises into its place as it does.
   const say = (alpha, text, x, y, color, size = 10.5, align = 'left') => {
     if (alpha <= 0) return;
     ctx.globalAlpha = alpha;
-    label(ctx, text, x, y, color, size, align);
+    label(ctx, text, x, y + (m ? away(alpha) : 0), color, size, align);
     ctx.globalAlpha = 1;
   };
   label(ctx, 'one document before and after an edit, and what each gold id points at', X_BEFORE, 30, INK, 13);
@@ -199,10 +221,11 @@ export function drawScene(ctx, scene) {
   if (scene.afterRows > 0) label(ctx, 'after the edit', X_AFTER, 62, DIM);
   const tagOf = new Map(scene.gold.map((entry) => [entry.place, entry.question]));
 
+  // In motion each chunk drops into its place as it fades in.
   scene.before.forEach((text, place) => {
-    const shown = clamp01(scene.listed - place);
+    const shown = m ? m.listed[place] : clamp01(scene.listed - place);
     if (shown <= 0) return;
-    const y = rowY(place);
+    const y = rowY(place) - (m ? away(shown) : 0);
     ctx.globalAlpha = shown;
     box(ctx, X_BEFORE, y, EDGE);
     if (tagOf.has(place)) label(ctx, tagOf.get(place), X_BEFORE + 8, y + 18, INK);
@@ -210,10 +233,13 @@ export function drawScene(ctx, scene) {
     ctx.globalAlpha = 1;
   });
 
+  // In motion a chunk that was there before comes in at its old place and slides down with the others to its new
+  // one, and a new text drops into the place that opens for it.
   scene.after.forEach((text, place) => {
-    const shown = clamp01(scene.afterRows - place);
+    const was = scene.moved.indexOf(place);
+    const shown = m ? (was < 0 ? m.fresh[scene.fresh.indexOf(place)] : m.old[was]) : clamp01(scene.afterRows - place);
     if (shown <= 0) return;
-    const y = rowY(place);
+    const y = m ? lerp(rowY(was < 0 ? place : was), rowY(place), ease(m.slide)) - away(shown) : rowY(place);
     const fresh = scene.fresh.includes(place);
     ctx.globalAlpha = shown;
     box(ctx, X_AFTER, y, fresh && scene.marks > 0 ? VIOLET : EDGE);
@@ -221,31 +247,33 @@ export function drawScene(ctx, scene) {
     ctx.globalAlpha = 1;
   });
 
-  // The gold ids. By place: straight across. By content: to wherever the same text stands now.
+  // The gold ids. By place: straight across. By content: to wherever the same text stands now. In motion an arrow
+  // is drawn in full from its turn and grows from the gold chunk, its head running to where the id points.
   scene.gold.forEach((entry, number) => {
-    const fromY = rowY(entry.place);
-    const byPlace = clamp01(scene.shippedArrows - number);
-    if (byPlace > 0 && entry.shipped.to !== null) {
-      ctx.globalAlpha = byPlace;
-      arrow(ctx, X_BEFORE + BOX_W, fromY + lane.shipped, X_AFTER, rowY(entry.shipped.to) + lane.shipped, entry.shipped.status === 'same text' ? GREEN : RED);
+    const fromX = X_BEFORE + BOX_W, fromY = rowY(entry.place);
+    const follow = (shown, to, offset, color) => {
+      if (shown <= 0 || to === null) return;
+      const reach = m ? lerp(0.05, 1, ease(shown)) : 1;
+      ctx.globalAlpha = m ? 1 : shown;
+      arrow(ctx, fromX, fromY + offset, lerp(fromX, X_AFTER, reach), lerp(fromY + offset, rowY(to) + offset, reach), color);
       ctx.globalAlpha = 1;
-    }
-    const byContent = clamp01(scene.contentArrows - number);
-    if (byContent > 0 && entry.content.to !== null) {
-      ctx.globalAlpha = byContent;
-      arrow(ctx, X_BEFORE + BOX_W, fromY + lane.content, X_AFTER, rowY(entry.content.to) + lane.content, GREEN);
-      ctx.globalAlpha = 1;
-    }
+    };
+    follow(m ? m.shipped[number] : clamp01(scene.shippedArrows - number), entry.shipped.to, lane.shipped, entry.shipped.status === 'same text' ? GREEN : RED);
+    follow(m ? m.content[number] : clamp01(scene.contentArrows - number), entry.content.to, lane.content, GREEN);
+    // The gold id that points at nothing: a short line and the word gone. In motion the line grows from the box, and
+    // the word comes with its end as it fades in.
     if (entry.content.to === null && scene.goneMark > 0) {
-      ctx.globalAlpha = scene.goneMark;
+      const reach = 40 * (m ? ease(scene.goneMark) : 1);
+      ctx.globalAlpha = m ? 1 : scene.goneMark;
       ctx.strokeStyle = INK;
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.moveTo(X_BEFORE + BOX_W, fromY + lane.content);
-      ctx.lineTo(X_BEFORE + BOX_W + 40, fromY + lane.content);
+      ctx.moveTo(fromX, fromY + lane.content);
+      ctx.lineTo(fromX + reach, fromY + lane.content);
       ctx.stroke();
       ctx.lineWidth = 1;
-      label(ctx, 'gone', X_BEFORE + BOX_W + 46, fromY + lane.content + 4, INK);
+      ctx.globalAlpha = scene.goneMark;
+      label(ctx, 'gone', fromX + reach + 6, fromY + lane.content + 4, INK);
       ctx.globalAlpha = 1;
     }
   });
@@ -267,4 +295,7 @@ export function drawScene(ctx, scene) {
   ctx.strokeRect(x + 0.5, 450.5, 17, 11);
   label(ctx, 'a text that was not there before', x + 26, 460);
   ctx.globalAlpha = 1;
+
+  // The rings, last, over everything: each closes in on the box of a chunk and fades once it has made its point.
+  drawRings(ctx, m ? m.rings : [], (ring) => [ring.x, rowY(ring.place) + 2, BOX_W, BOX_H]);
 }

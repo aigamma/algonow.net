@@ -240,7 +240,9 @@ export const content = {
           content, to wherever the same text stands now: one straight and three slanting down one
           place, all green. The gold chunk whose text was changed gets a short line that ends in the
           word gone. Lines at the bottom give the totals, and the last step gives the result of the
-          practice variation. Step through with the buttons. The figure rests for two minutes before
+          practice variation. In motion, the chunks below the new sentence slide down one place, each
+          arrow grows from its gold chunk, and rings close on the text that it reaches. Step through
+          with the buttons. The figure rests for two minutes before
           it plays again, and the motion setting in the site header can slow or stop it. Every
           result comes from the same functions run in the browser and is compared with the Python
           run.

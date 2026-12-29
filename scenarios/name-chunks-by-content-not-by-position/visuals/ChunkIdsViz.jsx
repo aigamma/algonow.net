@@ -22,7 +22,7 @@ export default function ChunkIdsViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={drawScene}
-      ariaLabel="A handbook of six chunks on the left, five of them the gold chunks of five questions, and the same handbook after an edit on the right, with one new sentence in the second place and one changed sentence, seven chunks in all. Arrows by place run straight across: only the first reaches the same text, and four reach another text. Arrows by content run to wherever the same text stands now, one place lower for three of them: four reach the same text, and the gold chunk whose text was changed is marked as gone"
+      ariaLabel="A handbook of six chunks on the left, five of them the gold chunks of five questions, and the same handbook after an edit on the right, with one new sentence in the second place and one changed sentence, seven chunks in all. Arrows by place run straight across: only the first reaches the same text, and four reach another text. Arrows by content run to wherever the same text stands now, one place lower for three of them: four reach the same text, and the gold chunk whose text was changed is marked as gone. In motion the chunks below the new sentence slide down one place, each arrow grows from its gold chunk, and rings close on the text that it reaches."
     />
   );
 }

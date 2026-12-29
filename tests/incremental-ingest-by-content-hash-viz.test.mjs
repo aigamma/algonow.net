@@ -6,6 +6,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, buildManifest, planIngest, W, H } from '../scenarios/incremental-ingest-by-content-hash/visuals/ingestDiffModel.js';
+import { DROP, CLOSE_IN, COLOR, LX, LW, RX, ROW_Y, ROW_H, PLAN_Y, CHIP_H, rowTop, chipY, moveCurve, ringBox } from '../scenarios/incremental-ingest-by-content-hash/visuals/ingestDiffModel.js';
+import { near, motionRecorder } from './helpers/lesson-motion.mjs';
 
 const read = (relative) => JSON.parse(fs.readFileSync(new URL(relative, import.meta.url), 'utf8'));
 const data = read('../scenarios/incremental-ingest-by-content-hash/python/fixtures/documents.json');
@@ -100,4 +102,229 @@ test('drawScene runs against a bare 2D context at sampled moments', () => {
     drawScene(ctx, sceneAt(timeline, trace, data, t));
   }
   for (const needed of ['fillRect', 'fillText', 'stroke', 'fill', 'beginPath']) assert.ok(calls.has(needed), needed);
+});
+
+// ---------------------------------------------------------------- motion
+
+// The recorder, with the canvas state that save and restore keep, rounded rectangles recorded as rectangles, every
+// straight segment recorded with its two ends, and every cubic curve with its control points.
+const measureCtx = { measureText: (text) => ({ width: String(text).length * 6 }) };      // as the recorder measures
+const drawnAt = (seconds) => {
+  const out = motionRecorder(W, H);
+  const state = { globalAlpha: 1, fillStyle: '#000', strokeStyle: '#000', lineWidth: 1, font: '', textAlign: 'start' };
+  const stack = [];
+  const segments = [];
+  const curves = [];
+  let at = null;
+  const ctx = new Proxy(out.ctx, {
+    get: (target, key) => {
+      if (key === 'roundRect') return (x, y, w, h) => target.rect(x, y, w, h);
+      if (key === 'measureText') return measureCtx.measureText;
+      if (key === 'save') return () => stack.push({ ...state });
+      if (key === 'restore') return () => { const saved = stack.pop(); if (saved) for (const [name, value] of Object.entries(saved)) { state[name] = value; target[name] = value; } };
+      if (key === 'moveTo') return (x, y) => { at = [x, y]; target.moveTo(x, y); };
+      if (key === 'lineTo') return (x, y) => { segments.push({ from: at, to: [x, y], color: state.strokeStyle, alpha: state.globalAlpha }); at = [x, y]; target.lineTo(x, y); };
+      if (key === 'bezierCurveTo') return (x1, y1, x2, y2, x, y) => { curves.push({ from: at, c1: [x1, y1], c2: [x2, y2], to: [x, y], color: state.strokeStyle, alpha: state.globalAlpha }); at = [x, y]; };
+      return target[key];
+    },
+    set: (target, key, value) => { state[key] = value; target[key] = value; return true; },
+  });
+  const scene = sceneAt(timeline, trace, data, seconds);
+  drawScene(ctx, scene);
+  return { ...out, segments, curves, scene };
+};
+const rising = (values, what) => values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, `${what} only goes one way`));
+const distinct = (values) => new Set(values.map((value) => value.toFixed(2))).size;
+const momentsIn = (beat) => { const out = []; for (let t = beat.start; t < beat.start + beat.duration - 1e-6; t += 0.02) out.push(t); return out; };
+const framesIn = (beat) => momentsIn(beat).map((t) => [t, drawnAt(t)]);
+const beatsOf = (kind) => timeline.beats.filter((beat) => beat.kind === kind);
+const endOf = (beat) => drawnAt(beat.start + beat.duration - 1e-6);
+const centred = (item, box) => near((item.box[0] + item.box[2]) / 2, box[0] + box[2] / 2, 1e-6) && near((item.box[1] + item.box[3]) / 2, box[1] + box[3] / 2, 1e-6);
+const boxOf = (ring, scene) => ringBox(measureCtx, scene, ring);
+const RING_COLORS = [COLOR.red, COLOR.green, COLOR.blue, COLOR.amber];
+// Every box a ring could close on in a scene: an export row, a hash on either side, "no such id", a badge, a label.
+const candidates = (scene) => [
+  ...data.current.map((doc, index) => ({ kind: 'row', side: 'current', index })),
+  ...data.previous.map((doc, index) => ({ kind: 'chip', side: 'previous', index })),
+  ...data.current.map((doc, index) => ({ kind: 'chip', side: 'current', index })),
+  { kind: 'nosuch', side: 'gap', index: 0 },
+  ...scene.currentRows.filter((row) => row.decision).map((row) => ({ kind: 'badge', side: 'current', index: row.index })),
+  ...scene.previousRows.filter((row) => row.state === 'deleted' || row.state === 'moved').map((row) => ({ kind: 'label', side: 'previous', index: row.index })),
+].map((ring) => boxOf(ring, scene));
+// A ring stands at least as wide as its box (a row border or a badge outline is narrower than the ring around it).
+const isRing = (item, scene) => item.kind === 'stroke' && item.alpha > 0 && RING_COLORS.includes(item.color) && candidates(scene).some((box) => centred(item, box) && item.box[2] - item.box[0] >= box[2] - 1e-6);
+const ys = (frames, find) => frames.map(([, drawn]) => drawn.texts.find((item) => item.alpha > 0 && find(item))).filter(Boolean).map((item) => item.y);
+// A text that drops (or, with `below`, rises) DROP px into its place and settles there.
+const comesIn = (values, rest, what, below = false) => {
+  rising(below ? values.map((y) => -y) : values, what);
+  assert.ok(distinct(values) >= 5 && near(values[0], rest + (below ? DROP : -DROP), 1) && near(values[values.length - 1], rest, 1e-9), `${what} comes ${DROP} px into place`);
+};
+// A ring seen closing in on its box from CLOSE_IN px out, in its colour; gives the moment it was first seen.
+const closing = (frames, ring, color, what) => {
+  const box = boxOf(ring, frames[0][1].scene);
+  const own = (drawn) => drawn.paths.find((item) => item.kind === 'stroke' && item.alpha > 0 && item.color === color && centred(item, box) && item.box[2] - item.box[0] >= box[2] - 1e-6);
+  const widths = frames.map(([, drawn]) => own(drawn)).filter(Boolean).map((item) => item.box[2] - item.box[0]);
+  assert.ok(widths.length > 0, `${what} is ringed`);
+  rising(widths.map((w) => -w), `the ring on ${what}`);
+  assert.ok(distinct(widths) >= 5 && near(widths[0], box[2] + 2 * CLOSE_IN, 0.6) && near(widths[widths.length - 1], box[2], 1e-9), `the ring on ${what} is seen closing in`);
+  return frames.find(([, drawn]) => own(drawn))[0];
+};
+// The plan's items in a row, each placed after the one before as the recorder measures them.
+const itemsOf = (labels) => { let x = LX + 12; return labels.map((label) => { const at = x; x += label.length * 6 + 28; return { label, x: at }; }); };
+const itemsComeIn = (frames, labels) => {
+  const firsts = itemsOf(labels).map(({ label, x }) => {
+    const seen = frames.map(([t, drawn]) => [t, drawn.texts.find((item) => item.text === label && near(item.x, x) && item.alpha > 0)]).filter(([, item]) => item);
+    comesIn(seen.map(([, item]) => item.y), PLAN_Y + 48, `"${label}"`);
+    return seen[0][0];
+  });
+  rising(firsts, 'one item after another');
+  assert.equal(distinct(firsts), labels.length, 'one item after another');
+  return firsts;
+};
+const d4 = data.previous.findIndex((doc) => doc.id === 'd4');
+const d6 = data.current.findIndex((doc) => doc.id === 'd6');
+const BADGE_X = (LX + LW + RX) / 2;
+
+test('the manifest rows drop in one after another, then the export rows; the shipped line drops in, and an amber ring passes over every export row, each embedded again', () => {
+  const frames = framesIn(beatsOf('intro')[0]);
+  const columns = [[data.previous, LX, 'manifest'], [data.current, RX, 'export']].map(([docs, x, what]) => {
+    const firsts = docs.map((doc, index) => {
+      const seen = frames.map(([t, drawn]) => [t, drawn, drawn.texts.find((item) => item.text === doc.id && near(item.x, x + 10) && item.alpha > 0)]).filter(([, , item]) => item);
+      comesIn(seen.map(([, , item]) => item.y), rowTop(index) + 17, `the ${what} row ${doc.id}`);
+      for (const [, drawn, id] of seen) assert.ok(drawn.texts.some((item) => near(item.x, x + 40) && near(item.y, id.y, 1e-9)), `the text of ${doc.id} moves with its id`);
+      return seen[0][0];
+    });
+    rising(firsts, `one ${what} row after another`);
+    assert.equal(distinct(firsts), docs.length);
+    return firsts;
+  });
+  assert.ok(Math.max(...columns[0]) < Math.min(...columns[1]), 'the manifest first, then the export');
+  comesIn(ys(frames, (item) => item.text === `what shipped: re-embed all ${data.current.length}, every night` && near(item.x, 28)), 54, 'the shipped line');
+  const rings = data.current.map((doc, index) => closing(frames, { kind: 'row', side: 'current', index }, COLOR.amber, `the export row ${doc.id}`));
+  rising(rings, 'one export row after another');
+  assert.equal(distinct(rings), data.current.length);
+});
+
+test('in each document beat the hash rises in under its text before the line leaves it, and the decision badge drops in between the columns', () => {
+  for (const beat of beatsOf('doc')) {
+    const frames = framesIn(beat);
+    const index = data.current.findIndex((doc) => doc.id === beat.row.id);
+    const chip = frames.map(([t, drawn]) => [t, drawn.texts.find((item) => item.text === `sha256 ${beat.row.current.slice(0, 12)}` && near(item.x, RX + 16) && item.alpha > 0)]).filter(([, item]) => item);
+    comesIn(chip.map(([, item]) => item.y), rowTop(index) + 37, `the hash of ${beat.row.id}`, true);
+    const settled = chip.find(([, item]) => near(item.y, rowTop(index) + 37, 1e-9))[0];
+    const leaves = frames.find(([, drawn]) => drawn.segments.some((segment) => segment.alpha > 0 && near(segment.from[0], RX + 10) && near(segment.from[1], chipY(index))))[0];
+    assert.ok(settled <= leaves + 1e-9, `the hash of ${beat.row.id} is in place before the line leaves it`);
+    const label = { unchanged: 'unchanged: skip', changed: 'changed: embed', new: 'new: embed' }[beat.row.decision];
+    const rest = rowTop(index) + 15;
+    comesIn(ys(frames, (item) => item.text === label && near(item.x, BADGE_X) && item.y > rest - DROP - 1 && item.y <= rest + 1e-9), rest, `the badge of ${beat.row.id}`);
+  }
+});
+
+test('as each line arrives a ring closes on the manifest hash it was compared with: green where the hashes are equal, blue where they differ, and for d6, whose id has no row, amber on "no such id"', () => {
+  for (const beat of beatsOf('doc')) {
+    const frames = framesIn(beat);
+    const from = data.current.findIndex((doc) => doc.id === beat.row.id);
+    if (beat.row.decision === 'new') {
+      assert.equal(trace.previous[beat.row.id], undefined, `${beat.row.id} has no manifest row`);
+      const at = closing(frames, { kind: 'nosuch', side: 'gap', index: 0 }, COLOR.amber, '"no such id"');
+      assert.ok(frames.find(([t]) => t === at)[1].texts.some((item) => item.text === 'no such id'), 'the ring comes with the words');
+      continue;
+    }
+    const index = data.previous.findIndex((doc) => doc.id === beat.row.id);
+    const equal = trace.previous[beat.row.id] === beat.row.current;
+    assert.equal(equal, beat.row.decision === 'unchanged');
+    const color = equal ? COLOR.green : COLOR.blue;
+    const at = closing(frames, { kind: 'chip', side: 'previous', index }, color, `the manifest hash of ${beat.row.id}`);
+    const [, drawn] = frames.find(([t]) => t === at);
+    assert.ok(drawn.segments.some((segment) => segment.color === color && near(segment.from[1], chipY(from)) && near(segment.to[0], LX + 128, 1e-9) && near(segment.to[1], chipY(index), 1e-9)), `the line from ${beat.row.id} has arrived when the ring comes`);
+  }
+});
+
+test('in the d4 beat the red dashed line sweeps out of its row, the deletion label rises in beside its hash, and a red ring closes on that hash: no document tonight carries its id', () => {
+  const [beat] = beatsOf('deleted');
+  assert.equal(beat.row.id, 'd4');
+  assert.ok(!data.current.some((doc) => doc.id === 'd4'));
+  const frames = framesIn(beat);
+  const reach = frames.map(([, drawn]) => drawn.segments.find((segment) => segment.color === COLOR.red && segment.alpha > 0 && near(segment.from[0], LX + LW) && near(segment.from[1], chipY(d4)))).filter(Boolean).map((segment) => segment.to[0]);
+  rising(reach, 'the sweep');
+  assert.ok(distinct(reach) >= 5 && near(reach[reach.length - 1], LX + LW + 54, 1e-9), 'the sweep reaches the gap');
+  comesIn(ys(frames, (item) => item.text === 'not in the export: delete' && near(item.x, LX + 140)), chipY(d4) + 4, 'the deletion label', true);
+  closing(frames, { kind: 'chip', side: 'previous', index: d4 }, COLOR.red, 'the hash of d4');
+});
+
+test('the plan items drop in one after another, and then rings mark the two equal hashes: d4 in red, then d6 in amber', () => {
+  const frames = framesIn(beatsOf('outro')[0]);
+  const firsts = itemsComeIn(frames, ['embed 2', 'delete 1', 'skip 3', '60% of the embeddings saved']);
+  assert.equal(trace.previous.d4, trace.manifest.d6, 'd4 and d6 carry the same hash');
+  const red = closing(frames, { kind: 'chip', side: 'previous', index: d4 }, COLOR.red, "d4's hash");
+  const amber = closing(frames, { kind: 'chip', side: 'current', index: d6 }, COLOR.amber, "d6's hash");
+  assert.ok(Math.max(...firsts) < red && red < amber, 'the items, then d4, then d6');
+});
+
+test('the practice intro rings what is about to become one move: the new badge of d6, then the deletion of d4', () => {
+  const frames = framesIn(beatsOf('practice-intro')[0]);
+  const [, first] = frames[0];
+  assert.ok(first.texts.some((item) => item.text === 'new: embed') && first.texts.some((item) => item.text === 'not in the export: delete'));
+  const badge = closing(frames, { kind: 'badge', side: 'current', index: d6 }, COLOR.amber, "d6's new badge");
+  const label = closing(frames, { kind: 'label', side: 'previous', index: d4 }, COLOR.red, "d4's deletion");
+  assert.ok(badge < label, 'the badge, then the deletion');
+});
+
+test('in the practice the dashed green link grows along its curve from d4\'s hash to d6\'s, "same hash" drops in, the move replaces the deletion and the new badge, and the plan items drop in again', () => {
+  const [beat] = beatsOf('practice');
+  const frames = framesIn(beat);
+  const full = moveCurve({ from: d4, to: d6 });
+  const point = (t) => { const u = 1 - t; return [0, 1].map((k) => u * u * u * full[0][k] + 3 * u * u * t * full[1][k] + 3 * u * t * t * full[2][k] + t * t * t * full[3][k]); };
+  const tOfX = (x) => { let lo = 0, hi = 1; for (let k = 0; k < 60; k += 1) { const mid = (lo + hi) / 2; if (point(mid)[0] < x) lo = mid; else hi = mid; } return (lo + hi) / 2; };
+  const curves = frames.map(([, drawn]) => drawn.curves.find((curve) => curve.color === COLOR.green && curve.alpha > 0 && near(curve.from[0], full[0][0]) && near(curve.from[1], full[0][1]))).filter(Boolean);
+  const ends = curves.map((curve) => curve.to[0]);
+  rising(ends, 'the link');
+  assert.ok(distinct(ends) >= 5 && ends[0] < full[0][0] + 0.2 * (full[3][0] - full[0][0]), 'the link is seen growing from d4');
+  for (const curve of curves) assert.ok(near(curve.to[1], point(tOfX(curve.to[0]))[1], 1e-6), 'the link grows along its own curve');
+  const last = curves[curves.length - 1];
+  assert.deepEqual([last.c1, last.c2, last.to], [full[1], full[2], full[3]], 'the link ends as the whole curve');
+  comesIn(ys(frames, (item) => item.text === 'same hash' && near(item.x, BADGE_X)), rowTop(Math.max(d4, d6)) + ROW_H + 6, '"same hash"');
+  comesIn(ys(frames, (item) => item.text === 'moved from d4: keep' && near(item.x, BADGE_X)), rowTop(d6) + 15, 'the move badge');
+  comesIn(ys(frames, (item) => item.text === 'moved: vectors kept' && near(item.x, LX + 140)), chipY(d4) + 4, 'the move label', true);
+  comesIn(ys(frames, (item) => item.text === 'the plan, with moves detected' && near(item.x, LX + 12)), PLAN_Y + 20, 'the plan title');
+  itemsComeIn(frames, ['embed 1', 'moved 1', 'delete 0', 'skip 3', '80% of the embeddings saved']);
+  const keepOld = closing(frames, { kind: 'chip', side: 'previous', index: d4 }, COLOR.green, "d4's hash");
+  const keepNew = closing(frames, { kind: 'chip', side: 'current', index: d6 }, COLOR.green, "d6's hash");
+  assert.ok(keepOld < keepNew, 'd4, then d6');
+});
+
+test('every step ends on its own picture: no ring, every row, hash, badge, label, line and plan item in place', () => {
+  const tops = data.current.map((doc, index) => rowTop(index));
+  const rests = new Map([
+    [28, [34, 54]],
+    [LX, [ROW_Y - 10]], [RX, [ROW_Y - 10]],
+    [LX + 10, tops.map((y) => y + 17)], [RX + 10, tops.map((y) => y + 17)],
+    [LX + 40, tops.map((y) => y + 17)], [RX + 40, tops.map((y) => y + 17)],
+    [LX + 16, tops.map((y) => y + 37)], [RX + 16, tops.map((y) => y + 37)],
+    [BADGE_X, [...tops.map((y) => y + 15), rowTop(Math.max(d4, d6)) + ROW_H + 6]],
+    [LX + 140, tops.map((y, index) => chipY(index) + 4)],
+    [LX + LW + 10, [ROW_Y + data.previous.length * ROW_H]],
+    [LX + 12, [PLAN_Y + 20, PLAN_Y + 48]],
+  ]);
+  for (const beat of timeline.beats) {
+    const drawn = endOf(beat);
+    const { scene } = drawn;
+    assert.equal(drawn.paths.filter((item) => isRing(item, scene)).length, 0, `no ring at the end of ${beat.kind}`);
+    for (const item of drawn.texts) {
+      const allowed = [...rests].find(([x]) => near(item.x, x, 1e-6));
+      if (allowed) assert.ok(allowed[1].some((y) => near(item.y, y, 1e-9)), `"${item.text}" in place at the end of ${beat.kind}`);
+      else assert.ok(near(item.y, PLAN_Y + 48, 1e-9), `"${item.text}", a plan item, in place at the end of ${beat.kind}`);
+    }
+    for (const item of drawn.paths.filter((path) => path.kind === 'fill')) {
+      const h = item.box[3] - item.box[1];
+      if (near(h, ROW_H - 8)) assert.ok(tops.some((y) => near(item.box[1], y, 1e-9)), `a row in place at the end of ${beat.kind}`);
+      if (near(h, CHIP_H)) assert.ok(tops.some((y) => near(item.box[1], y + 24, 1e-9) || near(item.box[1], y + 2, 1e-9)), `a hash or a badge in place at the end of ${beat.kind}`);
+    }
+    if (scene.link) assert.equal(scene.link.progress, 1, `the line has arrived by the end of ${beat.kind}`);
+    for (const move of scene.moveLinks) {
+      assert.equal(move.grow, 1);
+      const curve = drawn.curves.find((item) => item.color === COLOR.green);
+      assert.deepEqual([curve.from, curve.c1, curve.c2, curve.to], moveCurve(move), 'the practice link is whole');
+    }
+  }
 });

@@ -8,6 +8,8 @@
 // which the Python suite derives from the real functions, so the picture cannot
 // drift from the code.
 
+import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;              // one animation tick; the motion preference stretches it
@@ -139,9 +141,26 @@ export function buildTimeline(trace, data) {
 
 // ----------------------------------------------------------------- scene
 
-const easeInOut = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+const easeInOut = ease;
+
+// How the figure moves: the manifest rows and then the export rows drop in, the shipped line drops in, and an amber
+// ring passes over every export row, each of which was embedded again. In each document beat the hash rises in under
+// its text, the line glides as before, and as it arrives a ring closes on the manifest hash it was compared with
+// (green where equal, blue where not; for an id with no row, amber on "no such id") while the decision badge drops
+// in. In the d4 beat the deletion label rises in under a red ring on its hash. The plan's items drop in one after
+// another while rings mark the two equal hashes, the practice intro rings the new badge and the deletion that become
+// one move, and in the practice the link grows along its curve, "same hash" drops in, the move badge and label come
+// in, and the plan's items drop in again.
+export const DROP = 8, CLOSE_IN = 6;
+export const SETTLE = 0.4, RING_CLOSE = 0.3, RING_FADE = 0.4;
+export const EXPORT_RING_AT = 1.7, EXPORT_RING_EACH = 0.12, EXPORT_RING_GONE_AT = 2.5;
+export const MATCH_RING_AT = GLIDE_AT + GLIDE, MATCH_RING_GONE_AT = 2.2;
+export const ITEMS_AT = 0.2, ITEMS_EACH = 0.15;
+export const TWIN_AT = 1.1, TWIN_GAP = 0.25, TWIN_GONE_AT = 2.0;
+export const SWAP_AT = 0.05, SWAP_GAP = 0.15, SWAP_GONE_AT = 0.6, SWAP_FADE = 0.3;
+export const SWITCH_AT = 0.7;          // when the practice blend passes one half: ramp(local, 0.3, 0.8) >= 0.5
+export const SAME_AT = 1.1;            // when the practice link is whole
+export const KEEP_AT = 1.1, KEEP_GAP = 0.2, KEEP_GONE_AT = 2.2;
 
 // The drawable state at `elapsed` seconds: both columns, the connector in
 // flight, the decision badges, the plan panel, and the caption.
@@ -179,7 +198,11 @@ export function sceneAt(timeline, trace, data, elapsed) {
     }
     if (inPractice && practiceAlpha >= 0.5 && trace.practice.rows.some((row) => row.decision === 'moved' && row.from === doc.id)) state = 'moved';
     const alpha = beat.kind === 'intro' ? ramp(local, 0.1 + index * 0.12, 0.4) : 1;
-    return { id: doc.id, text: doc.text, hash: doc.sha256, state, alpha, index };
+    // The deletion label rises in when d4 is decided, and the move label when the practice turns it into a move.
+    let labelIn = 1;
+    if (beat.kind === 'deleted' && beat.row.id === doc.id) labelIn = ramp(local, BADGE_AT, SETTLE);
+    if (beat.kind === 'practice' && state === 'moved') labelIn = ramp(local, SWITCH_AT, SETTLE);
+    return { id: doc.id, text: doc.text, hash: doc.sha256, state, alpha, index, labelIn };
   });
 
   const currentRows = data.current.map((doc, index) => {
@@ -192,7 +215,8 @@ export function sceneAt(timeline, trace, data, elapsed) {
     const practiceRow = practiceRowFor(doc.id);
     if (inPractice && practiceAlpha >= 0.5 && practiceRow && practiceRow.decision === 'moved') { decision = 'moved'; fromId = practiceRow.from; }
     const alpha = beat.kind === 'intro' ? ramp(local, 0.9 + index * 0.12, 0.4) : 1;
-    return { id: doc.id, text: doc.text, hash: doc.sha256, hashAlpha, decision, badgeAlpha: entry ? entry.badgeAlpha : 0, fromId, alpha, index };
+    const switchIn = beat.kind === 'practice' && decision === 'moved' ? ramp(local, SWITCH_AT, SETTLE) : 1;
+    return { id: doc.id, text: doc.text, hash: doc.sha256, hashAlpha, decision, badgeAlpha: entry ? entry.badgeAlpha : 0, fromId, alpha, index, switchIn };
   });
 
   let link = null;
@@ -203,13 +227,40 @@ export function sceneAt(timeline, trace, data, elapsed) {
   } else if (beat.kind === 'deleted') {
     link = { from: -1, to: prevIndex(beat.row.id), progress: easeInOut(ramp(local, GLIDE_AT, GLIDE)), decision: 'deleted', alpha: 1 };
   }
-  const moveLinks = inPractice ? trace.practice.rows.filter((row) => row.decision === 'moved').map((row) => ({ from: prevIndex(row.from), to: curIndex(row.id), alpha: practiceAlpha })) : [];
+  const moveLinks = inPractice ? trace.practice.rows.filter((row) => row.decision === 'moved').map((row) => ({ from: prevIndex(row.from), to: curIndex(row.id), alpha: practiceAlpha,
+    grow: easeInOut(practiceAlpha), sameIn: beat.kind === 'practice' ? ramp(local, SAME_AT, SETTLE) : 1 })) : [];
 
   const planAlpha = beat.kind === 'outro' ? ramp(local, 0.2, 0.6) : (beatIndex > outroBeat ? 1 : 0);
   const counts = inPractice && practiceAlpha >= 0.5 ? { ...trace.practice.counts, practice: true } : { ...trace.counts, moved: 0, practice: false };
   const shippedAlpha = beat.kind === 'intro' ? ramp(local, INTRO_LATE_AT, 0.5) : 0.6;
   const caption = beat.kind === 'intro' && local >= INTRO_LATE_AT ? beat.captionLate : beat.caption;
-  return { t, beatIndex, beat: beat.kind, caption, previousRows, currentRows, link, moveLinks, plan: { ...counts, alpha: planAlpha }, shippedAlpha, finished: t >= timeline.duration };
+
+  // The plan's items drop in one after another when the outro fills the panel, and again when the practice changes it.
+  let itemsIn = Array.from({ length: counts.practice ? 5 : 4 }, () => 1);
+  let titleIn = 1;
+  if (beat.kind === 'outro') itemsIn = itemsIn.map((one, k) => ramp(local, ITEMS_AT + k * ITEMS_EACH, SETTLE));
+  else if (beat.kind === 'practice' && counts.practice) {
+    itemsIn = itemsIn.map((one, k) => ramp(local, SWITCH_AT + k * ITEMS_EACH, SETTLE));
+    titleIn = ramp(local, SWITCH_AT, SETTLE);
+  }
+  const shippedIn = beat.kind === 'intro' ? ramp(local, INTRO_LATE_AT, 0.5) : 1;
+
+  // The rings, each closing in and fading before its step ends.
+  const rings = [];
+  const ring = (kind, side, index, color, at, goneAt, fade = RING_FADE) => rings.push({ kind, side, index, color, close: ramp(local, at, RING_CLOSE), gone: ramp(local, goneAt, fade) });
+  const moves = trace.practice.rows.filter((row) => row.decision === 'moved');
+  if (beat.kind === 'intro') data.current.forEach((doc, index) => ring('row', 'current', index, 'amber', EXPORT_RING_AT + index * EXPORT_RING_EACH, EXPORT_RING_GONE_AT));
+  else if (beat.kind === 'doc' && beat.row.decision === 'new') ring('nosuch', 'gap', 0, 'amber', MATCH_RING_AT, MATCH_RING_GONE_AT);
+  else if (beat.kind === 'doc') ring('chip', 'previous', prevIndex(beat.row.id), beat.row.decision === 'unchanged' ? 'green' : 'blue', MATCH_RING_AT, MATCH_RING_GONE_AT);
+  else if (beat.kind === 'deleted') ring('chip', 'previous', prevIndex(beat.row.id), 'red', MATCH_RING_AT, MATCH_RING_GONE_AT);
+  else if (beat.kind === 'outro') {
+    moves.forEach((row) => { ring('chip', 'previous', prevIndex(row.from), 'red', TWIN_AT, TWIN_GONE_AT); ring('chip', 'current', curIndex(row.id), 'amber', TWIN_AT + TWIN_GAP, TWIN_GONE_AT); });
+  } else if (beat.kind === 'practice-intro') {
+    moves.forEach((row) => { ring('badge', 'current', curIndex(row.id), 'amber', SWAP_AT, SWAP_GONE_AT, SWAP_FADE); ring('label', 'previous', prevIndex(row.from), 'red', SWAP_AT + SWAP_GAP, SWAP_GONE_AT, SWAP_FADE); });
+  } else if (beat.kind === 'practice') {
+    moves.forEach((row) => { ring('chip', 'previous', prevIndex(row.from), 'green', KEEP_AT, KEEP_GONE_AT); ring('chip', 'current', curIndex(row.id), 'green', KEEP_AT + KEEP_GAP, KEEP_GONE_AT); });
+  }
+  return { t, beatIndex, beat: beat.kind, caption, previousRows, currentRows, link, moveLinks, plan: { ...counts, alpha: planAlpha, itemsIn, titleIn }, shippedAlpha, shippedIn, rings, finished: t >= timeline.duration };
 }
 
 // ------------------------------------------------------------------ drawing
@@ -225,6 +276,38 @@ const CHIP_H = 18;
 
 const COLOR_FOR = { unchanged: GREEN, changed: BLUE, new: AMBER, deleted: RED, moved: GREEN };
 const LABEL_FOR = { unchanged: 'unchanged: skip', changed: 'changed: embed', new: 'new: embed', deleted: 'deleted: remove', moved: 'moved: keep' };
+export const COLOR = { ink: INK, dim: DIM, panel: PANEL, line: LINE, bg: BG, blue: BLUE, green: GREEN, amber: AMBER, red: RED };
+export { LX, LW, RX, RW, ROW_Y, ROW_H, PLAN_Y, CHIP_H };
+const COLORS = { red: RED, green: GREEN, blue: BLUE, amber: AMBER };
+const fall = (value) => DROP * (1 - ease(value));
+export const rowTop = (index) => ROW_Y + index * ROW_H;
+export const chipY = (index) => ROW_Y + index * ROW_H + 24 + CHIP_H / 2;
+export const badgeLabel = (row) => (row.decision === 'moved' ? `moved from ${row.fromId}: keep` : LABEL_FOR[row.decision]);
+export const labelFor = (row) => (row.state === 'deleted' ? 'not in the export: delete' : 'moved: vectors kept');
+// The decision badge between the columns: its box, sized to its label.
+export function badgeBox(ctx, row) {
+  ctx.font = `10.5px ${MONO}`;
+  const width = ctx.measureText ? Math.max(84, ctx.measureText(badgeLabel(row)).width + 14) : 110;
+  return [(LX + LW + RX) / 2 - width / 2, rowTop(row.index) + 2, width, 18];
+}
+// The practice link, from the deleted document's hash to the hash of the id it moved to.
+export const moveCurve = (move) => [[LX + LW, chipY(move.from)], [LX + LW + 50, chipY(move.from)], [RX - 50, chipY(move.to)], [RX, chipY(move.to)]];
+// The first part of a cubic curve, up to t (de Casteljau): the same curve, cut short.
+export function curvePart([p0, p1, p2, p3], t) {
+  const mix = (a, b) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t)];
+  const a = mix(p0, p1), b = mix(p1, p2), c = mix(p2, p3);
+  const d = mix(a, b), e = mix(b, c);
+  return [p0, a, d, mix(d, e)];
+}
+// The box a ring closes in on, three pixels outside what it marks: an export row, a hash, a badge, or a line of words.
+export function ringBox(ctx, scene, ring) {
+  const measure = (text) => { ctx.font = `10.5px ${MONO}`; return ctx.measureText?.(text)?.width ?? text.length * 10.5 * 0.6; };
+  if (ring.kind === 'row') return [RX - 3, rowTop(ring.index) - 3, RW + 6, ROW_H - 8 + 6];
+  if (ring.kind === 'chip') return [(ring.side === 'previous' ? LX : RX) + 7, rowTop(ring.index) + 21, 118 + 6, CHIP_H + 6];
+  if (ring.kind === 'badge') { const [x, y, w, h] = badgeBox(ctx, scene.currentRows[ring.index]); return [x - 3, y - 3, w + 6, h + 6]; }
+  if (ring.kind === 'nosuch') return [LX + LW + 6, ROW_Y + scene.previousRows.length * ROW_H - 11, measure('no such id') + 8, 17];
+  return [LX + 136, chipY(ring.index) + 4 - 11, measure(labelFor(scene.previousRows[ring.index])) + 8, 17];
+}
 
 function rounded(ctx, x, y, w, h, r) {
   ctx.beginPath();
@@ -236,7 +319,8 @@ function snippet(text, max) {
   return text.length <= max ? text : `${text.slice(0, max - 3)}...`;
 }
 
-function drawRow(ctx, x, width, y, row, side, color) {
+function drawRow(ctx, x, width, rest, row, side, color) {
+  const y = rest - fall(row.alpha);     // each row drops into place as it comes in
   ctx.save();
   ctx.globalAlpha = row.alpha;
   ctx.fillStyle = PANEL;
@@ -252,12 +336,13 @@ function drawRow(ctx, x, width, y, row, side, color) {
   // The hash chip on the second line: the current column reveals it when hashed.
   const hashAlpha = side === 'previous' ? 1 : row.hashAlpha;
   if (hashAlpha > 0) {
+    const rise = DROP * (1 - ease(hashAlpha));     // the hash rises in under the text
     ctx.globalAlpha = row.alpha * hashAlpha;
     ctx.fillStyle = BG;
-    rounded(ctx, x + 10, y + 24, 118, CHIP_H, 4); ctx.fill();
+    rounded(ctx, x + 10, y + 24 + rise, 118, CHIP_H, 4); ctx.fill();
     ctx.fillStyle = color || DIM;
     ctx.font = `11px ${MONO}`;
-    ctx.fillText(`sha256 ${row.hash.slice(0, 12)}`, x + 16, y + 37);
+    ctx.fillText(`sha256 ${row.hash.slice(0, 12)}`, x + 16, y + 37 + rise);
   }
   ctx.restore();
 }
@@ -275,7 +360,7 @@ export function drawScene(ctx, scene) {
     ctx.globalAlpha = scene.shippedAlpha;
     ctx.fillStyle = AMBER;
     ctx.font = `11px ${MONO}`;
-    ctx.fillText(`what shipped: re-embed all ${scene.currentRows.length}, every night`, 28, 54);
+    ctx.fillText(`what shipped: re-embed all ${scene.currentRows.length}, every night`, 28, 54 - fall(scene.shippedIn));
     ctx.restore();
   }
   ctx.font = `11px ${MONO}`;
@@ -289,7 +374,6 @@ export function drawScene(ctx, scene) {
 
   // The connector in flight: from the current row's chip toward its manifest row
   // (or down to "no entry" for a new document), then the decision badge.
-  const chipY = (index) => ROW_Y + index * ROW_H + 24 + CHIP_H / 2;
   if (scene.link && scene.link.alpha > 0 && scene.link.progress > 0) {
     const { link } = scene;
     ctx.save();
@@ -319,27 +403,32 @@ export function drawScene(ctx, scene) {
     ctx.strokeStyle = GREEN;
     ctx.lineWidth = 2;
     ctx.setLineDash([3, 4]);
+    // The link grows along its curve from the deleted document's hash; once whole it is the exact curve.
+    const curve = moveCurve(move);
+    const [p0, c1, c2, p3] = move.grow >= 1 ? curve : curvePart(curve, move.grow);
     ctx.beginPath();
-    ctx.moveTo(LX + LW, chipY(move.from));
-    ctx.bezierCurveTo(LX + LW + 50, chipY(move.from), RX - 50, chipY(move.to), RX, chipY(move.to));
+    ctx.moveTo(p0[0], p0[1]);
+    ctx.bezierCurveTo(c1[0], c1[1], c2[0], c2[1], p3[0], p3[1]);
     ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle = GREEN;
-    ctx.font = `10.5px ${MONO}`;
-    ctx.textAlign = 'center';
-    ctx.fillText('same hash', (LX + LW + RX) / 2, ROW_Y + Math.max(move.from, move.to) * ROW_H + ROW_H + 6);   // under the lower row, clear of the badges
+    if (move.sameIn > 0) {
+      ctx.globalAlpha = move.alpha * move.sameIn;
+      ctx.fillStyle = GREEN;
+      ctx.font = `10.5px ${MONO}`;
+      ctx.textAlign = 'center';
+      ctx.fillText('same hash', (LX + LW + RX) / 2, ROW_Y + Math.max(move.from, move.to) * ROW_H + ROW_H + 6 - fall(move.sameIn));   // under the lower row, clear of the badges
+    }
     ctx.restore();
   }
 
   scene.currentRows.forEach((row) => {
     if (!row.decision || row.badgeAlpha <= 0) return;
     ctx.save();
-    ctx.globalAlpha = row.badgeAlpha;
-    const label = row.decision === 'moved' ? `moved from ${row.fromId}: keep` : LABEL_FOR[row.decision];
-    ctx.font = `10.5px ${MONO}`;
-    const width = ctx.measureText ? Math.max(84, ctx.measureText(label).width + 14) : 110;
-    const x = (LX + LW + RX) / 2 - width / 2;
-    const y = ROW_Y + row.index * ROW_H + 2;
+    ctx.globalAlpha = row.badgeAlpha * row.switchIn;
+    const label = badgeLabel(row);
+    // The badge drops in between the columns as the decision lands, and again when the practice turns it into a move.
+    const [x, rest, width] = badgeBox(ctx, row);
+    const y = rest - fall(Math.min(row.badgeAlpha, row.switchIn));
     ctx.fillStyle = BG;
     rounded(ctx, x, y, width, 18, 9); ctx.fill();
     ctx.strokeStyle = COLOR_FOR[row.decision];
@@ -352,9 +441,10 @@ export function drawScene(ctx, scene) {
   scene.previousRows.forEach((row) => {
     if (row.state !== 'deleted' && row.state !== 'moved') return;
     ctx.save();
+    ctx.globalAlpha = row.labelIn;
     ctx.fillStyle = row.state === 'deleted' ? RED : GREEN;
     ctx.font = `10.5px ${MONO}`;
-    ctx.fillText(row.state === 'deleted' ? 'not in the export: delete' : 'moved: vectors kept', LX + 140, chipY(row.index) + 4);
+    ctx.fillText(labelFor(row), LX + 140, chipY(row.index) + 4 + DROP * (1 - ease(row.labelIn)));   // it rises in beside the hash
     ctx.restore();
   });
   // The plan panel.
@@ -365,24 +455,42 @@ export function drawScene(ctx, scene) {
   ctx.font = `11px ${MONO}`;
   ctx.fillStyle = DIM;
   ctx.textAlign = 'left';
-  ctx.fillText(scene.plan.practice ? 'the plan, with moves detected' : 'the plan: what tonight\'s job does', LX + 12, PLAN_Y + 20);
+  ctx.globalAlpha = scene.plan.titleIn;
+  ctx.fillText(scene.plan.practice ? 'the plan, with moves detected' : 'the plan: what tonight\'s job does', LX + 12, PLAN_Y + 20 - fall(scene.plan.titleIn));
+  ctx.globalAlpha = 1;
   if (scene.plan.alpha > 0) {
     ctx.save();
-    ctx.globalAlpha = scene.plan.alpha;
     const items = [[`embed ${scene.plan.embed}`, BLUE], [`delete ${scene.plan.delete}`, RED], [`skip ${scene.plan.skip}`, GREEN]];
     if (scene.plan.practice) items.splice(1, 0, [`moved ${scene.plan.moved}`, GREEN]);
     items.push([`${scene.plan.saved_percent}% of the embeddings saved`, INK]);
     ctx.font = `12px ${MONO}`;
     let x = LX + 12;
-    for (const [label, color] of items) {
+    // The items drop in one after another.
+    items.forEach(([label, color], k) => {
+      const shown = scene.plan.itemsIn[k] ?? 1;
+      ctx.globalAlpha = scene.plan.alpha * shown;
       ctx.fillStyle = color;
-      ctx.fillText(label, x, PLAN_Y + 48);
+      ctx.fillText(label, x, PLAN_Y + 48 - fall(shown));
       x += (ctx.measureText ? ctx.measureText(label).width : label.length * 7.2) + 28;
-    }
+    });
     ctx.restore();
   } else {
     ctx.fillStyle = DIM;
     ctx.fillText('deciding document by document', LX + 12, PLAN_Y + 48);
   }
   ctx.globalAlpha = 1;
+
+  // The rings, drawn last so they sit over what they mark.
+  for (const ring of scene.rings) {
+    if (ring.close <= 0 || ring.gone >= 1) continue;
+    const [x, y, w, h] = ringBox(ctx, scene, ring);
+    const out = CLOSE_IN * (1 - ease(ring.close));
+    ctx.save();
+    ctx.globalAlpha = 1 - ring.gone;
+    ctx.strokeStyle = COLORS[ring.color];
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([]);
+    ctx.beginPath(); ctx.rect(x - out, y - out, w + 2 * out, h + 2 * out); ctx.stroke();
+    ctx.restore();
+  }
 }

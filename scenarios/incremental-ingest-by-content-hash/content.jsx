@@ -244,11 +244,13 @@ export const content = {
       <figcaption className="fig-cap">
         <span className="fig-caption-text">
           The plan from the file, run on its own five documents at a reading pace: just under three seconds per
-          document, about half a minute in all. The previous manifest sits on the left with each document&apos;s hash,
-          tonight&apos;s export on the right. Each document is hashed, its hash glides to the manifest row with the
-          same id, and the decision appears: green for unchanged, blue for changed, amber for new, red for the
-          manifest entry that has no document tonight. Then the plan panel totals the work and the saving, and the
-          practice variation links the two equal hashes and turns the deletion plus the new document into one move.
+          document, about half a minute in all. The previous manifest drops in on the left with each document&apos;s
+          hash, tonight&apos;s export on the right, and an amber ring passes over every export row: what shipped
+          embeds them all again. Each document&apos;s hash rises in under its text and glides to the manifest row with
+          the same id, and a ring closes on the hash it was compared with as the decision drops in: green for
+          unchanged, blue for changed, amber for new, red for the manifest entry that has no document tonight. Then
+          the plan panel totals the work and the saving item by item while rings mark the two equal hashes, and the
+          practice variation grows a link between them and turns the deletion plus the new document into one move.
           Step through with the buttons. The figure rests for two minutes before it plays again, and the motion
           setting in the site header can slow or stop it. Every hash and decision comes from the same comparison run
           in the browser on the recorded digests and is checked against the Python run.

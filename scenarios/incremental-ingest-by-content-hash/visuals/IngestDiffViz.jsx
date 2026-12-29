@@ -20,7 +20,7 @@ export default function IngestDiffViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={drawScene}
-      ariaLabel="The nightly ingest plan from the worked example: each document hashed, compared with the previous manifest, and marked unchanged, changed, new, or deleted"
+      ariaLabel="The nightly ingest plan from the worked example: each document hashed, compared with the previous manifest, and marked unchanged, changed, new, or deleted. In motion, the rows drop in and amber rings pass over the export, each hash rises in and glides to its manifest row where a ring closes on the hash it was compared with, the decision badges drop in, the plan items drop in one by one while rings mark the two equal hashes, and the practice link grows along its curve as the move replaces the deletion"
     />
   );
 }

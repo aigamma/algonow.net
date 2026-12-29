@@ -245,10 +245,11 @@ export const content = {
           that run on a loss that is not a number. By the rule, the first question is whether
           the loss is a finite number, the run stops at step 7, and a frame marks the loss of
           step 6, whose checkpoint is kept. Lines at the bottom give both results and the
-          result of the practice variation. Step through with the buttons. The figure rests for
-          two minutes before it plays again, and the motion setting in the site header can slow
-          or stop it. Every result comes from the same functions run in the browser and is
-          compared with the Python run.
+          result of the practice variation. In motion, each loss that is a number goes up from
+          its step to its place on the line, and nan never does. Step through with the buttons.
+          The figure rests for two minutes before it plays again, and the motion setting in the
+          site header can slow or stop it. Every result comes from the same functions run in the
+          browser and is compared with the Python run.
         </span>
       </figcaption>
     </figure>

@@ -6,7 +6,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, overLimit, isBad, firstBad, lastGood, best, bestShipped, valueX, stepX,
-  X_NAME, LINE_X0, UNIT, LINE_Y, LINE_END, MARK, TALL, STEP_X0, STEP_W, DOT, X_ASK, ROW_Y, W, H } from '../scenarios/stop-the-run-on-a-loss-that-is-not-a-number/visuals/finiteLossModel.js';
+  X_NAME, LINE_X0, UNIT, LINE_Y, LINE_END, MARK, TALL, STEP_X0, STEP_W, DOT, X_ASK, ROW_Y, W, H, GLIDE } from '../scenarios/stop-the-run-on-a-loss-that-is-not-a-number/visuals/finiteLossModel.js';
+import { DROP, CLOSE_IN, RING_CLOSE, RING_HOLD, RING_FADE } from '../src/viz/lessonMotion.js';
+import { near as within, frame } from './helpers/lesson-motion.mjs';
 
 const at = (relative) => new URL(`../scenarios/stop-the-run-on-a-loss-that-is-not-a-number/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(at('losses.json'), 'utf8'));
@@ -58,7 +60,10 @@ function recorder() {
   });
   return { ctx, calls, written, rects, frames };
 }
-const drawn = (seconds) => { const out = recorder(); drawScene(out.ctx, scene(seconds)); return out; };
+// The scene without its motion: every part as the fields of the scene give it, as a reader who has turned motion off
+// sees it at every moment, and as every step ends.
+const resting = (seconds, of = scene) => ({ ...of(seconds), motion: undefined });
+const drawn = (seconds) => { const out = recorder(); drawScene(out.ctx, resting(seconds)); return out; };
 // The parts of the picture. A square of a row: [step, color]. A mark on the number line: its value.
 const stepOf = (x) => (x - STEP_X0) / STEP_W + 1;
 const squaresOf = (picture, row) => picture.rects.filter((rect) => rect.w === DOT && rect.h === DOT && near(rect.y, ROW_Y[row] - 4 - DOT / 2)).sort((one, other) => one.x - other.x).map((rect) => [stepOf(rect.x + DOT / 2), rect.color]);
@@ -192,9 +197,9 @@ test('the final scene holds the line, the twelve columns, and the three lines, a
     before = values;
   }
   const { ctx, calls, written } = recorder();
-  for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, scene(t));
+  for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, resting(t));
   written.length = 0;
-  drawScene(ctx, scene(timeline.duration));
+  drawScene(ctx, resting(timeline.duration));
   for (const needed of ['fillRect', 'fillText', 'strokeRect']) assert.ok(calls.has(needed), needed);
   const texts = written.map((entry) => entry.text);
   for (const text of ['twelve steps of a fine tuning run: from step 7 on, the loss is not a number', 'the check that shipped asks whether a loss is over the limit; the rule asks first whether it is a finite number',
@@ -206,4 +211,212 @@ test('the final scene holds the line, the twelve columns, and the three lines, a
   assert.deepEqual(key.rects.filter((rect) => rect.y === 443).map((rect) => rect.color), [INK, RED, GREEN], 'the key has a square for each of the three answers');
   assert.deepEqual(key.written.filter((entry) => entry.y === 451 && entry.text === 'nan').map((entry) => entry.color), [VIOLET]);
   assert.deepEqual(JSON.stringify([drawn(timeline.duration).written, drawn(timeline.duration).rects, drawn(timeline.duration).frames]), JSON.stringify([drawn(timeline.duration + 60).written, drawn(timeline.duration + 60).rects, drawn(timeline.duration + 60).frames]), 'the still picture is the frame the animation rests on');
+});
+
+// ---------------------------------------------------------------- motion
+
+const movingAt = (seconds, of = scene) => frame(W, H, of, drawScene, seconds);
+const restingAt = (seconds, of = scene) => frame(W, H, (moment) => resting(moment, of), drawScene, seconds);
+const when = (kind, local) => beatOf(kind).start + local;
+// Every 0.02 s of a step, and its very last moment.
+const momentsIn = (beat, of = scene) => {
+  const out = [];
+  for (let t = beat.start; t < beat.start + beat.duration - 1e-6; t += 0.02) out.push([t, movingAt(t, of)]);
+  out.push([beat.start + beat.duration - 1e-6, movingAt(beat.start + beat.duration - 1e-6, of)]);
+  return out;
+};
+const oneWay = (values, what) => values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, `${what} only goes one way`));
+// One part through the moments of a step, where it is drawn.
+const track = (moments, pick) => moments.map(([t, picture]) => [t, pick(picture)]).filter(([, item]) => item);
+// A part that goes from the height `from` to the height `to` in `soon` seconds as it fades in: one way, slowly at first
+// and at the end, with no jump. Gives when it came.
+const glides = (items, from, to, what, soon) => {
+  const values = items.map(([, item]) => item.y), alphas = items.map(([, item]) => item.alpha), way = Math.sign(to - from);
+  assert.ok(values.length > 0, `${what} is drawn`);
+  oneWay(values.map((value) => value * way), what);
+  oneWay(alphas, `${what}, fading in`);
+  assert.ok(alphas[0] < 0.2 && alphas.at(-1) === 1 && new Set(values.map((value) => value.toFixed(2))).size >= 5 && within(values[0], from, 1) && within(values.at(-1), to), `${what} goes from ${from} to ${to} as it fades in`);
+  const steps = values.slice(1).map((value, k) => Math.abs(value - values[k])), peak = steps.indexOf(Math.max(...steps));
+  steps.forEach((step, k) => k === 0 || assert.ok(k <= peak ? step >= steps[k - 1] - 1e-9 : step <= steps[k - 1] + 1e-9, `${what} moves smoothly, with no jump`));
+  assert.ok(steps[0] < steps[peak] / 2, `${what} starts slowly, as an eased run does, and not at an even pace`);
+  // The moments are 0.02 s apart: the first and the last may each come up to one of them late.
+  assert.ok(within(items.find(([, item]) => within(item.y, to))[0] - items[0][0], soon, 0.03), `${what} takes ${soon} seconds`);
+  return items[0][0];
+};
+// A part that rises DROP px into its place at `y` as it fades in, in `soon` seconds: the time it takes to fade in.
+const rises = (items, y, what, soon) => glides(items, y + DROP, y, what, soon);
+const textAt = (text, x, y) => (picture) => picture.texts.find((item) => item.alpha > 0 && item.text === text && within(item.x, x) && item.y >= y && item.y <= y + DROP);
+// A square of a row with its middle at x, whose top stands at `top` at rest.
+const squareAt = (x, top, color) => (picture) => picture.rects.find((rect) => rect.alpha > 0 && rect.w === DOT && rect.h === DOT && rect.x === x - DOT / 2 && rect.color === color && rect.y >= top && rect.y <= top + DROP);
+// The mark of a loss on its way from [x, y] to [x, y]: a mark whose corner lies on that line.
+const markOn = ([x0, y0], [x1, y1]) => (picture) => picture.rects.find((rect) => rect.alpha > 0 && rect.w === MARK && rect.h === TALL && rect.y >= y1 - 1e-9 && rect.y <= y0 + 1e-9 && within((rect.x - x1) * (y0 - y1), (x0 - x1) * (rect.y - y1), 1e-6));
+const soonAs = (t, kind, local) => assert.ok(within(t, when(kind, local), 0.03), `at ${local} seconds into ${kind}, not at ${t}`);
+// The ring drawn around [x, y, w, h], if one is: a stroke with the middle of that box.
+const ringAround = ([x, y, w, h]) => (picture) => picture.paths.find((item) => item.kind === 'stroke' && within(item.box[0] + item.box[2], 2 * x + w) && within(item.box[1] + item.box[3], 2 * y + h));
+// Rings [box, moment, colour], each from its moment in the step that begins at `start`: it closes from CLOSE_IN px out in
+// RING_CLOSE seconds, holds, fades, and is gone RING_HOLD + RING_FADE seconds after it came; and at every moment there
+// are as many rings as come and are not yet gone.
+const ringsOn = (moments, expected, start, what) => {
+  for (const [[x, y, w, h], local, color] of expected) {
+    const from_ = start + local, rings = track(moments, ringAround([x, y, w, h]));
+    assert.ok(rings.length > 0 && rings.every(([, item]) => item.color === color), `${what}: a ring of ${color} around ${[x, y, w, h]}`);
+    assert.ok(within(rings[0][0], from_, 0.03), `${what}: the ring comes at ${from_}, not at ${rings[0][0]}`);
+    for (const [t, item] of rings) {
+      const [x0, y0, x1, y1] = item.box, out = x - x0;
+      assert.ok(out >= -1e-9 && out <= CLOSE_IN + 1e-9 && within(y0, y - out) && within(x1, x + w + out) && within(y1, y + h + out), `${what}: the ring is around its box at ${t.toFixed(2)}`);
+    }
+    const outs = rings.map(([, item]) => x - item.box[0]), alphas = rings.map(([, item]) => item.alpha);
+    oneWay(outs.map((out) => -out), 'the ring closing in');
+    assert.ok(within(outs[0], CLOSE_IN, 0.5) && within(rings.find(([, item]) => within(x - item.box[0], 0))[0] - rings[0][0], RING_CLOSE, 0.03), `${what}: it closes from 6 px out in 0.3 seconds`);
+    oneWay(alphas.map((alpha) => -alpha), 'the ring fading');
+    const gone = from_ + RING_HOLD + RING_FADE;
+    assert.ok(alphas[0] === 1 && rings.at(-1)[0] < gone && rings.at(-1)[0] > gone - 0.03, `${what}: it is gone 0.75 seconds after it came`);
+  }
+  for (const [t, picture] of moments) {
+    const live = expected.map(([, local]) => t - start - local);
+    if (live.some((since) => Math.abs(since) < 1e-6 || Math.abs(since - RING_HOLD - RING_FADE) < 1e-6)) continue;
+    assert.equal(picture.paths.length, live.filter((since) => since > 0 && since < RING_HOLD + RING_FADE).length, `${what}: as many rings as come and are not gone at ${t.toFixed(2)}`);
+  }
+};
+// The rings of a run, worked out from its trace, by step: on the loss of the first bad step when it is nan, as the line
+// about nan comes; on the square of that step in the row as shipped when that check goes on there, as the square comes;
+// and on the square where the rule stops the run, as it comes.
+const ringsOf = (traced) => {
+  const x = stepX(traced.stopRule), row = traced.rows[traced.stopRule - 1];
+  return { nan: row.loss === 'nan' ? [[[x - 20, ROW_Y.loss - 12, 40, 16], 1.2, VIOLET]] : [], shipped: row.shipped === 'go on' ? [[[x - 6, ROW_Y.shipped - 10, 12, 12], 1.0, RED]] : [], rule: [[[x - 6, ROW_Y.ruled - 10, 12, 12], 1.3, GREEN]] };
+};
+// The way of the mark of a loss: from the loss of its step, 10 px above the foot of the text, to its place on the line.
+const wayOf = (step, loss) => [[stepX(step) - MARK / 2, ROW_Y.loss - 10], [valueX(loss) - MARK / 2, LINE_Y - 3 - TALL]];
+const other = (changed) => { const given = { ...data, ...changed }; const traced = buildTrace(given); const line = buildTimeline(traced); return { traced, line, of: (seconds) => sceneAt(line, traced, given, seconds) }; };
+const NAN_LINE = 'nan has no place on the line:  nan > 10 is False,  nan < 10 is False,  nan == nan is False';
+const SHIPPED_ASK = 'as shipped asks: is the loss over 10?  for nan the answer is False, so the run goes on';
+const RULE_ASK = 'the rule asks first: is the loss a finite number?  for nan the answer is no, so the run stops';
+const KEPT_LINE = 'the checkpoint of step 6 is kept: its loss, 1.09, is the last one that is a number';
+const SHIPPED_LINE = 'as shipped: no comparison with nan is true, so the check never says stop; 6 steps run on a loss that is not a number';
+const RULE_LINE = 'by the rule: stop at step 7, and keep the checkpoint of step 6, with a loss of 1.09';
+const PRACTICE_LINE = 'practice: the lowest loss among the finite ones is 1.08, at step 5; as shipped, min gives step 1, whose loss is nan';
+
+test('in motion each of the six losses that are numbers comes with its step: its number, its loss and the two squares rise in as they fade in, and its mark goes up from the loss to its place on the number line', () => {
+  const moments = momentsIn(beatOf('losses'));
+  assert.deepEqual([GLIDE, ...[wayOf(1, 2.31), wayOf(6, 1.09)].map((way) => way.map((point) => point.map((value) => Math.round(value * 100) / 100)))], [0.8, [[212.5, 226], [206.34, 100]], [[472.5, 226], [128.26, 100]]], 'the mark of step 1 goes up a little to the left, and that of step 6 far to the left');
+  NUMBERS.forEach((loss, index) => {
+    const step = index + 1, x = stepX(step), turn = 0.4 + 0.5 * index, what = `step ${step}`;
+    soonAs(rises(track(moments, textAt(String(step), x, ROW_Y.step)), ROW_Y.step, `${what}: its number`, 0.5), 'losses', turn);
+    soonAs(rises(track(moments, textAt(loss.toFixed(2), x, ROW_Y.loss)), ROW_Y.loss, `${what}: its loss`, 0.5), 'losses', turn);
+    soonAs(rises(track(moments, squareAt(x, ROW_Y.shipped - 8, INK)), ROW_Y.shipped - 8, `${what}: its square as shipped`, 0.5), 'losses', turn);
+    soonAs(rises(track(moments, squareAt(x, ROW_Y.ruled - 8, INK)), ROW_Y.ruled - 8, `${what}: its square by the rule`, 0.5), 'losses', turn);
+    const [from_, to] = wayOf(step, loss);
+    const marks = track(moments, markOn(from_, to));
+    soonAs(glides(marks, from_[1], to[1], `${what}: its mark`, GLIDE), 'losses', turn);
+    assert.ok(within(marks[0][1].x, from_[0], 1) && within(marks.at(-1)[1].x, to[0]), `${what}: its mark leaves its step and lands at ${loss} on the line`);
+  });
+  assert.ok(moments.every(([, picture]) => picture.paths.length === 0), 'no ring');
+});
+
+test('in motion the column of step 7 rises in with nan, then the line about nan rises in with its violet square, as a violet ring closes on that nan', () => {
+  const moments = momentsIn(beatOf('nan'));
+  soonAs(rises(track(moments, textAt('7', stepX(7), ROW_Y.step)), ROW_Y.step, 'the number of step 7', 0.4), 'nan', 0.4);
+  soonAs(rises(track(moments, textAt('nan', stepX(7), ROW_Y.loss)), ROW_Y.loss, 'the loss of step 7', 0.4), 'nan', 0.4);
+  soonAs(rises(track(moments, textAt(NAN_LINE, X_ASK, 154)), 154, 'the line about nan', 0.5), 'nan', 1.2);
+  soonAs(rises(track(moments, (picture) => picture.rects.find((rect) => rect.alpha > 0 && rect.color === VIOLET && rect.x === LINE_X0)), 146, 'its violet square', 0.5), 'nan', 1.2);
+  assert.ok(moments.every(([, picture]) => !picture.rects.some((rect) => rect.w === MARK && rect.h === TALL && rect.y > LINE_Y)), 'no mark leaves the loss of step 7: nan has no place on the line');
+  assert.deepEqual(ringsOf(trace).nan, [[[506, 224, 40, 16], 1.2, VIOLET]], 'around the nan of step 7, with its middle at 526');
+  ringsOn(moments, ringsOf(trace).nan, beatOf('nan').start, 'nan');
+});
+
+test('in motion the question as shipped rises in, the red square of step 7 rises in as a red ring closes on it, and the five steps after it come one after another', () => {
+  const moments = momentsIn(beatOf('shipped'));
+  soonAs(rises(track(moments, textAt(SHIPPED_ASK, X_ASK, 172)), 172, 'the question as shipped', 0.5), 'shipped', 0.3);
+  soonAs(rises(track(moments, squareAt(stepX(7), ROW_Y.shipped - 8, RED)), ROW_Y.shipped - 8, 'the red square of step 7', 0.3), 'shipped', 1.0);
+  for (const step of [8, 9, 10, 11, 12]) {
+    const x = stepX(step), turn = 1.6 + 0.44 * (step - 8);
+    soonAs(rises(track(moments, textAt(String(step), x, ROW_Y.step)), ROW_Y.step, `the number of step ${step}`, 0.44), 'shipped', turn);
+    soonAs(rises(track(moments, textAt('nan', x, ROW_Y.loss)), ROW_Y.loss, `the loss of step ${step}`, 0.44), 'shipped', turn);
+    soonAs(rises(track(moments, squareAt(x, ROW_Y.shipped - 8, RED)), ROW_Y.shipped - 8, `the red square of step ${step}`, 0.44), 'shipped', turn);
+  }
+  assert.deepEqual(ringsOf(trace).shipped, [[[520, 258, 12, 12], 1.0, RED]], 'around the square of step 7 as shipped');
+  ringsOn(moments, ringsOf(trace).shipped, beatOf('shipped').start, 'as shipped');
+});
+
+test('in motion the question of the rule rises in, the green stop of step 7 rises in with its word as a green ring closes on it, and then the dashes of the steps that are not run', () => {
+  const moments = momentsIn(beatOf('rule'));
+  soonAs(rises(track(moments, textAt(RULE_ASK, X_ASK, 188)), 188, 'the question of the rule', 0.5), 'rule', 0.3);
+  soonAs(rises(track(moments, squareAt(stepX(7), ROW_Y.ruled - 8, GREEN)), ROW_Y.ruled - 8, 'the green square of step 7', 0.4), 'rule', 1.3);
+  soonAs(rises(track(moments, textAt('stop', stepX(7), ROW_Y.ruled + 18)), ROW_Y.ruled + 18, 'the word stop', 0.4), 'rule', 1.3);
+  for (const step of [8, 9, 10, 11, 12]) soonAs(rises(track(moments, (picture) => picture.rects.find((rect) => rect.alpha > 0 && rect.w === 6 && rect.h === 1 && rect.x === stepX(step) - 3)), ROW_Y.ruled - 5, `the dash of step ${step}`, 0.6), 'rule', 2.2);
+  assert.deepEqual(ringsOf(trace).rule, [[[520, 288, 12, 12], 1.3, GREEN]], 'around the square of step 7 by the rule');
+  ringsOn(moments, ringsOf(trace).rule, beatOf('rule').start, 'by the rule');
+});
+
+test('in motion the frame of the checkpoint closes in on the loss of step 6 as it fades in, as a ring does, and its line rises in', () => {
+  const moments = momentsIn(beatOf('kept'));
+  const frames = track(moments, (picture) => picture.strokes.find((rect) => rect.alpha > 0 && rect.color === GREEN));
+  const [x, y, w, h] = [stepX(6) - 20.5, ROW_Y.loss - 12.5, 41, 17];
+  const outs = frames.map(([, rect]) => x - rect.x);
+  frames.forEach(([t, rect], k) => assert.ok(within(rect.y, y - outs[k]) && within(rect.w, w + 2 * outs[k]) && within(rect.h, h + 2 * outs[k]), `the frame stands around the loss of step 6 at ${t.toFixed(2)}`));
+  assert.ok(frames.length > 0 && within(outs[0], CLOSE_IN, 0.1) && outs.at(-1) === 0 && frames[0][1].alpha < 0.2 && frames.at(-1)[1].alpha === 1, 'from 6 px out to the place of the frame at rest, as it fades in');
+  oneWay(outs.map((out) => -out), 'the frame closing in');
+  oneWay(frames.map(([, rect]) => rect.alpha), 'the frame fading in');
+  const steps = outs.slice(1).map((out, k) => outs[k] - out), peak = steps.indexOf(Math.max(...steps));
+  assert.ok(steps[0] < steps[peak] / 2, 'the frame starts to close slowly, as an eased run does');
+  soonAs(frames[0][0], 'kept', 0.5);
+  assert.ok(within(frames.find(([, rect]) => rect.x === x)[0] - frames[0][0], 0.6, 0.03), 'it closes in 0.6 seconds');
+  soonAs(rises(track(moments, textAt(KEPT_LINE, STEP_X0 - 26, 338)), 338, 'the line of the checkpoint', 0.6), 'kept', 0.5);
+  assert.ok(moments.every(([, picture]) => picture.paths.length === 0), 'no ring');
+});
+
+test('in motion the two results rise in, and the practice line', () => {
+  const totals = momentsIn(beatOf('totals')), practice = momentsIn(beatOf('practice'));
+  soonAs(rises(track(totals, textAt(SHIPPED_LINE, X_NAME, 386)), 386, 'the result as shipped', 0.5), 'totals', 0.5);
+  soonAs(rises(track(totals, textAt(RULE_LINE, X_NAME, 404)), 404, 'the result of the rule', 0.5), 'totals', 1.4);
+  soonAs(rises(track(practice, textAt(PRACTICE_LINE, X_NAME, 422)), 422, 'the practice line', 0.5), 'practice', 0.6);
+  assert.ok([...totals, ...practice].every(([, picture]) => picture.paths.length === 0), 'no ring');
+});
+
+test('with motion off nothing moves: every text, box and frame drawn at any moment stands where it stands when one of the steps ends, and only its strength changes', () => {
+  const place = { texts: (item) => [item.text, item.x, item.y], rects: (item) => [item.x, item.y, item.w, item.h], strokes: (item) => [item.x, item.y, item.w, item.h] };
+  const known = Object.fromEntries(Object.keys(place).map((key) => [key, new Set()]));
+  for (const beat of timeline.beats) {
+    const end = restingAt(beat.start + beat.duration - 1e-6);
+    for (const [key, of] of Object.entries(place)) end[key].forEach((item) => known[key].add(JSON.stringify(of(item))));
+  }
+  for (let t = 0; t <= timeline.duration + 1e-9; t += 0.05) {
+    const picture = restingAt(Math.min(t, timeline.duration));
+    assert.equal(picture.paths.length, 0, 'no ring');
+    for (const [key, of] of Object.entries(place)) {
+      for (const item of picture[key]) if (item.alpha > 0) assert.ok(known[key].has(JSON.stringify(of(item))), `${key} at ${t.toFixed(2)} s: ${JSON.stringify(of(item))} stands where it stands when a step ends`);
+    }
+  }
+});
+
+test('every step ends on the picture at rest: every mark is either not there yet or on the line, no ring is left, and the frame is the one drawn without motion', () => {
+  assert.deepEqual([DROP, GLIDE], [8, 0.8], 'a part rises 8 px into its place, and a mark goes up to the line in 0.8 seconds');
+  const picture = (out) => JSON.stringify([out.rects, out.strokes, out.texts, out.paths]);
+  for (const beat of timeline.beats) {
+    const end = beat.start + beat.duration - 1e-6;
+    const { motion } = scene(end);
+    assert.ok(motion.marks.length === 6 && motion.marks.every((value) => value === 0 || value === 1) && motion.rings.length === 0, `${beat.kind}: every mark is either not there yet or on the line`);
+    assert.equal(picture(movingAt(end)), picture(restingAt(end)), `${beat.kind}: the moving picture ends on the picture at rest`);
+  }
+});
+
+test('for other inputs too every step ends on the picture at rest, each mark goes up at its turn, and a ring closes only where its step tells what it names', () => {
+  const picture = (out) => JSON.stringify([out.rects, out.strokes, out.texts, out.paths]);
+  const cases = [other({ losses: [3.2, 2.5, 'nan', 'nan'] }), other({ losses: [2.0, 1.5, 1.2, 1.0, 0.9, 0.8, 0.7, 0.65, 'nan', 'nan', 'nan', 'nan'] }), other({ losses: [2.0, 1.5, 12, 'nan', 'nan'] })];
+  assert.deepEqual(cases.map(({ traced }) => Object.values(ringsOf(traced)).map((rings) => rings.length)), [[1, 1, 1], [1, 1, 1], [0, 0, 1]],
+    'where the first bad loss is a number over the limit it is no nan, and the check as shipped stops there: only the ring of the rule');
+  for (const { traced, line, of } of cases) {
+    const good = traced.stopRule - 1, what = `${traced.rows.length} steps, the first bad at ${traced.stopRule}`;
+    for (const beat of line.beats) {
+      const end = beat.start + beat.duration - 1e-6;
+      assert.equal(picture(movingAt(end, of)), picture(restingAt(end, of)), `${what}, ${beat.kind}: the picture at rest`);
+    }
+    const [losses, nan, shipped, rule] = line.beats, moments = momentsIn(losses, of);
+    traced.rows.slice(0, good).forEach((row, index) => {
+      const [from_, to] = wayOf(row.step, row.loss);
+      assert.ok(within(glides(track(moments, markOn(from_, to)), from_[1], to[1], `${what}: the mark of step ${row.step}`, GLIDE), losses.start + 0.4 + 3.0 * index / good, 0.03), `${what}: the mark of step ${row.step} at its turn`);
+    });
+    const rings = ringsOf(traced);
+    for (const [beat, kind] of [[nan, 'nan'], [shipped, 'shipped'], [rule, 'rule']]) ringsOn(momentsIn(beat, of), rings[kind], beat.start, `${what}, ${kind}`);
+  }
 });

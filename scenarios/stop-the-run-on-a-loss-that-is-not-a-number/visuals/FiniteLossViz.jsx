@@ -24,7 +24,7 @@ export default function FiniteLossViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={drawScene}
-      ariaLabel="A number line from 0 to 12 with the limit at 10, and marks for six losses between 1.09 and 2.31. Under it, twelve columns, one for each step of the run, with the loss of the step: six numbers that fall from 2.31 to 1.09, and then nan six times. In the row of the check that shipped every step has a square, which means the run goes on, and the last six are red, because they ran on a loss that is not a number. In the row of the rule the first six steps have a square, step 7 has a green square with the word stop, and the steps after it are not run. A frame marks the loss of step 6, 1.09, whose checkpoint is kept"
+      ariaLabel="A number line from 0 to 12 with the limit at 10, and marks for six losses between 1.09 and 2.31. Under it, twelve columns, one for each step of the run, with the loss of the step: six numbers that fall from 2.31 to 1.09, and then nan six times. In the row of the check that shipped every step has a square, which means the run goes on, and the last six are red, because they ran on a loss that is not a number. In the row of the rule the first six steps have a square, step 7 has a green square with the word stop, and the steps after it are not run. A frame marks the loss of step 6, 1.09, whose checkpoint is kept. In motion, each loss that is a number goes up from its step to its place on the line, and nan never does"
     />
   );
 }

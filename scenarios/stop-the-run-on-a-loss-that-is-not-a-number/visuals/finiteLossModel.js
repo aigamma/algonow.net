@@ -7,6 +7,8 @@
 // Python suite derives from the real functions, so the picture cannot drift.
 // JSON has no NaN, so the fixtures write it as the text "nan".
 
+import { clamp01, ramp, ease, got, away, ringsFor, drawRings, CLOSE_IN } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -92,8 +94,8 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// In motion a loss that is a number goes up from its step to its place on the line in GLIDE seconds.
+export const GLIDE = 0.8;
 
 // The drawable state at `elapsed` seconds: how much of each part is drawn, and the caption.
 export function sceneAt(timeline, trace, data, elapsed) {
@@ -109,6 +111,13 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const rest = trace.rows.length - trace.stopRule;
   const numbers = state('losses', 0.4, 3.0) * good;
   const later = state('shipped', 1.6, 2.2) * rest;
+  // In motion a ring closes on the first bad loss as the line that tells of nan comes, on the square of that step as
+  // the check that shipped lets the run go on there, and on the square where the rule stops the run.
+  const [rings, ring] = ringsFor(beat.kind, local);
+  const at = stepX(trace.stopRule), bad = trace.rows[trace.stopRule - 1];
+  if (bad.loss === 'nan') ring({ box: [at - 20, ROW_Y.loss - 12, 40, 16] }, VIOLET, 'nan', 1.2);
+  if (bad.shipped === 'go on') ring({ box: [at - 6, ROW_Y.shipped - 10, 12, 12] }, RED, 'shipped', 1.0);
+  ring({ box: [at - 6, ROW_Y.ruled - 10, 12, 12] }, GREEN, 'rule', 1.3);
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace,
     // How many steps are shown so far: the losses that are numbers, then the first that is not, then the steps that ran after it.
     shown: numbers + state('nan', 0.4, 0.4) + later,
@@ -123,7 +132,9 @@ export function sceneAt(timeline, trace, data, elapsed) {
     shippedLine: state('totals', 0.5, 0.5),
     ruleLine: state('totals', 1.4, 0.5),
     practiceLine: state('practice', 0.6, 0.5),
-    finished };
+    finished,
+    // In motion: each loss that is a number, from the moment at which the picture at rest takes its step in.
+    motion: { rings, marks: Array.from({ length: good }, (_, k) => state('losses', 0.4 + 3.0 * k / good, GLIDE)) } };
 }
 
 // ------------------------------------------------------------------ drawing
@@ -150,17 +161,20 @@ export function drawScene(ctx, scene) {
   ctx.fillRect(0, 0, W, H);
   ctx.textBaseline = 'alphabetic';
   ctx.lineWidth = 1;
+  const m = scene.motion;
+  // In motion a part that fades in rises into its place as it does.
+  const up = (alpha) => (m ? away(alpha) : 0);
   const say = (alpha, words, x, y, color, size = 10.5, align = 'left') => {
     if (alpha <= 0) return;
     ctx.globalAlpha = alpha;
-    label(ctx, words, x, y, color, size, align);
+    label(ctx, words, x, y + up(alpha), color, size, align);
     ctx.globalAlpha = 1;
   };
   const square = (alpha, x, y, color) => {
     if (alpha <= 0) return;
     ctx.globalAlpha = alpha;
     ctx.fillStyle = color;
-    ctx.fillRect(x - DOT / 2, y - 4 - DOT / 2, DOT, DOT);
+    ctx.fillRect(x - DOT / 2, y - 4 - DOT / 2 + up(alpha), DOT, DOT);
     ctx.globalAlpha = 1;
   };
   const { trace } = scene;
@@ -190,7 +204,9 @@ export function drawScene(ctx, scene) {
     if (appear <= 0 || row.loss === 'nan') return;
     ctx.globalAlpha = appear;
     ctx.fillStyle = INK;
-    ctx.fillRect(valueX(row.loss) - MARK / 2, LINE_Y - 3 - TALL, MARK, TALL);
+    // In motion the mark goes up from the loss of its step to its place on the line.
+    const go = 1 - ease(got(m?.marks, index));
+    ctx.fillRect(valueX(row.loss) + (stepX(row.step) - valueX(row.loss)) * go - MARK / 2, LINE_Y - 3 - TALL + (ROW_Y.loss - 10 - (LINE_Y - 3 - TALL)) * go, MARK, TALL);
     ctx.globalAlpha = 1;
   });
 
@@ -198,7 +214,7 @@ export function drawScene(ctx, scene) {
   if (scene.nanLine > 0) {
     ctx.globalAlpha = scene.nanLine;
     ctx.fillStyle = VIOLET;
-    ctx.fillRect(LINE_X0, 146, DOT, DOT);
+    ctx.fillRect(LINE_X0, 146 + up(scene.nanLine), DOT, DOT);
     ctx.globalAlpha = 1;
   }
   say(scene.nanLine, `nan has no place on the line:  nan > ${limit} is ${word(trace.comparisons.over)},  nan < ${limit} is ${word(trace.comparisons.under)},  nan == nan is ${word(trace.comparisons.equal)}`, X_ASK, 154, VIOLET);
@@ -213,12 +229,8 @@ export function drawScene(ctx, scene) {
   trace.rows.forEach((row, index) => {
     const x = stepX(row.step);
     const appear = clamp01(scene.shown - index);
-    if (appear > 0) {
-      ctx.globalAlpha = appear;
-      label(ctx, String(row.step), x, ROW_Y.step, DIM, 9.5, 'center');
-      label(ctx, row.loss === 'nan' ? 'nan' : two(row.loss), x, ROW_Y.loss, row.loss === 'nan' ? VIOLET : INK, 9.5, 'center');
-      ctx.globalAlpha = 1;
-    }
+    say(appear, String(row.step), x, ROW_Y.step, DIM, 9.5, 'center');
+    say(appear, row.loss === 'nan' ? 'nan' : two(row.loss), x, ROW_Y.loss, row.loss === 'nan' ? VIOLET : INK, 9.5, 'center');
     // As shipped the run goes on at every step: white on a loss that is a number, red on one that is not.
     square(clamp01(scene.shippedShown - index), x, ROW_Y.shipped, row.ruled === 'stop' ? RED : INK);
     // By the rule the run goes on up to the first bad loss, stops there, and the steps after it are not run.
@@ -229,7 +241,7 @@ export function drawScene(ctx, scene) {
     } else if (scene.notRun > 0) {
       ctx.globalAlpha = scene.notRun;
       ctx.fillStyle = DIM;
-      ctx.fillRect(x - 3, ROW_Y.ruled - 5, 6, 1);
+      ctx.fillRect(x - 3, ROW_Y.ruled - 5 + up(scene.notRun), 6, 1);
       ctx.globalAlpha = 1;
     }
   });
@@ -237,9 +249,12 @@ export function drawScene(ctx, scene) {
   if (scene.kept > 0 && trace.kept !== null) {
     ctx.globalAlpha = scene.kept;
     ctx.strokeStyle = GREEN;
-    ctx.strokeRect(stepX(trace.kept) - 20.5, ROW_Y.loss - 12.5, 41, 17);
+    // In motion the frame closes in on the loss of the step, as a ring does.
+    const out = m ? CLOSE_IN * (1 - ease(scene.kept)) : 0;
+    ctx.strokeRect(stepX(trace.kept) - 20.5 - out, ROW_Y.loss - 12.5 - out, 41 + 2 * out, 17 + 2 * out);
     ctx.globalAlpha = 1;
   }
+  if (m) drawRings(ctx, m.rings, (one) => one.box);
   say(scene.kept, `the checkpoint of step ${trace.kept} is kept: its loss, ${two(trace.keptLoss)}, is the last one that is a number`, STEP_X0 - 26, 338, GREEN);
 
   const { practice } = trace;

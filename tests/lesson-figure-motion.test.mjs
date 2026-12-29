@@ -55,7 +55,6 @@ const NOT_YET_ANIMATED = new Set([
   'split-a-chunk-the-embedder-cannot-read-whole', 
   'start-every-trial-from-a-fresh-copy-of-the-weights', 'stop-a-labeling-run-before-it-passes-its-budget',
   'stop-generating-when-the-client-has-gone', 
-  'stop-the-run-on-a-loss-that-is-not-a-number', 
   'take-turns-between-tenants-in-the-queue', 'take-weight-decay-out-of-the-gradient',
   'time-to-first-token-and-token-rate', 'train-on-halves-of-the-labels-before-buying-more', 'treat-a-sentinel-as-missing-not-as-a-number',
   'turn-top-log-probabilities-into-soft-labels', 

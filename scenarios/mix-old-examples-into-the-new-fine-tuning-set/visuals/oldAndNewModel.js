@@ -7,6 +7,8 @@
 // the Python suite derives from the real functions, so the picture cannot
 // drift.
 
+import { ease, ramp, got, away, ringsFor, drawRings } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -142,8 +144,20 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// Each part comes into its place: a row or a text rises DROP px into it as it fades in, a bar grows from the line of
+// its column, a box of a round drops into place, a line grows down from its top, and a ring closes on what a step
+// points at from CLOSE_IN px out, then fades. Every part is in its place, and every ring gone, before its step ends,
+// so that each step ends on the picture at rest.
+// The distances and the times of the rings are the ones that every figure shares (src/viz/lessonMotion.js).
+export { DROP, CLOSE_IN } from '../../../src/viz/lessonMotion.js';
+export const CHAR = 6.3;
+const COME = 0.4, GROW = 0.5;
+const INK = '#e9edf6', DIM = '#9aa5bd', BG = '#0d1119';
+const GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c';
+// When each model scores the tickets, its step and the moment of its first bar, as the still picture counts them;
+// and the step in which each column opens.
+const SCORING = [['before', 0.4], ['shipped', 1.0], ['rule', 0.4]];
+const OPENING = ['before', 'shipped', 'mix'];
 
 // A row for each ticket, the old ones first: whether it is old or new, its text, and its kind. Then a column for
 // each of three models, with a line down its middle: the score of a ticket is a bar from that line, to the right
@@ -158,9 +172,45 @@ export const lengthOf = (value) => Math.round(ROWS.unit * Math.max(-ROWS.most, M
 export const short = (text) => (text.length > ROWS.letters ? `${text.slice(0, ROWS.letters - 3).trimEnd()}...` : text);
 // Where the boxes of a round begin, so that they stand in the middle of their column.
 export const stripFrom = (column, count) => ROWS.zero[column] - Math.round((count * ROWS.box + (count - 1) * ROWS.gap) / 2);
+// The box of the place-th example of a round of `total` in a column.
+export const boxAt = (column, total, place) => [stripFrom(column, total) + place * (ROWS.box + ROWS.gap), ROWS.strip, ROWS.box, ROWS.box];
+// The bar of a ticket in a column, grown to a share of its length: a bar to the right begins one past the line, and a
+// bar to the left ends at it.
+export function barOf(column, row, value, grown = 1) {
+  const length = lengthOf(value);
+  const wide = Math.abs(length) * ease(grown);
+  return [length < 0 ? ROWS.zero[column] - wide : ROWS.zero[column] + 1, yOf(row) - ROWS.high, wide, ROWS.high];
+}
+// Whether a model puts a ticket on the wrong side of its line.
+export const isWrong = (model, row, label) => (model.scores[row] > 0) !== (label === 1);
+// What a model reads rightly, as the count under the name of its column says it.
+export const countOf = (model, old, fresh) => `old ${right(old, model.old)} of ${old.length}, new ${right(fresh, model.new)} of ${fresh.length}`;
+// The lines under the table, each in the pieces that a ring points into, which make up the line when they are joined:
+// the two lines of the practice variation, and the three results.
+export function linesOf(trace) {
+  const { old, word, practice } = trace;
+  const fresh = trace.new;
+  const [before, alone, both] = trace.models;
+  return {
+    practice: [`practice: ${several(practice.old, 'old ticket', 'old tickets')}; as shipped every round mixes in `, joined(practice.shipped.rounds[0].map(String)), ', and the model ', `misreads ${practice.shipped.old.length}`],
+    practiceTurn: ['practice: in turn, the rounds mix in ', practice.answer.rounds.map((round) => round.join(' ')).join(', then '), '; the model ', `misreads ${practice.answer.old.length}`],
+    shipped: ['as shipped: ', `${right(old, alone.old)} of ${several(old.length, 'old ticket', 'old tickets')} read rightly`, `; the weight of ${word} `, moved(before.weight, alone.weight)],
+    rule: ['with the rule: ', `${right(old, both.old)} of ${several(old.length, 'old ticket', 'old tickets')} and ${right(fresh, both.new)} of ${several(fresh.length, 'new one', 'new ones')} read rightly`,
+      `, for ${both.examples} examples a round where there ${alone.examples === 1 ? 'was' : 'were'} ${alone.examples}`],
+    practiceLine: ['practice: each round takes up the old tickets where the last one stopped, so that ', 'every old ticket has its turn'],
+  };
+}
+// Where the word stands in a ticket as the picture writes it, for a ring on it: the text before it, and the word;
+// null when the text that is written does not hold it.
+export function wordIn(text, word) {
+  const words = short(text).split(' ');
+  const place = words.indexOf(word);
+  return place < 0 ? null : [words.slice(0, place).map((one) => `${one} `).join(''), word];
+}
 
 // The drawable state at `elapsed` seconds: how many tickets are there, for how many each model has its bar, how
-// many boxes of the mix are there, how much of each fading part is drawn, and the caption.
+// many boxes of the mix are there, how much of each fading part is drawn, the caption, and the motion: how far each
+// part has come into its place, and the rings.
 export function sceneAt(timeline, trace, data, elapsed) {
   const t = Math.max(0, Math.min(elapsed, timeline.duration));
   let beatIndex = timeline.beats.findIndex((beat) => t < beat.start + beat.duration);
@@ -173,6 +223,72 @@ export function sceneAt(timeline, trace, data, elapsed) {
   // A part that is there or is not: from a moment of its beat on.
   const since = (kind, from) => beatIndex > indexOf_(kind) || (beatIndex === indexOf_(kind) && local >= from);
   const count = trace.old.length + trace.new.length;
+  const { old, word } = trace;
+  const fresh = trace.new;
+  const tickets = [...old, ...fresh];
+  const alone = trace.models[1];
+  // The moment that the place-th of `total` parts is counted in, when they come one after another over `span` seconds
+  // from `from`: the moment that the still picture shows it.
+  const at = (from, span, place, total) => from + span * place / total;
+  const motion = {
+    // Each ticket rises into its row as it fades in, one after another, from the moment the still picture counts it in.
+    rows: tickets.map((ticket, row) => state('tickets', at(0.4, 2.4, row, count), COME)),
+    // Each column opens: its name and its sides rise in, its line grows down from its top, and the boxes of its round
+    // drop into place one after another.
+    heads: OPENING.map((kind) => state(kind, 0.4, COME)),
+    lines: OPENING.map((kind) => state(kind, 0.4, GROW)),
+    boxes: [old.map((ticket, place) => state('before', 0.4 + 0.1 * place, COME)), fresh.map((ticket, place) => state('shipped', 0.4 + 0.1 * place, COME)),
+      trace.mix.map((example, place) => state('mix', at(0.4, 2.4, place, trace.mix.length), COME))],
+    // The bars of each model grow from its line, one after another, from the moment the still picture counts them in;
+    // the word wrong rises in beside a bar as it grows, and the count fades in with the last bar.
+    bars: SCORING.map(([kind, from]) => tickets.map((ticket, row) => state(kind, at(from, 2.4, row, count), GROW))),
+    wrong: SCORING.map(([kind, from]) => tickets.map((ticket, row) => state(kind, at(from, 2.4, row, count), COME))),
+    counts: SCORING.map(([kind, from]) => state(kind, at(from, 2.4, count - 1, count), COME)),
+    texts: { round: state('before', 0.4, COME), weights: state('lost', 0.4, 0.5), shippedLine: state('lost', 2.6, 0.5), ruleLine: state('rule', 3.2, 0.5), practice: state('practice', 0.4, 0.5), practiceLine: state('practice', 2.6, 0.5) },
+  };
+
+  // The rings: what each step points at, each closing in 0.3 seconds and fading in 0.4 more, gone before its step ends.
+  const [rings, ringOn] = ringsFor(beat.kind, local);
+  const part = (x, y, ahead, text, align = 'left') => ({ x, y, before: ahead, text, align });
+  const lines = linesOf(trace);
+  const rowOf = (text) => old.findIndex(([one]) => one === text);
+  // When the row or the mark of a ticket lands: the moment it is counted in, and the time it takes to come.
+  const lands = (from, row) => at(from, 2.4, row, count) + COME;
+  // The tickets: the word in each one that holds it, as its row lands.
+  tickets.forEach(([text], row) => { const spot = wordIn(text, word); if (spot) ringOn(part(ROWS.text, yOf(row), ...spot), INK, 'tickets', lands(0.4, row)); });
+  // Each model: the word wrong beside each ticket that it puts on the wrong side, as it lands, and then its count.
+  trace.models.forEach((model, column) => {
+    const [kind, from] = SCORING[column];
+    const color = [INK, RED, GREEN][column];
+    tickets.forEach(([, label], row) => { if (isWrong(model, row, label)) ringOn(part(ROWS.zero[column] + ROWS.wrong, yOf(row), '', 'wrong'), color, kind, lands(from, row)); });
+    ringOn(part(ROWS.zero[column], ROWS.count, '', countOf(model, old, fresh), 'center'), color, kind, Math.min(lands(from, count - 1) + 0.3, DURATION[kind] - 0.8));
+  });
+  // What shipped lost: the text of each old ticket that it misreads, the weight of the word before and after, and the
+  // result as shipped.
+  alone.old.forEach((text, place) => ringOn(part(ROWS.text, yOf(rowOf(text)), '', short(text)), RED, 'lost', at(1.0, 0.6, place, alone.old.length)));
+  ringOn(part(ROWS.zero[0], ROWS.weight, '', signed(trace.models[0].weight), 'center'), INK, 'lost', 1.8);
+  ringOn(part(ROWS.zero[1], ROWS.weight, '', signed(alone.weight), 'center'), RED, 'lost', 2.1);
+  ringOn(part(X_NOTE, 386, lines.shipped[0], lines.shipped[1]), RED, 'lost', 3.2);
+  ringOn(part(X_NOTE, 386, lines.shipped.slice(0, 3).join(''), lines.shipped[3]), RED, 'lost', 3.5);
+  // The mix: each old ticket as its box lands, the box and the text of the ticket.
+  trace.mix.forEach(([from, index], place) => {
+    if (from !== 'old') return;
+    const landed = at(0.4, 2.4, place, trace.mix.length) + COME;
+    ringOn({ box: boxAt(2, trace.mix.length, place) }, INK, 'mix', landed);
+    ringOn(part(ROWS.text, yOf(index), '', short(old[index][0])), INK, 'mix', landed);
+  });
+  // The model of the rule: the bar of each old ticket that what shipped misreads and the rule reads rightly, as it has
+  // grown, and the weight of the word.
+  const both = trace.models[2];
+  alone.old.filter((text) => !both.old.includes(text)).forEach((text) => { const row = rowOf(text); ringOn({ box: barOf(2, row, both.scores[row]) }, GREEN, 'rule', at(0.4, 2.4, row, count) + GROW); });
+  ringOn(part(ROWS.zero[2], ROWS.weight, '', signed(both.weight), 'center'), GREEN, 'rule', 3.6);
+  // The practice variation: what every round mixes in each way, what the model misreads each way, and the answer.
+  ringOn(part(X_NOTE, 342, lines.practice[0], lines.practice[1]), AMBER, 'practice', 1.0);
+  ringOn(part(X_NOTE, 364, lines.practiceTurn[0], lines.practiceTurn[1]), AMBER, 'practice', 1.4);
+  ringOn(part(X_NOTE, 342, lines.practice.slice(0, 3).join(''), lines.practice[3]), AMBER, 'practice', 1.8);
+  ringOn(part(X_NOTE, 364, lines.practiceTurn.slice(0, 3).join(''), lines.practiceTurn[3]), AMBER, 'practice', 2.2);
+  ringOn(part(X_NOTE, 422, lines.practiceLine[0], lines.practiceLine[1]), AMBER, 'practice', 3.2);
+
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace,
     tickets: Math.ceil(state('tickets', 0.4, 2.4) * count),
     before: Math.ceil(state('before', 0.4, 2.4) * count),
@@ -185,21 +301,36 @@ export function sceneAt(timeline, trace, data, elapsed) {
     ruleLine: state('rule', 3.2, 0.5),
     practice: state('practice', 0.4, 0.5),
     practiceLine: state('practice', 2.6, 0.5),
-    finished };
+    finished,
+    motion: { ...motion, rings } };
 }
 
 // ------------------------------------------------------------------ drawing
 
-const INK = '#e9edf6', DIM = '#9aa5bd', BG = '#0d1119';
-const GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c';
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
 const HEADS = ['trained on the old', 'as shipped: new alone', 'the rule: mixed'];
+// The motion of a scene that has none: every part in its place, and no ring.
+const REST = { rings: [] };
 
 function label_(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
   ctx.font = `${size}px ${MONO}`;
   ctx.textAlign = align;
   ctx.fillStyle = color;
   ctx.fillText(text, x, y);
+}
+
+// The width of a text at the size of the rows: what the canvas measures, or 6.3 px for each letter.
+export function widthOf(ctx, text) {
+  ctx.font = `10.5px ${MONO}`;
+  return ctx.measureText(text)?.width ?? text.length * CHAR;
+}
+// The box of a ring: around a box of the picture, or around a part of a text, 2 px out, from its top to a little under
+// its foot.
+function boxOf(ctx, ring) {
+  if (ring.box) return [ring.box[0] - 2, ring.box[1] - 2, ring.box[2] + 4, ring.box[3] + 4];
+  const wide = widthOf(ctx, ring.text);
+  const left = ring.align === 'center' ? ring.x - wide / 2 : ring.x + widthOf(ctx, ring.before);
+  return [left - 2, ring.y - 9 - 2, wide + 4, 11 + 4];
 }
 
 export function drawScene(ctx, scene) {
@@ -214,9 +345,13 @@ export function drawScene(ctx, scene) {
     label_(ctx, text, x, y, color, 10.5, align);
     ctx.globalAlpha = 1;
   };
-  const bar = (x, y, wide, high, color) => { ctx.fillStyle = color; ctx.fillRect(x, y, wide, high); };
+  // A box, drawn with its share of the full strength: whatever is drawn after it sets its own.
+  const bar = (x, y, wide, high, color, alpha = 1) => { ctx.globalAlpha = alpha; ctx.fillStyle = color; ctx.fillRect(x, y, wide, high); };
+  const m = scene.motion ?? REST;
+  // How far a line still is from its place: it rises into it as it fades in.
+  const off = (key) => away(got(m.texts, key));
   const { trace } = scene;
-  const { old, practice, word } = trace;
+  const { old, word } = trace;
   const fresh = trace.new;
   const tickets = [...old, ...fresh];
   const [before, alone, both] = trace.models;
@@ -227,9 +362,11 @@ export function drawScene(ctx, scene) {
   label_(ctx, 'ticket', ROWS.text, ROWS.count);
   label_(ctx, 'kind', ROWS.kind, ROWS.count);
   tickets.slice(0, scene.tickets).forEach(([text, label], row) => {
-    label_(ctx, row < old.length ? 'old' : 'new', X_NOTE, yOf(row));
-    label_(ctx, short(text), ROWS.text, yOf(row), INK);
-    label_(ctx, label === 1 ? 'billing' : 'shipping', ROWS.kind, yOf(row));
+    // A row rises into its place as it fades in.
+    const come = got(m.rows, row), y = yOf(row) + away(come);
+    say(come, row < old.length ? 'old' : 'new', X_NOTE, y, DIM);
+    say(come, short(text), ROWS.text, y, INK);
+    say(come, label === 1 ? 'billing' : 'shipping', ROWS.kind, y, DIM);
   });
 
   // A column for each model that has begun: its name, its line, a bar for each ticket that it has scored, and the
@@ -239,36 +376,44 @@ export function drawScene(ctx, scene) {
   columns.forEach(([model, shown, color, begun], column) => {
     if (!begun) return;
     const zero = ROWS.zero[column];
-    label_(ctx, HEADS[column], zero, ROWS.name, color === DIM ? INK : color, 10.5, 'center');
-    label_(ctx, 'shipping', zero - 6, ROWS.side, DIM, 10.5, 'right');
-    label_(ctx, 'billing', zero + 6, ROWS.side);
-    bar(zero, ROWS.side + 6, 1, yOf(tickets.length - 1) - ROWS.side - 2, DIM);
-    if (shown === tickets.length) label_(ctx, `old ${right(old, model.old)} of ${old.length}, new ${right(fresh, model.new)} of ${fresh.length}`, zero, ROWS.count, INK, 10.5, 'center');
+    // The name and the sides rise into place as they fade in, and the line grows down from its top.
+    const head = got(m.heads, column), lift = away(head);
+    say(head, HEADS[column], zero, ROWS.name + lift, color === DIM ? INK : color, 'center');
+    say(head, 'shipping', zero - 6, ROWS.side + lift, DIM, 'right');
+    say(head, 'billing', zero + 6, ROWS.side + lift, DIM);
+    bar(zero, ROWS.side + 6, 1, (yOf(tickets.length - 1) - ROWS.side - 2) * ease(got(m.lines, column)), DIM);
+    // The count fades in with the last bar.
+    if (shown === tickets.length) say(got(m.counts, column), countOf(model, old, fresh), zero, ROWS.count, INK, 'center');
     tickets.slice(0, shown).forEach(([text, label], row) => {
-      const length = lengthOf(model.scores[row]);
-      bar(length < 0 ? zero + length : zero + 1, yOf(row) - ROWS.high, Math.abs(length), ROWS.high, color);
-      if ((model.scores[row] > 0) !== (label === 1)) label_(ctx, 'wrong', zero + ROWS.wrong, yOf(row), color === DIM ? INK : color);
+      // A bar grows from the line, and the word wrong rises in beside it as it grows.
+      bar(...barOf(column, row, model.scores[row], got(m.bars?.[column], row)), color);
+      if (isWrong(model, row, label)) { const come = got(m.wrong?.[column], row); say(come, 'wrong', zero + ROWS.wrong, yOf(row) + away(come), color === DIM ? INK : color); }
     });
   });
 
   // The examples of one round of each training as boxes: a new ticket in the color of its column, an old one in grey.
   const rounds = [[old.map(() => 'old'), scene.before > 0 ? old.length : 0, DIM], [fresh.map(() => 'new'), scene.round ? fresh.length : 0, RED], [trace.mix.map(([from]) => from), scene.mix, GREEN]];
-  if (scene.before > 0) label_(ctx, 'a round of training', X_NOTE, ROWS.strip + ROWS.box);
+  if (scene.before > 0) say(got(m.texts, 'round'), 'a round of training', X_NOTE, ROWS.strip + ROWS.box + off('round'), DIM);
   rounds.forEach(([examples, shown, color], column) => {
-    examples.slice(0, shown).forEach((from, place) => bar(stripFrom(column, examples.length) + place * (ROWS.box + ROWS.gap), ROWS.strip, ROWS.box, ROWS.box, from === 'old' ? DIM : color));
+    examples.slice(0, shown).forEach((from, place) => {
+      // A box drops into place as it fades in.
+      const come = got(m.boxes?.[column], place), [x, y, wide, high] = boxAt(column, examples.length, place);
+      bar(x, y - away(come), wide, high, from === 'old' ? DIM : color, come);
+    });
   });
 
   // The weight that each model gives the word, and the practice variation.
-  say(scene.weights, `the weight of ${word}`, X_NOTE, ROWS.weight, DIM);
-  say(scene.weights, signed(before.weight), ROWS.zero[0], ROWS.weight, INK, 'center');
-  say(scene.weights, signed(alone.weight), ROWS.zero[1], ROWS.weight, RED, 'center');
-  say(scene.ruleLine, signed(both.weight), ROWS.zero[2], ROWS.weight, GREEN, 'center');
-  say(scene.practice, `practice: ${several(practice.old, 'old ticket', 'old tickets')}; as shipped every round mixes in ${joined(practice.shipped.rounds[0].map(String))}, and the model misreads ${practice.shipped.old.length}`, X_NOTE, 342, AMBER);
-  say(scene.practice, `practice: in turn, the rounds mix in ${practice.answer.rounds.map((round) => round.join(' ')).join(', then ')}; the model misreads ${practice.answer.old.length}`, X_NOTE, 364, AMBER);
+  const lines = linesOf(trace);
+  say(scene.weights, `the weight of ${word}`, X_NOTE, ROWS.weight + off('weights'), DIM);
+  say(scene.weights, signed(before.weight), ROWS.zero[0], ROWS.weight + off('weights'), INK, 'center');
+  say(scene.weights, signed(alone.weight), ROWS.zero[1], ROWS.weight + off('weights'), RED, 'center');
+  say(scene.ruleLine, signed(both.weight), ROWS.zero[2], ROWS.weight + off('ruleLine'), GREEN, 'center');
+  say(scene.practice, lines.practice.join(''), X_NOTE, 342 + off('practice'), AMBER);
+  say(scene.practice, lines.practiceTurn.join(''), X_NOTE, 364 + off('practice'), AMBER);
 
-  say(scene.shippedLine, `as shipped: ${right(old, alone.old)} of ${several(old.length, 'old ticket', 'old tickets')} read rightly; the weight of ${word} ${moved(before.weight, alone.weight)}`, X_NOTE, 386, RED);
-  say(scene.ruleLine, `with the rule: ${right(old, both.old)} of ${several(old.length, 'old ticket', 'old tickets')} and ${right(fresh, both.new)} of ${several(fresh.length, 'new one', 'new ones')} read rightly, for ${both.examples} examples a round where there ${alone.examples === 1 ? 'was' : 'were'} ${alone.examples}`, X_NOTE, 404, GREEN);
-  say(scene.practiceLine, 'practice: each round takes up the old tickets where the last one stopped, so that every old ticket has its turn', X_NOTE, 422, AMBER);
+  say(scene.shippedLine, lines.shipped.join(''), X_NOTE, 386 + off('shippedLine'), RED);
+  say(scene.ruleLine, lines.rule.join(''), X_NOTE, 404 + off('ruleLine'), GREEN);
+  say(scene.practiceLine, lines.practiceLine.join(''), X_NOTE, 422 + off('practiceLine'), AMBER);
 
   // The key.
   bar(30, 443, 18, 8, DIM);
@@ -279,4 +424,7 @@ export function drawScene(ctx, scene) {
   label_(ctx, 'the rule', 585, 451);
   bar(778, 446, 18, 2, AMBER);
   label_(ctx, 'practice', 803, 451);
+
+  // The rings, over everything else: each closes in on its part of the picture, and then fades.
+  drawRings(ctx, m.rings, (ring) => boxOf(ctx, ring));
 }

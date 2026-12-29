@@ -258,6 +258,8 @@ export const content = {
           boxes show the examples of one round, and for the rule every third
           box is an old ticket. The third model, in green, reads all twelve.
           Amber shows the practice variation. Three lines give the results.
+          In motion, each part comes into its place as it is counted, and rings
+          close on what each step points at, in the colour of what it shows.
           Step through with the buttons. The figure rests for two minutes
           before it plays again, and the motion setting in the site header can
           slow or stop it. Every result comes from the same functions in the

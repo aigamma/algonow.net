@@ -5,6 +5,7 @@
 // reading-pace timeline, and turned into a drawable scene for any moment.
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
+import { clamp01, ramp, ease, got, away, ringsFor, drawRings } from '../../../src/viz/lessonMotion.js';
 
 export const W = 900;
 export const H = 486;
@@ -83,8 +84,8 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// How long a part takes to come into its place.
+export const COME = 0.4;
 
 // The drawable state at `elapsed` seconds: how much of each part is drawn, and the caption.
 export function sceneAt(timeline, trace, data, elapsed) {
@@ -97,6 +98,14 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const indexOf = (kind) => timeline.beats.findIndex((b) => b.kind === kind);
   const state = (kind, from, duration) => (beatIndex > indexOf(kind) ? 1 : (beatIndex === indexOf(kind) ? ramp(local, from, duration) : 0));
   const count = trace.examples.length;
+  // Rings close on the losses that the caption names, those of the first example and of the highest loss, once the losses
+  // have come; on each wrong label that the review as shipped finds, once its note has come; and on each wrong label that
+  // the review by loss finds, once its note has come.
+  const [rings, ring] = ringsFor(beat.kind, local), of = (number) => trace.examples[number - 1];
+  const around = (x, y, chars) => ({ box: [x - 3, y - 1, 5.7 * chars + 6, 14] });
+  new Set([1, trace.order[0]]).forEach((number) => ring(around(PANELS[0] + X_BAR + of(number).loss * PX + 6, rowY(number - 1), of(number).loss.toFixed(3).length), INK, 'losses', 2.8));
+  trace.shipped.numbers.forEach((number) => of(number).wrong && ring(around(PANELS[0] + X_MARK, rowY(number - 1), 11), RED, 'shipped', 2.3));
+  trace.byLoss.numbers.forEach((number, place) => of(number).wrong && ring(around(PANELS[1] + X_MARK, rowY(place), 11), GREEN, 'review', 2.2));
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace,
     // The rows of the file that are shown so far, and how far their bars have grown.
     rows: state('file', 0.4, 2.6) * count,
@@ -112,6 +121,10 @@ export function sceneAt(timeline, trace, data, elapsed) {
     shippedLine: state('totals', 0.5, 0.5),
     ruleLine: state('totals', 1.4, 0.5),
     practiceLine: state('practice', 0.6, 0.5),
+    // In motion: how far the k-th row of each list has come, in COME seconds from the very moment at which the picture at
+    // rest begins it: 0.4 + 2.6 k / n seconds into the first step in the order of the file, and 0.5 + 3.4 k / n seconds into
+    // the step of the sorted list by loss; and the rings.
+    motion: { rows: Array.from({ length: count }, (_, k) => state('file', 0.4 + 2.6 * k / count, COME)), sorted: Array.from({ length: count }, (_, k) => state('rank', 0.5 + 3.4 * k / count, COME)), rings },
     finished };
 }
 
@@ -137,39 +150,43 @@ export function drawScene(ctx, scene) {
   ctx.fillRect(0, 0, W, H);
   ctx.textBaseline = 'alphabetic';
   ctx.lineWidth = 1;
+  // In motion a text that fades in rises into its place as it does.
+  const m = scene.motion;
   const say = (alpha, text, x, y, color, size = 10.5, align = 'left') => {
     if (alpha <= 0) return;
     ctx.globalAlpha = alpha;
-    label(ctx, text, x, y, color, size, align);
+    label(ctx, text, x, y + (m ? away(alpha) : 0), color, size, align);
     ctx.globalAlpha = 1;
   };
   const { trace } = scene;
   label(ctx, 'twelve examples, and time to review four: the first rows, and the highest loss', X_NAME, 30, INK, 13);
   label(ctx, 'a row is an example: its number, its label, the probability that the model gives the label, and its loss as a bar', X_NAME, 50, DIM);
 
-  // One row: the number, the label, the probability of the label, the bar of the loss, and the loss.
-  const row = (panel, index, number, appear, bars, lossText) => {
-    if (appear <= 0) return;
+  // One row: the number, the label, the probability of the label, the bar of the loss, and the loss. In motion a row fades
+  // and rises into its place as far as it has come, and the bars of the losses grow eased.
+  const row = (panel, index, number, appear, bars, lossText, come) => {
+    const a = m ? come : appear;
+    if (appear <= 0 || a <= 0) return;
     const example = trace.examples[number - 1];
     const left = PANELS[panel];
-    const y = rowY(index);
-    ctx.globalAlpha = appear;
-    label(ctx, `${number}`, left + X_NUM, y + 10, INK, 10.5, 'right');
-    label(ctx, example.label, left + X_LABEL, y + 10, INK);
-    label(ctx, example.given.toFixed(2), left + X_GIVEN, y + 10, DIM);
+    const y = rowY(index), dy = m ? away(a) : 0;
+    ctx.globalAlpha = a;
+    label(ctx, `${number}`, left + X_NUM, y + 10 + dy, INK, 10.5, 'right');
+    label(ctx, example.label, left + X_LABEL, y + 10 + dy, INK);
+    label(ctx, example.given.toFixed(2), left + X_GIVEN, y + 10 + dy, DIM);
     if (bars > 0) {
       ctx.fillStyle = SLATE;
-      ctx.fillRect(left + X_BAR, y, example.loss * PX * bars, BAR_H);
+      ctx.fillRect(left + X_BAR, y + dy, example.loss * PX * (m ? ease(bars) : bars), BAR_H);
     }
     ctx.globalAlpha = 1;
-    say(Math.min(appear, lossText), example.loss.toFixed(3), left + X_BAR + example.loss * PX + 6, y + 10, INK, 9.5);
+    say(Math.min(a, lossText), example.loss.toFixed(3), left + X_BAR + example.loss * PX + 6, y + 10, INK, 9.5);
   };
-  // The examples that are reviewed: a line beside their rows.
+  // The examples that are reviewed: a line beside their rows, which in motion grows down from its top as it fades in.
   const mark = (panel, rows, alpha, color) => {
     if (alpha <= 0 || rows <= 0) return;
     ctx.globalAlpha = alpha;
     ctx.fillStyle = color;
-    ctx.fillRect(PANELS[panel] + MARK_X, rowY(0) - 3, MARK_W, rows * ROW - (ROW - BAR_H) + 6);
+    ctx.fillRect(PANELS[panel] + MARK_X, rowY(0) - 3, MARK_W, (rows * ROW - (ROW - BAR_H) + 6) * (m ? ease(alpha) : 1));
     ctx.globalAlpha = 1;
   };
   const note = (panel, index, alpha, text, color) => say(alpha, text, PANELS[panel] + X_MARK, rowY(index) + 10, color, 9.5);
@@ -177,7 +194,7 @@ export function drawScene(ctx, scene) {
   // On the left the order of the file, with the review that shipped.
   label(ctx, 'in the order of the file', PANELS[0], 78, scene.shippedMark > 0 ? RED : DIM);
   trace.examples.forEach((example, index) => {
-    row(0, index, index + 1, clamp01(scene.rows - index), scene.bars, scene.lossText);
+    row(0, index, index + 1, clamp01(scene.rows - index), scene.bars, scene.lossText, got(m?.rows, index));
     if (!example.wrong) return;
     // A wrong label is marked when a review finds it: the review that shipped, or later the review by loss.
     note(0, index, trace.shipped.numbers.includes(index + 1) ? scene.shippedFound : scene.lossFound, 'wrong label', RED);
@@ -186,9 +203,9 @@ export function drawScene(ctx, scene) {
 
   // On the right the same examples sorted by loss, with the review by loss.
   if (scene.sorted > 0) {
-    label(ctx, 'by loss, highest first', PANELS[1], 78, scene.lossMark > 0 ? GREEN : DIM);
+    say(m ? m.sorted[0] : 1, 'by loss, highest first', PANELS[1], 78, scene.lossMark > 0 ? GREEN : DIM);
     trace.order.forEach((number, index) => {
-      row(1, index, number, clamp01(scene.sorted - index), 1, 1);
+      row(1, index, number, clamp01(scene.sorted - index), 1, 1, got(m?.sorted, index));
       if (trace.examples[number - 1].wrong) note(1, index, scene.lossFound, 'wrong label', RED);
       else if (trace.byLoss.numbers.includes(number)) note(1, index, scene.rightNote, 'right label', DIM);
     });
@@ -199,6 +216,8 @@ export function drawScene(ctx, scene) {
   say(scene.shippedLine, `as shipped, the first ${trace.budget} in the file: examples ${trace.shipped.numbers.join(' ')}, with ${trace.shipped.found} of the ${trace.wrong.length} wrong labels`, X_NAME, 372, RED);
   say(scene.ruleLine, `by loss, the highest ${trace.budget}: examples ${trace.byLoss.numbers.join(' ')}, with ${trace.byLoss.found} of the ${trace.wrong.length} wrong labels`, X_NAME, 390, GREEN);
   say(scene.practiceLine, `practice: the list also shows what the model says: ${sure.says} at ${sure.at.toFixed(2)} for example ${sure.number}, and ${unsure.says} at only ${unsure.at.toFixed(2)} for example ${unsure.number}`, X_NAME, 408, AMBER);
+
+  if (m) drawRings(ctx, m.rings, (one) => one.box);
 
   // The key.
   let x = X_NAME;

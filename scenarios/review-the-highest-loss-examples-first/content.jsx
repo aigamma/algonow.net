@@ -260,10 +260,13 @@ export const content = {
           label. On the right the same examples are sorted by loss, highest first. A green line
           marks the first four: examples 7, 2, and 10, which have a wrong label, and example 5,
           whose label is right. Lines at the bottom give both results and the result of the
-          practice variation. Step through with the buttons. The figure rests for two minutes
-          before it plays again, and the motion setting in the site header can slow or stop it.
-          Every result comes from the same functions run in the browser and is compared with the
-          Python run.
+          practice variation. In motion, each row fades and rises in after the one before it, the
+          bars of the losses grow, the lines beside the reviewed rows grow down, rings close on
+          the loss of the first example, on the highest loss, and on each wrong label that a
+          review finds, and every text rises in. Step through with the buttons. The figure rests
+          for two minutes before it plays again, and the motion setting in the site header can
+          slow or stop it. Every result comes from the same functions run in the browser and is
+          compared with the Python run.
         </span>
       </figcaption>
     </figure>

@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { needsNarrationRange, narrationRange, fetchNarrationRange, playbackUrl } from '../src/lib/narrationRange.js';
-import { playbackRangesPlugin } from '../scripts/narration/playback-ranges.mjs';
+import { classifyPuzzleNarration } from '../scripts/narration/puzzle-narration-pipeline.mjs';
+import { playbackRangesPlugin, planForClassification, verifyPlaybackEdition } from '../scripts/narration/playback-ranges.mjs';
 import { buildPlanForSlug } from '../scripts/narration/release-contract.mjs';
 
 const hash = value => createHash('sha256').update(value).digest('hex');
@@ -49,7 +50,19 @@ test('a full response, wrong range, truncation or equal-size mutation fails clos
   }
 });
 
-test('every archived playback proof matches both originals and the complete authored text', async () => {
+test('a new title-first release ignores the previous edition’s archived cuts', () => {
+  const direct = {
+    segments: [{ id: 'test.01-puzzle' }],
+    tracks: { aoede: { object_key: 'fresh/aoede.mp3' }, algieba: { object_key: 'fresh/algieba.mp3' } },
+  };
+  const plugin = playbackRangesPlugin();
+  assert.equal(plugin.transform(JSON.stringify(direct), '/src/data/narration/test.json'), null);
+  for (const voice of Object.keys(direct.tracks)) {
+    assert.equal(playbackUrl(direct, voice, 'https://media.example.test'), 'https://media.example.test/fresh/' + voice + '.mp3');
+  }
+});
+
+test('every published edition matches the authored text and leaves no pending speech', async () => {
   const plugin = playbackRangesPlugin();
   const dir = new URL('../src/data/narration/', import.meta.url);
   const { readdirSync } = await import('node:fs');
@@ -59,7 +72,15 @@ test('every archived playback proof matches both originals and the complete auth
     const original = JSON.parse(raw);
     const fresh = await buildPlanForSlug(slug);
     assert.equal(fresh.segments.some(s => s.id.endsWith('.00-disclosure')), false);
+    await verifyPlaybackEdition(original, fresh);
+    const plan = await planForClassification(original, fresh);
+    const state = classifyPuzzleNarration({ plan, publishedManifest: original });
+    assert.equal(state.classification, 'published-current', slug);
+    assert.equal(state.pendingRequestCount, 0, slug);
     if (!needsNarrationRange(original)) continue;
+    const changed = { ...fresh, segments: fresh.segments.slice(1) };
+    assert.equal(await planForClassification(original, changed), changed);
+    await assert.rejects(planForClassification({ ...original, release_sha256: hash('bad') }, fresh));
     const { code } = plugin.transform(raw, '/src/data/narration/' + name);
     const delivered = JSON.parse(code);
     assert.equal(delivered.playback.source_sha256, fresh.sourceHash, slug);

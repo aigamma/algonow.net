@@ -35,6 +35,8 @@ import {
   writeReviewArtifact,
 } from './puzzle-narration-pipeline.mjs';
 
+import { planForClassification } from './playback-ranges.mjs';
+
 export const ROOT = CONTRACT_ROOT;
 export const PUBLIC_MANIFEST_PATH = path.join(ROOT, publicManifestPath(PILOT_SLUG));
 
@@ -328,7 +330,8 @@ export async function main(argv = process.argv.slice(2)) {
   const plan = await buildPlanForSlug(options.slug);
   const { artifact, outputPath } = writeReviewArtifact(ROOT, plan);
   const publishedManifest = loadPublishedManifest(plan.slug);
-  let state = classifyPuzzleNarration({ root: ROOT, plan, publishedManifest });
+  const classificationPlan = await planForClassification(publishedManifest, plan);
+  let state = classifyPuzzleNarration({ root: ROOT, plan: classificationPlan, publishedManifest });
   let attemptSummary = summarizeNarrationAttemptJournal({ root: ROOT, plan });
   const mode = options.execute
     ? 'execute-preflight'
@@ -369,7 +372,10 @@ export async function main(argv = process.argv.slice(2)) {
       }, null, 2));
       return;
     }
-    state = classifyPuzzleNarration({ root: ROOT, plan, publishedManifest });
+    const latest = loadPublishedManifest(plan.slug);
+    state = classifyPuzzleNarration({
+      root: ROOT, plan: await planForClassification(latest, plan), publishedManifest: latest,
+    });
     const attemptJournal = createNarrationAttemptJournal({
       root: ROOT,
       plan,

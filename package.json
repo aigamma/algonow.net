@@ -15,7 +15,7 @@
     "qa:quick": "node scripts/qa/run.mjs --quick",
     "test": "node --test \"tests/**/*.test.mjs\"",
     "narration:plan": "node scripts/narration/generate-puzzle-narration.mjs",
-    "narration:test": "node --test tests/narration-adapter.test.mjs tests/narration-plan.test.mjs tests/narration-release.test.mjs tests/preserved-narration-player.test.mjs",
+    "narration:test": "node --test tests/narration-adapter.test.mjs tests/narration-plan.test.mjs tests/narration-release.test.mjs tests/narration-range.test.mjs tests/narration-import.test.mjs tests/preserved-narration-player.test.mjs",
     "narration:generate": "node scripts/narration/generate-puzzle-narration.mjs",
     "narration:authorize": "node scripts/narration/authorize-release-objects.mjs",
     "narration:publish": "node scripts/narration/publish-puzzle-narration.mjs",

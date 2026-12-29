@@ -23,26 +23,48 @@ function bind(manifest, slug) {
   return bound;
 }
 
-// The public manifest and the receipt still describe the complete original.
-// A separate inventory binds each playable MP3 to its exact suffix.
-async function inventory() {
+// Both delivery modes must match the same two-voice publication contract.
+// An archived release can satisfy a new plan only if its verified suffix
+// contains precisely the authored text and segments of the current plan.
+export async function verifyPlaybackEdition(original, plan) {
+  const { slug } = plan;
+  const archived = needsNarrationRange(original);
+  const installed = archived ? await buildInstalledPlanForSlug(slug) : plan;
+  assertPublicManifest(original, installed);
+  const manifest = bind(original, slug);
+  if (archived) {
+    assert.equal(manifest.playback.source_sha256, plan.sourceHash, slug);
+    assert.equal(manifest.playback.source_characters, plan.charactersPerVoice, slug);
+    assert.deepEqual(plan.segments, original.segments.slice(1), slug);
+  }
+  const receipt = json(defaultReceiptPath(slug));
+  const expected = publicationIdentity(receiptObjectsForManifest(original));
+  assert.deepEqual(publicationIdentity(receipt.objects), expected, slug);
+  assert.equal(receipt.publication_sha256, digest(stableJson(expected)), slug);
+  assert.equal(receipt.cloudfront_distribution_domain, 'd1odatz89tx6pl.cloudfront.net');
+  return { manifest, installed, receipt };
+}
+
+export async function planForClassification(original, plan) {
+  if (!needsNarrationRange(original)) return plan;
+  // Edited text is a new release. A damaged proof for unchanged text must
+  // fail verification before a paid request can be made.
+  if (stableJson(original.segments.slice(1)) !== stableJson(plan.segments)) return plan;
+  return (await verifyPlaybackEdition(original, plan)).installed;
+}
+
+async function inventory(direct = []) {
   const rows = [];
   for (const name of fs.readdirSync(path.join(ROOT, 'src/data/narration'))) {
     if (!name.endsWith('.json')) continue;
     const slug = name.slice(0, -5);
     const original = json(publicManifestPath(slug));
-    if (!needsNarrationRange(original)) continue;
-    const manifest = bind(original, slug);
     const plan = await buildPlanForSlug(slug);
-    assertPublicManifest(original, await buildInstalledPlanForSlug(slug));
-    assert.equal(manifest.playback.source_sha256, plan.sourceHash, slug);
-    assert.equal(manifest.playback.source_characters, plan.charactersPerVoice, slug);
-    assert.deepEqual(plan.segments, original.segments.slice(1), slug);
-    const receipt = json(defaultReceiptPath(slug));
-    const expected = publicationIdentity(receiptObjectsForManifest(original));
-    assert.deepEqual(publicationIdentity(receipt.objects), expected, slug);
-    assert.equal(receipt.publication_sha256, digest(stableJson(expected)), slug);
-    assert.equal(receipt.cloudfront_distribution_domain, 'd1odatz89tx6pl.cloudfront.net');
+    const { manifest, receipt } = await verifyPlaybackEdition(original, plan);
+    if (!needsNarrationRange(original)) {
+      direct.push(manifest);
+      continue;
+    }
     for (const voice of ['aoede', 'algieba']) {
       const url = mediaUrl(manifest.tracks[voice].object_key, 'https://' + receipt.cloudfront_distribution_domain);
       const asset = playbackUrl(manifest, voice).slice(1);
@@ -75,18 +97,28 @@ async function prepare({ manifest, voice, url, asset, proof }) {
 }
 
 export async function materialize({ out = path.join(ROOT, 'dist'), check = false } = {}) {
-  const rows = await inventory();
+  const direct = [];
+  const rows = await inventory(direct);
   const count = rows.length;
   if (check) {
     const files = fs.readdirSync(path.join(out, 'assets', 'lessons')).sort();
     assert.deepEqual(files, rows.map(row => path.basename(row.asset)).sort());
     const chunks = fs.readdirSync(path.join(out, 'assets'));
-    for (const { manifest, proof } of rows) {
+    const chunkFor = manifest => {
       const slug = manifest.content_id.slice('puzzle:'.length);
       const file = chunks.find(name => name.startsWith('narration-' + slug + '-') && name.endsWith('.js'));
       assert(file, 'Missing narration chunk for ' + slug);
-      const code = fs.readFileSync(path.join(out, 'assets', file), 'utf8');
-      assert(code.includes(proof.sha256), 'Missing verified MP3 in ' + file);
+      return fs.readFileSync(path.join(out, 'assets', file), 'utf8');
+    };
+    for (const { manifest, proof } of rows) {
+      assert(chunkFor(manifest).includes(proof.sha256), 'Missing verified MP3 for ' + manifest.content_id);
+    }
+    for (const manifest of direct) {
+      const code = chunkFor(manifest);
+      assert(!code.includes('cut_bytes'), 'Unexpected trim for ' + manifest.content_id);
+      for (const track of Object.values(manifest.tracks)) {
+        assert(code.includes(track.object_key) && code.includes(track.sha256), manifest.content_id);
+      }
     }
   }
   if (!check) {
@@ -104,7 +136,7 @@ export async function materialize({ out = path.join(ROOT, 'dist'), check = false
     }
   });
   await Promise.all(workers);
-  console.log('Verified ' + count + ' content-only lesson recordings');
+  console.log('Verified ' + count + ' lesson assets and ' + direct.length * 2 + ' direct recording references');
 }
 
 // Ship the selected track as a native same-origin asset. No position-based

@@ -23,7 +23,7 @@ export default function StableFrontViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={drawScene}
-      ariaLabel="Two pictures of the prompts of eight requests, each prompt a row of six blocks with a mark that ends its front. As shipped, the time of day is the first block and the mark stands after the examples: every row has another time of day, so all eight fronts are written to the cache and none is read. With the rule, the rules, the tools, and the examples come first and the mark stands after them: the front is written at minutes 0 and 12 and read six times. Bars compare the bills: without a cache 25,394 plain tokens, as shipped 31,410, and with the rule 10,694"
+      ariaLabel="Two pictures of the prompts of eight requests, each prompt a row of six blocks with a mark that ends its front. As shipped, the time of day is the first block and the mark stands after the examples: every row has another time of day, so all eight fronts are written to the cache and none is read. With the rule, the rules, the tools, and the examples come first and the mark stands after them: the front is written at minutes 0 and 12 and read six times. Bars compare the bills: without a cache 25,394 plain tokens, as shipped 31,410, and with the rule 10,694. In motion, the names of the blocks rise in as a ring closes on the three that never change in each picture, each request is laid from its left as its mark grows and its words rise in, the frame around the times of day grows down, and rings close on the first front that is read, on the front that is written again after the gap, and on the bills as shipped and with the rule as the bars grow."
     />
   );
 }

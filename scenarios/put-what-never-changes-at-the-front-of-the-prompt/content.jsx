@@ -235,10 +235,15 @@ export const content = {
           day shows why. With the rule, the three stable blocks come first. The front is
           filled in green when it is written, at minutes 0 and 12, and drawn as an outline
           when it is read from the cache. Then three bars compare the bills, and lines at the
-          bottom give both results and the result of the practice variation. Step through
-          with the buttons. The figure rests for two minutes before it plays again, and the
-          motion setting in the site header can slow or stop it. Every result comes from the
-          same functions in the browser and is compared with the Python run.
+          bottom give both results and the result of the practice variation. In motion, the
+          names of the blocks rise in as a ring closes on the three that never change in each
+          picture, each request is laid from its left as its mark grows and its words rise
+          in, the frame around the times of day grows down, and rings close on the first
+          front that is read, on the front that is written again after the gap, and on the
+          bills as shipped and with the rule as the bars grow. Step through with the buttons.
+          The figure rests for two minutes before it plays again, and the motion setting in
+          the site header can slow or stop it. Every result comes from the same functions in
+          the browser and is compared with the Python run.
         </span>
       </figcaption>
     </figure>

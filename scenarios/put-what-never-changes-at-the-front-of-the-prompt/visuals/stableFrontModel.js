@@ -5,6 +5,7 @@
 // reading-pace timeline, and turned into a drawable scene for any moment.
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
+import { clamp01, ramp, ease, got, away, ringsFor, drawRings } from '../../../src/viz/lessonMotion.js';
 
 export const W = 900;
 export const H = 486;
@@ -100,8 +101,8 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// How long a part takes to come into its place.
+export const COME = 0.4;
 
 // The drawable state at `elapsed` seconds: how much of each part is drawn, and the caption.
 export function sceneAt(timeline, trace, data, elapsed) {
@@ -114,6 +115,20 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const indexOf = (kind) => timeline.beats.findIndex((b) => b.kind === kind);
   const state = (kind, from, duration) => (beatIndex > indexOf(kind) ? 1 : (beatIndex === indexOf(kind) ? ramp(local, from, duration) : 0));
   const count = trace.shipped.requests.length;
+  // In motion the k-th of the requests that come one after another in 2.6 seconds from 0.5 comes in COME seconds.
+  const each = (kind) => Array.from({ length: count }, (_, k) => state(kind, 0.5 + 2.6 * k / count, COME));
+  // Rings close on the blocks that never change, over each picture; on the first front that is read with the rule, once
+  // its request is laid; on the front that is written again after the gap; and on the bars of the two bills.
+  const [rings, ring] = ringsFor(beat.kind, local), hit = trace.rule.requests.findIndex((row) => row.kind === 'hit'), again = secondWrite(trace);
+  const most = Math.max(trace.without, trace.shipped.billed, trace.rule.billed), bar = (place, billed) => ({ box: [X_BAR - 2, BAR_TOP + place * BAR_ROW - 6, billed / most * BAR_WIDE + 4, 12] });
+  if (count) {
+    ring({ box: stableBox(X_SHIPPED, trace.shipped.requests[0].blocks) }, INK, 'start', 1.4);
+    ring({ box: stableBox(X_RULE, trace.rule.requests[0].blocks) }, INK, 'start', 2.3);
+    if (hit >= 0) ring({ box: frontBox(X_RULE, trace.rule.requests[hit], hit) }, GREEN, 'rule', 0.5 + 2.6 * hit / count + COME);
+    if (again) ring({ box: frontBox(X_RULE, trace.rule.requests[again.place], again.place) }, INK, 'gap', 0.5);
+    ring(bar(1, trace.shipped.billed), RED, 'totals', 2.0);
+    ring(bar(2, trace.rule.billed), GREEN, 'totals', 2.8);
+  }
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace,
     // The names of the blocks over both pictures.
     names: state('start', 0.4, 0.6),
@@ -128,6 +143,9 @@ export function sceneAt(timeline, trace, data, elapsed) {
     shippedLine: state('totals', 2.0, 0.5),
     ruleLine: state('totals', 2.8, 0.5),
     practiceLine: state('practice', 0.6, 0.5),
+    // In motion each request is laid from its left as it comes, and the frame around the times of day grows down from
+    // the first of them to the last.
+    motion: { shipped: each('shipped'), rule: each('rule'), frame: state('why', 0.5, 1.6), rings },
     finished };
 }
 
@@ -141,6 +159,19 @@ export const X_NOTE = 28, X_SHIPPED = 28, X_RULE = 462, ROW_TOP = 108, ROW_GAP =
 export const WIDE = { time: 36, rules: 52, tools: 42, examples: 58, customer: 58, question: 58 };
 export const X_BAR = 130, BAR_TOP = 306, BAR_ROW = 16, BAR_WIDE = 240, LOWER_TOP = 304;
 export const rowY = (place) => ROW_TOP + place * ROW_GAP;
+// How long a row of blocks is, from the left of its first block to the right of its last.
+export const lengthOf = (blocks) => blocks.reduce((total, [text]) => total + WIDE[roleOf(text)] + BLOCK_GAP, 0) - BLOCK_GAP;
+// The box around the names of the blocks that never change, over a picture, and the box around the front of a request.
+export function stableBox(left, blocks) {
+  let x = left + X_BLOCKS, from = null, to = null;
+  for (const [text] of blocks) {
+    const role = roleOf(text);
+    if (!['time', 'customer', 'question'].includes(role)) { if (from === null) from = x; to = x + WIDE[role]; }
+    x += WIDE[role] + BLOCK_GAP;
+  }
+  return [from - 3, NAMES - 11, to - from + 6, 15];
+}
+export const frontBox = (left, request, place) => [left + X_BLOCKS - 2, rowY(place) - BLOCK_HIGH / 2 - 2, lengthOf(request.blocks.slice(0, request.front)) + 4, BLOCK_HIGH + 4];
 // What a block is, from its text: the time of day, the customer, the question, or one of the stable parts by its name.
 export const roleOf = (text) => (text.startsWith('the time is ') ? 'time' : (text.startsWith('the customer is ') ? 'customer' : (text.startsWith('question ') ? 'question' : text)));
 
@@ -156,12 +187,15 @@ export function drawScene(ctx, scene) {
   ctx.fillStyle = BG;
   ctx.fillRect(0, 0, W, H);
   ctx.textBaseline = 'alphabetic';
+  // In motion a text rises into its place as it fades in, and what the picture at rest draws whole comes in as its part does.
+  const m = scene.motion, up = (alpha) => (m ? away(alpha) : 0);
   const say = (alpha, text, x, y, color, size = 10.5, align = 'left') => {
     if (alpha <= 0) return;
     ctx.globalAlpha = alpha;
-    label_(ctx, text, x, y, color, size, align);
+    label_(ctx, text, x, y + up(alpha), color, size, align);
     ctx.globalAlpha = 1;
   };
+  const show = (q, text, x, y, color, size, align) => say(m ? q : 1, text, x, y, color, size, align);
   const { trace } = scene;
   const { shipped, rule, without, practice } = trace;
   label_(ctx, 'a cache for the front of a prompt: what never changes comes first, and the mark after it', X_NOTE, 30, INK, 13);
@@ -170,57 +204,62 @@ export function drawScene(ctx, scene) {
   // One picture: a head, the names of the blocks over the first row, and a row for each request: its minute, its
   // blocks, the mark after its front, and how its front was billed. A front that is written is filled, and a front
   // that is read from the cache is drawn as an outline.
-  const picture = (left, head, color, way, rows) => {
+  const picture = (left, head, color, way, rows, come) => {
     if (scene.names <= 0) return;
     ctx.globalAlpha = scene.names;
-    label_(ctx, head, left, HEAD, color);
-    label_(ctx, 'min', left + X_MINUTE, NAMES, DIM, 10.5, 'right');
+    label_(ctx, head, left, HEAD + up(scene.names), color);
+    label_(ctx, 'min', left + X_MINUTE, NAMES + up(scene.names), DIM, 10.5, 'right');
     let at = left + X_BLOCKS;
     for (const [text] of way.requests[0].blocks) {
-      label_(ctx, roleOf(text), at, NAMES, DIM);
+      label_(ctx, roleOf(text), at, NAMES + up(scene.names), DIM);
       at += WIDE[roleOf(text)] + BLOCK_GAP;
     }
     ctx.globalAlpha = 1;
     let markX = null;
     way.requests.forEach((request, place) => {
       if (place >= rows) return;
-      const y = rowY(place);
-      label_(ctx, String(request.minute), left + X_MINUTE, y + 4, DIM, 10.5, 'right');
+      // In motion a request is laid from its left as far as `laid`, its blocks one after another, as its mark grows from
+      // its middle and its words rise in; the time of day rises in as its block is laid.
+      const y = rowY(place), q = got(come, place), laid = left + X_BLOCKS + lengthOf(request.blocks) * (m ? ease(q) : 1);
+      show(q, String(request.minute), left + X_MINUTE, y + 4, DIM, 10.5, 'right');
       let x = left + X_BLOCKS;
       request.blocks.forEach(([text], index) => {
         const role = roleOf(text);
         const inFront = index < request.front;
-        if (inFront && request.kind === 'hit') {
+        const wide = Math.min(WIDE[role], laid - x);
+        if (wide > 0 && inFront && request.kind === 'hit') {
           ctx.strokeStyle = color;
           ctx.lineWidth = 1;
-          ctx.strokeRect(x + 0.5, y - BLOCK_HIGH / 2 + 0.5, WIDE[role] - 1, BLOCK_HIGH - 1);
-        } else {
+          ctx.strokeRect(x + 0.5, y - BLOCK_HIGH / 2 + 0.5, Math.max(0, wide - 1), BLOCK_HIGH - 1);
+        } else if (wide > 0) {
           ctx.fillStyle = inFront ? color : TRACK;
-          ctx.fillRect(x, y - BLOCK_HIGH / 2, WIDE[role], BLOCK_HIGH);
+          ctx.fillRect(x, y - BLOCK_HIGH / 2, wide, BLOCK_HIGH);
         }
-        if (role === 'time') label_(ctx, text.slice('the time is '.length), x + WIDE[role] / 2, y + 4, INK, 10.5, 'center');
+        if (role === 'time') show(clamp01((laid - x) / WIDE[role]), text.slice('the time is '.length), x + WIDE[role] / 2, y + 4, INK, 10.5, 'center');
         x += WIDE[role] + BLOCK_GAP;
         if (index === request.front - 1) markX = x - BLOCK_GAP / 2;
       });
+      const half = (BLOCK_HIGH / 2 + 3) * (m ? ease(q) : 1);
       ctx.strokeStyle = INK;
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.moveTo(markX, y - BLOCK_HIGH / 2 - 3);
-      ctx.lineTo(markX, y + BLOCK_HIGH / 2 + 3);
+      ctx.moveTo(markX, y - half);
+      ctx.lineTo(markX, y + half);
       ctx.stroke();
-      label_(ctx, `${request.kind} ${tokens(request.billed)}`, left + X_BILL, y + 4, color);
+      show(q, `${request.kind} ${tokens(request.billed)}`, left + X_BILL, y + 4, color);
     });
-    if (rows > 0) label_(ctx, 'mark', markX, MARK_Y, INK, 10.5, 'center');
+    if (rows > 0) show(got(come, 0), 'mark', markX, MARK_Y, INK, 10.5, 'center');
   };
-  picture(X_SHIPPED, 'as shipped: the time of day comes first', RED, shipped, scene.shippedRows);
-  picture(X_RULE, 'with the rule: what never changes comes first', GREEN, rule, scene.ruleRows);
+  picture(X_SHIPPED, 'as shipped: the time of day comes first', RED, shipped, scene.shippedRows, m?.shipped);
+  picture(X_RULE, 'with the rule: what never changes comes first', GREEN, rule, scene.ruleRows, m?.rule);
 
   // Why no front is read as shipped: a box around the times of day, which are all different.
   if (scene.timeBox > 0 && scene.shippedRows > 0) {
     ctx.globalAlpha = scene.timeBox;
     ctx.strokeStyle = INK;
     ctx.lineWidth = 1.5;
-    ctx.strokeRect(X_SHIPPED + X_BLOCKS - 3, rowY(0) - BLOCK_HIGH / 2 - 4, WIDE.time + 6, (scene.shippedRows - 1) * ROW_GAP + BLOCK_HIGH + 8);
+    const full = (scene.shippedRows - 1) * ROW_GAP + BLOCK_HIGH + 8;
+    ctx.strokeRect(X_SHIPPED + X_BLOCKS - 3, rowY(0) - BLOCK_HIGH / 2 - 4, WIDE.time + 6, m ? BLOCK_HIGH + 8 + (full - BLOCK_HIGH - 8) * ease(m.frame) : full);
     ctx.globalAlpha = 1;
   }
 
@@ -230,11 +269,11 @@ export function drawScene(ctx, scene) {
 
   // The three bills as bars: without a cache, as shipped, and with the rule.
   if (scene.bars > 0) {
-    const most = Math.max(without, shipped.billed, rule.billed);
+    const most = Math.max(without, shipped.billed, rule.billed), grown = m ? ease(scene.bars) : scene.bars;
     [['no cache', without, DIM], ['as shipped', shipped.billed, RED], ['the rule', rule.billed, GREEN]].forEach(([name, billed, color], place) => {
       const y = BAR_TOP + place * BAR_ROW;
-      label_(ctx, name, X_NOTE, y + 4, color);
-      const wide = billed / most * BAR_WIDE * scene.bars;
+      show(scene.bars, name, X_NOTE, y + 4, color);
+      const wide = billed / most * BAR_WIDE * grown;
       ctx.fillStyle = color;
       ctx.fillRect(X_BAR, y - 4, wide, 8);
       say(scene.bars, tokens(billed), X_BAR + wide + 6, y + 4, color);
@@ -250,6 +289,7 @@ export function drawScene(ctx, scene) {
   say(scene.shippedLine, `as shipped: ${shipped.hits} hits and ${shipped.writes} writes, billed like ${tokens(shipped.billed)}: ${versus(shipped.billed, without)} than without a cache`, X_NOTE, 386, RED);
   say(scene.ruleLine, `with the rule: ${rule.hits} hits and ${rule.writes} writes, billed like ${tokens(rule.billed)}: ${versus(rule.billed, without)} than without a cache`, X_NOTE, 404, GREEN);
   say(scene.practiceLine, `practice: a front under ${grouped(practice.minimum)} tokens is not cached; made longer, the prompt costs less: ${tokens(practice.longer.billed)} against ${tokens(practice.short.billed)}`, X_NOTE, 422, AMBER);
+  if (m) drawRings(ctx, m.rings, (one) => one.box);
 
   // The key.
   ctx.fillStyle = INK;

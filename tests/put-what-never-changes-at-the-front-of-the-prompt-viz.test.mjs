@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, asShipped, byTheRule, tokensOf, bill, plain, summary, kindOf, billSmall, grouped, tokens, versus, secondWrite, rowY, roleOf,
   X_NOTE, X_SHIPPED, X_RULE, ROW_TOP, ROW_GAP, BLOCK_HIGH, X_MINUTE, X_BLOCKS, BLOCK_GAP, X_BILL, HEAD, NAMES, MARK_Y, WIDE, X_BAR, BAR_TOP, BAR_ROW, BAR_WIDE, LOWER_TOP, W, H } from '../scenarios/put-what-never-changes-at-the-front-of-the-prompt/visuals/stableFrontModel.js';
+import { DROP, ease } from '../src/viz/lessonMotion.js';
 
 const at = (relative) => new URL(`../scenarios/put-what-never-changes-at-the-front-of-the-prompt/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(at('requests.json'), 'utf8'));
@@ -41,21 +42,24 @@ function seeded(seed, count, meanGap) {
   let now = 0;
   return Array.from({ length: count }, () => { now += -meanGap * Math.log(1 - next()); return [Math.round(now * 1000) / 1000, `t${Math.floor(now * 2)}`, `customer ${Math.floor(next() * 4)}`, 80 + Math.floor(next() * 200)]; });
 }
-// A context that writes down what is drawn: texts, filled boxes, outlined boxes, and lines, with their color.
+// A context that writes down what is drawn: texts, filled boxes, outlined boxes, and lines, with their color, and apart from them the rings that are
+// stroked as paths of a rectangle.
 function recorder() {
   const calls = new Set();
   const written = [];
   const rects = [];
   const boxes = [];
   const paths = [];
+  const strokes = [];
   const state = { globalAlpha: 1 };
   let points = [];
   const ctx = new Proxy({}, {
     get: (target, name) => (name === 'canvas' ? { width: W, height: H } : (...args) => {
       calls.add(String(name));
       if (name === 'fillText') written.push({ text: String(args[0]), x: args[1], y: args[2], color: state.fillStyle, alpha: state.globalAlpha, align: state.textAlign });
-      if (name === 'fillRect' && state.fillStyle !== BG) rects.push({ x: args[0], y: args[1], w: args[2], h: args[3], color: state.fillStyle });
-      if (name === 'strokeRect') boxes.push({ x: args[0], y: args[1], w: args[2], h: args[3], color: state.strokeStyle, width: state.lineWidth });
+      if (name === 'fillRect' && state.fillStyle !== BG) rects.push({ x: args[0], y: args[1], w: args[2], h: args[3], color: state.fillStyle, alpha: state.globalAlpha });
+      if (name === 'strokeRect') boxes.push({ x: args[0], y: args[1], w: args[2], h: args[3], color: state.strokeStyle, width: state.lineWidth, alpha: state.globalAlpha });
+      if (name === 'rect') strokes.push({ x: args[0], y: args[1], w: args[2], h: args[3], color: state.strokeStyle, alpha: state.globalAlpha, width: state.lineWidth });
       if (name === 'beginPath') points = [];
       if (name === 'moveTo' || name === 'lineTo') points.push([args[0], args[1]]);
       if (name === 'stroke' && points.length > 1) paths.push({ points, color: state.strokeStyle, width: state.lineWidth });
@@ -63,9 +67,12 @@ function recorder() {
     }),
     set: (target, name, value) => { state[name] = value; return true; },
   });
-  return { ctx, calls, written, rects, boxes, paths };
+  return { ctx, calls, written, rects, boxes, paths, strokes };
 }
-const drawn = (seconds) => { const out = recorder(); drawScene(out.ctx, scene(seconds)); return out; };
+// The scene without its motion: the picture at rest, which the figure draws for a reader who has turned motion off, and on which every step starts and ends.
+const resting = (seconds, of = scene) => ({ ...of(seconds), motion: undefined });
+const drawn = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, resting(seconds, of)); return out; };
+const moving = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, of(seconds)); return out; };
 const Y = (place) => 108 + place * 22;
 // Where the boxes of a row stand, worked out here: 26 units after the left edge of a picture, each box as wide as its
 // block is given, and 2 units between two boxes.
@@ -224,9 +231,9 @@ test('the final scene holds both pictures, the three bills, and the three result
     before = values;
   }
   const { ctx, calls, written } = recorder();
-  for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, scene(t));
+  for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, resting(t));
   written.length = 0;
-  drawScene(ctx, scene(timeline.duration));
+  drawScene(ctx, resting(timeline.duration));
   for (const needs of ['fillRect', 'fillText', 'strokeRect', 'stroke', 'moveTo', 'lineTo']) assert.ok(calls.has(needs), needs);
   const texts = written.map((entry) => entry.text);
   for (const text of ['a cache for the front of a prompt: what never changes comes first, and the mark after it', 'a row for each request, a box for each block of its prompt (not to scale); the mark ends the front',
@@ -247,4 +254,179 @@ test('the final scene holds both pictures, the three bills, and the three result
     'the key tells a filled front from an outlined one');
   const picture = (seconds) => { const out = drawn(seconds); return JSON.stringify([out.written, out.rects, out.boxes, out.paths]); };
   assert.equal(picture(timeline.duration), picture(timeline.duration + 60), 'the still picture is the frame the animation rests on');
+});
+
+// ------------------------------------------------------------------ the motion
+// The motion, worked out here from the steps and from the moments at which the parts come, and not from the model: a part that starts `from` seconds into
+// the step of `kind` and lasts `long` seconds has not come before that step, has come all the way after it, and in it has come this far; a progress within
+// a billionth of its start or of its end is that start or that end. A part comes in 0.4 seconds, DROP px into its place as it fades in; a ring closes from
+// 6 px out in 0.3 seconds, holds, and fades in 0.4 seconds from 0.35 seconds after it came.
+const four = (value) => (typeof value === 'number' ? Math.round(value * 1e4) / 1e4 : value);
+const when = (kind, seconds) => beatOf(kind).start + seconds;
+const snapped = (p) => (p > 1 - 1e-9 ? 1 : (p < 1e-9 ? 0 : p));
+const stepAt = (line, t) => { const found = line.beats.findIndex((beat) => t < beat.start + beat.duration); return found < 0 ? line.beats.length - 1 : found; };
+const progressOf = (line, t, kind, from, long) => {
+  const now = stepAt(line, t), of = line.beats.findIndex((beat) => beat.kind === kind);
+  return now === of ? snapped(Math.max(0, Math.min(1, ((t - line.beats[of].start) - from) / long))) : (now > of ? 1 : 0);
+};
+const ringAt = (line, t, kind, start, [x, y, wide, high], color) => {
+  const of = line.beats.findIndex((beat) => beat.kind === kind);
+  if (stepAt(line, t) !== of) return [];
+  const local = t - line.beats[of].start, close = snapped(Math.max(0, Math.min(1, (local - start) / 0.3))), gone = snapped(Math.max(0, Math.min(1, (local - (start + 0.35)) / 0.4)));
+  const out = 6 * (1 - ease(close));
+  return close > 0 && gone < 1 ? [[x - out, y - out, wide + 2 * out, high + 2 * out, color, 1 - gone, 1.5]] : [];
+};
+// How long a row of blocks is, worked out here: each box as wide as its block is given, and 2 units between two boxes.
+const rowLength = (blocks) => blocks.reduce((total, [text]) => total + WIDTHS[roleOf(text)] + 2, -2);
+// The picture in motion at t, worked out here: every text between the heading and the key, every filled box and every outlined box above the key, every
+// mark, and every ring, in the order in which the figure draws them. A request is laid from its left as far as the ease of its progress takes the length of
+// its row, its blocks one after another; the time of day rises in as its block is laid; the mark grows from its middle. The words of the note on the gap, of
+// the practice variation, and of the results are those of the picture at rest, which the tests above hold; here each one stands where its part has taken it.
+function inMotion(c, t) {
+  const come = (kind, from, long) => progressOf(c.line, t, kind, from, long), { shipped, rule, without } = c.trace, n = shipped.requests.length, still = drawn(t, c.of);
+  const texts = [], fills = [], outlines = [], marks = [];
+  const say = (alpha, text, x, y, color, align = 'left') => { if (alpha > 0) texts.push([text, x, y + DROP * (1 - ease(alpha)), color, alpha, align]); };
+  const names = come('start', 0.4, 0.6);
+  const picture = (left, head, color, way, kind) => {
+    if (names <= 0) return;
+    say(names, head, left, 72, color);
+    say(names, 'min', left + 18, 92, DIM, 'right');
+    boxesOf(left, way.requests[0].blocks.map(([text]) => roleOf(text))).forEach(([role, x]) => say(names, role, x, 92, DIM));
+    const shown = Math.ceil(come(kind, 0.5, 2.6) * n);
+    let markX = null;
+    way.requests.slice(0, shown).forEach((row, place) => {
+      const q = come(kind, 0.5 + 2.6 * place / n, 0.4), y = 108 + 22 * place, laid = left + 26 + rowLength(row.blocks) * ease(q);
+      say(q, String(row.minute), left + 18, y + 4, DIM, 'right');
+      boxesOf(left, row.blocks.map(([text]) => roleOf(text))).forEach(([role, x, width], index) => {
+        const wide = Math.min(width, laid - x), front = index < row.front;
+        if (wide > 0 && front && row.kind === 'hit') outlines.push([x + 0.5, y - 5.5, Math.max(0, wide - 1), 11, color, 1, 1]);
+        else if (wide > 0) fills.push([x, y - 6, wide, 12, front ? color : TRACK, 1]);
+        if (role === 'time') say(Math.max(0, Math.min(1, (laid - x) / 36)), row.blocks[index][0].slice('the time is '.length), x + 18, y + 4, INK, 'center');
+        if (index === row.front - 1) markX = x + width + 1;
+      });
+      marks.push([markX, y - 9 * ease(q), markX, y + 9 * ease(q), INK, 1.5]);
+      say(q, `${row.kind} ${Math.round(row.billed / 100).toLocaleString('en-US')}`, left + 346, y + 4, color);
+    });
+    if (shown > 0) say(come(kind, 0.5, 0.4), 'mark', markX, 284, INK, 'center');
+  };
+  picture(28, 'as shipped: the time of day comes first', RED, shipped, 'shipped');
+  picture(462, 'with the rule: what never changes comes first', GREEN, rule, 'rule');
+  const shown = Math.ceil(come('shipped', 0.5, 2.6) * n), framed = come('why', 0.5, 0.6);
+  if (framed > 0 && shown > 0) outlines.push([51, 98, 42, 20 + (shown - 1) * 22 * ease(come('why', 0.5, 1.6)), INK, 1.5, framed]);
+  const restAt = (x, y) => still.written.filter((entry) => entry.x === x && entry.y === y).map((entry) => entry.text);
+  restAt(462, 304).forEach((text) => say(come('gap', 0.5, 0.6), text, 462, 304, INK));
+  const grown = come('totals', 0.4, 1.2), most = Math.max(without, shipped.billed, rule.billed);
+  if (grown > 0) [['no cache', without, DIM], ['as shipped', shipped.billed, RED], ['the rule', rule.billed, GREEN]].forEach(([name, billed, color], place) => {
+    const y = 306 + 16 * place, wide = billed / most * 240 * ease(grown);
+    say(grown, name, 28, y + 4, color);
+    fills.push([130, y - 4, wide, 8, color, 1]);
+    say(grown, Math.round(billed / 100).toLocaleString('en-US'), 130 + wide + 6, y + 4, color);
+  });
+  const practiceLine = come('practice', 0.6, 0.5);
+  [326, 342].forEach((y) => restAt(462, y).forEach((text) => say(practiceLine, text, 462, y, AMBER)));
+  [[come('totals', 2, 0.5), 386, RED], [come('totals', 2.8, 0.5), 404, GREEN], [practiceLine, 422, AMBER]].forEach(([alpha, y, color]) => restAt(28, y).forEach((text) => say(alpha, text, 28, y, color)));
+  // The rings: around the names of the blocks that never change over each picture, around the first front that is read once its request is laid, around the
+  // front that is written again after the gap, and around the bars of the two bills.
+  const around = (left, blocks) => { const kept = boxesOf(left, blocks.map(([text]) => roleOf(text))).filter(([role]) => !['time', 'customer', 'question'].includes(role)); const [, from] = kept[0], [, last, width] = kept[kept.length - 1]; return [from - 3, 81, last + width - from + 6, 15]; };
+  const frontAt = (place) => [486, 108 + 22 * place - 8, rowLength(rule.requests[place].blocks.slice(0, rule.requests[place].front)) + 4, 16];
+  const hit = rule.requests.findIndex((row) => row.kind === 'hit'), again = rule.requests.findIndex((row, place) => place > 0 && row.kind === 'write');
+  const rings = [...ringAt(c.line, t, 'start', 1.4, around(28, shipped.requests[0].blocks), INK), ...ringAt(c.line, t, 'start', 2.3, around(462, rule.requests[0].blocks), INK),
+    ...(hit < 0 ? [] : ringAt(c.line, t, 'rule', 0.5 + 2.6 * hit / n + 0.4, frontAt(hit), GREEN)), ...(again < 0 ? [] : ringAt(c.line, t, 'gap', 0.5, frontAt(again), INK)),
+    ...ringAt(c.line, t, 'totals', 2, [128, 316, shipped.billed / most * 240 + 4, 12], RED), ...ringAt(c.line, t, 'totals', 2.8, [128, 332, rule.billed / most * 240 + 4, 12], GREEN)];
+  return [texts, fills, outlines, marks, rings].map((list) => list.map((entry) => entry.map(four)));
+}
+// What the figure draws in motion at t, in the same form; and parts of it.
+const ringsOf = (picture) => picture.strokes.map((ring) => [ring.x, ring.y, ring.w, ring.h, ring.color, ring.alpha, ring.width].map(four));
+const seen = (c, t) => {
+  const out = moving(t, c.of);
+  return [out.written.filter((entry) => entry.y > 60 && entry.y < 440).map((entry) => [entry.text, entry.x, entry.y, entry.color, entry.alpha, entry.align]), out.rects.filter((rect) => rect.y < 440).map((rect) => [rect.x, rect.y, rect.w, rect.h, rect.color, rect.alpha]),
+    out.boxes.filter((box) => box.y < 440).map((box) => [box.x, box.y, box.w, box.h, box.color, box.width, box.alpha]), out.paths.map((path) => [...path.points.flat(), path.color, path.width]), out.strokes.map((ring) => [ring.x, ring.y, ring.w, ring.h, ring.color, ring.alpha, ring.width])]
+    .map((list) => list.map((entry) => entry.map(four)));
+};
+const sayAt = (picture, text) => picture.written.filter((entry) => entry.text === text).map((entry) => [entry.x, entry.y, entry.color, entry.alpha].map(four));
+const fillsAt = (picture, y) => picture.rects.filter((rect) => rect.y === y).map((rect) => [rect.x, rect.y, rect.w, rect.h, rect.color, rect.alpha].map(four));
+const outlinesOf = (picture) => picture.boxes.filter((box) => box.y < 440).map((box) => [box.x, box.y, box.w, box.h, box.color, box.width, box.alpha].map(four));
+// The lesson, and three other runs: the first five requests, none further apart than the life of the cache; three requests, two of which show the same time
+// of day, so that a front is read as shipped; and four requests whose first front that is read is the last one, after a front written again.
+const otherRun = (requests) => { const given = { ...data, requests }, traced = buildTrace(given), line = buildTimeline(traced); return { trace: traced, line, of: (seconds) => sceneAt(line, traced, given, seconds) }; };
+const LESSON = { trace, line: timeline, of: scene };
+const RUNS = { 'five close together': otherRun(data.requests.slice(0, 5)), 'two that show the same time': otherRun([[0, '14:00', 'Ada', 150], [0.5, '14:00', 'Bo', 180], [1, '14:01', 'Cy', 120]]),
+  'a front read late': otherRun([[0, '09:00', 'Ada', 100], [7, '09:07', 'Bo', 120], [20, '09:20', 'Cy', 90], [21, '09:21', 'Di', 110]]) };
+
+test('in motion the heads and the names of the blocks rise in as they fade in, and a ring closes on the three blocks that never change over each picture, one after the other', () => {
+  const half = moving(0.7);
+  assert.deepEqual([sayAt(half, 'as shipped: the time of day comes first'), sayAt(half, 'examples'), [1.3, 1.55, 2.45, 3.1].map((seconds) => ringsOf(moving(seconds)))],
+    [[[28, 76, RED, 0.5]], [[190, 96, DIM, 0.5], [586, 96, DIM, 0.5]], [[], [[86, 78, 168, 21, INK, 1, 1.5]], [[482, 78, 168, 21, INK, 1, 1.5]], []]]);
+});
+
+test('in motion a request is laid from its left as it comes, its blocks one after another, as its mark grows from its middle and its words rise in', () => {
+  const laying = moving(when('shipped', 0.7));
+  assert.deepEqual([fillsAt(laying, 102), laying.paths.map((path) => [...path.points.flat(), path.color, path.width].map(four)), ['0', '14:00', 'write 3,920', 'mark'].map((text) => sayAt(laying, text)[0])],
+    [[[54, 102, 36, 12, RED, 1], [92, 102, 52, 12, RED, 1], [146, 102, 42, 12, RED, 1], [190, 102, 21, 12, RED, 1]], [[249, 103.5, 249, 112.5, INK, 1.5]], [[46, 116, DIM, 0.5], [72, 112, INK, 1], [374, 116, RED, 0.5], [249, 288, INK, 0.5]]]);
+});
+
+test('in motion the frame around the times of day grows down from the first of them to the last as it fades in', () => {
+  assert.deepEqual([outlinesOf(moving(when('why', 0.8))), outlinesOf(moving(when('why', 1.3))), outlinesOf(moving(when('why', 2.2)))],
+    [[[51, 98, 42, 24.0605, INK, 1.5, 0.5]], [[51, 98, 42, 97, INK, 1.5, 1]], [[51, 98, 42, 174, INK, 1.5, 1]]]);
+});
+
+test('in motion the first front that is read with the rule is laid as an outline, and a green ring closes on it once its request is laid', () => {
+  const laying = moving(when('rule', 1.025));
+  assert.deepEqual([outlinesOf(laying).filter((box) => box[1] === 124.5), fillsAt(laying, 124).filter(([x]) => x > 460), sayAt(laying, '14:01').filter(([x]) => x > 460), [1.2, 1.375].map((seconds) => ringsOf(moving(when('rule', seconds))))],
+    [[[488.5, 124.5, 51, 11, GREEN, 1, 1], [542.5, 124.5, 41, 11, GREEN, 1, 1], [586.5, 124.5, 57, 11, GREEN, 1, 1]], [], [], [[], [[483, 119, 166, 22, GREEN, 1, 1.5]]]]);
+});
+
+test('in motion a ring closes on the front that is written again after the gap, as the note rises in', () => {
+  const noted = moving(when('gap', 0.8));
+  assert.deepEqual([ringsOf(noted), sayAt(noted, 'minute 12: 8 minutes after the last use, the front is gone'), ringsOf(moving(when('gap', 1.3)))], [[[486, 210, 160, 16, INK, 1, 1.5]], [[462, 308, INK, 0.5]], []]);
+});
+
+test('in motion the bars grow eased with their names and their sums, and rings close on the bar as shipped and on the bar of the rule as their results rise in', () => {
+  const growing = moving(when('totals', 0.7));
+  assert.deepEqual([growing.rects.filter((rect) => rect.x === X_BAR).map((rect) => [rect.x, rect.y, rect.w, rect.h, rect.color, rect.alpha].map(four)), ['25,394', '31,410', '10,694', 'as shipped'].map((text) => sayAt(growing, text)[0]),
+    [1.9, 2.15, 2.95].map((seconds) => ringsOf(moving(when('totals', seconds)))), sayAt(moving(when('totals', 2.25)), 'as shipped: 0 hits and 8 writes, billed like 31,410: 24 percent more than without a cache')],
+    [[[130, 302, 12.127, 8, DIM, 1], [130, 318, 15, 8, RED, 1], [130, 334, 5.107, 8, GREEN, 1]], [[148.127, 317.5, DIM, 0.25], [151, 333.5, RED, 0.25], [141.107, 349.5, GREEN, 0.25], [28, 333.5, RED, 0.25]],
+      [[], [[125, 313, 250, 18, RED, 1, 1.5]], [[125, 329, 91.7116, 18, GREEN, 1, 1.5]]], [[28, 390, RED, 0.5]]]);
+});
+
+test('in motion the lines of the practice variation and its result rise in', () => {
+  const half = moving(when('practice', 0.85));
+  assert.deepEqual(['a front of 700 tokens is not cached: 0 hits, 6,994', 'a front of 1,100 tokens is: 6 hits, 4,804', 'practice: a front under 1,024 tokens is not cached; made longer, the prompt costs less: 4,804 against 6,994'].map((text) => sayAt(half, text)),
+    [[[462, 330, AMBER, 0.5]], [[462, 346, AMBER, 0.5]], [[28, 426, AMBER, 0.5]]]);
+});
+
+test('in motion every text, box, mark and ring is where it is worked out here, every 0.02 s of the lesson and every 0.05 s of three other runs', () => {
+  assert.deepEqual(Object.values(RUNS).map((c) => [c.trace.shipped.requests.length, c.trace.shipped.hits, c.trace.rule.requests.map((row) => row.kind).join(' ')]),
+    [[5, 0, 'write hit hit hit hit'], [3, 1, 'write hit hit'], [4, 0, 'write write write hit']]);
+  let samples = 0, ringed = 0, laying = 0;
+  for (const [name, c, every] of [['the lesson', LESSON, 0.02], ...Object.entries(RUNS).map(([name_, run]) => [name_, run, 0.05])]) {
+    for (let i = 0; i * every <= c.line.duration + 1e-9; i += 1) {
+      const t = Math.min(i * every, c.line.duration), wanted = inMotion(c, t);
+      assert.deepEqual(seen(c, t), wanted, `${name} at ${t}`);
+      samples += 1;
+      ringed += wanted[4].length > 0 ? 1 : 0;
+      laying += wanted[3].some((mark) => mark[3] - mark[1] < 18) ? 1 : 0;
+    }
+  }
+  assert.deepEqual([samples, ringed > 300, laying > 300], [1531 + 3 * 613, true, true], `${samples} moments, ${ringed} with a ring and ${laying} with a request on its way`);
+});
+
+test('every step starts and ends on the picture at rest, for the lesson and for the other runs; and without motion nothing moves and no ring is drawn', () => {
+  for (const c of [LESSON, ...Object.values(RUNS)]) {
+    for (const t of [...c.line.beats.flatMap((beat) => [beat.start, beat.start + beat.duration - 0.001]), c.line.duration]) {
+      const now = moving(t, c.of), still = drawn(t, c.of);
+      assert.deepEqual([now.written, now.rects, now.boxes, now.paths, now.strokes], [still.written, still.rects, still.boxes, still.paths, []], `at ${t}`);
+    }
+  }
+  const places = new Set([30, 50, 72, 92, ...Array.from({ length: 8 }, (unused, place) => 112 + 22 * place), 284, 304, 310, 326, 342, 386, 404, 422, 451]);
+  for (let i = 0; i * 0.05 <= timeline.duration; i += 1) {
+    const still = drawn(i * 0.05);
+    assert.deepEqual([still.calls.has('rect'), still.strokes, still.written.every((entry) => places.has(entry.y)), still.paths.every((path) => path.points[1][1] - path.points[0][1] === 18)], [false, [], true, true], `at ${i * 0.05}`);
+  }
+});
+
+test('at rest the names of the bars and the words of a request stand whole as they come, as before, while the sum of a bar fades in with it', () => {
+  const growing = drawn(when('totals', 0.7)), first = drawn(when('shipped', 0.6));
+  assert.deepEqual([sayAt(growing, 'as shipped'), sayAt(growing, '31,410'), ['0', '14:00', 'write 3,920', 'mark'].map((text) => sayAt(first, text))],
+    [[[28, 326, RED, 1]], [[196, 326, RED, 0.25]], [[[46, 112, DIM, 1]], [[72, 112, INK, 1]], [[374, 112, RED, 1]], [[249, 284, INK, 1]]]]);
 });

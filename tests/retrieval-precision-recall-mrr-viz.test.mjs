@@ -6,6 +6,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, precisionAtK, recallAtK, reciprocalRank, ndcgAtK, W, H } from '../scenarios/retrieval-precision-recall-mrr/visuals/retrievalMetricsModel.js';
+import { KEYS, DROP, CLOSE_IN, BORDER_IN, COLOR, SLOT_X0, SLOT_STEP_X, SLOT_W, SLOT_H, ROW_Y, RX, RY, BASE, TOP, slotX, meanRingBox } from '../scenarios/retrieval-precision-recall-mrr/visuals/retrievalMetricsModel.js';
+import { near, motionRecorder } from './helpers/lesson-motion.mjs';
 
 const read = (relative) => JSON.parse(fs.readFileSync(new URL(relative, import.meta.url), 'utf8'));
 const data = read('../scenarios/retrieval-precision-recall-mrr/python/fixtures/queries.json');
@@ -106,4 +108,197 @@ test('drawScene runs against a bare 2D context at sampled moments', () => {
     drawScene(ctx, sceneAt(timeline, trace, data, t));
   }
   for (const needed of ['fillRect', 'fillText', 'stroke', 'fill', 'beginPath', 'setLineDash']) assert.ok(calls.has(needed), needed);
+});
+
+// ---------------------------------------------------------------- motion
+
+const sceneAtTime = (seconds) => sceneAt(timeline, trace, data, seconds);
+const beatsOf = (kind) => timeline.beats.filter((beat) => beat.kind === kind);
+// The recorder, with the canvas state that save and restore keep, and rounded rectangles recorded as rectangles.
+const drawnAt = (seconds) => {
+  const out = motionRecorder(W, H);
+  const state = { globalAlpha: 1, fillStyle: '#000', strokeStyle: '#000', lineWidth: 1, font: '', textAlign: 'start' };
+  const stack = [];
+  const ctx = new Proxy(out.ctx, {
+    get: (target, key) => {
+      if (key === 'roundRect') return (x, y, w, h) => target.rect(x, y, w, h);
+      if (key === 'save') return () => stack.push({ ...state });
+      if (key === 'restore') return () => { const saved = stack.pop(); if (saved) for (const [name, value] of Object.entries(saved)) { state[name] = value; target[name] = value; } };
+      return target[key];
+    },
+    set: (target, key, value) => { state[key] = value; target[key] = value; return true; },
+  });
+  drawScene(ctx, sceneAtTime(seconds));
+  return out;
+};
+const rising = (values, what) => values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, `${what} only goes one way`));
+const distinct = (values) => new Set(values.map((value) => value.toFixed(2))).size;
+const momentsIn = (beat, from = 0) => { const out = []; for (let t = beat.start + from; t < beat.start + beat.duration - 1e-6; t += 0.02) out.push(t); return out; };
+const firstIn = (beat, seen) => momentsIn(beat).find((t) => seen(t));
+const dropsIn = (match, beat, what, rest) => {
+  const ys = [];
+  for (const t of momentsIn(beat)) {
+    const item = drawnAt(t).texts.find((each) => match(each) && each.alpha > 0);
+    if (item) ys.push(item.y);
+  }
+  rising(ys, what);
+  assert.ok(distinct(ys) >= 4 && near(ys[0], rest - DROP, 1) && near(ys[ys.length - 1], rest), `${what} drops ${DROP} px into place`);
+};
+const closesIn = (beat, color, box, pad, what) => {
+  const widths = [];
+  for (const t of momentsIn(beat)) {
+    const ringed = drawnAt(t).paths.find((item) => item.kind === 'stroke' && item.color === color && item.alpha > 0
+      && near((item.box[0] + item.box[2]) / 2, box[0] + box[2] / 2, 1e-6) && near((item.box[1] + item.box[3]) / 2, box[1] + box[3] / 2, 1e-6));
+    if (ringed) widths.push(ringed.box[2] - ringed.box[0]);
+  }
+  rising(widths.map((w) => -w), what);
+  assert.ok(distinct(widths) >= 5 && near(widths[0], box[2] + 2 * pad, 0.6) && near(widths[widths.length - 1], box[2]), `${what} is seen closing in`);
+  return widths;
+};
+const rankingBeats = timeline.beats.filter((beat) => beat.kind === 'old' || beat.kind === 'new');
+
+test('the intro drops the slots into their rows one after another, the old row first, and the box of the judged results closes in', () => {
+  const [beat] = beatsOf('intro');
+  const firsts = [];
+  for (const key of KEYS) {
+    for (let position = 1; position <= 5; position += 1) {
+      const x = slotX(position);
+      const slotOf = (drawn) => drawn.paths.find((item) => item.kind === 'fill' && item.color === COLOR.panel && near(item.box[0], x) && near(item.box[2], x + SLOT_W)
+        && item.box[1] > ROW_Y[key] - DROP - 1 && item.box[1] < ROW_Y[key] + 1 && item.alpha > 0);
+      const tops = momentsIn(beat).map((t) => slotOf(drawnAt(t))).filter(Boolean).map((item) => item.box[1]);
+      rising(tops, `the slot ${key} ${position}`);
+      assert.ok(distinct(tops) >= 5 && near(tops[0], ROW_Y[key] - DROP, 1) && near(tops[tops.length - 1], ROW_Y[key]), `the slot ${key} ${position} drops into its row`);
+      firsts.push(firstIn(beat, (t) => Boolean(slotOf(drawnAt(t)))));
+    }
+  }
+  rising(firsts, 'one after another, the old row first');
+  assert.equal(new Set(firsts.map((t) => t.toFixed(2))).size, 10);
+  const inner = data.k * SLOT_STEP_X - (SLOT_STEP_X - SLOT_W) + 10;
+  for (const key of KEYS) {
+    closesIn(beat, COLOR.amber, [SLOT_X0 - 5, ROW_Y[key] - 5, inner, SLOT_H + 10], CLOSE_IN, `the judged box of the ${key} row`);
+    dropsIn((item) => item.text === `top ${data.k} judged` && item.y > ROW_Y[key] - 9 - DROP - 1 && item.y < ROW_Y[key] - 9 + 1, beat, `its label`, ROW_Y[key] - 9);
+  }
+  const box = drawnAt(beat.start + beat.duration - 0.01).paths.filter((item) => item.kind === 'stroke' && item.color === COLOR.amber);
+  assert.equal(box.length, 2, 'two judged boxes');
+});
+
+test('as a row lights, the bright border of its first hit closes in on it, and a row with no hit gets none', () => {
+  for (const beat of rankingBeats) {
+    const first = trace.rankings[beat.kind].rows[beat.query].hit_positions[0];
+    const inRow = (item) => item.kind === 'stroke' && item.color === COLOR.ink && near(item.box[1] + item.box[3], 2 * ROW_Y[beat.kind] + SLOT_H, 1e-6);
+    if (!first) {
+      assert.ok(momentsIn(beat).every((t) => !drawnAt(t).paths.some(inRow)), `no bright border in ${beat.kind} ${beat.query}`);
+      continue;
+    }
+    const widths = closesIn(beat, COLOR.ink, [slotX(first), ROW_Y[beat.kind], SLOT_W, SLOT_H], BORDER_IN, `the border of the first hit in ${beat.kind} ${beat.query}`);
+    assert.ok(widths.length >= 10);
+  }
+});
+
+test('in each new beat the relevant chunks travel from their old slots to their new ones on a straight way, landing on their lit slot', () => {
+  const seen = [];
+  for (const beat of beatsOf('new')) {
+    const query = data.queries[beat.query];
+    const moves = query.new.map((id, index) => ({ id, to: index + 1, from: query.old.indexOf(id) + 1 })).filter((move) => query.relevant.includes(move.id) && move.from >= 1);
+    for (const move of moves) {
+      const points = [];
+      let last = null;
+      for (const t of momentsIn(beat)) {
+        const label = drawnAt(t).texts.find((item) => item.text === move.id && item.y > ROW_Y.old + 26 + 1e-6 && item.y < ROW_Y.new + 26 - 1e-6);
+        if (label) { points.push([label.x - SLOT_W / 2, label.y - 26]); last = t; }
+      }
+      const [x0, y0, x1, y1] = [slotX(move.from), ROW_Y.old, slotX(move.to), ROW_Y.new];
+      assert.ok(points.length >= 10 && distinct(points.map(([, y]) => y)) >= 8, `${move.id} is seen travelling`);
+      rising(points.map(([, y]) => y), `${move.id} goes down to the new row`);
+      rising(points.map(([x]) => (x1 >= x0 ? x : -x)), `${move.id} goes toward its new place`);
+      for (const [x, y] of points) assert.ok(near((x - x0) * (y1 - y0), (y - y0) * (x1 - x0), 1e-6), `${move.id} keeps to the straight way`);
+      const landed = sceneAtTime(last + 0.02);
+      assert.equal(landed.rows.new.slots[move.to - 1].lit, 1, `${move.id} lands on its slot once it is lit`);
+      assert.ok(!drawnAt(last + 0.02).texts.some((item) => item.text === move.id && item.y > ROW_Y.old + 26 + 1e-6 && item.y < ROW_Y.new + 26 - 1e-6), 'and is gone');
+      seen.push(`${query.id} ${move.id} ${move.from} to ${move.to}`);
+    }
+  }
+  assert.deepEqual(seen, ['q1 c1 3 to 1', 'q2 c3 2 to 1', 'q2 c8 3 to 2', 'q3 c5 1 to 2'], 'the same chunks, earlier for q1 and q2, later for q3, and nothing for q4');
+});
+
+test('each row of the table drops in as its ranking is scored', () => {
+  rankingBeats.forEach((beat, order) => {
+    const record = trace.rankings[beat.kind].rows[beat.query];
+    dropsIn((item) => item.text === `${record.id} ${beat.kind}`, beat, `the row ${record.id} ${beat.kind}`, RY + 66 + order * 22);
+  });
+});
+
+test('the outro drops in the means and the difference line, and a ring marks the two mean reciprocal ranks it compares', () => {
+  const [beat] = beatsOf('outro');
+  const dividerY = RY + 66 + rankingBeats.length * 22 - 6;
+  dropsIn((item) => item.text === 'mean old', beat, 'the mean of the old ranking', dividerY + 22);
+  dropsIn((item) => item.text === 'mean new', beat, 'the mean of the new ranking', dividerY + 44);
+  dropsIn((item) => item.text.startsWith('new minus old: MRR'), beat, 'the difference line', dividerY + 78);
+  const box = meanRingBox(sceneAtTime(beat.start));
+  closesIn(beat, COLOR.amber, box, CLOSE_IN, 'the ring on the mean reciprocal ranks');
+  assert.ok(!drawnAt(beat.start + beat.duration - 0.01).paths.some((item) => item.kind === 'stroke' && item.color === COLOR.amber && near(item.box[0], box[0])), 'it is gone before the step ends');
+  const end = drawnAt(beat.start + beat.duration - 0.01);
+  for (const value of [trace.rankings.old.means.mrr, trace.rankings.new.means.mrr]) {
+    const text = end.texts.find((item) => item.text === value.toFixed(3) && near(item.x, RX + 228));
+    assert.ok(text && box[0] < text.x - 33 && text.x < box[0] + box[2] && box[1] < text.y - 8 && text.y < box[1] + box[3], `the ring holds ${value.toFixed(3)}`);
+  }
+  assert.equal((trace.rankings.new.means.mrr - trace.rankings.old.means.mrr).toFixed(3), trace.delta.mrr.toFixed(3));
+});
+
+test('the discount bars grow from their base, each value riding the top of its bar', () => {
+  const [beat] = beatsOf('practice-intro');
+  const values = Array.from({ length: 5 }, (_, index) => 1 / Math.log2(index + 2));
+  values.forEach((value, index) => {
+    const x = SLOT_X0 + index * SLOT_STEP_X;
+    const heights = [];
+    for (const t of momentsIn(beat)) {
+      const drawn = drawnAt(t);
+      const bar = drawn.rects.find((item) => near(item.x, x) && near(item.w, SLOT_W) && near(item.y + item.h, BASE));
+      if (!bar || bar.h <= 0) continue;
+      const label = drawn.texts.find((item) => item.text === value.toFixed(3) && near(item.x, x + SLOT_W / 2));
+      assert.ok(label && near(label.y, BASE - bar.h - 5, 1e-6), `${value.toFixed(3)} rides the top of its bar`);
+      heights.push(bar.h);
+    }
+    rising(heights, `the bar of position ${index + 1}`);
+    assert.ok(distinct(heights) >= 5 && near(heights[heights.length - 1], (BASE - TOP) * value), `the bar of position ${index + 1} grows to its discount`);
+  });
+});
+
+test('the practice drops in the nDCG column, and each old hit travels to where the new ranking put the same chunk, earning more there', () => {
+  const [beat] = beatsOf('practice');
+  rankingBeats.forEach((ranking, order) => {
+    const record = trace.rankings[ranking.kind].rows[ranking.query];
+    dropsIn((item) => item.text === record.ndcg.toFixed(3) && near(item.x, RX + 284) && item.y > RY + 66 + order * 22 - DROP - 1 && item.y < RY + 66 + order * 22 + 1, beat, `the nDCG of ${record.id} ${ranking.kind}`, RY + 66 + order * 22);
+  });
+  const query = data.queries[beat.query];
+  const values = Array.from({ length: 5 }, (_, index) => 1 / Math.log2(index + 2));
+  const moves = query.relevant.map((id) => ({ id, from: query.old.indexOf(id) + 1, to: query.new.indexOf(id) + 1 })).filter((move) => move.from >= 1 && move.from <= data.k && move.to >= 1 && move.to <= data.k);
+  assert.deepEqual(moves.map((move) => `${move.id} ${move.from} to ${move.to}`), ['c3 2 to 1', 'c8 3 to 2']);
+  for (const move of moves) {
+    const [lo, hi] = [Math.min(slotX(move.from), slotX(move.to)) + 1, Math.max(slotX(move.from), slotX(move.to)) + 1];
+    const seen = [];
+    for (const t of momentsIn(beat)) {
+      const outline = drawnAt(t).paths.find((item) => item.kind === 'stroke' && item.color === COLOR.blue && item.box[0] > lo + 1e-9 && item.box[0] < hi - 1e-9);
+      if (outline) seen.push([outline.box[0] - 1, BASE - outline.box[1] + 1]);
+    }
+    const [x0, h0, x1, h1] = [slotX(move.from), (BASE - TOP) * values[move.from - 1], slotX(move.to), (BASE - TOP) * values[move.to - 1]];
+    assert.ok(seen.length >= 10 && distinct(seen.map(([x]) => x)) >= 8, `${move.id} is seen travelling`);
+    rising(seen.map(([x]) => -x), `${move.id} goes to its earlier place`);
+    rising(seen.map(([, h]) => h), `${move.id} earns more as it goes`);
+    for (const [x, h] of seen) assert.ok(near((x - x0) / (x1 - x0), (h - h0) / (h1 - h0), 1e-6), `${move.id}'s height follows its place`);
+    assert.ok(h1 > h0, 'an earlier place earns more');
+  }
+  const end = drawnAt(beat.start + beat.duration - 0.01);
+  assert.equal(end.paths.filter((item) => item.kind === 'stroke' && item.color === COLOR.blue).length, 0, 'the travelling outlines are gone before the step ends');
+});
+
+test('the finished picture holds none of the passing marks', () => {
+  const drawn = drawnAt(timeline.duration);
+  const strokes = drawn.paths.filter((item) => item.kind === 'stroke');
+  assert.equal(strokes.filter((item) => item.color === COLOR.amber).length, 2, 'the two judged boxes, and no ring');
+  assert.equal(strokes.filter((item) => item.color === COLOR.blue).length, 0, 'no travelling outline');
+  const borders = strokes.filter((item) => item.color === COLOR.ink);
+  assert.deepEqual(borders.map((item) => [item.box[0], item.box[1], item.box[2] - item.box[0]]),
+    [[slotX(trace.rankings.old.rows[1].hit_positions[0]), ROW_Y.old, SLOT_W], [slotX(trace.rankings.new.rows[1].hit_positions[0]), ROW_Y.new, SLOT_W]], 'the two bright borders, on their slots');
+  assert.ok(!drawn.paths.some((item) => item.kind === 'fill' && item.color === COLOR.green && item.box[1] > ROW_Y.old + 1e-6 && item.box[1] < ROW_Y.new - 1e-6), 'no chunk on its way');
 });

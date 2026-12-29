@@ -20,7 +20,7 @@ export default function RetrievalMetricsViz() {
       timeline={timeline}
       sceneAt={scene}
       drawScene={drawScene}
-      ariaLabel="Precision at three, recall at three, and reciprocal rank scored for the old and the new ranking of each query in the worked example"
+      ariaLabel="Precision at three, recall at three, and reciprocal rank scored for the old and the new ranking of each query in the worked example. In motion, the slots drop into their rows, a bright border closes in on each first hit, each relevant chunk travels from its slot in the old ranking to its slot in the new one, the table rows drop in as they are scored, and in the practice each old hit travels to the earlier position where the new ranking put it"
     />
   );
 }

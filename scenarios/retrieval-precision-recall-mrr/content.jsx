@@ -235,12 +235,16 @@ export const content = {
       <figcaption className="fig-cap">
         <span className="fig-caption-text">
           The functions from the file, run on their own four questions at a reading pace: about two and a half
-          seconds per ranking, about half a minute in all. For each question the old ranking lights up first, then the
-          new one: the five returned ids as slots, relevant chunks in green, a bright border on the first relevant hit,
-          and an amber box around the three results that are judged; under each row, meters for precision at three,
-          recall at three, and the reciprocal rank fill to their values. The table on the right collects every row, the
-          means appear in the outro, and the practice variation adds the nDCG column with a plot of the per-position
-          discounts for q2. Step through with the buttons. Every number comes from the same functions run in the
+          seconds per ranking, about half a minute in all. The slots drop into their rows and an amber box closes in
+          around the three results that are judged. For each question the old ranking lights up first, then the new
+          one: the five returned ids as slots, relevant chunks in green, a bright border closing in on the first
+          relevant hit; under each row, meters for precision at three, recall at three, and the reciprocal rank fill to
+          their values. As the new row lights, each relevant chunk travels down from its old slot to its new one, so the
+          same chunk is seen landing earlier or later. The table on the right collects every row as it drops in, the
+          means drop in in the outro with a ring on the two mean reciprocal ranks, and the practice variation adds the
+          nDCG column with a plot of the per-position discounts for q2: the bars grow, and each old hit's blue outline
+          travels to the earlier bar where the new ranking put the same chunk, growing to what it earns there. Step
+          through with the buttons. Every number comes from the same functions run in the
           browser and is checked against the Python run.
         </span>
       </figcaption>

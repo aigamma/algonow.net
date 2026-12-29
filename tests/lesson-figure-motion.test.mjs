@@ -39,7 +39,6 @@ const NOT_YET_ANIMATED = new Set([
   'measure-drift-bin-by-bin', 'measure-what-an-approximate-index-loses',
   'one-call-for-identical-requests-in-flight', 'one-prompt-template-for-training-and-serving',
   'one-queue-in-front-of-all-replicas', 'one-search-for-each-part-of-a-question', 'overfit-one-batch-before-the-long-run',
-  'pad-on-the-left-when-a-model-writes-on-from-a-batch',
   'partition-events-by-the-utc-day', 
   'plan-the-looks-before-the-first-look', 
   'put-what-never-changes-at-the-front-of-the-prompt', 'read-a-misspelled-query-word-as-the-closest-index-word',

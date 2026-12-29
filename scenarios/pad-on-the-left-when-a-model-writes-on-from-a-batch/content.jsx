@@ -245,7 +245,10 @@ export const content = {
           last token of its prompt, and green cells are added one for every row at a
           time, until each prompt has what it gets alone. A bar stands where the
           model writes on. Three lines give the results, and a last line the
-          practice variation. Step through with the buttons. The figure rests for
+          practice variation. In motion, the tokens of each row slide to its right
+          end with the rule, a red ring closes on each pad that the model writes
+          on from as shipped, and a green ring on the last token of each row. Step
+          through with the buttons. The figure rests for
           two minutes before it plays again, and the motion setting in the site
           header can slow or stop it. Every result comes from the same functions in
           the browser and is compared with the Python run.

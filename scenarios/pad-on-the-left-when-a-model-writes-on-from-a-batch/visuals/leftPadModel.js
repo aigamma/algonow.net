@@ -6,6 +6,7 @@
 // Tests compare the trace with python/fixtures/expected-trace.json, which
 // the Python suite derives from the real functions, so the picture cannot
 // drift.
+import { ramp, ease, got, away, ringsFor, drawRings } from '../../../src/viz/lessonMotion.js';
 
 export const W = 900;
 export const H = 486;
@@ -89,8 +90,10 @@ export function buildTimeline(trace, data) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// The motion: how far a part drops into its place, and how far a ring closes in, the shared values of every lesson
+// figure; and in seconds how long a part takes to come into its place, and the tokens of a row to slide.
+export { DROP, CLOSE_IN } from '../../../src/viz/lessonMotion.js';
+export const COME = 0.4, SLIDE = 0.5;
 
 // The drawable state at `elapsed` seconds: how much of each part is drawn, and the caption.
 export function sceneAt(timeline, trace, data, elapsed) {
@@ -104,7 +107,24 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const state = (kind, from, duration) => (beatIndex > indexOf(kind) ? 1 : (beatIndex === indexOf(kind) ? ramp(local, from, duration) : 0));
   const rows = Math.min(trace.prompts.length, GRID.rows);
   const longest = trace.left.answers.slice(0, rows).reduce((most, answer) => Math.max(most, answer.length), 0);
-  return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace, data,
+  // The motion, all of it on the way to the picture that the fields below describe. A part comes at its turn: the k-th
+  // of `length` parts comes `span` seconds times k / length after the first, and takes COME seconds (or `duration`).
+  // A cell drops into its place: a row of the batch with its tokens first and then its pads, and with the rule the
+  // tokens come in where they stood as shipped and slide to the right end, after which the pads drop into the places
+  // that they left; the bar of a half grows down once its rows are in; a line of text rises in; a red ring closes on
+  // the pad at the right end of a row as shipped as its answer comes, and a green ring on the last token of every row
+  // with the rule.
+  const each = (kind, from, span, length, duration = COME) => Array.from({ length }, (_, k) => state(kind, from + span * k / length, duration));
+  const last = 0.4 + 1.8 * Math.max(rows - 1, 0) / Math.max(rows, 1);
+  const [rings, ringOn] = ringsFor(beat.kind, local);
+  if (trace.width <= GRID.most) {
+    trace.right.rows.slice(0, rows).forEach((row, at) => row[row.length - 1] === data.pad && ringOn({ half: HALF.shipped, at }, RED, 'shipped', 0.6 + 1.8 * at / rows));
+    trace.left.rows.slice(0, rows).forEach((row, at) => ringOn({ half: HALF.rule, at }, GREEN, 'rule', 2.4 + 0.3 * at));
+  }
+  const motion = { rings, alone: each('start', 0.4, 1.8, rows), right: each('batch', 0.4, 1.8, rows), rightPads: each('batch', 0.6, 1.8, rows),
+    answers: each('shipped', 0.5, 1.8, rows), left: each('rule', 0.4, 1.8, rows), slide: each('rule', 0.8, 1.8, rows, SLIDE), leftPads: each('rule', 1.3, 1.8, rows),
+    steps: each('write', 0.4, 2.8, longest), bars: [state('batch', last, COME), state('rule', last, COME)] };
+  return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace, data, motion,
     // What each prompt gets alone, line by line.
     alone: Math.ceil(state('start', 0.4, 1.8) * rows),
     // The rows of the batch with the pads on the right, one after another.
@@ -151,10 +171,12 @@ export function drawScene(ctx, scene) {
   ctx.fillStyle = BG;
   ctx.fillRect(0, 0, W, H);
   ctx.textBaseline = 'alphabetic';
+  const m = scene.motion;
+  // A text that fades in, and in motion rises into its place as it does.
   const say = (alpha, text, x, y, color, size = 10.5, align = 'left') => {
     if (alpha <= 0) return;
     ctx.globalAlpha = alpha;
-    label_(ctx, text, x, y, color, size, align);
+    label_(ctx, text, x, y + (m ? away(alpha) : 0), color, size, align);
     ctx.globalAlpha = 1;
   };
   const bar = (x, y, wide, high, color) => { ctx.fillStyle = color; ctx.fillRect(x, y, wide, high); };
@@ -166,35 +188,48 @@ export function drawScene(ctx, scene) {
   label_(ctx, `a cell for each token of a row: the prompt, the pads, and then what the model writes${count > GRID.rows ? ` (${GRID.rows} of ${count} rows)` : ''}`, X_NOTE, 50, DIM);
 
   // One cell of a row: a pad is dark, a token of the prompt gray, and a token that was written has the color of its half.
-  const cell = (half, row, place, token, color) => {
-    if (place >= GRID.most) return;
-    const isPad = token === data.pad;
-    bar(xOfCell(half, place), yOfRow(row) - GRID.up, GRID.wide, GRID.high, color || (isPad ? READ : TRACK));
-    label_(ctx, token, xOfCell(half, place) + GRID.wide / 2, yOfRow(row), color ? BG : (isPad ? DIM : INK), 10.5, 'center');
+  // In motion it drops into its place as it fades in, `shift` px to the left of it while its row slides; at rest
+  // `come` is 1, and it stands in its place.
+  const cell = (half, row, place, token, color, come = 1, shift = 0) => {
+    if (place >= GRID.most || come <= 0) return;
+    const isPad = token === data.pad, x = xOfCell(half, place) - shift, y = yOfRow(row) - away(come);
+    ctx.globalAlpha = come;
+    bar(x, y - GRID.up, GRID.wide, GRID.high, color || (isPad ? READ : TRACK));
+    label_(ctx, token, x + GRID.wide / 2, y, color ? BG : (isPad ? DIM : INK), 10.5, 'center');
+    ctx.globalAlpha = 1;
   };
-  // One half: the rows of the batch that have come in, the bar where the model writes on, and what was written.
-  const half = (x, told, rows, written, color, title) => {
+  // One half: the rows of the batch that have come in, the bar where the model writes on, and what was written. In
+  // motion `rowsOf`, `padsOf` and `slideOf` say how far the tokens and the pads of a row have come and how far its
+  // tokens have slid, `writtenOf` how far a written token has come, and `grown` how far the bar has grown.
+  const half = (x, told, rows, written, color, title, rowsOf, padsOf, slideOf, writtenOf, grown) => {
     if (rows <= 0) return;
     label_(ctx, title, x, HALF.head, INK);
-    told.rows.slice(0, rows).forEach((row, at) => row.forEach((token, place) => cell(x, at, place, token, null)));
-    if (rows >= shown && trace.width < GRID.most) bar(xOfCell(x, trace.width) - 3, yOfRow(0) - GRID.up - 4, 2, (shown - 1) * GRID.pitch + GRID.high + 8, INK);
+    told.rows.slice(0, rows).forEach((row, at) => {
+      const pads = row.filter((token) => token === data.pad).length;
+      row.forEach((token, place) => (token === data.pad ? cell(x, at, place, token, null, got(padsOf, at))
+        : cell(x, at, place, token, null, got(rowsOf, at), m && slideOf ? pads * GRID.step * (1 - ease(slideOf[at])) : 0)));
+    });
+    if (rows >= shown && trace.width < GRID.most) bar(xOfCell(x, trace.width) - 3, yOfRow(0) - GRID.up - 4, 2, ((shown - 1) * GRID.pitch + GRID.high + 8) * (m ? ease(grown) : 1), INK);
     told.answers.slice(0, shown).forEach((answer, at) => {
       const upTo = written(at);
       if (upTo < 0) return;
-      answer.slice(0, upTo).forEach((token, place) => cell(x, at, trace.width + place, token, color));
-      if (answer.length === 0 && trace.width < GRID.most) label_(ctx, 'nothing', xOfCell(x, trace.width) + 4, yOfRow(at), color);
+      answer.slice(0, upTo).forEach((token, place) => cell(x, at, trace.width + place, token, color, m ? writtenOf(at, place) : 1));
+      if (answer.length === 0 && trace.width < GRID.most) say(m ? writtenOf(at, 0) : 1, 'nothing', xOfCell(x, trace.width) + 4, yOfRow(at), color);
       if (trace.width + answer.length > GRID.most && upTo >= answer.length) label_(ctx, `+${trace.width + answer.length - GRID.most}`, xOfCell(x, GRID.most - 1), yOfRow(at) + 14, DIM, 9);
     });
   };
   // As shipped the answers come row by row, each whole; with the rule one token for every row at a time.
-  half(HALF.shipped, right, scene.rightRows, (at) => (at < scene.rightAnswers ? GRID.most : -1), RED, 'as shipped: the pads on the right');
-  half(HALF.rule, left, scene.leftRows, () => (scene.writing > 0 ? scene.steps : -1), GREEN, 'with the rule: the pads on the left');
+  half(HALF.shipped, right, scene.rightRows, (at) => (at < scene.rightAnswers ? GRID.most : -1), RED, 'as shipped: the pads on the right',
+    m?.right, m?.rightPads, null, (at) => got(m.answers, at), m?.bars[0]);
+  half(HALF.rule, left, scene.leftRows, () => (scene.writing > 0 ? scene.steps : -1), GREEN, 'with the rule: the pads on the left',
+    m?.left, m?.leftPads, m?.slide, (at, place) => got(m.steps, place), m?.bars[1]);
 
   // What each prompt gets alone.
   if (scene.alone > 0) label_(ctx, 'asked alone, with no pad:', X_NOTE, ALONE.head, DIM);
   prompts.slice(0, scene.alone).forEach((prompt, at) => {
-    label_(ctx, prompt.join(' '), X_NOTE + 14, ALONE.top + at * ALONE.pitch, INK);
-    label_(ctx, `gives ${words(trace.alone[at])}`, X_NOTE + 14 + 200, ALONE.top + at * ALONE.pitch, DIM);
+    const come = m ? got(m.alone, at) : 1;
+    say(come, prompt.join(' '), X_NOTE + 14, ALONE.top + at * ALONE.pitch, INK);
+    say(come, `gives ${words(trace.alone[at])}`, X_NOTE + 14 + 200, ALONE.top + at * ALONE.pitch, DIM);
   });
 
   // The practice variation.
@@ -215,4 +250,7 @@ export function drawScene(ctx, scene) {
   label_(ctx, 'the model writes on from here', 510, 451);
   bar(778, 444, 18, 6, AMBER);
   label_(ctx, 'practice', 803, 451);
+
+  // The rings, last, over everything: each closes in on the last cell of a row and fades once it has made its point.
+  drawRings(ctx, m ? m.rings : [], (ring) => [xOfCell(ring.half, trace.width - 1), yOfRow(ring.at) - GRID.up, GRID.wide, GRID.high]);
 }

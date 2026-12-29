@@ -4,6 +4,7 @@
 // reading-pace timeline, and turned into a drawable scene for any moment.
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
+import { clamp01, ramp, ease, away, ringsFor, drawRings, CLOSE_IN } from '../../../src/viz/lessonMotion.js';
 
 export const W = 900;
 export const H = 486;
@@ -94,8 +95,8 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// How long a part takes to come into its place.
+export const COME = 0.4;
 
 // The drawable state at `elapsed` seconds: how much of each part is drawn, and the caption.
 export function sceneAt(timeline, trace, data, elapsed) {
@@ -107,6 +108,15 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const finished = t >= timeline.duration;
   const indexOf = (kind) => timeline.beats.findIndex((b) => b.kind === kind);
   const state = (kind, from, duration) => (beatIndex > indexOf(kind) ? 1 : (beatIndex === indexOf(kind) ? ramp(local, from, duration) : 0));
+  // Rings close on how far apart the runs lie with the fewest labels and with the halves, once that has come; on the gain
+  // as shipped, once it has come; and on the gain of the last doubling by the rule, once it has come. A ring stands 3 px
+  // around its text, at 6.3 px a character.
+  const [rings, ring] = ringsFor(beat.kind, local), { rows, steps } = trace, y = (value) => yOf(trace, value), n = rows.length, half = n - 2;
+  const around = (x, base, text, center) => ({ box: [x - (center ? 3.15 * text.length : 0) - 3, base - 11, 6.3 * text.length + 6, 14] });
+  new Set([0, half]).forEach((index) => rows[index].runs.length > 1 && ring(around(xOf(index), y(rows[index].low) + 17, `${one(rows[index].high - rows[index].low)} apart`, true), INK, 'spread', 1.1));
+  const from = [dotX(half, 0, rows[half].runs.length), y(trace.onceFrom)], to = [dotX(half + 1, 0, rows[half + 1].runs.length), y(trace.onceTo)];
+  ring(around((from[0] + to[0]) / 2, Math.min(from[1], to[1]) - 9, signed(trace.once), true), RED, 'shipped', 2.8);
+  ring(around(X_GAINED, TABLE_TOP + steps.length * TABLE_ROW, signed(steps[steps.length - 1][2]), false), GREEN, 'gains', 3.2);
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace,
     // For how many sizes the runs are shown, from the smallest.
     sizes: state('runs', 0.4, 3.0) * trace.rows.length,
@@ -121,6 +131,11 @@ export function sceneAt(timeline, trace, data, elapsed) {
     shippedLine: state('totals', 0.5, 0.5),
     ruleLine: state('totals', 1.4, 0.5),
     practiceLine: state('practice', 0.6, 0.5),
+    // In motion: how far each part of the labels and its student have come, the parts of a size one after another over the
+    // share of the first step in which the picture at rest fades that size in; how far each mean has come from the moment at
+    // which the picture at rest draws it, and each gain; and the rings.
+    motion: { runs: rows.map((row, index) => row.runs.map((score, place) => state('runs', 0.4 + 3.0 * (index + place / row.runs.length) / n, COME))),
+      means: rows.map((row, index) => state('means', 0.4 + 2.8 * (index + 1) / n, COME)), gains: steps.map((step, index) => state('gains', 0.4 + 2.4 * (index + 1) / steps.length, COME)), rings },
     finished };
 }
 
@@ -167,10 +182,12 @@ export function drawScene(ctx, scene) {
   ctx.fillStyle = BG;
   ctx.fillRect(0, 0, W, H);
   ctx.textBaseline = 'alphabetic';
+  // In motion a text that fades in rises into its place as it does.
+  const m = scene.motion;
   const say = (alpha, text, x, y, color, size = 10.5, align = 'left') => {
     if (alpha <= 0) return;
     ctx.globalAlpha = alpha;
-    label(ctx, text, x, y, color, size, align);
+    label(ctx, text, x, y + (m ? away(alpha) : 0), color, size, align);
     ctx.globalAlpha = 1;
   };
   const { trace } = scene;
@@ -192,23 +209,29 @@ export function drawScene(ctx, scene) {
     const appear = clamp01(scene.sizes - index);
     if (appear <= 0) return;
     const count = row.runs.length;
-    ctx.globalAlpha = appear;
-    // The cut: the labels as a bar, in as many parts as this size has runs.
+    // The cut: the labels as a bar, in as many parts as this size has runs; and the runs, one dot for each student. In motion
+    // each part and its student fade and rise into their place one after another, and the name of the cut comes with the first.
+    const part = (place) => (m ? m.runs[index][place] : appear);
     const cell = (2 * HALF_TICK - 2 * (count - 1)) / count;
-    row.runs.forEach((unused, place) => { ctx.fillStyle = TRACK; ctx.fillRect(xOf(index) - HALF_TICK + place * (cell + 2), 340, cell, 7); });
-    label(ctx, `${count} ${count === 1 ? 'part' : 'parts'} of ${row.size}`, xOf(index), 364, DIM, 10.5, 'center');
-    // The runs: one dot for each student.
-    row.runs.forEach((score, place) => dot(ctx, dotX(index, place, count), y(percent(score, trace.gold)), DIM));
+    row.runs.forEach((score, place) => {
+      const a = part(place), dy = m ? away(a) : 0;
+      if (a <= 0) return;
+      ctx.globalAlpha = a;
+      ctx.fillStyle = TRACK; ctx.fillRect(xOf(index) - HALF_TICK + place * (cell + 2), 340 + dy, cell, 7);
+      dot(ctx, dotX(index, place, count), y(percent(score, trace.gold)) + dy, DIM);
+    });
     ctx.globalAlpha = 1;
-    // How far the runs of this size lie apart: a bracket at the left of the dots, and the distance under them.
+    say(part(0), `${count} ${count === 1 ? 'part' : 'parts'} of ${row.size}`, xOf(index), 364, DIM, 10.5, 'center');
+    // How far the runs of this size lie apart: a bracket at the left of the dots, which in motion grows down from the highest
+    // run, and the distance under them.
     if (scene.spread > 0 && count > 1) {
-      ctx.globalAlpha = scene.spread;
-      const x = dotX(index, 0, count) - 9;
-      line(ctx, x, y(row.high), x, y(row.low), DIM);
+      const s = scene.spread, x = dotX(index, 0, count) - 9, end = m ? y(row.high) + (y(row.low) - y(row.high)) * ease(s) : y(row.low);
+      ctx.globalAlpha = s;
+      line(ctx, x, y(row.high), x, end, DIM);
       line(ctx, x, y(row.high), x + 4, y(row.high), DIM);
-      line(ctx, x, y(row.low), x + 4, y(row.low), DIM);
-      label(ctx, `${one(row.high - row.low)} apart`, xOf(index), y(row.low) + 17, DIM, 10.5, 'center');
+      line(ctx, x, end, x + 4, end, DIM);
       ctx.globalAlpha = 1;
+      say(s, `${one(row.high - row.low)} apart`, xOf(index), y(row.low) + 17, DIM, 10.5, 'center');
     }
   });
 
@@ -216,12 +239,14 @@ export function drawScene(ctx, scene) {
   if (scene.once > 0) {
     const from = [dotX(rows.length - 2, 0, half.runs.length), y(trace.onceFrom)];
     const to = [dotX(rows.length - 1, 0, whole.runs.length), y(trace.onceTo)];
-    line(ctx, from[0], from[1], from[0] + (to[0] - from[0]) * scene.once, from[1] + (to[1] - from[1]) * scene.once, RED, 1.5);
+    // In motion the line and the red part of the half grow with the ease of their step.
+    const o = m ? ease(scene.once) : scene.once;
+    line(ctx, from[0], from[1], from[0] + (to[0] - from[0]) * o, from[1] + (to[1] - from[1]) * o, RED, 1.5);
     dot(ctx, from[0], from[1], RED, DOT + 1);
     if (scene.once >= 1) dot(ctx, to[0], to[1], RED, DOT + 1);
     const cell = (2 * HALF_TICK - 2 * (half.runs.length - 1)) / half.runs.length;
     ctx.fillStyle = RED;
-    ctx.fillRect(xOf(rows.length - 2) - HALF_TICK, 349, cell, 2);
+    ctx.fillRect(xOf(rows.length - 2) - HALF_TICK, 349, cell * (m ? o : 1), 2);
     if (scene.once >= 1) ctx.fillRect(xOf(rows.length - 1) - HALF_TICK, 349, 2 * HALF_TICK, 2);
     say(scene.onceLabel, signed(trace.once), (from[0] + to[0]) / 2, Math.min(from[1], to[1]) - 9, RED, 10.5, 'center');
     say(scene.onceLabel, `as shipped: ${one(trace.onceFrom)} to ${one(trace.onceTo)}: ${signed(trace.once)}`, X_TABLE, TABLE_TOP + (rows.length + 1) * TABLE_ROW, RED);
@@ -235,15 +260,17 @@ export function drawScene(ctx, scene) {
   rows.forEach((row, index) => {
     label(ctx, String(row.size), X_TABLE, TABLE_TOP + index * TABLE_ROW, clamp01(scene.sizes - index) > 0 ? INK : DIM);
     if (scene.means < index + 1 - 1e-9) return;
-    line(ctx, xOf(index) - HALF_TICK, y(row.mean), xOf(index) + HALF_TICK, y(row.mean), GREEN, 2);
-    if (index > 0) line(ctx, xOf(index - 1), y(rows[index - 1].mean), xOf(index), y(row.mean), GREEN, 1.5);
-    label(ctx, one(row.mean), X_MEAN, TABLE_TOP + index * TABLE_ROW, GREEN);
+    // In motion a mean grows from its middle, the curve grows on to it from the mean before, and its number rises in.
+    const g = m ? m.means[index] : 1, e = ease(g), on = (start, end) => (m ? start + (end - start) * e : end);
+    line(ctx, xOf(index) - HALF_TICK * e, y(row.mean), xOf(index) + HALF_TICK * e, y(row.mean), GREEN, 2);
+    if (index > 0) line(ctx, xOf(index - 1), y(rows[index - 1].mean), on(xOf(index - 1), xOf(index)), on(y(rows[index - 1].mean), y(row.mean)), GREEN, 1.5);
+    say(g, one(row.mean), X_MEAN, TABLE_TOP + index * TABLE_ROW, GREEN);
   });
   steps.forEach(([, , gain], index) => {
     if (scene.gains < index + 1 - 1e-9) return;
-    const middle = (y(rows[index].mean) + y(rows[index + 1].mean)) / 2;
-    label(ctx, signed(gain), xOf(index) + X_STEP / 2, middle + 17, GREEN, 10.5, 'center');
-    label(ctx, signed(gain), X_GAINED, TABLE_TOP + (index + 1) * TABLE_ROW, GREEN);
+    const middle = (y(rows[index].mean) + y(rows[index + 1].mean)) / 2, g = m ? m.gains[index] : 1;
+    say(g, signed(gain), xOf(index) + X_STEP / 2, middle + 17, GREEN, 10.5, 'center');
+    say(g, signed(gain), X_GAINED, TABLE_TOP + (index + 1) * TABLE_ROW, GREEN);
   });
 
   const last = steps[steps.length - 1];
@@ -258,10 +285,13 @@ export function drawScene(ctx, scene) {
       ctx.globalAlpha = scene.practiceLine;
       ctx.strokeStyle = AMBER;
       ctx.lineWidth = 1;
-      ctx.strokeRect(xOf(index) - HALF_TICK - 6, 336, 2 * HALF_TICK + 12, 34);
+      // In motion the frame closes in on the size as it fades in.
+      const out = m ? CLOSE_IN * (1 - ease(scene.practiceLine)) : 0;
+      ctx.strokeRect(xOf(index) - HALF_TICK - 6 - out, 336 - out, 2 * HALF_TICK + 12 + 2 * out, 34 + 2 * out);
       ctx.globalAlpha = 1;
     }
   }
+  if (m) drawRings(ctx, m.rings, (each) => each.box);
 
   // The key.
   let x = X_NOTE;

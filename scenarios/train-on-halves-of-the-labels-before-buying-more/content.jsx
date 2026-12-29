@@ -239,13 +239,16 @@ export const content = {
           for every student comes in: eight, four, two, and one. Brackets show how far the
           students of one size lie apart. Then a red line joins the two runs that were
           compared as shipped, the first half and the whole, with its gain. Then a green bar
-          marks the mean of each column, a green curve joins the means, and each step gets
-          the gain of its doubling. A table at the right lists the means and the gains beside
-          the bar. Lines at the bottom give both answers and the result of the practice
-          variation. Step through with the buttons. The figure rests for two minutes before
-          it plays again, and the motion setting in the site header can slow or stop it. Every
-          result comes from the same rules run in the browser and is compared with the Python
-          run.
+          marks the mean of each column, a green curve joins the means, and each step gets the
+          gain of its doubling. A table at the right lists the means and the gains beside the
+          bar. Lines at the bottom give both answers and the result of the practice variation.
+          In motion, the parts of the labels and their students come in one after another, the
+          brackets grow down, the red line and the green means and curve grow, rings close on
+          how far apart the runs lie with the fewest labels and with the halves, on the gain
+          as shipped, and on the gain of the last doubling, and every text rises in. Step
+          through with the buttons. The figure rests for two minutes before it plays again,
+          and the motion setting in the site header can slow or stop it. Every result comes
+          from the same rules run in the browser and is compared with the Python run.
         </span>
       </figcaption>
     </figure>

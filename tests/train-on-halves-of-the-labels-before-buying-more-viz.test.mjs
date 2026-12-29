@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, parts, percent, mean, gainedOnce, gains, enough, one, signed, xOf, yOf, axisOf, dotX,
   PLOT, X_FIRST, X_STEP, DOT_STEP, DOT, HALF_TICK, X_NOTE, X_TABLE, X_MEAN, X_GAINED, TABLE_TOP, TABLE_ROW, W, H } from '../scenarios/train-on-halves-of-the-labels-before-buying-more/visuals/labelCurveModel.js';
+import { DROP, CLOSE_IN, ease } from '../src/viz/lessonMotion.js';
 
 const at = (relative) => new URL(`../scenarios/train-on-halves-of-the-labels-before-buying-more/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(at('runs.json'), 'utf8'));
@@ -57,6 +58,7 @@ function recorder() {
   const dots = [];
   const lines = [];
   const frames = [];
+  const strokes = [];
   const state = { globalAlpha: 1 };
   let path = [];
   const ctx = new Proxy({}, {
@@ -65,6 +67,7 @@ function recorder() {
       if (name === 'fillText') written.push({ text: String(args[0]), x: args[1], y: args[2], color: state.fillStyle, alpha: state.globalAlpha, align: state.textAlign });
       if (name === 'fillRect') rects.push({ x: args[0], y: args[1], w: args[2], h: args[3], color: state.fillStyle, alpha: state.globalAlpha });
       if (name === 'strokeRect') frames.push({ x: args[0], y: args[1], w: args[2], h: args[3], color: state.strokeStyle, alpha: state.globalAlpha });
+      if (name === 'rect') strokes.push({ x: args[0], y: args[1], w: args[2], h: args[3], color: state.strokeStyle, alpha: state.globalAlpha, width: state.lineWidth });
       if (name === 'arc') dots.push({ x: args[0], y: args[1], r: args[2], color: state.fillStyle, alpha: state.globalAlpha });
       if (name === 'beginPath') path = [];
       if (name === 'moveTo' || name === 'lineTo') path.push([args[0], args[1]]);
@@ -73,9 +76,12 @@ function recorder() {
     }),
     set: (target, name, value) => { state[name] = value; return true; },
   });
-  return { ctx, calls, written, rects, dots, lines, frames };
+  return { ctx, calls, written, rects, dots, lines, frames, strokes };
 }
-const drawn = (seconds) => { const out = recorder(); drawScene(out.ctx, scene(seconds)); return out; };
+// The picture at rest, which a reader who asks for less motion sees, and the picture in motion.
+const resting = (seconds, of = scene) => ({ ...of(seconds), motion: undefined });
+const drawn = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, resting(seconds, of)); return out; };
+const moving = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, of(seconds)); return out; };
 const y = (value) => yOf(trace, value);
 const point = ([px, py]) => [fine(px), fine(py)];
 // What is drawn inside the plot, above the cut.
@@ -284,4 +290,170 @@ test('the final scene holds the curve, both readings of the last doubling, and t
     [15, 2, 7, 1, 1]);
   const picture = (seconds) => { const out = drawn(seconds); return JSON.stringify([out.written, out.rects, out.dots, out.lines, out.frames]); };
   assert.equal(picture(timeline.duration), picture(timeline.duration + 60), 'the still picture is the frame the animation rests on');
+});
+
+// ------------------------------------------------------------------ motion
+// A number to four places; a moment in a step; a progress within a billionth of its start or of its end is that start or that end; the step at t; how far a
+// part of a step has come at t, 1 once its step is over and 0 before it; and a ring of a step at t. A part comes in 0.4 seconds, DROP px into its place as it
+// fades in; a ring closes from CLOSE_IN px out in 0.3 seconds, holds, and fades in 0.4 seconds from 0.35 seconds after it came.
+const four = (value) => (typeof value === 'number' ? Math.round(value * 1e4) / 1e4 : value);
+const when = (kind, seconds) => beatOf(kind).start + seconds;
+const snapped = (p) => (p > 1 - 1e-9 ? 1 : (p < 1e-9 ? 0 : p));
+const stepAt = (line, t) => { const found = line.beats.findIndex((beat) => t < beat.start + beat.duration); return found < 0 ? line.beats.length - 1 : found; };
+const progressOf = (line, t, kind, from, long) => {
+  const now = stepAt(line, t), of = line.beats.findIndex((beat) => beat.kind === kind);
+  return now === of ? snapped(Math.max(0, Math.min(1, ((t - line.beats[of].start) - from) / long))) : (now > of ? 1 : 0);
+};
+const ringAt = (line, t, kind, start, [x, top, wide, high], color) => {
+  const of = line.beats.findIndex((beat) => beat.kind === kind);
+  if (stepAt(line, t) !== of) return [];
+  const local = t - line.beats[of].start, close = snapped(Math.max(0, Math.min(1, (local - start) / 0.3))), gone = snapped(Math.max(0, Math.min(1, (local - (start + 0.35)) / 0.4)));
+  const out = CLOSE_IN * (1 - ease(close));
+  return close > 0 && gone < 1 ? [[x - out, top - out, wide + 2 * out, high + 2 * out, color, 1 - gone, 1.5]] : [];
+};
+// The picture in motion at t, worked out here from the picture at rest at t and from the trace. The p-th of the k parts of the size at index i, with its
+// student, comes in 0.4 seconds from 0.4 + 3.0 (i + p / k) / n seconds into the first step, for n sizes: one after another, in the share of the step in
+// which the picture at rest fades that size in. A part of the labels and its dot fade as far as they have come, as they rise DROP px into their place, and
+// the name of the cut comes with its first part. A bracket grows down from the highest run with the ease of its fade, its foot with it; the red line and the
+// red part of the first half grow with the ease of their step; the mean of size i grows from its middle in 0.4 seconds from 0.4 + 2.8 (i + 1) / n seconds
+// into its step, the moment at which the picture at rest draws it, the curve grows on to it from the mean before, and its number rises in; the gain of
+// doubling j rises in on the curve and in the table in 0.4 seconds from 0.4 + 2.4 (j + 1) / m seconds into its step, for m doublings, the moment at which
+// the picture at rest writes it; the amber frame closes in from CLOSE_IN px out as it fades in; and every other text that fades in rises DROP px into its
+// place as it does. White rings close on how far apart the runs lie with the fewest labels and with the halves, once that has come; a red ring on the gain
+// as shipped, once it has come; and a green ring on the gain of the last doubling in the table, once it has come. A ring stands 3 px around its text, at
+// 6.3 px a character, from 11 px over its foot to 3 px under it.
+function inMotion(c, t) {
+  const come = (kind, from, long) => progressOf(c.line, t, kind, from, long), still = drawn(t, c.of), rise = (p) => DROP * (1 - ease(p));
+  const { rows, steps } = c.trace, n = rows.length, half = n - 2, at = (value) => yOf(c.trace, value), columnOf = (x) => Math.round((x - X_FIRST) / X_STEP);
+  const part = (index, place) => come('runs', 0.4 + 3.0 * (index + place / rows[index].runs.length) / n, 0.4);
+  const meanOf = (index) => come('means', 0.4 + 2.8 * (index + 1) / n, 0.4), gainOf = (index) => come('gains', 0.4 + 2.4 * (index + 1) / steps.length, 0.4);
+  const texts = [];
+  for (const entry of still.written.filter((each) => each.y > 60 && each.y < 440)) {
+    let { alpha } = entry;
+    if (entry.y === 364) alpha = part(columnOf(entry.x), 0);
+    else if (entry.x === X_MEAN && entry.y >= TABLE_TOP) alpha = meanOf((entry.y - TABLE_TOP) / TABLE_ROW);
+    else if (entry.x === X_GAINED && entry.y >= TABLE_TOP) alpha = gainOf((entry.y - TABLE_TOP) / TABLE_ROW - 1);
+    else if (entry.color === GREEN && entry.align === 'center') alpha = gainOf(columnOf(entry.x - X_STEP / 2));
+    if (alpha > 0) texts.push([entry.text, entry.x, entry.y + rise(alpha), entry.color, alpha, entry.align]);
+  }
+  const dots = still.dots.filter((dot) => dot.y < 400).flatMap((dot) => {
+    if (dot.color !== DIM) return [[dot.x, dot.y, dot.r, dot.color, dot.alpha]];
+    const index = columnOf(dot.x), count = rows[index].runs.length, p = part(index, Math.round((dot.x - xOf(index)) / DOT_STEP + (count - 1) / 2));
+    return p > 0 ? [[dot.x, dot.y + rise(p), dot.r, DIM, p]] : [];
+  });
+  const once = come('shipped', 0.5, 1.6), spread = come('spread', 0.5, 0.6);
+  const rects = still.rects.filter((rect) => rect.w !== W && rect.y < 400).flatMap((rect) => {
+    if (rect.color === TRACK) {
+      const index = columnOf(rect.x), count = rows[index].runs.length, p = part(index, Math.round((rect.x - xOf(index) + HALF_TICK) / ((2 * HALF_TICK - 2 * (count - 1)) / count + 2)));
+      return p > 0 ? [[rect.x, rect.y + rise(p), rect.w, rect.h, TRACK, p]] : [];
+    }
+    return [[rect.x, rect.y, rect.color === RED && rect.x === xOf(half) - HALF_TICK ? rect.w * ease(once) : rect.w, rect.h, rect.color, rect.alpha]];
+  });
+  const from = [dotX(half, 0, rows[half].runs.length), at(c.trace.onceFrom)], to = [dotX(n - 1, 0, rows[n - 1].runs.length), at(c.trace.onceTo)];
+  const lines = still.lines.filter((line) => line.from[1] < 400).map((line) => {
+    let [[x1, y1], [x2, y2]] = [line.from, line.to];
+    if (line.color === DIM) {
+      const row = rows[columnOf(x1)], high = at(row.high), low = at(row.low), end = high + (low - high) * ease(spread);
+      if (y1 === low) y1 = end;
+      if (y2 === low) y2 = end;
+    } else if (line.color === RED) [x2, y2] = [from[0] + (to[0] - from[0]) * ease(once), from[1] + (to[1] - from[1]) * ease(once)];
+    else if (line.color === GREEN && line.width === 2) { const index = columnOf(x1), e = ease(meanOf(index)); [x1, x2] = [xOf(index) - HALF_TICK * e, xOf(index) + HALF_TICK * e]; }
+    else if (line.color === GREEN) { const e = ease(meanOf(columnOf(x2))); [x2, y2] = [x1 + (x2 - x1) * e, y1 + (y2 - y1) * e]; }
+    return [x1, y1, x2, y2, line.color, line.width, line.alpha];
+  });
+  const frames = still.frames.filter((frame) => frame.y < 400).map((frame) => { const out = CLOSE_IN * (1 - ease(frame.alpha)); return [frame.x - out, frame.y - out, frame.w + 2 * out, frame.h + 2 * out, frame.color, frame.alpha]; });
+  const rings = [], box = (entry) => { const wide = 6.3 * entry.text.length, left = entry.align === 'center' ? entry.x - wide / 2 : entry.x; return [left - 3, entry.y - 11, wide + 6, 14]; };
+  for (const entry of still.written) {
+    if (entry.text.endsWith(' apart') && (entry.x === xOf(0) || entry.x === xOf(half))) rings.push(...ringAt(c.line, t, 'spread', 1.1, box(entry), INK));
+    if (entry.color === RED && entry.align === 'center') rings.push(...ringAt(c.line, t, 'shipped', 2.8, box(entry), RED));
+    if (entry.x === X_GAINED && entry.y === TABLE_TOP + steps.length * TABLE_ROW) rings.push(...ringAt(c.line, t, 'gains', 3.2, box(entry), GREEN));
+  }
+  return [texts, dots, rects, lines, frames, rings].map((list) => list.map((entry) => entry.map(four)));
+}
+// What the figure draws, in the same form: in motion, and at rest; and parts of it.
+const formOf = (out) => [out.written.filter((each) => each.y > 60 && each.y < 440).map((each) => [each.text, each.x, each.y, each.color, each.alpha, each.align]), out.dots.filter((dot) => dot.y < 400).map((dot) => [dot.x, dot.y, dot.r, dot.color, dot.alpha]),
+  out.rects.filter((rect) => rect.w !== W && rect.y < 400).map((rect) => [rect.x, rect.y, rect.w, rect.h, rect.color, rect.alpha]), out.lines.filter((line) => line.from[1] < 400).map((line) => [...line.from, ...line.to, line.color, line.width, line.alpha]),
+  out.frames.filter((frame) => frame.y < 400).map((frame) => [frame.x, frame.y, frame.w, frame.h, frame.color, frame.alpha]), out.strokes.map((ring) => [ring.x, ring.y, ring.w, ring.h, ring.color, ring.alpha, ring.width])].map((list) => list.map((entry) => entry.map(four)));
+const seen = (c, t) => formOf(moving(t, c.of));
+const kept = (c, t) => formOf(drawn(t, c.of));
+const sayAt = (picture, text) => picture.written.filter((entry) => entry.text === text).map((entry) => [entry.x, entry.y, entry.color, entry.alpha].map(four));
+const ringsOf = (picture) => picture.strokes.map((ring) => [ring.x, ring.y, ring.w, ring.h, ring.color, ring.alpha, ring.width].map(four));
+const dotsIn = (picture) => plotDots(picture).filter((dot) => dot.color === DIM).map((dot) => [dot.x, dot.y, dot.r, dot.color, dot.alpha].map(four));
+const cellsIn = (picture) => picture.rects.filter((rect) => rect.color === TRACK).map((rect) => [rect.x, rect.y, rect.w, rect.h, rect.alpha].map(four));
+const linesIn = (picture, color) => plotLines(picture, color).map((line) => [...line.from, ...line.to, line.width, line.alpha].map(four));
+const redParts = (picture) => picture.rects.filter((rect) => rect.color === RED).map((rect) => [rect.x, rect.y, rect.w, rect.h].map(four));
+const framesIn = (picture) => picture.frames.filter((frame) => frame.y < 400).map((frame) => [frame.x, frame.y, frame.w, frame.h, frame.color, frame.alpha].map(four));
+const SHIPPED = 'as shipped: one run of 3200 after one run of 1600: +0.6 points, under the bar: stop';
+const RULE = 'by the rule: the mean of each size: +1.6 points, at least the bar: buy the next 3200 labels';
+const PRACTICE = 'practice: looking back with a bar of 2.0 points, 1600 labels were enough';
+// The lesson, and four other runs: three sizes given out of order, whose halves are the middle size; two sizes, so that the halves are the fewest labels and
+// one ring closes on how far apart the runs lie; three runs of the fewest labels and one of the halves, so that the parts come in thirds, the halves have no
+// bracket and no ring, and no size is enough; and the whole under the first half, so that the red line falls and the gain as shipped stands over the run
+// of the first half.
+const otherRun = (changes) => { const given = { ...data, ...changes }, traced = buildTrace(given), line = buildTimeline(traced); return { given, trace: traced, line, of: (seconds) => sceneAt(line, traced, given, seconds) }; };
+const LESSON = { given: data, trace, line: timeline, of: scene };
+const OTHERS = { 'three sizes given out of order': otherRun({ runs: [[400, [605]], [100, [500, 520, 480, 500]], [200, [590, 610]]] }), 'two sizes': otherRun({ runs: [[100, [500, 540]], [200, [560]]] }),
+  'three runs of the fewest labels and one of the halves': otherRun({ runs: [[300, [700, 690, 712]], [600, [728]], [1200, [752]]] }), 'the whole under the first half': otherRun({ runs: [RUNS[0], RUNS[1], [1600, [835, 809]], [3200, [829]]] }) };
+
+test('in motion each part of the labels and its student fade and rise into their place one after another, a size after the size before it, and the name of the cut comes with its first part', () => {
+  const first = moving(0.58), later = moving(2.2);
+  assert.deepEqual([dotsIn(first), cellsIn(first), sayAt(first, '8 parts of 400'), sayAt(first, '4 parts of 800'), dotsIn(later).slice(8), sayAt(later, '4 parts of 800'), sayAt(later, '2 parts of 1600'), sayAt(later, '1 part of 3200')],
+    [[[118.5, 206.4071, 3, DIM, 0.45], [127.5, 258.2023, 3, DIM, 0.2156]], [[106, 345.084, 9.25, 7, 0.45], [117.25, 347.6792, 9.25, 7, 0.2156]], [[150, 369.084, DIM, 0.45]], [],
+      [[276.5, 171.0462, 3, DIM, 1], [285.5, 172.9385, 3, DIM, 1], [294.5, 220.2462, 3, DIM, 1], [303.5, 197.5385, 3, DIM, 1], [425.5, 124.2385, 3, DIM, 0.75]], [[290, 364, DIM, 1]], [[430, 364.5, DIM, 0.75]], []]);
+});
+
+test('in motion each bracket grows down from the highest run, its distance rises in, and white rings close on how far apart the runs lie with the fewest labels and with the halves once that has come', () => {
+  const growing = moving(when('spread', 0.8));
+  assert.deepEqual([linesIn(growing, DIM).slice(0, 3), sayAt(growing, '5.4 apart'), ringsOf(moving(when('spread', 1.05))), ringsOf(moving(when('spread', 1.25))), ringsOf(moving(when('spread', 1.55)))],
+    [[[109.5, 201.3231, 109.5, 252.4154, 1, 0.5], [109.5, 201.3231, 113.5, 201.3231, 1, 0.5], [109.5, 252.4154, 113.5, 252.4154, 1, 0.5]], [[150, 324.5077, DIM, 0.5]], [],
+      [[115.65, 306.5077, 68.7, 20, INK, 1, 1.5], [395.65, 164.5846, 68.7, 20, INK, 1, 1.5]], [[118.65, 309.5077, 62.7, 14, INK, 0.75, 1.5], [398.65, 167.5846, 62.7, 14, INK, 0.75, 1.5]]]);
+});
+
+test('in motion the red line and the red part of the first half grow with the ease of their step, the gain rises in, and a red ring closes on it once it has come', () => {
+  const growing = moving(when('shipped', 0.98)), gain = moving(when('shipped', 2.55));
+  assert.deepEqual([linesIn(growing, RED), redParts(growing), sayAt(gain, '+0.6'), sayAt(gain, 'as shipped: 82.9 to 83.5: +0.6'), ringsOf(moving(when('shipped', 2.75))), ringsOf(moving(when('shipped', 2.95)))],
+    [[[425.5, 123.7385, 441.106, 122.5122, 1.5, 1]], [[386, 349, 4.644, 2]], [[497.75, 107.3846, RED, 0.5]], [[640, 232, RED, 0.5]], [], [[479.15, 89.3846, 37.2, 20, RED, 1, 1.5]]]);
+});
+
+test('in motion each mean grows from its middle, the curve grows on to it from the mean before, and its number rises in', () => {
+  const growing = moving(when('means', 2.0));
+  assert.deepEqual([linesIn(growing, GREEN), sayAt(growing, '76.3'), sayAt(growing, '79.4'), sayAt(growing, '81.9')],
+    [[[106, 249.3404, 194, 249.3404, 2, 1], [268, 190.4423, 312, 190.4423, 2, 1], [150, 249.3404, 220, 219.8913, 1.5, 1]], [[710, 118, GREEN, 1]], [[710, 144, GREEN, 0.5]], []]);
+});
+
+test('in motion each gain rises in on the curve and in the table, a green ring closes on the gain of the last doubling once it has come, the results rise in, and the amber frame closes in on the size that was enough', () => {
+  const stepping = moving(when('gains', 3.0)), framed = moving(when('practice', 0.85));
+  assert.deepEqual([sayAt(stepping, '+1.6'), sayAt(stepping, '+2.5'), ringsOf(moving(when('gains', 3.15))), ringsOf(moving(when('gains', 3.35))), sayAt(moving(when('totals', 0.75)), SHIPPED), sayAt(moving(when('totals', 1.65)), RULE), sayAt(framed, PRACTICE), framesIn(framed)],
+    [[[500, 148.5231, GREEN, 0.5], [776, 188, GREEN, 0.5]], [[360, 183.5519, GREEN, 1], [776, 162, GREEN, 1]], [], [[770, 170, 37.2, 20, GREEN, 1, 1.5]], [[28, 390, RED, 0.5]], [[28, 408, GREEN, 0.5]], [[28, 426, AMBER, 0.5]],
+      [[377, 333, 106, 40, AMBER, 0.5]]]);
+});
+
+test('in motion every text, dot, part, line, frame, and ring is where it is worked out here, every 0.02 s of the lesson and every 0.05 s of four other runs', () => {
+  assert.deepEqual(Object.values(OTHERS).map((c) => [c.trace.rows.map((row) => row.runs.length), signed(c.trace.once), c.trace.practice.enough]), [[[4, 2, 1], '+1.5', 200], [[2, 1], '+6.0', null], [[3, 1, 1], '+2.4', null], [[8, 4, 2, 1], '-0.6', 1600]]);
+  let samples = 0, ringed = 0, changing = 0;
+  for (const [name, c, every] of [['the lesson', LESSON, 0.02], ...Object.entries(OTHERS).map(([name_, run]) => [name_, run, 0.05])]) {
+    for (let i = 0; i * every <= c.line.duration + 1e-9; i += 1) {
+      const t = Math.min(i * every, c.line.duration), wanted = inMotion(c, t);
+      assert.deepEqual(seen(c, t), wanted, `${name} at ${t}`);
+      samples += 1;
+      ringed += wanted[5].length > 0 ? 1 : 0;
+      changing += JSON.stringify(wanted.slice(1, 5)) !== JSON.stringify(kept(c, t).slice(1, 5)) ? 1 : 0;
+    }
+  }
+  assert.deepEqual([samples, ringed > 200, changing > 600], [1521 + 4 * 609, true, true], `${samples} moments, ${ringed} with a ring, and ${changing} with a dot, a part, a line, or a frame in motion`);
+});
+
+test('every step starts and ends on the picture at rest, for the lesson and for the other runs; and at rest a part fades in with its size, a bracket stands whole as it fades in, the line as shipped grows at an even pace, a mean stands whole, the frame stands in its place, and no ring is drawn', () => {
+  for (const c of [LESSON, ...Object.values(OTHERS)]) {
+    for (const t of [...c.line.beats.flatMap((beat) => [beat.start, beat.start + beat.duration - 0.001]), c.line.duration]) {
+      const now = moving(t, c.of), still = drawn(t, c.of);
+      assert.deepEqual([now.written, now.rects, now.dots, now.lines, now.frames, now.strokes], [still.written, still.rects, still.dots, still.lines, still.frames, []], `at ${t}`);
+    }
+  }
+  for (let i = 0; i * 0.05 <= timeline.duration; i += 1) assert.equal(drawn(i * 0.05).calls.has('rect'), false, `at ${i * 0.05}`);
+  const early = drawn(0.58), spreading = drawn(when('spread', 0.8)), shipping = drawn(when('shipped', 0.98)), averaging = drawn(when('means', 2.0));
+  assert.deepEqual([dotsIn(early).length, dotsIn(early)[0], sayAt(early, '8 parts of 400'), linesIn(spreading, DIM)[0], sayAt(spreading, '5.4 apart'), linesIn(shipping, RED), redParts(shipping), linesIn(averaging, GREEN).slice(1), sayAt(averaging, '79.4'),
+    framesIn(drawn(when('practice', 0.85)))],
+    [8, [118.5, 201.3231, 3, DIM, 0.24], [[150, 364, DIM, 0.24]], [109.5, 201.3231, 109.5, 303.5077, 1, 0.5], [[150, 320.5077, DIM, 0.5]], [[425.5, 123.7385, 468.85, 120.3323, 1.5, 1]], [[386, 349, 43, 2]],
+      [[246, 190.4423, 334, 190.4423, 2, 1], [150, 249.3404, 290, 190.4423, 1.5, 1]], [[710, 140, GREEN, 1]], [[380, 336, 100, 34, AMBER, 0.5]]]);
 });

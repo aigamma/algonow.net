@@ -243,18 +243,22 @@ export const content = {
       <figcaption className="fig-cap">
         <span className="fig-caption-text">
           The functions from the file, really run in the browser at a reading pace: about
-          thirty seconds in all. A table gives, for each of the six examples, the
-          chance that the fresh model gives to the right class and the loss of that
-          example. Under it is an axis of loss. A narrow band marks a tenth each way
-          of 1.099, the loss of a model that knows nothing. In the upper row the six
-          losses are laid end to end in red: that is the sum that shipped, and it
-          ends far to the right of the band. In the lower row one green bar is their
-          mean, and it ends inside the band. Three lines say what the check costs,
-          what else it finds, and what it does not find. A last line gives the
-          practice variation. Step through with the buttons. The figure rests for
-          two minutes before it plays again, and the motion setting in the site
-          header can slow or stop it. Every result comes from the same functions in
-          the browser and is compared with the Python run.
+          thirty seconds in all. A table gives, for each of the six examples, the chance
+          that the fresh model gives to the right class and the loss of that example.
+          Under it is an axis of loss. A narrow band marks a tenth each way of 1.099, the
+          loss of a model that knows nothing. In the upper row the six losses are laid
+          end to end in red: that is the sum that shipped, and it ends far to the right
+          of the band. In the lower row one green bar is their mean, and it ends inside
+          the band. Three lines say what the check costs, what else it finds, and what it
+          does not find. A last line gives the practice variation. In motion, each column
+          of the table rises into its place, the axis grows from its left as its numbers
+          rise in and the band opens from its middle, each loss is laid as a box that
+          grows from where the one before ends, the bar of the mean grows, and rings
+          close on the band, on the end of the sum, and on the end of the mean. Step
+          through with the buttons. The figure rests for two minutes before it plays
+          again, and the motion setting in the site header can slow or stop it. Every
+          result comes from the same functions in the browser and is compared with the
+          Python run.
         </span>
       </figcaption>
     </figure>

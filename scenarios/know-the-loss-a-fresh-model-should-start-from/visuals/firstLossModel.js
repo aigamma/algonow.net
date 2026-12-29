@@ -6,6 +6,7 @@
 // scene for any moment. Tests compare the trace with
 // python/fixtures/expected-trace.json, which the Python suite derives from
 // the real functions, so the picture cannot drift.
+import { ramp, ease, got, away, ringsFor, drawRings } from '../../../src/viz/lessonMotion.js';
 
 export const W = 900;
 export const H = 486;
@@ -99,8 +100,10 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// How long a part takes to come into its place.
+export const COME = 0.4;
+// How far along its growth, eased, the axis is when its tip reaches a share of its length.
+export const reached = (share) => (share < 0.5 ? Math.cbrt(share / 4) : 1 - Math.cbrt(2 * (1 - share)) / 2);
 
 // The drawable state at `elapsed` seconds: how much of each part is drawn, and the caption.
 export function sceneAt(timeline, trace, data, elapsed) {
@@ -112,6 +115,17 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const finished = t >= timeline.duration;
   const indexOf = (kind) => timeline.beats.findIndex((b) => b.kind === kind);
   const state = (kind, from, duration) => (beatIndex > indexOf(kind) ? 1 : (beatIndex === indexOf(kind) ? ramp(local, from, duration) : 0));
+  // A ring closes on the band as the first loss is compared with it, and on the end of the sum and of the mean as
+  // their verdicts come, in the color of the verdict.
+  const [rings, ring] = ringsFor(beat.kind, local);
+  const low = placeOf(trace, trace.expected * (1 - trace.tolerance)), high = placeOf(trace, trace.expected * (1 + trace.tolerance));
+  const end = (value, y) => ({ box: [placeOf(trace, value) - 7, y - 4, 14, AXIS.high + 8] });
+  if (trace.rows.length) {
+    if (high > low) ring({ box: [low - 2, AXIS.shipped - 8, high - low + 4, AXIS.line - AXIS.shipped + 10] }, INK, 'stop', 0.3);
+    ring(end(trace.shipped.first, AXIS.shipped), trace.shipped.verdict === 'stop' ? RED : GREEN, 'stop', 0.6);
+    ring(end(trace.rule.first, AXIS.rule), trace.rule.verdict === 'go' ? GREEN : RED, 'mean', 1.7);
+  }
+  const count = trace.rows.length;
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace,
     // The examples come in from the left, each with its chance and its loss.
     rows: Math.ceil(state('start', 0.3, 2.2) * trace.rows.length),
@@ -127,6 +141,13 @@ export function sceneAt(timeline, trace, data, elapsed) {
     notes: [state('why', 0.3, 0.5), state('why', 1.4, 0.5), state('why', 2.6, 0.5)],
     practice: state('practice', 0.4, 0.5),
     practiceLine: state('practice', 2.6, 0.5),
+    // In motion each column of the table rises into its place as it comes, and the count of the rest after the
+    // last; the axis grows from its left, eased, and each number under it rises in as the axis reaches it; the band
+    // opens from its middle; each loss is laid as a box that grows from where the one before ends, in the time until
+    // the next comes; the names of the two rows rise in; and the rings close.
+    motion: { columns: trace.rows.slice(0, TABLE.most + 1).map((_, k) => state('start', 0.3 + 2.2 * k / count, COME)), axis: state('nothing', 0.4, 1.2),
+      ticks: axisTicks(trace).map(([, x]) => state('nothing', 0.4 + 1.2 * reached((x - AXIS.left) / (AXIS.right - AXIS.left)), COME)), band: state('nothing', 0.4, 0.8),
+      boxes: trace.rows.map((_, k) => state('shipped', 0.4 + 2.2 * k / count, 2.2 / count)), shippedName: state('shipped', 0.4, COME), ruleName: state('mean', 0.4, COME), rings },
     finished };
 }
 
@@ -143,6 +164,12 @@ export const unitOf = (trace) => Math.min(100, Math.floor((AXIS.right - AXIS.lef
 export const placeOf = (trace, value) => AXIS.left + Math.round(value * unitOf(trace));
 // How many units of loss lie between two numbers under the axis, so that the numbers do not touch.
 export const tickStep = (unit) => [1, 2, 5, 10, 20, 50, 100, 200, 500].find((step) => step * unit >= 28) || 1000;
+// The numbers under the axis, each with its place.
+export function axisTicks(trace) {
+  const unit = unitOf(trace), out = [];
+  for (let tick = 0; AXIS.left + tick * unit <= AXIS.right; tick += tickStep(unit)) out.push([tick, AXIS.left + tick * unit]);
+  return out;
+}
 // Where the column of each example stands in the table: over the middle of its box on the axis when every box is
 // wide enough for a number, and at a fixed pitch when one is not, or when the batch has more examples than columns.
 export function columnsOf(trace) {
@@ -165,12 +192,17 @@ export function drawScene(ctx, scene) {
   ctx.fillStyle = BG;
   ctx.fillRect(0, 0, W, H);
   ctx.textBaseline = 'alphabetic';
+  // In motion a text rises into its place as it fades in; without motion it stands in its place.
+  const m = scene.motion;
+  const up = (alpha) => (m ? away(alpha) : 0);
   const say = (alpha, text, x, y, color, size = 10.5, align = 'left') => {
     if (alpha <= 0) return;
     ctx.globalAlpha = alpha;
-    label_(ctx, text, x, y, color, size, align);
+    label_(ctx, text, x, y + up(alpha), color, size, align);
     ctx.globalAlpha = 1;
   };
+  // A text that the picture at rest draws whole: in motion it rises in with its part.
+  const show = (q, text, x, y, color, size, align) => say(m ? q : 1, text, x, y, color, size, align);
   const bar = (x, y, wide, high, color) => { ctx.fillStyle = color; ctx.fillRect(x, y, wide, high); };
   const { trace } = scene;
   const { classes, tolerance, rows, expected, shipped, rule, practice } = trace;
@@ -179,35 +211,41 @@ export function drawScene(ctx, scene) {
   label_(ctx, 'the chance that the fresh model gives to the right class of each example, and the loss of that example', X_NOTE, 50, DIM);
 
   // The examples of the batch.
+  const come = (place) => got(m?.columns, place);
   if (scene.rows > 0) {
-    label_(ctx, 'example', X_NOTE, TABLE.head, DIM);
-    label_(ctx, 'chance', X_NOTE, TABLE.chance, INK);
-    label_(ctx, 'loss', X_NOTE, TABLE.loss, INK);
+    show(come(0), 'example', X_NOTE, TABLE.head, DIM);
+    show(come(0), 'chance', X_NOTE, TABLE.chance, INK);
+    show(come(0), 'loss', X_NOTE, TABLE.loss, INK);
   }
   const columns = columnsOf(trace);
   rows.slice(0, Math.min(scene.rows, TABLE.most)).forEach((row, place) => {
-    const x = columns[place];
-    label_(ctx, String(place + 1), x, TABLE.head, DIM, 10.5, 'center');
-    label_(ctx, three(row.chance), x, TABLE.chance, INK, 10.5, 'center');
-    label_(ctx, three(row.loss), x, TABLE.loss, INK, 10.5, 'center');
+    const x = columns[place], q = come(place);
+    show(q, String(place + 1), x, TABLE.head, DIM, 10.5, 'center');
+    show(q, three(row.chance), x, TABLE.chance, INK, 10.5, 'center');
+    show(q, three(row.loss), x, TABLE.loss, INK, 10.5, 'center');
   });
   // A batch with more examples than the table has room for: the rest is counted.
-  if (scene.rows > TABLE.most) label_(ctx, `and ${rows.length - TABLE.most} more`, TABLE.more, TABLE.head, DIM);
+  if (scene.rows > TABLE.most) show(come(TABLE.most), `and ${rows.length - TABLE.most} more`, TABLE.more, TABLE.head, DIM);
 
   // The axis of loss, with the band of a model that knows nothing. With one class nothing is expected: no band.
+  // In motion the band opens from its middle, and the axis grows from its left.
   const low = at(expected * (1 - tolerance)), high = at(expected * (1 + tolerance));
+  const opened = m ? ease(m.band) : 1, from = opened < 1 ? (low + high - (high - low) * opened) / 2 : low, across = opened < 1 ? (high - low) * opened : high - low;
   if (scene.band > 0) {
-    if (high > low) bar(low, AXIS.shipped - 6, high - low, AXIS.line - AXIS.shipped + 6, TRACK);
-    bar(AXIS.left, AXIS.line, AXIS.right - AXIS.left, 1, DIM);
-    for (let tick = 0; AXIS.left + tick * unitOf(trace) <= AXIS.right; tick += tickStep(unitOf(trace))) label_(ctx, String(tick), AXIS.left + tick * unitOf(trace), AXIS.line + 14, DIM, 10.5, 'center');
+    if (high > low && across > 0) bar(from, AXIS.shipped - 6, across, AXIS.line - AXIS.shipped + 6, TRACK);
+    const grown = m ? ease(m.axis) : 1;
+    if (grown > 0) bar(AXIS.left, AXIS.line, grown < 1 ? (AXIS.right - AXIS.left) * grown : AXIS.right - AXIS.left, 1, DIM);
+    axisTicks(trace).forEach(([tick, x], k) => show(got(m?.ticks, k), String(tick), x, AXIS.line + 14, DIM, 10.5, 'center'));
   }
   say(scene.band, `${three(expected)}, the logarithm of ${classes}, and ${shareWord(tolerance)} each way: where a fresh model should start`, X_NOTE, TEXT.band, INK);
 
   // The sum that shipped: the losses laid end to end.
-  if (scene.summed > 0) label_(ctx, 'as shipped', X_NOTE, AXIS.shipped + 12, INK);
+  // In motion each box grows from where the one before ends.
+  if (scene.summed > 0) show(m?.shippedName, 'as shipped', X_NOTE, AXIS.shipped + 12, INK);
   let total = 0;
-  rows.slice(0, scene.summed).forEach((row) => {
-    bar(at(total) + 1, AXIS.shipped, Math.max(1, at(total + row.loss) - at(total) - 1), AXIS.high, RED);
+  rows.slice(0, scene.summed).forEach((row, place) => {
+    const wide = Math.max(1, at(total + row.loss) - at(total) - 1), grown = ease(got(m?.boxes, place));
+    if (grown > 0) bar(at(total) + 1, AXIS.shipped, grown < 1 ? wide * grown : wide, AXIS.high, RED);
     total += row.loss;
   });
   // A word at the end of a bar stays inside the picture, however long the bar is.
@@ -217,18 +255,20 @@ export function drawScene(ctx, scene) {
 
   // The mean: one bar.
   if (scene.mean > 0 && rows.length) {
-    label_(ctx, 'with the rule', X_NOTE, AXIS.rule + 12, INK);
-    bar(AXIS.left + 1, AXIS.rule, Math.max(1, Math.round(scene.mean * (at(rule.first) - AXIS.left)) - 1), AXIS.high, GREEN);
+    show(m?.ruleName, 'with the rule', X_NOTE, AXIS.rule + 12, INK);
+    // In motion the bar of the mean grows eased.
+    bar(AXIS.left + 1, AXIS.rule, Math.max(1, Math.round((m ? ease(scene.mean) : scene.mean) * (at(rule.first) - AXIS.left)) - 1), AXIS.high, GREEN);
   }
   // The two edges of the band, over the bars: a bar that ends between them is where it should be.
-  if (scene.band > 0 && high > low) {
-    bar(low, AXIS.shipped - 6, 1, AXIS.line - AXIS.shipped + 6, INK);
-    bar(high - 1, AXIS.shipped - 6, 1, AXIS.line - AXIS.shipped + 6, INK);
+  if (scene.band > 0 && high > low && across > 0) {
+    bar(from, AXIS.shipped - 6, 1, AXIS.line - AXIS.shipped + 6, INK);
+    bar(from + across - 1, AXIS.shipped - 6, 1, AXIS.line - AXIS.shipped + 6, INK);
   }
   // The verdict on the mean stands after its bar when it has room before the band, and after the band when not.
   const after = at(rule.first) + 10;
   const meanX = after + meanWord.length * 7 < low ? after : inside(meanWord, Math.max(at(rule.first), high) + 10);
   if (rows.length) say(scene.ruleLine, meanWord, meanX, AXIS.rule + 12, rule.verdict === 'go' ? GREEN : RED);
+  if (m) drawRings(ctx, m.rings, (one) => one.box);
 
   // What the check finds, and what it does not.
   const note = (alpha, line, text, color) => say(alpha, text, X_NOTE, NOTES.top + line * NOTES.row, color);

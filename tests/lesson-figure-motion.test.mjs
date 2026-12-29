@@ -32,7 +32,6 @@ const NOT_YET_ANIMATED = new Set([
   'hold-each-slice-to-a-stricter-bar-when-you-check-many',
   'keep-the-class-names-with-a-soft-label',
   'keep-the-sample-the-others-agree-with',
-  'know-the-loss-a-fresh-model-should-start-from',
   'label-an-example-only-after-its-window-has-closed',
   'measure-drift-bin-by-bin', 'measure-what-an-approximate-index-loses',
   'one-call-for-identical-requests-in-flight', 'one-prompt-template-for-training-and-serving',

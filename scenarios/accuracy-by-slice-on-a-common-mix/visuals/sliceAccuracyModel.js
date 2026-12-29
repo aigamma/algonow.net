@@ -6,6 +6,8 @@
 // python/fixtures/expected-trace.json, which the Python suite derives from the
 // real functions, so the picture cannot drift.
 
+import { clamp01, ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -118,8 +120,13 @@ export function buildTimeline(trace) {
 
 // ----------------------------------------------------------------- scene
 
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const ramp = (t, from, duration) => clamp01((t - from) / duration);
+// How the figure moves: the titles of the three charts drop in and their axes draw across; each bar grows up from
+// its axis with its value riding the top; the strips sweep out from the left, one per prompt; for the common mix,
+// each slice's bar of each prompt, scaled by the share of its slice in the mix, flies over to the third chart and
+// stacks into the bar there; for the verdict, the top of each bar of A is carried over to B's bar and measured down
+// to it, the same gap in each slice and on the mix; for the practice, an amber ring closes in on both strips, all the
+// tickets the pooled mix is taken from; the lines drop into place.
+export const DROP = 8, CLOSE_IN = 6, LIFT = 80;
 
 // The drawable state at `elapsed` seconds: how far each group of bars has
 // grown, how much of the samples is drawn, which verdicts are written, and
@@ -134,11 +141,20 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const indexOf = (kind) => timeline.beats.findIndex((b) => b.kind === kind);
   const state = (kind, from, duration) => (beatIndex > indexOf(kind) ? 1 : (beatIndex === indexOf(kind) ? ramp(local, from, duration) : 0));
   const parts = Object.keys(trace.prompts[0].slices);
+  const mix = state('mix', 0.4, 1.5);
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, prompts: trace.prompts, parts, mix: trace.mix, pooled: trace.practice.pooled,
-    grow: { overall: state('overall', 0.4, 0.8), slices: parts.map((part, index) => state('slices', 0.4 + index * 1.4, 0.8)), mix: state('mix', 0.5, 0.8) },
+    grow: { overall: state('overall', 0.4, 0.8), slices: parts.map((part, index) => state('slices', 0.4 + index * 1.4, 0.8)), mix },
     samples: state('samples', 0.5, 0.6),
     verdicts: { overall: state('overall', 1.6, 0.4), slices: state('slices', 0.4 + parts.length * 1.4, 0.4), mix: state('verdict', 0.5, 0.5) },
-    practice: finished ? 1 : state('practice', 0.6, 0.5), finished };
+    practice: finished ? 1 : state('practice', 0.6, 0.5), finished,
+    // The motion: the charts set up, the strips sweeping, the pieces of the common mix flying in one slice after the
+    // other, its values, the gaps measured for the verdict, and the ring of the practice.
+    setup: { titles: [0, 1, 2].map((index) => state('intro', 0.2 + index * 0.3, 0.4)), axes: [0, 1, 2].map((index) => state('intro', 0.3 + index * 0.3, 0.6)), key: state('intro', 1.5, 0.5) },
+    sweep: trace.prompts.map((prompt, index) => state('samples', 0.5 + index * 0.8, 1.0)),
+    build: parts.map((part, index) => ramp(mix, index / parts.length, 1 / parts.length)),
+    mixValue: state('mix', 1.9, 0.4),
+    gaps: [...parts, 'mix'].map((part, index) => state('verdict', 0.9 + index * 0.5, 0.6)), gapsGone: state('verdict', 2.8, 0.4),
+    pooledRing: { close: state('practice', 0.5, 0.5), gone: state('practice', 2.7, 0.4) } };
 }
 
 // ------------------------------------------------------------------ drawing
@@ -147,11 +163,19 @@ const INK = '#e9edf6', DIM = '#9aa5bd', LINE = '#232c40', BG = '#0d1119';
 const GREEN = '#62d98a', AMBER = '#f0b94b';
 const PROMPT_TINT = ['#8696b8', '#b78cff'];           // one neutral colour per prompt
 const SLICE_TINT = ['#5fd4d0', '#d98ec2'];            // one neutral colour per slice
+export const COLOR = { ink: INK, dim: DIM, line: LINE, green: GREEN, amber: AMBER, prompt: PROMPT_TINT, slice: SLICE_TINT };
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
-const LEFT = 28;
-const BASE_Y = 268, FULL_H = 172, BAR_W = 42;        // a bar of 100% is FULL_H tall
-const PANEL_X = [28, 322, 642];
-const STRIP_X = 120, STRIP_W = 420, STRIP_Y = [352, 374], STRIP_H = 15;
+export const LEFT = 28;
+export const BASE_Y = 268, FULL_H = 172, BAR_W = 42;        // a bar of 100% is FULL_H tall
+export const PANEL_X = [28, 322, 642];
+export const STRIP_X = 120, STRIP_W = 420, STRIP_Y = [352, 374], STRIP_H = 15;
+export const AXIS_W = [236, 280, 230];
+export const overallX = (index) => PANEL_X[0] + 52 + index * 76;
+export const sliceX = (group, index) => PANEL_X[1] + 20 + group * 140 + index * 50;
+export const mixX = (index) => PANEL_X[2] + 52 + index * 76;
+// The ring of the practice: around both strips.
+export const POOL = { x: STRIP_X - 4, y: STRIP_Y[0] - 4, w: STRIP_W + 8, h: STRIP_Y[1] + STRIP_H - STRIP_Y[0] + 8 };
+const fall = (p) => DROP * (1 - ease(p));
 
 function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
   ctx.font = `${size}px ${MONO}`;
@@ -160,18 +184,48 @@ function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
   ctx.fillText(text, x, y);
 }
 
-function bar(ctx, x, value, grow, tint, name) {
+// A bar that grows up from the axis, its value riding the top once it is shown; the name of the prompt below.
+function bar(ctx, x, value, grow, tint, name, shown = ramp(grow, 0.5, 0.5), drop = 0) {
   if (grow <= 0) return;
-  const height = value * FULL_H * grow;
+  const height = value * FULL_H * ease(grow);
   ctx.fillStyle = tint;
   ctx.fillRect(x, BASE_Y - height, BAR_W, height);
-  label(ctx, name, x + BAR_W / 2, BASE_Y + 16, INK, 12, 'center');
-  if (grow >= 1) label(ctx, percent(value), x + BAR_W / 2, BASE_Y - height - 7, INK, 10.5, 'center');
+  under(ctx, name, x, ramp(grow, 0, 0.4));
+  if (shown > 0) {
+    ctx.globalAlpha = shown;
+    label(ctx, percent(value), x + BAR_W / 2, BASE_Y - height - 7 - drop, INK, 10.5, 'center');
+    ctx.globalAlpha = 1;
+  }
 }
 
-function axis(ctx, x, width) {
+function under(ctx, name, x, alpha) {
+  if (alpha <= 0) return;
+  ctx.globalAlpha = alpha;
+  label(ctx, name, x + BAR_W / 2, BASE_Y + 16, INK, 12, 'center');
+  ctx.globalAlpha = 1;
+}
+
+function axis(ctx, x, width, share = 1) {
+  if (share <= 0) return;
   ctx.strokeStyle = LINE;
-  ctx.beginPath(); ctx.moveTo(x, BASE_Y + 0.5); ctx.lineTo(x + width, BASE_Y + 0.5); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x, BASE_Y + 0.5); ctx.lineTo(x + width * share, BASE_Y + 0.5); ctx.stroke();
+}
+
+// The gap between two bars, measured: the top of the taller bar carried over to the right of the shorter one, then a
+// line down to the shorter one's top.
+function gap(ctx, tall, short, p, gone) {
+  if (p <= 0 || gone >= 1) return;
+  const high = BASE_Y - tall.h, low = BASE_Y - short.h;
+  const right = Math.max(tall.x, short.x) + BAR_W + 5;
+  const across = ease(ramp(p, 0, 0.5)), down = ease(ramp(p, 0.5, 0.5));
+  ctx.globalAlpha = 1 - gone;
+  ctx.strokeStyle = GREEN;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(tall.x + BAR_W, high); ctx.lineTo(lerp(tall.x + BAR_W, right, across), high); ctx.stroke();
+  if (down > 0) { ctx.beginPath(); ctx.moveTo(right, high); ctx.lineTo(right, lerp(high, low, down)); ctx.stroke(); }
+  if (down >= 1) { ctx.beginPath(); ctx.moveTo(short.x + BAR_W, low); ctx.lineTo(right, low); ctx.stroke(); }
+  ctx.lineWidth = 1;
+  ctx.globalAlpha = 1;
 }
 
 export function drawScene(ctx, scene) {
@@ -188,56 +242,108 @@ export function drawScene(ctx, scene) {
     label(ctx, text, x, y, color, size);
     ctx.globalAlpha = 1;
   };
+  const { titles, axes, key } = scene.setup;
 
   // Everything at once: what shipped.
-  label(ctx, 'everything at once (what shipped)', PANEL_X[0], 66);
-  axis(ctx, PANEL_X[0], 236);
-  [a, b].forEach((prompt, index) => bar(ctx, PANEL_X[0] + 52 + index * 76, prompt.overall, scene.grow.overall, PROMPT_TINT[index], prompt.name));
-  say(scene.verdicts.overall, `${b.name} ahead by ${points(b.overall - a.overall)} points`, PANEL_X[0], BASE_Y + 40, AMBER);
+  say(titles[0], 'everything at once (what shipped)', PANEL_X[0], 66 - fall(titles[0]), DIM);
+  axis(ctx, PANEL_X[0], AXIS_W[0], ease(axes[0]));
+  [a, b].forEach((prompt, index) => bar(ctx, overallX(index), prompt.overall, scene.grow.overall, PROMPT_TINT[index], prompt.name));
+  say(scene.verdicts.overall, `${b.name} ahead by ${points(b.overall - a.overall)} points`, PANEL_X[0], BASE_Y + 40 - fall(scene.verdicts.overall), AMBER);
 
   // Slice by slice.
-  label(ctx, 'slice by slice', PANEL_X[1], 66);
-  axis(ctx, PANEL_X[1], 280);
+  say(titles[1], 'slice by slice', PANEL_X[1], 66 - fall(titles[1]), DIM);
+  axis(ctx, PANEL_X[1], AXIS_W[1], ease(axes[1]));
   scene.parts.forEach((part, group) => {
-    const x = PANEL_X[1] + 20 + group * 140;
-    [a, b].forEach((prompt, index) => bar(ctx, x + index * 50, prompt.slices[part], scene.grow.slices[group], PROMPT_TINT[index], prompt.name));
-    if (scene.grow.slices[group] > 0) label(ctx, part, x + 46, BASE_Y + 32, SLICE_TINT[group % SLICE_TINT.length], 10.5, 'center');
+    const x = sliceX(group, 0);
+    [a, b].forEach((prompt, index) => bar(ctx, sliceX(group, index), prompt.slices[part], scene.grow.slices[group], PROMPT_TINT[index], prompt.name));
+    say(ramp(scene.grow.slices[group], 0, 0.4), part, x + 46, BASE_Y + 32, SLICE_TINT[group % SLICE_TINT.length]);
   });
-  say(scene.verdicts.slices, `${a.name} ahead by ${points(a.slices[scene.parts[0]] - b.slices[scene.parts[0]])} points in both`, PANEL_X[1], BASE_Y + 54, GREEN);
+  say(scene.verdicts.slices, `${a.name} ahead by ${points(a.slices[scene.parts[0]] - b.slices[scene.parts[0]])} points in both`, PANEL_X[1], BASE_Y + 54 - fall(scene.verdicts.slices), GREEN);
 
-  // On one common mix.
-  label(ctx, `on one mix: ${Object.entries(scene.mix).map(([part, share]) => `${whole(share)} ${part}`).join(', ')}`, PANEL_X[2], 66);
-  axis(ctx, PANEL_X[2], 230);
-  [a, b].forEach((prompt, index) => bar(ctx, PANEL_X[2] + 52 + index * 76, prompt.onMix, scene.grow.mix, PROMPT_TINT[index], prompt.name));
-  say(scene.verdicts.mix, `${a.name} ahead by ${points(a.onMix - b.onMix)} points`, PANEL_X[2], BASE_Y + 40, GREEN);
+  // On one common mix: each slice's bar, scaled by the share of its slice, flies over and stacks into the bar.
+  say(titles[2], `on one mix: ${Object.entries(scene.mix).map(([part, share]) => `${whole(share)} ${part}`).join(', ')}`, PANEL_X[2], 66 - fall(titles[2]), DIM);
+  axis(ctx, PANEL_X[2], AXIS_W[2], ease(axes[2]));
+  [a, b].forEach((prompt, index) => {
+    const x = mixX(index);
+    if (scene.grow.mix >= 1) { bar(ctx, x, prompt.onMix, 1, PROMPT_TINT[index], prompt.name, scene.mixValue, fall(scene.mixValue)); return; }
+    if (scene.grow.mix <= 0) return;
+    under(ctx, prompt.name, x, ramp(scene.grow.mix, 0, 0.2));
+    let below = 0;
+    scene.parts.forEach((part, group) => {
+      const height = scene.mix[part] * prompt.slices[part] * FULL_H;
+      const p = scene.build[group];
+      ctx.fillStyle = PROMPT_TINT[index];
+      if (p >= 1) ctx.fillRect(x, BASE_Y - below - height, BAR_W, height);
+      else if (p > 0) {
+        const q = ease(p);
+        const left = lerp(sliceX(group, index), x, q);
+        const bottom = lerp(BASE_Y, BASE_Y - below, q) - LIFT * Math.sin(Math.PI * q);
+        ctx.fillRect(left, bottom - height, BAR_W, height);
+        ctx.strokeStyle = INK;
+        ctx.strokeRect(left + 0.5, bottom - height + 0.5, BAR_W - 1, height - 1);
+      }
+      below += height;
+    });
+  });
+  say(scene.verdicts.mix, `${a.name} ahead by ${points(a.onMix - b.onMix)} points`, PANEL_X[2], BASE_Y + 40 - fall(scene.verdicts.mix), GREEN);
 
-  // The tickets each prompt was run on.
+  // The verdict: the same gap in each slice and on the mix.
+  const pairs = [...scene.parts.map((part, group) => [a.slices[part], b.slices[part], sliceX(group, 0), sliceX(group, 1)]), [a.onMix, b.onMix, mixX(0), mixX(1)]];
+  pairs.forEach(([first, second, firstX, secondX], index) => {
+    const one = { x: firstX, h: first * FULL_H }, other = { x: secondX, h: second * FULL_H };
+    gap(ctx, first >= second ? one : other, first >= second ? other : one, scene.gaps[index], scene.gapsGone);
+  });
+
+  // The tickets each prompt was run on: each strip sweeps out from the left.
   if (scene.samples > 0) {
     ctx.globalAlpha = scene.samples;
-    label(ctx, 'run on', LEFT, STRIP_Y[0] - 8);
+    label(ctx, 'run on', LEFT, STRIP_Y[0] - 8 - fall(scene.samples));
     [a, b].forEach((prompt, row) => {
-      label(ctx, prompt.name, LEFT + 68, STRIP_Y[row] + 12, INK, 12);
+      ctx.globalAlpha = scene.samples;
+      label(ctx, prompt.name, LEFT + 68, STRIP_Y[row] + 12 - fall(scene.samples), INK, 12);
+      const reach = STRIP_X + STRIP_W * ease(scene.sweep[row]);
       let x = STRIP_X;
       scene.parts.forEach((part, index) => {
         const width = prompt.sample[part] * STRIP_W;
-        ctx.globalAlpha = scene.samples * 0.3;
-        ctx.fillStyle = SLICE_TINT[index % SLICE_TINT.length];
-        ctx.fillRect(x, STRIP_Y[row], width - 2, STRIP_H);
-        ctx.globalAlpha = scene.samples;
-        label(ctx, `${part} ${whole(prompt.sample[part])}`, x + 6, STRIP_Y[row] + 11.5, INK);
+        const shown = Math.min(width - 2, reach - x);
+        if (shown > 0) {
+          ctx.globalAlpha = scene.samples * 0.3;
+          ctx.fillStyle = SLICE_TINT[index % SLICE_TINT.length];
+          ctx.fillRect(x, STRIP_Y[row], shown, STRIP_H);
+        }
+        const written = scene.samples * clamp01((reach - x - 6) / 50);
+        if (written > 0) {
+          ctx.globalAlpha = written;
+          label(ctx, `${part} ${whole(prompt.sample[part])}`, x + 6, STRIP_Y[row] + 11.5, INK);
+        }
         x += width;
       });
     });
     ctx.globalAlpha = 1;
   }
-  say(scene.practice, `practice: on the pooled mix of all ${a.tickets + b.tickets} tickets (${Object.entries(scene.pooled).map(([part, share]) => `${whole(share)} ${part}`).join(', ')}): ${a.name} ${percent(a.onPooled)}, ${b.name} ${percent(b.onPooled)}`, LEFT, 414, AMBER);
+  // The practice: a ring closes in on both strips, all the tickets the pooled mix is taken from, and leaves.
+  const { close, gone } = scene.pooledRing;
+  if (close > 0 && gone < 1) {
+    const out = CLOSE_IN * (1 - ease(close));
+    ctx.globalAlpha = 1 - gone;
+    ctx.strokeStyle = AMBER;
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(POOL.x - out, POOL.y - out, POOL.w + 2 * out, POOL.h + 2 * out);
+    ctx.lineWidth = 1;
+    ctx.globalAlpha = 1;
+  }
+  say(scene.practice, `practice: on the pooled mix of all ${a.tickets + b.tickets} tickets (${Object.entries(scene.pooled).map(([part, share]) => `${whole(share)} ${part}`).join(', ')}): ${a.name} ${percent(a.onPooled)}, ${b.name} ${percent(b.onPooled)}`, LEFT, 414 - fall(scene.practice), AMBER);
 
   // The key.
-  ctx.fillStyle = PROMPT_TINT[0]; ctx.fillRect(LEFT, 431, 16, 12);
-  ctx.fillStyle = PROMPT_TINT[1]; ctx.fillRect(LEFT + 150, 431, 16, 12);
-  label(ctx, `prompt ${a.name}`, LEFT + 24, 441);
-  label(ctx, `prompt ${b.name}`, LEFT + 174, 441);
-  label(ctx, 'a bar is the share of tickets the prompt got right', LEFT + 300, 441);
-  label(ctx, 'a strip shows which kinds of ticket a prompt was run on: the two samples are not alike', LEFT, 465);
+  if (key > 0) {
+    const lift = fall(key);
+    ctx.globalAlpha = key;
+    ctx.fillStyle = PROMPT_TINT[0]; ctx.fillRect(LEFT, 431 - lift, 16, 12);
+    ctx.fillStyle = PROMPT_TINT[1]; ctx.fillRect(LEFT + 150, 431 - lift, 16, 12);
+    label(ctx, `prompt ${a.name}`, LEFT + 24, 441 - lift);
+    label(ctx, `prompt ${b.name}`, LEFT + 174, 441 - lift);
+    label(ctx, 'a bar is the share of tickets the prompt got right', LEFT + 300, 441 - lift);
+    label(ctx, 'a strip shows which kinds of ticket a prompt was run on: the two samples are not alike', LEFT, 465 - lift);
+  }
   ctx.globalAlpha = 1;
 }

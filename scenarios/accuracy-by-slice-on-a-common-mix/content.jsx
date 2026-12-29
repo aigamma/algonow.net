@@ -218,12 +218,16 @@ export const content = {
       <figcaption className="fig-cap">
         <span className="fig-caption-text">
           The functions from the file, run on their own four rows at a reading pace: a little under half a minute
-          in all. Three small bar charts stand side by side, each with a bar for prompt A and one for prompt B.
-          The first is everything at once, the comparison that shipped: 52.5 percent against 67.5, prompt B
-          ahead. The second is slice by slice: on billing tickets and on outage tickets, the bar of prompt A is
-          the taller one. Then two strips appear underneath, showing which kinds of ticket each prompt was run
-          on: a quarter billing for prompt A, three quarters for prompt B. The third chart puts both prompts on
-          one mix, and prompt A is ahead, 70 percent to 60. The last step states the practice variation. Step
+          in all. Three small bar charts stand side by side, each with a bar for prompt A and one for prompt B,
+          and each bar grows up with its value riding the top. The first is everything at once, the comparison
+          that shipped: 52.5 percent against 67.5, prompt B ahead. The second is slice by slice: on billing
+          tickets and on outage tickets, the bar of prompt A is the taller one. Then two strips sweep out
+          underneath, showing which kinds of ticket each prompt was run on: a quarter billing for prompt A, three
+          quarters for prompt B. The third chart puts both prompts on one mix: each slice bar, cut to the share of
+          its slice in the mix, flies over and stacks into the bar, and prompt A is ahead, 70 percent to 60. A
+          green measure then carries the top of each bar of prompt A over to prompt B: the same ten points in each
+          slice and on the mix. The last step states the practice variation, while a ring closes on both strips,
+          the tickets the pooled mix comes from. Step
           through with the buttons. The figure rests for two minutes before it plays again, and the motion setting
           in the site header can slow or stop it. Every number comes from the same functions run in the browser
           and is compared with the Python run.

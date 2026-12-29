@@ -6,6 +6,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, overall, bySlice, onMix, pooledMix, W, H } from '../scenarios/accuracy-by-slice-on-a-common-mix/visuals/sliceAccuracyModel.js';
+import { DROP, CLOSE_IN, LIFT, COLOR, LEFT, BASE_Y, FULL_H, BAR_W, PANEL_X, STRIP_X, STRIP_W, STRIP_Y, AXIS_W, POOL, overallX, sliceX, mixX } from '../scenarios/accuracy-by-slice-on-a-common-mix/visuals/sliceAccuracyModel.js';
+import { near as within, motionRecorder } from './helpers/lesson-motion.mjs';
 
 const read = (relative) => JSON.parse(fs.readFileSync(new URL(relative, import.meta.url), 'utf8'));
 const data = read('../scenarios/accuracy-by-slice-on-a-common-mix/python/fixtures/results.json');
@@ -117,4 +119,169 @@ test('drawScene runs against a bare 2D context at sampled moments', () => {
   for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, scene(t));
   drawScene(ctx, scene(timeline.duration));
   for (const needed of ['fillRect', 'fillText', 'lineTo']) assert.ok(calls.has(needed), needed);
+});
+
+// ---------------------------------------------------------------- motion
+
+const drawnAt = (seconds) => { const out = motionRecorder(W, H); drawScene(out.ctx, scene(seconds)); return out; };
+const rising = (values, what) => values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, `${what} only goes one way`));
+const distinct = (values) => new Set(values.map((value) => value.toFixed(2))).size;
+const momentsIn = (beat) => { const out = []; for (let t = beat.start; t < beat.start + beat.duration - 1e-6; t += 0.02) out.push(t); return out; };
+const [A, B] = trace.prompts;
+const parts = Object.keys(A.slices);
+const pct = (value) => `${(value * 100).toFixed(1)}%`;
+const resting = drawnAt(timeline.duration);
+const dropsIn = (match, kind, what) => {
+  const ys = [];
+  for (const t of momentsIn(beatOf(kind))) {
+    const item = drawnAt(t).texts.find((each) => match(each.text) && each.alpha > 0);
+    if (item) ys.push(item.y);
+  }
+  const rest = resting.texts.find((each) => match(each.text)).y;
+  rising(ys, what);
+  assert.ok(distinct(ys) >= 5 && within(ys[0], rest - DROP, 0.5) && within(ys[ys.length - 1], rest), `${what} drops ${DROP} px into place`);
+};
+
+test('in the intro the titles of the three charts drop in, their axes draw across, and the key drops in', () => {
+  const titles = ['everything at once (what shipped)', 'slice by slice', `on one mix: ${Object.entries(mix).map(([part, share]) => `${Math.round(share * 100)}% ${part}`).join(', ')}`];
+  titles.forEach((title) => dropsIn((text) => text === title, 'intro', title));
+  PANEL_X.forEach((x, index) => {
+    const widths = [];
+    for (const t of momentsIn(beatOf('intro'))) {
+      const line = drawnAt(t).paths.find((item) => item.kind === 'stroke' && item.color === COLOR.line && within(item.box[0], x) && within(item.box[1], BASE_Y + 0.5));
+      if (line) widths.push(line.box[2] - line.box[0]);
+    }
+    rising(widths, `axis ${index + 1}`);
+    assert.ok(distinct(widths) >= 5 && widths[0] < AXIS_W[index] * 0.2 && within(widths[widths.length - 1], AXIS_W[index]), `axis ${index + 1} is seen drawing across`);
+  });
+  dropsIn((text) => text === `prompt ${A.name}`, 'intro', 'the key');
+  dropsIn((text) => text.startsWith('a strip shows which kinds of ticket'), 'intro', 'the line on the strips');
+});
+
+test('each bar grows up from its axis to its accuracy, its value riding the top', () => {
+  const bars = [
+    ...[A, B].map((prompt, index) => ({ x: overallX(index), value: prompt.overall, kind: 'overall', tint: COLOR.prompt[index] })),
+    ...parts.flatMap((part, group) => [A, B].map((prompt, index) => ({ x: sliceX(group, index), value: prompt.slices[part], kind: 'slices', tint: COLOR.prompt[index] })))];
+  for (const { x, value, kind, tint } of bars) {
+    const heights = [];
+    let rode = 0;
+    for (const t of momentsIn(beatOf(kind))) {
+      const drawn = drawnAt(t);
+      const rect = drawn.rects.find((item) => within(item.x, x) && item.w === BAR_W && item.color === tint && within(item.y + item.h, BASE_Y));
+      if (!rect) continue;
+      heights.push(rect.h);
+      const written = drawn.texts.find((item) => item.text === pct(value) && within(item.x, x + BAR_W / 2) && item.alpha > 0);
+      if (written) { assert.ok(within(written.y, BASE_Y - rect.h - 7, 1e-6), `${pct(value)} rides the top of its bar`); rode += 1; }
+    }
+    rising(heights, `the bar of ${pct(value)}`);
+    assert.ok(distinct(heights) >= 5 && heights[0] < value * FULL_H * 0.2 && within(heights[heights.length - 1], value * FULL_H, 1e-6), `the bar of ${pct(value)} is seen growing`);
+    assert.ok(rode >= 5, `the value ${pct(value)} is seen riding its bar`);
+  }
+});
+
+test('the strips sweep out from the left, one prompt after the other, each kind of ticket in turn', () => {
+  const starts = [A, B].map((prompt, row) => {
+    const covered = [];
+    let first = null;
+    for (const t of momentsIn(beatOf('samples'))) {
+      const pieces = drawnAt(t).rects.filter((item) => within(item.y, STRIP_Y[row]) && item.x >= STRIP_X - 1e-9 && item.alpha > 0);
+      if (!pieces.length) continue;
+      first ??= t;
+      pieces.forEach((piece, index) => {
+        const width = prompt.sample[parts[index]] * STRIP_W;
+        if (index < pieces.length - 1) assert.ok(within(piece.w, width - 2, 1e-6), 'a kind of ticket is drawn whole before the next begins');
+        assert.equal(piece.color, COLOR.slice[index], 'each kind of ticket in its colour');
+      });
+      covered.push(pieces.reduce((sum, piece) => sum + piece.w, 0));
+    }
+    rising(covered, `the strip of ${prompt.name}`);
+    assert.ok(distinct(covered) >= 5 && covered[0] < STRIP_W * 0.1 && within(covered[covered.length - 1], STRIP_W - 2 * parts.length, 1e-6), `the strip of ${prompt.name} is seen sweeping out`);
+    return first;
+  });
+  assert.ok(starts[1] > starts[0], 'one prompt after the other');
+});
+
+test('for the common mix each slice bar, scaled by the share of its slice, flies over and stacks into the bar, whose value drops in once it is built', () => {
+  const beat = beatOf('mix');
+  const flights = new Map();
+  for (const t of momentsIn(beat)) {
+    const drawn = drawnAt(t);
+    for (const outline of drawn.strokes.filter((item) => item.color === COLOR.ink && within(item.w, BAR_W - 1))) {
+      const piece = drawn.rects.find((item) => within(item.x, outline.x - 0.5) && within(item.y, outline.y - 0.5) && item.w === BAR_W);
+      assert.ok(piece, 'the outline goes round a piece');
+      const index = COLOR.prompt.indexOf(piece.color);
+      const prompt = [A, B][index];
+      const group = parts.findIndex((part) => within(piece.h, mix[part] * prompt.slices[part] * FULL_H, 1e-6));
+      assert.ok(index >= 0 && group >= 0, 'the piece is one slice of one prompt, scaled by the share of its slice in the mix');
+      const below = parts.slice(0, group).reduce((sum, part) => sum + mix[part] * prompt.slices[part] * FULL_H, 0);
+      const q = (piece.x - sliceX(group, index)) / (mixX(index) - sliceX(group, index));
+      assert.ok(within(piece.y + piece.h, BASE_Y + (-below) * q - LIFT * Math.sin(Math.PI * q), 1e-6), 'it flies on its arc, from its slice bar to its place in the stack');
+      const key = `${prompt.name} ${parts[group]}`;
+      if (!flights.has(key)) flights.set(key, { group, index, below, xs: [], first: t, last: t });
+      const flight = flights.get(key);
+      flight.xs.push(piece.x);
+      flight.last = t;
+    }
+  }
+  assert.equal(flights.size, parts.length * 2, 'every slice of both prompts flies');
+  for (const [key, { group, index, below, xs, last }] of flights) {
+    rising(xs, key);
+    assert.ok(distinct(xs) >= 5 && (xs[0] - sliceX(group, index)) / (mixX(index) - sliceX(group, index)) < 0.2, `${key} is seen leaving its slice bar`);
+    const landed = drawnAt(last + 0.04);
+    const prompt = [A, B][index];
+    const height = mix[parts[group]] * prompt.slices[parts[group]] * FULL_H;
+    // It lands on top of the pieces before it; the last one completes the bar, which is then drawn whole.
+    const stacked = (item) => within(item.h, height, 1e-6) && within(item.y + item.h, BASE_Y - below, 1e-6);
+    const whole = (item) => within(item.y, BASE_Y - below - height, 1e-6) && within(item.y + item.h, BASE_Y, 1e-6);
+    assert.ok(landed.rects.some((item) => within(item.x, mixX(index)) && item.color === COLOR.prompt[index] && (stacked(item) || whole(item))), `${key} lands on top of the pieces before it`);
+  }
+  for (const later of [...flights.values()].filter((flight) => flight.group > 0)) {
+    for (const earlier of [...flights.values()].filter((flight) => flight.group === later.group - 1)) assert.ok(later.first > earlier.last, 'one slice after the other');
+  }
+  [A, B].forEach((prompt, index) => {
+    const sum = parts.reduce((total, part) => total + mix[part] * prompt.slices[part] * FULL_H, 0);
+    const built = resting.rects.find((item) => within(item.x, mixX(index)) && item.w === BAR_W);
+    assert.ok(within(built.h, prompt.onMix * FULL_H, 1e-6) && within(built.h, sum, 1e-6), `the bar of ${prompt.name} is its pieces stacked: ${pct(prompt.onMix)}`);
+    dropsIn((text) => text === pct(prompt.onMix), 'mix', `the value ${pct(prompt.onMix)}`);
+  });
+});
+
+test('for the verdict the top of each bar of A is carried over to the bar of B and measured down to it: the same gap in each slice and on the mix', () => {
+  const beat = beatOf('verdict');
+  const pairs = [...parts.map((part, group) => ({ what: part, gap: A.slices[part] - B.slices[part], right: sliceX(group, 1) + BAR_W + 5 })), { what: 'the mix', gap: A.onMix - B.onMix, right: mixX(1) + BAR_W + 5 }];
+  const firsts = pairs.map(({ what, gap, right }) => {
+    const drops = [];
+    let first = null;
+    for (const t of momentsIn(beat)) {
+      const riser = drawnAt(t).paths.find((item) => item.kind === 'stroke' && item.color === COLOR.green && within(item.box[0], right) && within(item.box[2], right) && item.alpha > 0);
+      if (riser) { drops.push(riser.box[3] - riser.box[1]); first ??= t; }
+    }
+    rising(drops, `the measure of ${what}`);
+    assert.ok(distinct(drops) >= 5 && within(drops[drops.length - 1], gap * FULL_H, 1e-6), `the gap in ${what} is seen measured`);
+    return [first, drops[drops.length - 1]];
+  });
+  rising(firsts.map(([first]) => first), 'the gaps are measured one after another');
+  firsts.forEach(([, measured]) => assert.ok(within(measured, firsts[0][1], 1e-6), 'the same gap everywhere'));
+  assert.ok(within(firsts[0][1], 0.1 * FULL_H, 1e-6), 'ten points');
+  assert.equal(drawnAt(beat.start + beat.duration - 0.01).paths.filter((item) => item.color === COLOR.green).length, 0, 'the measures are gone before the step ends');
+  dropsIn((text) => text === `${A.name} ahead by ${((A.onMix - B.onMix) * 100).toFixed(1)} points`, 'verdict', 'the verdict');
+});
+
+test('in the practice an amber ring closes in on both strips, the tickets the pooled mix is taken from, and leaves before the step ends', () => {
+  const beat = beatOf('practice');
+  const widths = [];
+  for (const t of momentsIn(beat)) {
+    const ring = drawnAt(t).strokes.find((item) => item.color === COLOR.amber && within(item.x + item.w / 2, POOL.x + POOL.w / 2, 1e-6) && within(item.y + item.h / 2, POOL.y + POOL.h / 2, 1e-6) && item.alpha > 0);
+    if (ring) widths.push(ring.w);
+  }
+  rising(widths.map((w) => -w), 'the ring');
+  assert.ok(distinct(widths) >= 5 && within(widths[0], POOL.w + 2 * CLOSE_IN, 0.6) && within(widths[widths.length - 1], POOL.w), 'the ring is seen closing in on both strips');
+  assert.equal(drawnAt(beat.start + beat.duration - 0.01).strokes.filter((item) => item.color === COLOR.amber).length, 0, 'it is gone before the step ends');
+  dropsIn((text) => text.startsWith('practice: on the pooled mix'), 'practice', 'the practice line');
+});
+
+test('the verdicts and the labels of the strips drop into place', () => {
+  dropsIn((text) => text === `${B.name} ahead by ${((B.overall - A.overall) * 100).toFixed(1)} points`, 'overall', 'what shipped concluded');
+  dropsIn((text) => text === `${A.name} ahead by ${((A.slices[parts[0]] - B.slices[parts[0]]) * 100).toFixed(1)} points in both`, 'slices', 'the verdict on the slices');
+  dropsIn((text) => text === 'run on', 'samples', 'run on');
 });

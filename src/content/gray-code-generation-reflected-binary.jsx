@@ -35,7 +35,7 @@ export const content = {
       Owns the <strong>ordering</strong>: a sequence of all 2ⁿ codes in
       which each step is one bit, closing back on itself. The referee is
       the closed form and the cube: for every n from 1 to 16 the reflected
-      list equals g(i) = i XOR (i >> 1) on all <strong>131,070 codes</strong>,
+      list equals g(i) = i XOR (i &gt;&gt; 1) on all <strong>131,070 codes</strong>,
       every neighbor pair has Hamming distance exactly 1, the last code
       returns to the first in one flip, all codes are distinct, and the
       prefix-XOR inverse recovers every index. With that order a subset
@@ -80,11 +80,11 @@ export const content = {
       followed by 1 · reverse(L(n − 1)); the seam flips the new bit only.
     </>,
     <>
-      <strong>Closed form:</strong> the i-th code is g(i) = i XOR (i >> 1);
+      <strong>Closed form:</strong> the i-th code is g(i) = i XOR (i &gt;&gt; 1);
       no list needed, random access to any code.
     </>,
     <>
-      <strong>Inverse:</strong> i = g XOR (g >> 1) XOR (g >> 2) XOR ...:
+      <strong>Inverse:</strong> i = g XOR (g &gt;&gt; 1) XOR (g &gt;&gt; 2) XOR ...:
       each bit of i is the parity of the bits of g above it.
     </>,
     <>
@@ -128,7 +128,7 @@ export const content = {
   strength: (
     <>
       <strong>One change per step, with a closed form.</strong> 131,070 codes
-      checked against g(i) = i XOR (i >> 1) with a one-bit step and a closed
+      checked against g(i) = i XOR (i &gt;&gt; 1) with a one-bit step and a closed
       cycle at every n; 1 operation per subset against 1.99998 and 20; an
       encoder that never reads a position it is not between; the ruler
       sequence tells you which element moves without looking.

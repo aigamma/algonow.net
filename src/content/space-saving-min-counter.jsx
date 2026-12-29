@@ -177,7 +177,7 @@ export const content = {
       cost: 'k counters',
       wins: (
         <>
-          The 1982 ancestor: same guarantee family (> n/(k+1)
+          The 1982 ancestor: same guarantee family (&gt; n/(k+1)
           survives) with the simplest possible machinery: the
           k-wide cancellation of the live majority-vote unit.
         </>

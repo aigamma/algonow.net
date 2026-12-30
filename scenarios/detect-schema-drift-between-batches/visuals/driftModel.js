@@ -4,7 +4,11 @@
 // recorded as a trace, laid out on a reading-pace timeline, and turned into a
 // drawable scene for any moment. Tests compare the trace with
 // python/fixtures/expected-trace.json, which the Python suite derives from the
-// real functions, so the picture cannot drift.
+// real functions, so the picture cannot drift. After each rest the figure
+// replays two further inputs (python/fixtures/alternate-inputs.json), whose
+// traces the Python suite derives the same way; refuse() turns away any input
+// whose captions the figure could not state truthfully, or that the canvas has
+// no room for.
 
 import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
 
@@ -75,7 +79,7 @@ function filterError(records, field) {
 export function buildTrace(data) {
   const before = side(data.old, typeName);
   const after = side(data.new, typeName);
-  return {
+  const trace = {
     old: before,
     new: after,
     fields: [...new Set([...Object.keys(before.types), ...Object.keys(after.types)])].sort(),
@@ -84,6 +88,8 @@ export function buildTrace(data) {
     filterError: filterError(data.new, 'score'),
     practice: { old: side(data.old, kindName).types, new: side(data.new, kindName).types, report: schemaDrift(data.old, data.new, kindName) },
   };
+  refuse(trace, data);
+  return trace;
 }
 
 // The verdicts of one field, in the order the report lists its kinds.
@@ -92,17 +98,100 @@ export function verdictsOf(trace, field) {
   return found.length ? found : ['same'];
 }
 
+// ----------------------------------------------------------------- refusals
+
+// A field whose new types are its old ones and None: the retype the caption can
+// say is partial too.
+const gainsOnlyNone = (was, now) => !was.includes('NoneType') && now.includes('NoneType')
+  && now.length === was.length + 1 && was.every((type) => now.includes(type));
+// Fields that some of today's records lack, with the same types as yesterday.
+const partialOnly = (trace) => trace.report.partial.filter((field) => verdictsOf(trace, field).length === 1);
+const isNumber = (value) => typeof value === 'number';
+const reportLine = (report) => `the report, before the job: ${['added', 'removed', 'retyped', 'partial'].map((kind) => `${kind} ${report[kind].join(', ') || '-'}`).join('; ')}`;
+
+// The captions and the canvas are written for inputs like the lesson's: two or
+// three records yesterday, every one with every field, and up to five today,
+// the first with every field of today; six fields a batch and eight in all,
+// short enough for their columns; values that are text, numbers or None; a
+// check that shipped which both batches pass; a score in every record, every one
+// a number yesterday, and today a number first and a value that is not one
+// later, where the filter stops; one field added or removed at most, a field
+// that is retyped and partial only through a None, at most one field that is only
+// partial, one type for a field that stays the same, and a practice that drops a
+// field from the report. Anything else is turned away before it is drawn.
+export function refuse(trace, data) {
+  if (data.old.length < 2) throw new Error(`${data.old.length} record yesterday; the captions count records in the plural`);
+  if (data.old.length > 3) throw new Error(`${data.old.length} records yesterday; the grid has room for three`);
+  if (data.new.length > 5) throw new Error(`${data.new.length} records today; the grid has room for five`);
+  for (const [name, side] of [['yesterday', trace.old], ['today', trace.new]]) {
+    const count = Object.keys(side.types).length;
+    if (count > 6) throw new Error(`${count} fields ${name}; the grid has room for six`);
+  }
+  if (trace.fields.length > 8) throw new Error(`${trace.fields.length} fields in all; the table has room for eight`);
+  for (const record of data.old) {
+    for (const field of Object.keys(trace.old.types)) {
+      if (!(field in record)) throw new Error(`yesterday's record ${record.id} has no ${field}; the caption says every field is in every record`);
+    }
+  }
+  for (const field of Object.keys(trace.new.types)) {
+    if (!(field in data.new[0])) throw new Error(`today's first record has no ${field}, so the grid would have no column for it`);
+  }
+  if (!trace.shipped.old || !trace.shipped.new) throw new Error(`the check that shipped fails ${trace.shipped.old ? 'today' : 'yesterday'}; the intro says both batches pass`);
+  for (const record of [...data.old, ...data.new]) {
+    for (const [field, value] of Object.entries(record)) {
+      if (!['str', 'int', 'float', 'NoneType'].includes(typeName(value))) {
+        throw new Error(`record ${record.id}'s ${field} is a ${typeName(value)}; the key names only str, float, int and None`);
+      }
+    }
+    if (String(record.id).length > 5) throw new Error(`the id ${record.id} would run into its cells`);
+  }
+  for (const field of trace.fields) {
+    if (field.length > 8) throw new Error(`the field ${field} would not fit its column`);
+    const was = (trace.old.types[field] || []).join(', ');
+    const now = (trace.new.types[field] || []).join(', ');
+    if (was.length > 13) throw new Error(`${field}'s old types ${was} would run into the next column`);
+    if (now.length > 16) throw new Error(`${field}'s new types ${now} would run into the next column`);
+  }
+  for (const record of data.old) {
+    if (!isNumber(record.score)) throw new Error(`yesterday's score in ${record.id} is ${'score' in record ? 'not a number' : 'missing'}; the filter would have stopped yesterday too`);
+  }
+  for (const record of data.new) {
+    if (!('score' in record)) throw new Error(`today's record ${record.id} has no score; the figure is drawn for a score in every record`);
+  }
+  if (!isNumber(data.new[0].score)) throw new Error('today\'s first score is not a number, so the filter would not go down the column');
+  if (data.new.every((record) => isNumber(record.score))) throw new Error('every score today is a number; the filter would not stop');
+  const { report } = trace;
+  if (report.added.length > 1) throw new Error(`${report.added.length} fields added; the caption names one`);
+  if (report.removed.length > 1) throw new Error(`${report.removed.length} fields removed; the caption names one`);
+  for (const field of report.retyped) {
+    if (report.partial.includes(field) && !gainsOnlyNone(trace.old.types[field], trace.new.types[field])) {
+      throw new Error(`${field} is retyped and partial, which its caption can say only when the retype is a None`);
+    }
+  }
+  const onlyPartial = partialOnly(trace);
+  if (onlyPartial.length > 1) throw new Error(`${onlyPartial.length} fields are only partial; the caption names one`);
+  for (const field of trace.fields.filter((name) => verdictsOf(trace, name)[0] === 'same' || onlyPartial.includes(name))) {
+    if (trace.new.types[field].length > 1) throw new Error(`${field} has ${trace.new.types[field].length} types; the caption says the same type`);
+  }
+  if (report.retyped.every((field) => trace.practice.report.retyped.includes(field))) {
+    throw new Error('the practice drops nothing from the report; its caption says what drops out');
+  }
+  const line = reportLine(report);
+  if (6.3 * line.length > W - LEFT - 32) throw new Error(`the report line, ${line.length} characters, would run past the canvas`);
+}
+
 // ---------------------------------------------------------------- timeline
 
 // Seconds at the calm setting: a reading pace. The two batches are profiled
 // record by record, then the two profiles are compared a finding at a time:
-// the rename, each retyped field, the unchanged ones; then what happened to
-// the job, and the practice variation.
+// the rename (or the field added or removed), each retyped field, a field only
+// partial, the unchanged ones; then what happened to the job, and the practice
+// variation.
 const INTRO = 3.2;
 const SCAN_AT = 0.4;            // inside a profile beat: the first record is read
 const SCAN_STEP = 0.8;          // one record
 const SCAN_TAIL = 0.8;
-const COMPARE = { rename: 3.0, retyped: 2.8, same: 2.2 };
+const COMPARE = { rename: 3.0, added: 3.0, removed: 3.0, retyped: 2.8, partial: 2.8, same: 2.2 };
 const VERDICT_AT = 0.9;         // inside a compare beat: the verdict is written
 const FAILURE = 3.4;
 const PRACTICE = 3.2;
@@ -138,8 +227,14 @@ export function buildTimeline(trace, data) {
   SCAN_AT + trace.new.records * SCAN_STEP + SCAN_TAIL);
 
   if (report.added.length || report.removed.length) {
-    add({ kind: 'compare', label: 'rename', fields: [...report.removed, ...report.added],
-      caption: `${list(report.removed)} is in the old profile only, and ${list(report.added)} is in the new one only. A rename shows up as one field removed and one field added.` }, COMPARE.rename);
+    const [gone] = report.removed;
+    const [fresh] = report.added;
+    const label = gone && fresh ? 'rename' : (fresh ? 'added' : 'removed');
+    let caption = gone && fresh
+      ? `${gone} is in the old profile only, and ${fresh} is in the new one only. A rename shows up as one field removed and one field added.`
+      : (fresh ? `${fresh} is in the new profile only: added.` : `${gone} is in the old profile only: removed.`);
+    if (fresh && report.partial.includes(fresh)) caption += ` And only ${trace.new.counts[fresh]} of today's ${trace.new.records} records ${trace.new.counts[fresh] === 1 ? 'carries' : 'carry'} ${fresh}: partial.`;
+    add({ kind: 'compare', label, fields: [...report.removed, ...report.added], caption }, COMPARE[label]);
   }
   // The retyped fields, the one that broke the job first.
   const order = [...report.retyped].sort((a, b) => (a === 'score' ? -1 : b === 'score' ? 1 : 0));
@@ -149,14 +244,20 @@ export function buildTimeline(trace, data) {
     let note = '';
     if (trace.new.types[field].includes('str') && !trace.old.types[field].includes('str')) {
       const texts = data.new.filter((record) => typeof record[field] === 'string').map((record) => `"${record[field]}"`);
-      note = ` ${texts.length} of today's values are text: ${list(texts)}.`;
-    } else if (report.partial.includes(field)) {
+      note = texts.length === 1 ? ` One of today's values is text: ${texts[0]}.` : ` ${texts.length} of today's values are text: ${list(texts)}.`;
+    } else if (gainsOnlyNone(trace.old.types[field], trace.new.types[field])) {
+      const nones = data.new.filter((record) => record[field] === null).length;
+      const held = nones === 1 ? 'One record holds None' : `${nones} records hold None`;
       const missing = trace.new.records - trace.new.counts[field];
-      note = ` One record holds None, and ${missing === 1 ? 'one has' : `${missing} have`} no ${field} at all: retyped and partial.`;
+      note = report.partial.includes(field) ? ` ${held}, and ${missing === 1 ? 'one has' : `${missing} have`} no ${field} at all: retyped and partial.` : ` ${held}.`;
     } else if (trace.practice.report.retyped.includes(field) === false) {
       note = ' It is reported too, although both are numbers.';
     }
     add({ kind: 'compare', label: field, fields: [field], caption: `${field}: ${from} became ${to}.${note}` }, COMPARE.retyped);
+  }
+  for (const field of partialOnly(trace)) {
+    add({ kind: 'compare', label: 'partial', fields: [field],
+      caption: `${field}: the same type in both batches, but only ${trace.new.counts[field]} of today's ${trace.new.records} records ${trace.new.counts[field] === 1 ? 'carries' : 'carry'} it: partial.` }, COMPARE.partial);
   }
   const same = fields.filter((field) => verdictsOf(trace, field)[0] === 'same');
   if (same.length) add({ kind: 'compare', label: 'same', fields: same, caption: `${list(same)}: the same type in both batches, in every record.` }, COMPARE.same);
@@ -165,8 +266,9 @@ export function buildTimeline(trace, data) {
   add({ kind: 'failure',
     caption: `The filter on score, run on today's batch, stops at record ${stuck ? stuck.id : '?'}: ${trace.filterError}. The report shows it before the job starts.` }, FAILURE);
   const dropped = report.retyped.filter((field) => !trace.practice.report.retyped.includes(field));
+  const kept = trace.practice.report.retyped;
   add({ kind: 'practice',
-    caption: `Practice variation: int and float count as one kind, number. ${list(dropped)} drops out of the report; ${list(trace.practice.report.retyped)} remain.` }, PRACTICE);
+    caption: `Practice variation: int and float count as one kind, number. ${list(dropped)} ${dropped.length === 1 ? 'drops' : 'drop'} out of the report; ${list(kept)} ${kept.length === 1 ? 'remains' : 'remain'}.` }, PRACTICE);
   return { beats, duration: t, markers: beats.map((beat) => beat.start) };
 }
 
@@ -424,8 +526,7 @@ export function drawScene(ctx, scene) {
   };
   line(scene.shippedAlpha, 340, DIM, `what shipped, every record has an id and a text: old ${scene.shipped.old ? 'passes' : 'fails'}, new ${scene.shipped.new ? 'passes' : 'fails'}`);
   line(scene.failure, 362, RED, `the filter on score, on today's batch: ${scene.filterError}`);
-  const found = ['added', 'removed', 'retyped', 'partial'].map((kind) => `${kind} ${scene.report[kind].join(', ') || '-'}`).join('; ');
-  line(scene.failure, 384, INK, `the report, before the job: ${found}`);
+  line(scene.failure, 384, INK, reportLine(scene.report));
   line(scene.practice, 410, AMBER, `practice, int and float as one kind: retyped ${scene.practiceReport.retyped.join(', ')}`);
   // The key.
   ctx.font = `10.5px ${MONO}`;

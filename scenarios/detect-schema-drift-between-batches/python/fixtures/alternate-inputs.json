@@ -1,0 +1,105 @@
+[
+ {
+  "old": [
+   {
+    "id": "c1",
+    "text": "where is my invoice",
+    "label": "billing",
+    "score": 0.87,
+    "ms": 112
+   },
+   {
+    "id": "c2",
+    "text": "password link expired",
+    "label": "account",
+    "score": 0.93,
+    "ms": 98
+   },
+   {
+    "id": "c3",
+    "text": "export button missing",
+    "label": "bug",
+    "score": 0.81,
+    "ms": 143
+   }
+  ],
+  "new": [
+   {
+    "id": "d1",
+    "text": "charged twice in may",
+    "label": "billing",
+    "score": 0.9,
+    "lang": "en",
+    "ms": 104.5
+   },
+   {
+    "id": "d2",
+    "text": "cannot change email",
+    "label": "account",
+    "score": null,
+    "lang": "de",
+    "ms": 87.25
+   },
+   {
+    "id": "d3",
+    "text": "sync stalls at the end",
+    "label": "bug",
+    "score": 0.76,
+    "ms": 131.5
+   }
+  ]
+ },
+ {
+  "old": [
+   {
+    "id": "e1",
+    "text": "wrong plan on invoice",
+    "label": "billing",
+    "score": 0.89,
+    "source": "web",
+    "latency": 1.25
+   },
+   {
+    "id": "e2",
+    "text": "two factor code late",
+    "label": "account",
+    "score": 0.95,
+    "source": "app",
+    "latency": 0.75
+   }
+  ],
+  "new": [
+   {
+    "id": "f1",
+    "text": "downgrade failed",
+    "label": 0,
+    "score": 0.91,
+    "source": "web",
+    "latency": 2
+   },
+   {
+    "id": "f2",
+    "text": "login loop on tablet",
+    "label": 1,
+    "score": 0.86,
+    "source": "app",
+    "latency": 1
+   },
+   {
+    "id": "f3",
+    "text": "refund not received",
+    "label": 0,
+    "score": 0.77,
+    "latency": 3
+   },
+   {
+    "id": "f4",
+    "text": "crash after update",
+    "label": 2,
+    "score": "high",
+    "source": "app",
+    "latency": 1
+   }
+  ]
+ }
+]

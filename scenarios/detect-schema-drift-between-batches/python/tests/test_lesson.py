@@ -159,40 +159,52 @@ class PracticeVariation(unittest.TestCase):
                          "and with the same profile, schema_drift, and listed")
 
 
-def derive_trace():
-    """Everything the animation needs, from the real functions: each batch's
-    size and, per field, the type names seen and the number of records that
-    carry it; the union of the fields in report order; the report; what the
-    shipped check says; what the filter on score raises on the new batch; and
-    the practice answer's types and report. The animation's JavaScript port
-    must reproduce this exactly."""
+def derive_trace(old=OLD, new=NEW):
+    """Everything the animation needs, from the real functions, for the
+    lesson's two batches unless others are given: each batch's size and, per
+    field, the type names seen and the number of records that carry it; the
+    union of the fields in report order; the report; what the shipped check
+    says; what the filter on score raises on the new batch; and the practice
+    answer's types and report. The animation's JavaScript port must reproduce
+    this exactly."""
     def side(records, module_profile):
         types, counts = module_profile(records)
         return {"records": len(records), "types": {field: sorted(names) for field, names in sorted(types.items())},
                 "counts": dict(sorted(counts.items()))}
 
     try:
-        for record in NEW:
+        for record in new:
             record["score"] >= 0.8
         error = ""
     except TypeError as raised:
         error = str(raised)
-    old, new = side(OLD, profile), side(NEW, profile)
+    old_side, new_side = side(old, profile), side(new, profile)
     return {
-        "old": old,
-        "new": new,
-        "fields": sorted(set(old["types"]) | set(new["types"])),
-        "report": schema_drift(OLD, NEW),
-        "shipped": {"old": shipped_check(OLD), "new": shipped_check(NEW)},
+        "old": old_side,
+        "new": new_side,
+        "fields": sorted(set(old_side["types"]) | set(new_side["types"])),
+        "report": schema_drift(old, new),
+        "shipped": {"old": shipped_check(old), "new": shipped_check(new)},
         "filterError": error,
-        "practice": {"old": side(OLD, practice_answer.profile)["types"], "new": side(NEW, practice_answer.profile)["types"],
-                     "report": practice_answer.schema_drift(OLD, NEW)},
+        "practice": {"old": side(old, practice_answer.profile)["types"], "new": side(new, practice_answer.profile)["types"],
+                     "report": practice_answer.schema_drift(old, new)},
     }
+
+
+def is_number(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def verdicts(report, field):
+    found = [kind for kind in ["added", "removed", "retyped", "partial"] if field in report[kind]]
+    return found or ["same"]
 
 
 class AnimationFixtures(unittest.TestCase):
     """The page's animation runs on batches.json and replays expected-trace.json;
-    both are pinned to the lesson files here, so the picture cannot drift."""
+    both are pinned to the lesson files here, so the picture cannot drift. After
+    each rest it replays two further pairs of batches (alternate-inputs.json)
+    and their traces (alternate-traces.json), pinned the same way."""
 
     def test_batches_fixture_is_the_lesson_input(self):
         fixture = json.loads((FIXTURES / "batches.json").read_text(encoding="utf-8"))
@@ -210,6 +222,87 @@ class AnimationFixtures(unittest.TestCase):
         self.assertEqual(trace["shipped"], {"old": True, "new": True})
         self.assertEqual(trace["filterError"], "'>=' not supported between instances of 'str' and 'float'")
         self.assertEqual(trace["practice"]["report"]["retyped"], ["label", "score"])
+
+    def test_further_inputs_of_the_animation_are_what_the_solution_does(self):
+        """Each further pair's stored trace is what the lesson's functions
+        produce, and each pair keeps to what the captions and the canvas can
+        state (the same limits as refuse() in driftModel.js): two or three
+        records yesterday, each with every field, and up to five today, the first
+        with every field of today; six fields a batch, eight in all, names of at
+        most eight characters, ids of at most five, type lists short enough for
+        their columns; text, numbers and None only, with every decimal number a
+        fraction so JSON keeps it a float; both batches passing the check that
+        shipped; a score in every record, every one a number yesterday, a
+        number in today's first record and not a number later; at most one
+        field added and one removed; a retype that is partial only through a
+        None; at most one field only partial; one type for a field compared as
+        the same; a practice that drops a field; and a report line that fits."""
+        inputs = json.loads((FIXTURES / "alternate-inputs.json").read_text(encoding="utf-8"))
+        traces = json.loads((FIXTURES / "alternate-traces.json").read_text(encoding="utf-8"))
+        self.assertEqual((len(inputs), len(traces)), (2, 2))
+        for pair, stored in zip(inputs, traces):
+            old, new = pair["old"], pair["new"]
+            trace = derive_trace(old, new)
+            self.assertEqual(stored, trace, "the stored trace is what the solution does")
+            report = trace["report"]
+            self.assertEqual(report, oracle_drift(old, new))
+            self.assertEqual(trace["practice"]["report"], oracle_drift(old, new, practice_answer.type_name))
+            self.assertIn(len(old), (2, 3))
+            self.assertLessEqual(len(new), 5)
+            self.assertLessEqual(len(trace["old"]["types"]), 6)
+            self.assertLessEqual(len(trace["new"]["types"]), 6)
+            self.assertLessEqual(len(trace["fields"]), 8)
+            for record in old:
+                self.assertEqual(set(record), set(trace["old"]["types"]), "every field is in every record yesterday")
+            self.assertEqual(set(new[0]), set(trace["new"]["types"]), "today's first record has every field of today")
+            self.assertEqual(trace["shipped"], {"old": True, "new": True})
+            for record in old + new:
+                self.assertLessEqual(len(str(record["id"])), 5)
+                for value in record.values():
+                    self.assertIn(type(value).__name__, {"str", "int", "float", "NoneType"})
+                    if isinstance(value, float):
+                        self.assertNotEqual(value, int(value), "a decimal number keeps a fraction, so JSON keeps it a float")
+            for field in trace["fields"]:
+                self.assertLessEqual(len(field), 8)
+                self.assertLessEqual(len(", ".join(trace["old"]["types"].get(field, []))), 13)
+                self.assertLessEqual(len(", ".join(trace["new"]["types"].get(field, []))), 16)
+            self.assertTrue(all(is_number(record["score"]) for record in old))
+            self.assertTrue(all("score" in record for record in new))
+            self.assertTrue(is_number(new[0]["score"]))
+            self.assertFalse(all(is_number(record["score"]) for record in new))
+            self.assertLessEqual(len(report["added"]), 1)
+            self.assertLessEqual(len(report["removed"]), 1)
+            for field in report["retyped"]:
+                if field in report["partial"]:
+                    self.assertEqual(set(trace["new"]["types"][field]), set(trace["old"]["types"][field]) | {"NoneType"})
+                    self.assertNotIn("NoneType", trace["old"]["types"][field])
+            only_partial = [field for field in report["partial"] if verdicts(report, field) == ["partial"]]
+            self.assertLessEqual(len(only_partial), 1)
+            for field in trace["fields"]:
+                if verdicts(report, field) == ["same"] or field in only_partial:
+                    self.assertEqual(len(trace["new"]["types"][field]), 1, "the caption says the same type")
+            self.assertTrue(set(report["retyped"]) - set(trace["practice"]["report"]["retyped"]), "the practice drops a field")
+            line = "the report, before the job: " + "; ".join(f"{kind} {', '.join(report[kind]) or '-'}" for kind in ["added", "removed", "retyped", "partial"])
+            self.assertLessEqual(6.3 * len(line), 900 - 28 - 32)
+        second, third = (derive_trace(pair["old"], pair["new"]) for pair in inputs)
+        # What the lesson's own batches cannot show: a field added that only some
+        # records carry, a None score that stops the filter, a whole column turned
+        # from int to float, no field removed; then no rename at all, a field only
+        # partial with its type unchanged, labels that became numbers, a column
+        # turned from float to int, and a word where a score should be, in the
+        # last record.
+        self.assertEqual(second["report"], {"added": ["lang"], "removed": [], "retyped": ["ms", "score"], "partial": ["lang"]})
+        self.assertEqual(second["filterError"], "'>=' not supported between instances of 'NoneType' and 'float'")
+        self.assertEqual((second["old"]["types"]["ms"], second["new"]["types"]["ms"]), (["int"], ["float"]))
+        self.assertEqual(second["practice"]["report"]["retyped"], ["score"])
+        self.assertEqual(third["report"], {"added": [], "removed": [], "retyped": ["label", "latency", "score"], "partial": ["source"]})
+        self.assertEqual(third["filterError"], "'>=' not supported between instances of 'str' and 'float'")
+        self.assertEqual((third["old"]["types"]["latency"], third["new"]["types"]["latency"]), (["float"], ["int"]))
+        self.assertEqual((third["old"]["types"]["label"], third["new"]["types"]["label"]), (["str"], ["int"]))
+        self.assertEqual(third["practice"]["report"]["retyped"], ["label", "score"])
+        self.assertEqual([[trace["old"]["records"], trace["new"]["records"]] for trace in (derive_trace(), second, third)], [[3, 4], [3, 3], [2, 4]])
+        stuck = [next(index for index, record in enumerate(pair["new"]) if not is_number(record["score"])) for pair in inputs]
+        self.assertEqual(stuck, [1, 3], "the filter stops at d2, and at f4, the last record")
 
 
 if __name__ == "__main__":

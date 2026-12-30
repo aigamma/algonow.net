@@ -1,0 +1,285 @@
+[
+ {
+  "old": {
+   "records": 3,
+   "types": {
+    "id": [
+     "str"
+    ],
+    "label": [
+     "str"
+    ],
+    "ms": [
+     "int"
+    ],
+    "score": [
+     "float"
+    ],
+    "text": [
+     "str"
+    ]
+   },
+   "counts": {
+    "id": 3,
+    "label": 3,
+    "ms": 3,
+    "score": 3,
+    "text": 3
+   }
+  },
+  "new": {
+   "records": 3,
+   "types": {
+    "id": [
+     "str"
+    ],
+    "label": [
+     "str"
+    ],
+    "lang": [
+     "str"
+    ],
+    "ms": [
+     "float"
+    ],
+    "score": [
+     "NoneType",
+     "float"
+    ],
+    "text": [
+     "str"
+    ]
+   },
+   "counts": {
+    "id": 3,
+    "label": 3,
+    "lang": 2,
+    "ms": 3,
+    "score": 3,
+    "text": 3
+   }
+  },
+  "fields": [
+   "id",
+   "label",
+   "lang",
+   "ms",
+   "score",
+   "text"
+  ],
+  "report": {
+   "added": [
+    "lang"
+   ],
+   "removed": [],
+   "retyped": [
+    "ms",
+    "score"
+   ],
+   "partial": [
+    "lang"
+   ]
+  },
+  "shipped": {
+   "old": true,
+   "new": true
+  },
+  "filterError": "'>=' not supported between instances of 'NoneType' and 'float'",
+  "practice": {
+   "old": {
+    "id": [
+     "str"
+    ],
+    "label": [
+     "str"
+    ],
+    "ms": [
+     "number"
+    ],
+    "score": [
+     "number"
+    ],
+    "text": [
+     "str"
+    ]
+   },
+   "new": {
+    "id": [
+     "str"
+    ],
+    "label": [
+     "str"
+    ],
+    "lang": [
+     "str"
+    ],
+    "ms": [
+     "number"
+    ],
+    "score": [
+     "NoneType",
+     "number"
+    ],
+    "text": [
+     "str"
+    ]
+   },
+   "report": {
+    "added": [
+     "lang"
+    ],
+    "removed": [],
+    "retyped": [
+     "score"
+    ],
+    "partial": [
+     "lang"
+    ]
+   }
+  }
+ },
+ {
+  "old": {
+   "records": 2,
+   "types": {
+    "id": [
+     "str"
+    ],
+    "label": [
+     "str"
+    ],
+    "latency": [
+     "float"
+    ],
+    "score": [
+     "float"
+    ],
+    "source": [
+     "str"
+    ],
+    "text": [
+     "str"
+    ]
+   },
+   "counts": {
+    "id": 2,
+    "label": 2,
+    "latency": 2,
+    "score": 2,
+    "source": 2,
+    "text": 2
+   }
+  },
+  "new": {
+   "records": 4,
+   "types": {
+    "id": [
+     "str"
+    ],
+    "label": [
+     "int"
+    ],
+    "latency": [
+     "int"
+    ],
+    "score": [
+     "float",
+     "str"
+    ],
+    "source": [
+     "str"
+    ],
+    "text": [
+     "str"
+    ]
+   },
+   "counts": {
+    "id": 4,
+    "label": 4,
+    "latency": 4,
+    "score": 4,
+    "source": 3,
+    "text": 4
+   }
+  },
+  "fields": [
+   "id",
+   "label",
+   "latency",
+   "score",
+   "source",
+   "text"
+  ],
+  "report": {
+   "added": [],
+   "removed": [],
+   "retyped": [
+    "label",
+    "latency",
+    "score"
+   ],
+   "partial": [
+    "source"
+   ]
+  },
+  "shipped": {
+   "old": true,
+   "new": true
+  },
+  "filterError": "'>=' not supported between instances of 'str' and 'float'",
+  "practice": {
+   "old": {
+    "id": [
+     "str"
+    ],
+    "label": [
+     "str"
+    ],
+    "latency": [
+     "number"
+    ],
+    "score": [
+     "number"
+    ],
+    "source": [
+     "str"
+    ],
+    "text": [
+     "str"
+    ]
+   },
+   "new": {
+    "id": [
+     "str"
+    ],
+    "label": [
+     "number"
+    ],
+    "latency": [
+     "number"
+    ],
+    "score": [
+     "number",
+     "str"
+    ],
+    "source": [
+     "str"
+    ],
+    "text": [
+     "str"
+    ]
+   },
+   "report": {
+    "added": [],
+    "removed": [],
+    "retyped": [
+     "label",
+     "score"
+    ],
+    "partial": [
+     "source"
+    ]
+   }
+  }
+ }
+]

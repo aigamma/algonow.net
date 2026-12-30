@@ -54,6 +54,16 @@
       "path": "python/fixtures/expected-trace.json",
       "description": "Each batch's size and, per field, the sorted type names and the number of records that carry it; the fields in report order; the report; what the shipped check says; the message the filter on score raises on the new batch; and the practice answer's types and report, all derived from the Python files; the animation must replay it exactly.",
       "sha256": "f2ba64faea4fa67bdb1853e9b000397e756aae063d8cf265ac59c6ffcf00cb4d"
+    },
+    {
+      "path": "python/fixtures/alternate-inputs.json",
+      "description": "Two further pairs of batches, yesterday's and today's, which the animation compares after each rest.",
+      "sha256": "cd288d3e2bba0aeeec446183f89cfef47704ebc5fb52cdc054748003a587b662"
+    },
+    {
+      "path": "python/fixtures/alternate-traces.json",
+      "description": "The trace that profile, schema_drift and shipped_check, with the filter on score and the practice answer's kinds, produce for each further pair of batches in alternate-inputs.json. A test derives every trace from the real code; only the tests read this file.",
+      "sha256": "6a2b7141b7843f1b63f8ece47751361ef32376007aad8fc8202564d030ddf736"
     }
   ],
   "checks": [
@@ -177,6 +187,13 @@
       "function": "test_expected_trace_is_what_the_solution_does"
     },
     {
+      "id": "further-inputs",
+      "kind": "correctness",
+      "description": "alternate-traces.json holds the traces the lesson's functions produce for the two further pairs of batches in alternate-inputs.json; each pair has two or three records yesterday, every one with every field, and up to five today, the first with every field of today; six fields a batch and eight in all, names of at most eight characters, ids of at most five, and type lists short enough for their columns; text, numbers and None only, every decimal number with a fraction; both batches passing the check that shipped; a score in every record, every one a number yesterday, and today a number first and not a number later; at most one field added and one removed; a retype that is partial only through a None; at most one field only partial; one type for a field compared as the same; a practice that drops a field; and a report line that fits. The second pair adds a lang field only two of today's three records carry, has a None score where the filter stops at d2, and turns ms from int to float; the third has no rename, labels that became numbers, a latency that became whole numbers, a source only partial with its type unchanged, and the word high for the last score, where the filter stops at f4.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_further_inputs_of_the_animation_are_what_the_solution_does"
+    },
+    {
       "id": "matches-second-implementation",
       "kind": "correctness",
       "description": "On three hundred seeded random pairs of batches the profile and the report equal the second implementation, every list is sorted, and each kind of finding occurs more than a hundred times.",
@@ -238,7 +255,7 @@
       "kind": "canvas",
       "path": "visuals/DriftViz.jsx",
       "description": "A short animation of the worked example, about half a minute in all. On the left the two batches are grids, a row per record and a column per field; each cell shows the type of one value in the color of that type, and an empty cell means the record has no such field. On the right is a table with a row per field: old types, new types, how many new records carry it, and a verdict. Each batch is read one record at a time, the record in hand outlined in amber, and the table's type names accumulate as the records are read. The two profiles are then compared a finding at a time: source and channel (removed and added: a rename), score (float became float and str), label (retyped and partial), ms (int became float and int), and id and text (same). The last beats print what the filter on score raised on today's batch beside the report, and the practice variation's result. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
-      "correctness": "The animation is driven by visuals/driftModel.js, a JavaScript port of type_name, profile, schema_drift, the shipped check, and the practice answer's kind names that runs on python/fixtures/batches.json; tests/detect-schema-drift-between-batches-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that the records of each batch are read one at a time in order and the table shows exactly the type names of the records read so far, that the new batch is not read before the old one is finished, that a verdict appears only in its own comparison beat and matches the report, that the failure line and the practice line appear only in their beats, that the captions carry the measured type names, counts, and findings, and that the final scene holds every verdict. drawScene is exercised against a bare context at sampled moments.",
+      "correctness": "The animation is driven by visuals/driftModel.js, a JavaScript port of type_name, profile, schema_drift, the shipped check, and the practice answer's kind names that runs on python/fixtures/batches.json; tests/detect-schema-drift-between-batches-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that the records of each batch are read one at a time in order and the table shows exactly the type names of the records read so far, that the new batch is not read before the old one is finished, that a verdict appears only in its own comparison beat and matches the report, that the failure line and the practice line appear only in their beats, that the captions carry the measured type names, counts, and findings, and that the final scene holds every verdict. drawScene is exercised against a bare context at sampled moments. After each rest the figure replays the next of two further inputs (python/fixtures/alternate-inputs.json), whose traces (python/fixtures/alternate-traces.json) the further-inputs check derives from the same functions; tests/detect-schema-drift-between-batches-viz.test.mjs replays each exactly, pins every caption in order and the lesson's own published captions word for word, writes every caption again from the records alone, checks that the captions refuse what they cannot state truthfully and the canvas what it has no room for, each limit at its edge, and checks that each input's records drop into their rows, the old batch first; that the amber frame moves to each record in hand; that each type name a record adds travels from its own cell to its field in the table, whose list waits for it; that each comparison reads its rows from left to right before its verdict drops in; that the filter goes down the score column to the value it stops at and turns red there, with the lines below dropping in after it; and that every text stays on the canvas and apart from the others.",
       "check": "trace-fixture"
     }
   ]

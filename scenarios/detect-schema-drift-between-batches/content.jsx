@@ -107,6 +107,10 @@ export const content = {
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks the profile and the report of the lesson batches against a second implementation, the report read in the other direction, the rejected inputs, and the practice variation, and pins the animation fixtures to the solution. The seeded property checks and the comparison with the check that shipped are in test_measurements.py, in the project download.' },
     { path: 'python/fixtures/batches.json', role: 'fixture', language: 'json',
       description: 'The two batches exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further pairs of batches, yesterday\'s and today\'s, that the animation compares after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further pair of batches; only the tests read it.' },
   ],
 
   evidence: (

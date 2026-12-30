@@ -97,6 +97,10 @@ export const content = {
       description: 'Runs the three lesson files alone, checks the sigmoid, the hand-computed gradients, the descent, the early stop, and the fixtures, and measures the raw scores that shipped against the calibrated ones on the same answers.' },
     { path: 'python/fixtures/answers.json', role: 'fixture', language: 'json',
       description: 'The eight answers, the starting point, the learning rate, the epoch count, the tolerance, and the threshold exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further sets of reviewed answers that the animation plays after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further set of answers, for the tests.' },
   ],
 
   evidence: (

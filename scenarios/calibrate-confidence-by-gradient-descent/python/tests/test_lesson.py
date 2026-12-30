@@ -157,34 +157,36 @@ class PracticeVariation(unittest.TestCase):
         self.assertEqual(segment(answer, 'if __name__ == "__main__":'), segment(starter, 'if __name__ == "__main__":'))
 
 
-def derive_trace():
+def derive_trace(scores=SCORES, labels=LABELS, learning_rate=LEARNING_RATE, tolerance=TOLERANCE, threshold=THRESHOLD,
+                 calibrated_scores=CALIBRATED_SCORES, printed=PRINTED, epochs=EPOCHS):
     """Every epoch of the real fit, the fitted values, the calibrated table, the
     escalation counts, and the early stop, all from the lesson's own functions.
-    The animation's JavaScript port must reproduce this exactly (six decimals)."""
+    The animation's JavaScript port must reproduce this exactly (six decimals).
+    The defaults are the lesson's own input; the figure's further inputs pass theirs."""
     records = []
     a, b = START_A, START_B
-    for epoch in range(1, EPOCHS + 1):
-        loss, grad_a, grad_b = loss_and_gradients(SCORES, LABELS, a, b)
+    for epoch in range(1, epochs + 1):
+        loss, grad_a, grad_b = loss_and_gradients(scores, labels, a, b)
         records.append({"epoch": epoch, "a": round(a, 6), "b": round(b, 6), "loss": round(loss, 6),
                         "grad_a": round(grad_a, 6), "grad_b": round(grad_b, 6)})
-        a -= LEARNING_RATE * grad_a
-        b -= LEARNING_RATE * grad_b
-    fitted_a, fitted_b, history = fit(SCORES, LABELS, learning_rate=LEARNING_RATE, epochs=EPOCHS)
+        a -= learning_rate * grad_a
+        b -= learning_rate * grad_b
+    fitted_a, fitted_b, history = fit(scores, labels, learning_rate=learning_rate, epochs=epochs)
     assert (fitted_a, fitted_b) == (a, b), "the replay and the real fit agree"
-    final_loss, _, _ = loss_and_gradients(SCORES, LABELS, fitted_a, fitted_b)
-    stop_a, stop_b, stop_history = practice_answer.fit(SCORES, LABELS, learning_rate=LEARNING_RATE, epochs=EPOCHS, tolerance=TOLERANCE)
+    final_loss, _, _ = loss_and_gradients(scores, labels, fitted_a, fitted_b)
+    stop_a, stop_b, stop_history = practice_answer.fit(scores, labels, learning_rate=learning_rate, epochs=epochs, tolerance=tolerance)
     return {
-        "learning_rate": LEARNING_RATE,
-        "epochs": EPOCHS,
+        "learning_rate": learning_rate,
+        "epochs": epochs,
         "records": records,
         "fitted": {"a": round(fitted_a, 6), "b": round(fitted_b, 6), "loss": round(final_loss, 6)},
-        "printed": PRINTED,
-        "calibrated": [{"score": score, "probability": round(forward(score, fitted_a, fitted_b), 6)} for score in CALIBRATED_SCORES],
-        "escalation": {"threshold": THRESHOLD,
-                       "raw": sum(1 for score in SCORES if score < THRESHOLD),
-                       "calibrated": sum(1 for score in SCORES if forward(score, fitted_a, fitted_b) < THRESHOLD),
-                       "probabilities": [round(forward(score, fitted_a, fitted_b), 6) for score in SCORES]},
-        "early_stop": {"tolerance": TOLERANCE, "stopped_at": stop_history[-1][0], "a": round(stop_a, 6), "b": round(stop_b, 6),
+        "printed": printed,
+        "calibrated": [{"score": score, "probability": round(forward(score, fitted_a, fitted_b), 6)} for score in calibrated_scores],
+        "escalation": {"threshold": threshold,
+                       "raw": sum(1 for score in scores if score < threshold),
+                       "calibrated": sum(1 for score in scores if forward(score, fitted_a, fitted_b) < threshold),
+                       "probabilities": [round(forward(score, fitted_a, fitted_b), 6) for score in scores]},
+        "early_stop": {"tolerance": tolerance, "stopped_at": stop_history[-1][0], "a": round(stop_a, 6), "b": round(stop_b, 6),
                        "loss": round(stop_history[-1][3], 6),
                        "improvement": round(stop_history[-2][3] - stop_history[-1][3], 6)},
     }
@@ -210,6 +212,32 @@ class AnimationFixtures(unittest.TestCase):
         self.assertEqual(trace["early_stop"]["stopped_at"], 87)
         self.assertEqual(trace["escalation"]["raw"], 2)
         self.assertEqual(trace["escalation"]["calibrated"], 5)
+
+    def test_further_inputs_of_the_animation_are_what_the_solution_does(self):
+        """After each rest the figure plays another eight answers with their own learning
+        rate, tolerance and threshold. Each stored trace is what fit, the practice fit and
+        forward do with them, and each tells the lesson's story in the figure's frame."""
+        inputs = json.loads((FIXTURES / "alternate-inputs.json").read_text(encoding="utf-8"))
+        traces = json.loads((FIXTURES / "alternate-traces.json").read_text(encoding="utf-8"))
+        self.assertEqual((len(inputs), len(traces)), (2, 2))
+        for data, stored in zip(inputs, traces):
+            scores, labels, threshold = data["scores"], data["labels"], data["threshold"]
+            self.assertEqual(stored, derive_trace(scores, labels, data["learning_rate"], data["tolerance"], threshold,
+                                                  data["calibrated_scores"], data["printed"], data["epochs"]))
+            self.assertEqual((data["epochs"], data["start"], data["printed"]), (EPOCHS, {"a": START_A, "b": START_B}, PRINTED),
+                             "the shown epochs and the readout's opening lines assume 200 epochs from a = 1, b = 0")
+            self.assertTrue(len(scores) == len(labels) <= 8 and scores == sorted(set(scores), reverse=True))
+            top = [label for score, label in zip(scores, labels) if score >= 0.85]
+            self.assertTrue(2 <= len(top) <= 3 and sum(top) / len(top) <= 0.7, "two or three overconfident top answers")
+            stop, fitted, escalation = stored["early_stop"], stored["fitted"], stored["escalation"]
+            self.assertTrue(20 <= stop["stopped_at"] <= 99 and stop["improvement"] < stop["tolerance"])
+            self.assertLess(stop["a"], fitted["a"], "a flatter curve than the full run")
+            turned = [score for score, p in zip(scores, escalation["probabilities"]) if score >= threshold and p < threshold]
+            self.assertTrue(turned and escalation["raw"] < escalation["calibrated"] < len(scores))
+            self.assertNotIn(threshold, scores)
+            self.assertTrue(all(p < score for score, p in zip(scores, escalation["probabilities"]) if score >= threshold),
+                            "every confident raw score is pulled down")
+            self.assertEqual(data["calibrated_scores"][0], 0.9, "the outro starts at the raw 0.9 the epochs read")
 
 
 class RawScoresOnTheSameAnswers(unittest.TestCase):

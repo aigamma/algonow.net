@@ -54,6 +54,16 @@
       "path": "python/fixtures/expected-trace.json",
       "description": "Every epoch of the fit (a, b, loss, and the mean gradients, six decimals), the fitted values, the calibrated table, the escalation counts, and the early stop, all derived from the Python files; the animation must replay it exactly.",
       "sha256": "00632c87e05afa12ddfc8d1b3eb399a89ee4a66de7081ecd65cc67de8ec1e397"
+    },
+    {
+      "path": "python/fixtures/alternate-inputs.json",
+      "description": "Two further sets of eight reviewed answers, each with its own learning rate, tolerance, threshold and calibrated scores, which the animation plays after each rest. Their traces are in alternate-traces.json.",
+      "sha256": "a48f1903a8f00e8a44b04e3790589ebdd5ff24b6517d8a7c5abbf4b8199cdb98"
+    },
+    {
+      "path": "python/fixtures/alternate-traces.json",
+      "description": "The trace that fit, the practice fit and forward produce for each further set of answers in alternate-inputs.json, every epoch included. A test derives every trace from the real code; only the tests read this file, so the page bundles just the inputs.",
+      "sha256": "2ffce64622085df9b5751e1eec47405bbfe2214f43a66d76eb1d7ad203157f62"
     }
   ],
   "checks": [
@@ -177,6 +187,13 @@
       "function": "test_expected_trace_is_what_the_solution_does"
     },
     {
+      "id": "further-inputs",
+      "kind": "correctness",
+      "description": "alternate-traces.json holds the traces fit, the practice fit and forward produce for the two further sets of answers in alternate-inputs.json; each set keeps 200 epochs from a = 1, b = 0, has two or three overconfident answers at 0.85 or higher, stops early between epochs 20 and 99 on a flatter curve, and escalates more answers once calibrated, every confident score pulled down.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_further_inputs_of_the_animation_are_what_the_solution_does"
+    },
+    {
       "id": "raw-scores-overstate",
       "kind": "evaluation",
       "description": "On the same answers the raw scores overstate: two of the three answers scored 0.85 or higher were right where the screen promised 90 percent, and the 0.6 threshold on raw scores escalated only the two lowest answers.",
@@ -196,7 +213,7 @@
       "kind": "canvas",
       "path": "visuals/CalibrationFitViz.jsx",
       "description": "A short animation of the worked example, about two and a half seconds per shown epoch and under half a minute in all: the eight answers plotted as dots at the top (right) and bottom (wrong) of a raw score axis, the dashed identity line that shipped, and the calibration curve bending along the real per-epoch trace at epochs 1, 10, 25, 50, 100, 150, and 200 while a readout and a loss sparkline follow (loss 0.6941 to 0.5533, the fit a = 3.2320 and b = -2.1830); the outro marks the 0.6 threshold and the five calibrated answers below it; the practice variation adds the early-stopped curve at epoch 87 and marks it on the sparkline. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
-      "correctness": "The animation is driven by visuals/calibrationFitModel.js, a JavaScript port of sigmoid, forward, log_loss, loss_and_gradients, and fit that runs on python/fixtures/answers.json and records every epoch; tests/calibrate-confidence-by-gradient-descent-viz.test.mjs asserts that trace equals python/fixtures/expected-trace.json (six decimals), which the cited Python check derives from the real solution, that at the end of each shown-epoch beat the curve's parameters equal that epoch's record (the fitted values after the last), that the sparkline only grows and the parameters stay within the run at every sampled moment, that captions carry the measured numbers, and that the final scene holds the fitted curve, the five escalating ticks, and the early-stopped curve. Rendered frames inspected at 900 pixels at several moments.",
+      "correctness": "The animation is driven by visuals/calibrationFitModel.js, a JavaScript port of sigmoid, forward, log_loss, loss_and_gradients, and fit that runs on python/fixtures/answers.json and records every epoch; tests/calibrate-confidence-by-gradient-descent-viz.test.mjs asserts that trace equals python/fixtures/expected-trace.json (six decimals), which the cited Python check derives from the real solution, that at the end of each shown-epoch beat the curve's parameters equal that epoch's record (the fitted values after the last), that the sparkline only grows and the parameters stay within the run at every sampled moment, that captions carry the measured numbers, and that the final scene holds the fitted curve, the five escalating ticks, and the early-stopped curve. Rendered frames inspected at 900 pixels at several moments. After each rest the figure replays the next of two further inputs (python/fixtures/alternate-inputs.json), whose traces (python/fixtures/alternate-traces.json) the further-inputs check derives from the same functions; tests/calibrate-confidence-by-gradient-descent-viz.test.mjs replays each exactly, checks that its captions, title and stop label state that input's own numbers, that each mark slides one way to its calibrated probability and is amber only below that input's threshold, that the ring holds exactly the answers that turned, and that every step ends on a still picture, and the lesson's own input draws exactly as before.",
       "check": "trace-fixture"
     }
   ]

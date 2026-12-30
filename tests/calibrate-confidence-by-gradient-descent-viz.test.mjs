@@ -6,12 +6,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, fit, lossAndGradients, sigmoid, SHOWN_EPOCHS, W, H } from '../scenarios/calibrate-confidence-by-gradient-descent/visuals/calibrationFitModel.js';
-import { DROP, CLOSE_IN, COLOR, PX0, PX1, PY0, SY0, SY1, xOf, yOf, dotBox, readoutBox, pointBox, escalatedBox, sparkPointBox } from '../scenarios/calibrate-confidence-by-gradient-descent/visuals/calibrationFitModel.js';
+import { DROP, CLOSE_IN, COLOR, PX0, PX1, PY0, SX0, SY0, SY1, xOf, yOf, dotBox, readoutBox, pointBox, escalatedBox, sparkPointBox } from '../scenarios/calibrate-confidence-by-gradient-descent/visuals/calibrationFitModel.js';
 import { near as within, frame } from './helpers/lesson-motion.mjs';
 
 const read = (relative) => JSON.parse(fs.readFileSync(new URL(relative, import.meta.url), 'utf8'));
 const data = read('../scenarios/calibrate-confidence-by-gradient-descent/python/fixtures/answers.json');
 const expected = read('../scenarios/calibrate-confidence-by-gradient-descent/python/fixtures/expected-trace.json');
+// The page bundles only the further inputs; their traces, derived by the Python suite, are for the tests.
+const alternates = read('../scenarios/calibrate-confidence-by-gradient-descent/python/fixtures/alternate-inputs.json')
+  .map((input, index) => ({ input, trace: read('../scenarios/calibrate-confidence-by-gradient-descent/python/fixtures/alternate-traces.json')[index] }));
 const trace = buildTrace(data);
 const timeline = buildTimeline(trace, data);
 const kinds = timeline.beats.map((beat) => beat.kind);
@@ -247,5 +250,80 @@ test('every ring has faded and every motion is over before its step ends, so eac
     if (end.readout) assert.ok(end.readout.lineIn.every((value) => value === 1), `${what}: a readout line is still dropping`);
     assert.ok(end.dots.every((dot) => dot.alpha === 1), `${what}: an answer is still dropping`);
     assert.ok(end.ticks.every((tick) => tick.shown === tick.probability || tick.shown === tick.score), `${what}: a mark is still sliding`);
+  }
+});
+
+// After each rest the figure plays another eight answers with their own
+// learning rate, tolerance and threshold. Each must replay what the Python
+// functions do, state its own numbers, and keep every step's ending still.
+const FURTHER = [
+  { phrases: ['Of the 3 answers scored 0.85 or higher, 2 were right: 67 percent.',
+    'Epoch 1: a = 1.0000, b = 0.0000, loss 0.7842. Mean gradients 0.1500 and 0.2843: the update moves a to 0.8800 and b to -0.2275.',
+    'Epoch 100: a = 2.2827, b = -2.0344, loss 0.5733. A raw 0.9 now reads 0.505.',
+    'after its update a = 3.2326, b = -2.7396, loss 0.5555. A raw 0.9 reads 0.542.',
+    'Calibrated: 0.9 reads 0.542, 0.75 reads 0.422, 0.5 reads 0.245. Below the 0.5 threshold, 5 of the 8 answers now escalate instead of 2.',
+    'Early stop at epoch 63: the loss improved by 0.000498, under the tolerance. a = 1.7557, b = -1.6497, loss 0.5877'],
+    title: 'learning rate 0.8, 200 epochs', turned: [0.76, 0.65, 0.55] },
+  { phrases: ['Of the 2 answers scored 0.85 or higher, 1 was right: 50 percent.',
+    'Epoch 1: a = 1.0000, b = 0.0000, loss 0.7848. Mean gradients 0.1460 and 0.2788: the update moves a to 0.8540 and b to -0.2788.',
+    'after its update a = 3.2292, b = -2.6498, loss 0.5757. A raw 0.9 reads 0.564.',
+    'Calibrated: 0.9 reads 0.564, 0.8 reads 0.483, 0.6 reads 0.329. Below the 0.6 threshold, 7 of the 8 answers now escalate instead of 3.',
+    'Early stop at epoch 48: the loss improved by 0.000499, under the tolerance. a = 1.5588, b = -1.4775, loss 0.6055'],
+    title: 'learning rate 1, 200 epochs', turned: [0.88, 0.8, 0.75, 0.62] },
+];
+
+test('the further inputs replay what the Python functions do, and their captions and title state their own numbers', () => {
+  assert.equal(alternates.length, FURTHER.length);
+  alternates.forEach(({ input, trace: stored }, index) => {
+    const own = buildTrace(input);
+    assert.deepEqual(own, stored);
+    const line = buildTimeline(own, input);
+    const captions = line.beats.map((beat) => `${beat.caption} ${beat.captionLate || ''}`).join(' ');
+    for (const phrase of FURTHER[index].phrases) assert.ok(captions.includes(phrase), `input ${index + 2}: ${phrase}`);
+    const end = frame(W, H, (moment) => sceneAt(line, own, input, moment), drawScene, line.duration);
+    assert.ok(end.texts.some((item) => item.text.includes(FURTHER[index].title)), `input ${index + 2}: the title`);
+    const stop = end.texts.find((item) => item.text === `stop: epoch ${own.early_stop.stopped_at}`);
+    assert.ok(stop && stop.x + stop.text.length * 6.6 <= SX0 + 236, `input ${index + 2}: the stop label stays inside the sparkline panel`);
+  });
+});
+
+test('every further input: each mark slides one way to its calibrated probability, amber only below its threshold, and the ring holds exactly the answers that turned', () => {
+  alternates.forEach(({ input, trace: stored }, index) => {
+    const line = buildTimeline(stored, input);
+    const outro = line.beats.find((beat) => beat.kind === 'outro');
+    const threshold = stored.escalation.threshold;
+    const shown = input.scores.map(() => []);
+    for (let t = outro.start; t < outro.start + outro.duration; t += 0.02) {
+      sceneAt(line, stored, input, t).ticks.forEach((tick, k) => {
+        shown[k].push(tick.shown);
+        assert.equal(tick.below, tick.shown < threshold);
+      });
+    }
+    shown.forEach((values, k) => {
+      const down = values.at(-1) <= values[0];
+      values.forEach((value, step) => step === 0 || assert.ok(down ? value <= values[step - 1] + 1e-9 : value >= values[step - 1] - 1e-9, `input ${index + 2}: the mark of ${input.scores[k]} goes one way`));
+      assert.ok(within(values[0], input.scores[k]) && within(values.at(-1), stored.escalation.probabilities[k]));
+    });
+    const end = sceneAt(line, stored, input, outro.start + outro.duration - 1e-6);
+    const turned = end.ticks.filter((tick) => tick.score >= threshold && tick.probability < threshold);
+    assert.deepEqual(turned.map((tick) => tick.score), FURTHER[index].turned);
+    const box = escalatedBox(end.ticks, threshold);
+    for (const tick of end.ticks) {
+      const [x, y] = [xOf(tick.score), yOf(tick.probability)];
+      assert.equal(x > box[0] && x < box[0] + box[2] && y > box[1] && y < box[1] + box[3], turned.includes(tick), `input ${index + 2}: the ring holds ${tick.score} only if it turned`);
+    }
+  });
+});
+
+test('every further input ends each step on a still picture: no ring left, no line half drawn, no answer or mark in motion', () => {
+  for (const { input, trace: stored } of alternates) {
+    const line = buildTimeline(stored, input);
+    for (const beat of line.beats) {
+      const end = sceneAt(line, stored, input, beat.start + beat.duration - 1e-6);
+      assert.deepEqual(end.rings, [], `no ring at the end of ${beat.kind}`);
+      for (const reach of [end.identityReach, end.thresholdReach, end.spark.stopReach, end.curve ? end.curve.reach : 1, end.practiceCurve ? end.practiceCurve.reach : 1]) assert.ok(reach === 0 || reach === 1);
+      if (end.readout) assert.ok(end.readout.lineIn.every((value) => value === 1));
+      assert.ok(end.dots.every((dot) => dot.alpha === 1) && end.ticks.every((tick) => tick.shown === tick.probability || tick.shown === tick.score));
+    }
   }
 });

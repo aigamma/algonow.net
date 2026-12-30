@@ -3,7 +3,10 @@
 // recorded as a trace, laid out on a reading-pace timeline, and turned into a
 // drawable scene for any moment. Tests compare the trace with
 // python/fixtures/expected-trace.json, which the Python suite derives from the
-// real solution, so the picture cannot drift from the code.
+// real solution, so the picture cannot drift from the code. The figure's
+// further inputs (python/fixtures/alternate-inputs.json) run through the same
+// functions; each keeps the 200 epochs and the start at a = 1, b = 0 that the
+// shown epochs and the readout's opening lines assume.
 
 import { ease, ramp } from '../../../src/viz/lessonMotion.js';
 
@@ -110,7 +113,7 @@ export function buildTimeline(trace, data) {
   const topRight = top.filter(([, label]) => label === 1).length;
   beats.push({ kind: 'intro', start: t, duration: INTRO,
     caption: `${n} reviewed answers: the raw confidence on the horizontal axis, and whether the answer was right (top) or wrong (bottom).`,
-    captionLate: `What shipped: the raw score was shown as the probability, so 0.9 meant 90 percent. Of the ${top.length} answers scored 0.85 or higher, ${topRight} were right: ${Math.round((100 * topRight) / top.length)} percent.` });
+    captionLate: `What shipped: the raw score was shown as the probability, so 0.9 meant 90 percent. Of the ${top.length} answers scored 0.85 or higher, ${topRight} ${topRight === 1 ? 'was' : 'were'} right: ${Math.round((100 * topRight) / top.length)} percent.` });
   t += INTRO;
   let previous = 1;
   for (const epoch of SHOWN_EPOCHS) {

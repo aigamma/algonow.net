@@ -1,0 +1,584 @@
+[
+ {
+  "records": [
+   {
+    "id": "r1",
+    "text": "Open the account page, choose reset password, and follow the link in the email within ten minutes.",
+    "words": 17,
+    "shingles": 15
+   },
+   {
+    "id": "r2",
+    "text": "Open the account page, choose reset password, and click the link in the email within ten minutes.",
+    "words": 17,
+    "shingles": 15
+   },
+   {
+    "id": "r3",
+    "text": "First, open the account page, choose reset password, and follow the link in the email within ten minutes.",
+    "words": 18,
+    "shingles": 16
+   },
+   {
+    "id": "r4",
+    "text": "Export the invoice as a PDF from the billing tab and attach it to the ticket.",
+    "words": 16,
+    "shingles": 14
+   },
+   {
+    "id": "r5",
+    "text": "Follow the link in the email.",
+    "words": 6,
+    "shingles": 4
+   }
+  ],
+  "size": 3,
+  "threshold": 0.6,
+  "pairs": [
+   {
+    "a": "r1",
+    "b": "r2",
+    "shared": 12,
+    "union": 18,
+    "jaccard": 0.666667,
+    "flagged": true
+   },
+   {
+    "a": "r1",
+    "b": "r3",
+    "shared": 15,
+    "union": 16,
+    "jaccard": 0.9375,
+    "flagged": true
+   },
+   {
+    "a": "r1",
+    "b": "r4",
+    "shared": 0,
+    "union": 29,
+    "jaccard": 0.0,
+    "flagged": false
+   },
+   {
+    "a": "r1",
+    "b": "r5",
+    "shared": 4,
+    "union": 15,
+    "jaccard": 0.266667,
+    "flagged": false
+   },
+   {
+    "a": "r2",
+    "b": "r3",
+    "shared": 12,
+    "union": 19,
+    "jaccard": 0.631579,
+    "flagged": true
+   },
+   {
+    "a": "r2",
+    "b": "r4",
+    "shared": 0,
+    "union": 29,
+    "jaccard": 0.0,
+    "flagged": false
+   },
+   {
+    "a": "r2",
+    "b": "r5",
+    "shared": 3,
+    "union": 16,
+    "jaccard": 0.1875,
+    "flagged": false
+   },
+   {
+    "a": "r3",
+    "b": "r4",
+    "shared": 0,
+    "union": 30,
+    "jaccard": 0.0,
+    "flagged": false
+   },
+   {
+    "a": "r3",
+    "b": "r5",
+    "shared": 4,
+    "union": 16,
+    "jaccard": 0.25,
+    "flagged": false
+   },
+   {
+    "a": "r4",
+    "b": "r5",
+    "shared": 0,
+    "union": 18,
+    "jaccard": 0.0,
+    "flagged": false
+   }
+  ],
+  "decisions": [
+   {
+    "id": "r1",
+    "action": "kept",
+    "match": null,
+    "score": 0.0
+   },
+   {
+    "id": "r2",
+    "action": "dropped",
+    "match": "r1",
+    "score": 0.666667
+   },
+   {
+    "id": "r3",
+    "action": "dropped",
+    "match": "r1",
+    "score": 0.9375
+   },
+   {
+    "id": "r4",
+    "action": "kept",
+    "match": null,
+    "score": 0.0
+   },
+   {
+    "id": "r5",
+    "action": "kept",
+    "match": null,
+    "score": 0.266667
+   }
+  ],
+  "kept": 3,
+  "practice": {
+   "size": 5,
+   "records": [
+    {
+     "id": "r1",
+     "shingles": 88
+    },
+    {
+     "id": "r2",
+     "shingles": 87
+    },
+    {
+     "id": "r3",
+     "shingles": 94
+    },
+    {
+     "id": "r4",
+     "shingles": 70
+    },
+    {
+     "id": "r5",
+     "shingles": 23
+    }
+   ],
+   "pairs": [
+    {
+     "a": "r1",
+     "b": "r2",
+     "shared": 78,
+     "union": 97,
+     "jaccard": 0.804124,
+     "flagged": true
+    },
+    {
+     "a": "r1",
+     "b": "r3",
+     "shared": 88,
+     "union": 94,
+     "jaccard": 0.93617,
+     "flagged": true
+    },
+    {
+     "a": "r1",
+     "b": "r4",
+     "shared": 2,
+     "union": 156,
+     "jaccard": 0.012821,
+     "flagged": false
+    },
+    {
+     "a": "r1",
+     "b": "r5",
+     "shared": 23,
+     "union": 88,
+     "jaccard": 0.261364,
+     "flagged": false
+    },
+    {
+     "a": "r2",
+     "b": "r3",
+     "shared": 78,
+     "union": 103,
+     "jaccard": 0.757282,
+     "flagged": true
+    },
+    {
+     "a": "r2",
+     "b": "r4",
+     "shared": 2,
+     "union": 155,
+     "jaccard": 0.012903,
+     "flagged": false
+    },
+    {
+     "a": "r2",
+     "b": "r5",
+     "shared": 17,
+     "union": 93,
+     "jaccard": 0.182796,
+     "flagged": false
+    },
+    {
+     "a": "r3",
+     "b": "r4",
+     "shared": 2,
+     "union": 162,
+     "jaccard": 0.012346,
+     "flagged": false
+    },
+    {
+     "a": "r3",
+     "b": "r5",
+     "shared": 23,
+     "union": 94,
+     "jaccard": 0.244681,
+     "flagged": false
+    },
+    {
+     "a": "r4",
+     "b": "r5",
+     "shared": 1,
+     "union": 92,
+     "jaccard": 0.01087,
+     "flagged": false
+    }
+   ],
+   "decisions": [
+    {
+     "id": "r1",
+     "action": "kept",
+     "match": null,
+     "score": 0.0
+    },
+    {
+     "id": "r2",
+     "action": "dropped",
+     "match": "r1",
+     "score": 0.804124
+    },
+    {
+     "id": "r3",
+     "action": "dropped",
+     "match": "r1",
+     "score": 0.93617
+    },
+    {
+     "id": "r4",
+     "action": "kept",
+     "match": null,
+     "score": 0.012821
+    },
+    {
+     "id": "r5",
+     "action": "kept",
+     "match": null,
+     "score": 0.261364
+    }
+   ],
+   "kept": 3
+  }
+ },
+ {
+  "records": [
+   {
+    "id": "r1",
+    "text": "Sign out of the app, clear the cache in the settings menu, then sign back in and reload the dashboard.",
+    "words": 20,
+    "shingles": 17
+   },
+   {
+    "id": "r2",
+    "text": "Sign out of the site, clear the cache in the settings menu, then sign back in and reload the dashboard.",
+    "words": 20,
+    "shingles": 17
+   },
+   {
+    "id": "r3",
+    "text": "Clear the cache in the settings menu, then sign back in and reload the dashboard.",
+    "words": 15,
+    "shingles": 12
+   },
+   {
+    "id": "r4",
+    "text": "Now sign out of the app, clear the cache in the settings menu, then sign back in and reload the dashboard.",
+    "words": 21,
+    "shingles": 18
+   },
+   {
+    "id": "r5",
+    "text": "Contact your administrator to restore a deleted project from the archive.",
+    "words": 11,
+    "shingles": 8
+   }
+  ],
+  "size": 4,
+  "threshold": 0.5,
+  "pairs": [
+   {
+    "a": "r1",
+    "b": "r2",
+    "shared": 13,
+    "union": 21,
+    "jaccard": 0.619048,
+    "flagged": true
+   },
+   {
+    "a": "r1",
+    "b": "r3",
+    "shared": 12,
+    "union": 17,
+    "jaccard": 0.705882,
+    "flagged": true
+   },
+   {
+    "a": "r1",
+    "b": "r4",
+    "shared": 17,
+    "union": 18,
+    "jaccard": 0.944444,
+    "flagged": true
+   },
+   {
+    "a": "r1",
+    "b": "r5",
+    "shared": 0,
+    "union": 25,
+    "jaccard": 0.0,
+    "flagged": false
+   },
+   {
+    "a": "r2",
+    "b": "r3",
+    "shared": 12,
+    "union": 17,
+    "jaccard": 0.705882,
+    "flagged": true
+   },
+   {
+    "a": "r2",
+    "b": "r4",
+    "shared": 13,
+    "union": 22,
+    "jaccard": 0.590909,
+    "flagged": true
+   },
+   {
+    "a": "r2",
+    "b": "r5",
+    "shared": 0,
+    "union": 25,
+    "jaccard": 0.0,
+    "flagged": false
+   },
+   {
+    "a": "r3",
+    "b": "r4",
+    "shared": 12,
+    "union": 18,
+    "jaccard": 0.666667,
+    "flagged": true
+   },
+   {
+    "a": "r3",
+    "b": "r5",
+    "shared": 0,
+    "union": 20,
+    "jaccard": 0.0,
+    "flagged": false
+   },
+   {
+    "a": "r4",
+    "b": "r5",
+    "shared": 0,
+    "union": 26,
+    "jaccard": 0.0,
+    "flagged": false
+   }
+  ],
+  "decisions": [
+   {
+    "id": "r1",
+    "action": "kept",
+    "match": null,
+    "score": 0.0
+   },
+   {
+    "id": "r2",
+    "action": "dropped",
+    "match": "r1",
+    "score": 0.619048
+   },
+   {
+    "id": "r3",
+    "action": "dropped",
+    "match": "r1",
+    "score": 0.705882
+   },
+   {
+    "id": "r4",
+    "action": "dropped",
+    "match": "r1",
+    "score": 0.944444
+   },
+   {
+    "id": "r5",
+    "action": "kept",
+    "match": null,
+    "score": 0.0
+   }
+  ],
+  "kept": 2,
+  "practice": {
+   "size": 5,
+   "records": [
+    {
+     "id": "r1",
+     "shingles": 91
+    },
+    {
+     "id": "r2",
+     "shingles": 91
+    },
+    {
+     "id": "r3",
+     "shingles": 73
+    },
+    {
+     "id": "r4",
+     "shingles": 94
+    },
+    {
+     "id": "r5",
+     "shingles": 68
+    }
+   ],
+   "pairs": [
+    {
+     "a": "r1",
+     "b": "r2",
+     "shared": 84,
+     "union": 98,
+     "jaccard": 0.857143,
+     "flagged": true
+    },
+    {
+     "a": "r1",
+     "b": "r3",
+     "shared": 73,
+     "union": 91,
+     "jaccard": 0.802198,
+     "flagged": true
+    },
+    {
+     "a": "r1",
+     "b": "r4",
+     "shared": 91,
+     "union": 94,
+     "jaccard": 0.968085,
+     "flagged": true
+    },
+    {
+     "a": "r1",
+     "b": "r5",
+     "shared": 2,
+     "union": 157,
+     "jaccard": 0.012739,
+     "flagged": false
+    },
+    {
+     "a": "r2",
+     "b": "r3",
+     "shared": 73,
+     "union": 91,
+     "jaccard": 0.802198,
+     "flagged": true
+    },
+    {
+     "a": "r2",
+     "b": "r4",
+     "shared": 84,
+     "union": 101,
+     "jaccard": 0.831683,
+     "flagged": true
+    },
+    {
+     "a": "r2",
+     "b": "r5",
+     "shared": 1,
+     "union": 158,
+     "jaccard": 0.006329,
+     "flagged": false
+    },
+    {
+     "a": "r3",
+     "b": "r4",
+     "shared": 73,
+     "union": 94,
+     "jaccard": 0.776596,
+     "flagged": true
+    },
+    {
+     "a": "r3",
+     "b": "r5",
+     "shared": 1,
+     "union": 140,
+     "jaccard": 0.007143,
+     "flagged": false
+    },
+    {
+     "a": "r4",
+     "b": "r5",
+     "shared": 2,
+     "union": 160,
+     "jaccard": 0.0125,
+     "flagged": false
+    }
+   ],
+   "decisions": [
+    {
+     "id": "r1",
+     "action": "kept",
+     "match": null,
+     "score": 0.0
+    },
+    {
+     "id": "r2",
+     "action": "dropped",
+     "match": "r1",
+     "score": 0.857143
+    },
+    {
+     "id": "r3",
+     "action": "dropped",
+     "match": "r1",
+     "score": 0.802198
+    },
+    {
+     "id": "r4",
+     "action": "dropped",
+     "match": "r1",
+     "score": 0.968085
+    },
+    {
+     "id": "r5",
+     "action": "kept",
+     "match": null,
+     "score": 0.012739
+    }
+   ],
+   "kept": 2
+  }
+ }
+]

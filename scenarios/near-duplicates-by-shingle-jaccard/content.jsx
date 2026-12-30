@@ -101,6 +101,10 @@ export const content = {
       description: 'Runs the three lesson files alone, checks the normalized words, the shingle sets, every similarity as an exact fraction with inclusion-exclusion, the decisions and how threshold and order change them, the rejected input, the practice character windows, and what exact matching missed; pins the animation fixtures to the solution.' },
     { path: 'python/fixtures/records.json', role: 'fixture', language: 'json',
       description: 'The five records, the shingle size, the threshold, and the practice size exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further sets of support answers that the animation scores after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further set of support answers; only the tests read it.' },
   ],
 
   evidence: (

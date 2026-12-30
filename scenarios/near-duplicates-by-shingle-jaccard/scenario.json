@@ -53,6 +53,16 @@
       "path": "python/fixtures/expected-trace.json",
       "description": "Every record's word and shingle counts, every pair's shared and union counts and similarity to six decimals, the five decisions with their best scores, and the same for the practice's character shingles, all derived from the Python files; the animation must replay it exactly.",
       "sha256": "346fc7811282276dbca2fc5d2c5780982c215ce2696d18adda3a2fcdc98ea265"
+    },
+    {
+      "path": "python/fixtures/alternate-inputs.json",
+      "description": "Two further sets of five support answers, each with a shingle size or a threshold of its own, which the animation scores after each rest.",
+      "sha256": "fd50a1e7171fd65e9945ce2328aeafa0c5eecbc5d4cbe7d62a499050a29455f2"
+    },
+    {
+      "path": "python/fixtures/alternate-traces.json",
+      "description": "The trace that shingles, jaccard, near_duplicates and the practice answer produce for each further set in alternate-inputs.json. A test derives every trace from the real code; only the tests read this file.",
+      "sha256": "560a6ea2924144707ceb08cbde4595f87044f44406f9ebb9688eb86d7b6fd8de"
     }
   ],
   "checks": [
@@ -148,6 +158,13 @@
       "function": "test_expected_trace_is_what_the_solution_does"
     },
     {
+      "id": "further-inputs",
+      "kind": "correctness",
+      "description": "alternate-traces.json holds the traces the lesson's functions produce for the two further sets in alternate-inputs.json; each set has ids r1 to r5, no two texts the same after normalization, and after r1 one record of each kind the intro names (r2 with one word changed, one with a word in front, a fragment, and an unrelated answer); every dropped record is a near-copy of r1 and each walk has one best match; character shingles raise r1 versus r2 and keep the same records; the shingles of r1 that r2 lacks are exactly those over the changed word, which shows before the text is cut; and no similarity the figure prints with two decimals sits on a rounding tie or on the other side of the threshold. The first set, at a threshold of 0.60, keeps its fragment; the second, in shingles of four words, drops a fragment whose shingles are all r1's along with two other near-copies and keeps two records.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_further_inputs_of_the_animation_are_what_the_solution_does"
+    },
+    {
       "id": "shipped-exact-match",
       "kind": "evaluation",
       "description": "Exact matching after normalization keeps all five records, because no two texts are identical.",
@@ -174,7 +191,7 @@
       "kind": "canvas",
       "path": "visuals/ShingleViz.jsx",
       "description": "A short animation of the worked example, under two seconds per pair and about thirty-five seconds in all: the five records with their word and shingle counts on the left, a four-by-four upper-triangle pair matrix in the middle whose cells fill one beat at a time with the similarity (red at or above 0.50, blue below), a panel on the right drawing the two shingle counts, the shared count, and the division for the current pair, then five short beats that tag each record kept or dropped with the record it traces to, and the practice variation switching the counts and the matrix to character shingles (r1 at 79 shingles, r1/r2 at 0.79). Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
-      "correctness": "The animation is driven by visuals/shingleModel.js, a JavaScript port of words_of, shingles (word and character), jaccard, and near_duplicates that runs on python/fixtures/records.json; tests/near-duplicates-by-shingle-jaccard-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that each pair beat ends with its cell filled with the fixture's similarity and both records highlighted early in the beat, that each decision beat ends with the fixture's decision placed, that cells and decisions only accumulate at every sampled moment, that the final scene shows the character-shingle values, that captions carry the measured counts, similarities, and decisions with Python's two-decimal rounding, and that drawScene runs against a bare context at sampled moments.",
+      "correctness": "The animation is driven by visuals/shingleModel.js, a JavaScript port of words_of, shingles (word and character), jaccard, and near_duplicates that runs on python/fixtures/records.json; tests/near-duplicates-by-shingle-jaccard-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that each pair beat ends with its cell filled with the fixture's similarity and both records highlighted early in the beat, that each decision beat ends with the fixture's decision placed, that cells and decisions only accumulate at every sampled moment, that the final scene shows the character-shingle values, that captions carry the measured counts, similarities, and decisions with Python's two-decimal rounding, and that drawScene runs against a bare context at sampled moments. After each rest the figure replays the next of two further inputs (python/fixtures/alternate-inputs.json), whose traces (python/fixtures/alternate-traces.json) the further-inputs check derives from the same functions; tests/near-duplicates-by-shingle-jaccard-viz.test.mjs replays each exactly, pins every caption in order and the lesson's own published intro and outro word for word, and checks that the records drop in one after another, that the marks of each pair's rows and the outline of its cell slide from the pair before, that the three bars grow one after another before the division drops in and the similarity travels from it into its cell, red only at or above the threshold, that each decision grows an outline on each cell its walk compares in the order the records were kept and drops the tag in as the highest goes, and that in the practice every similarity, count and tag that changes rolls over while one that reads the same holds still; every text stays on the canvas and apart from the others, in motion by the site's audit rule and strictly on every frame a step starts or ends on, no dropped tag at rest sits level with a row name of the matrix, and the lesson's own records draw exactly as before.",
       "check": "trace-fixture"
     }
   ]

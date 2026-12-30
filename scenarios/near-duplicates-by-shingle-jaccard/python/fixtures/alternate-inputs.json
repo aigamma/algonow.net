@@ -1,0 +1,56 @@
+[
+ {
+  "records": [
+   {
+    "id": "r1",
+    "text": "Open the account page, choose reset password, and follow the link in the email within ten minutes."
+   },
+   {
+    "id": "r2",
+    "text": "Open the account page, choose reset password, and click the link in the email within ten minutes."
+   },
+   {
+    "id": "r3",
+    "text": "First, open the account page, choose reset password, and follow the link in the email within ten minutes."
+   },
+   {
+    "id": "r4",
+    "text": "Export the invoice as a PDF from the billing tab and attach it to the ticket."
+   },
+   {
+    "id": "r5",
+    "text": "Follow the link in the email."
+   }
+  ],
+  "size": 3,
+  "threshold": 0.6,
+  "practice_size": 5
+ },
+ {
+  "records": [
+   {
+    "id": "r1",
+    "text": "Sign out of the app, clear the cache in the settings menu, then sign back in and reload the dashboard."
+   },
+   {
+    "id": "r2",
+    "text": "Sign out of the site, clear the cache in the settings menu, then sign back in and reload the dashboard."
+   },
+   {
+    "id": "r3",
+    "text": "Clear the cache in the settings menu, then sign back in and reload the dashboard."
+   },
+   {
+    "id": "r4",
+    "text": "Now sign out of the app, clear the cache in the settings menu, then sign back in and reload the dashboard."
+   },
+   {
+    "id": "r5",
+    "text": "Contact your administrator to restore a deleted project from the archive."
+   }
+  ],
+  "size": 4,
+  "threshold": 0.5,
+  "practice_size": 5
+ }
+]

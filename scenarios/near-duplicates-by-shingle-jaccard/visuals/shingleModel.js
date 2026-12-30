@@ -4,7 +4,9 @@
 // recorded as a trace, laid out on a reading-pace timeline, and turned into a
 // drawable scene for any moment. Tests compare the trace with
 // python/fixtures/expected-trace.json, which the Python suite derives from the
-// real functions, so the picture cannot drift.
+// real functions, so the picture cannot drift. After each rest the figure plays
+// two further sets of records (python/fixtures/alternate-inputs.json), so what
+// each record is to the first, and how many near-copies go, come from the input.
 
 import { ease, lerp } from '../../../src/viz/lessonMotion.js';
 
@@ -131,14 +133,36 @@ const OUTRO = 2.0;
 const PRACTICE_INTRO = 1.0;
 const PRACTICE = 3.5;
 
+const NUMBER = ['zero', 'one', 'two', 'three', 'four', 'five'];
+const listOf = (ids) => (ids.length < 3 ? ids.join(' and ') : `${ids.slice(0, -1).join(', ')} and ${ids[ids.length - 1]}`);
+
+// What each record after the first is to it, from their words: 0 the first with one word changed, 1 the first with a
+// word in front, 2 a fragment of it, 3 unrelated (no shingle in common). The intro tells them in that order.
+export function kindsOf(trace) {
+  const first = trace.records[0];
+  const base = wordsOf(first.text);
+  return trace.records.slice(1).map((record, k) => {
+    const own = wordsOf(record.text);
+    if (own.length === base.length && own.filter((word, i) => word !== base[i]).length === 1) return { id: record.id, kind: 0, text: `${record.id} is ${first.id} with one word changed` };
+    if (own.slice(1).join(' ') === base.join(' ')) return { id: record.id, kind: 1, text: `${record.id} is ${first.id} with "${record.text.split(/\s+/)[0].replace(/[^\p{L}\p{N}]/gu, '')}" in front` };
+    if (own.length < base.length && ` ${base.join(' ')} `.includes(` ${own.join(' ')} `)) return { id: record.id, kind: 2, text: `${record.id} is a fragment of ${first.id}` };
+    if (!trace.pairs[k].shared) return { id: record.id, kind: 3, text: `${record.id} is unrelated` };
+    throw new Error(`${record.id}: the intro cannot tell what it is to ${first.id}`);
+  });
+}
+
 export function buildTimeline(trace) {
   const beats = [];
   let t = 0;
   const n = trace.records.length;
   const sizes = Object.fromEntries(trace.records.map((record) => [record.id, record.shingles]));
+  const kinds = kindsOf(trace);
+  const story = [...kinds].sort((one, other) => one.kind - other.kind).map((item) => item.text);
+  const keptIds = trace.decisions.filter((d) => d.action === 'kept').map((d) => d.id);
+  const droppedIds = trace.decisions.filter((d) => d.action === 'dropped').map((d) => d.id);
   beats.push({ kind: 'intro', start: t, duration: INTRO,
-    caption: `${n} support answers. r2 is r1 with one word changed, r4 is r1 with "Please" in front, r5 is a fragment of r1, and r3 is unrelated. Word shingles: every run of ${trace.size} consecutive words after lowercasing and stripping punctuation; r1 has ${sizes.r1}.`,
-    captionLate: `What shipped: exact-match deduplication after normalization. No two texts are identical, so all ${n} survived and the model saw the same answer three times.` });
+    caption: `${n} support answers. ${story.slice(0, -1).join(', ')}, and ${story[story.length - 1]}. Word shingles: every run of ${trace.size} consecutive words after lowercasing and stripping punctuation; r1 has ${sizes.r1}.`,
+    captionLate: `What shipped: exact-match deduplication after normalization. No two texts are identical, so all ${n} survived and the model saw the same answer ${droppedIds.length === 1 ? 'twice' : `${NUMBER[droppedIds.length + 1]} times`}.` });
   t += INTRO;
   trace.pairs.forEach((pair, index) => {
     const verdict = pair.flagged ? `at or above ${f2(trace.threshold)}: near-duplicates` : `below ${f2(trace.threshold)}`;
@@ -154,10 +178,15 @@ export function buildTimeline(trace) {
     beats.push({ kind: 'decision', start: t, duration: DECISION_BEAT, index, caption });
     t += DECISION_BEAT;
   });
-  const keptIds = trace.decisions.filter((d) => d.action === 'kept').map((d) => d.id);
-  const droppedIds = trace.decisions.filter((d) => d.action === 'dropped').map((d) => d.id);
+  // The fragment stays when it shares too little of the union; one long enough to reach the threshold goes with the
+  // near-copies, and a fragment's shingles are all the first record's, so it holds that many of them.
+  const fragment = kinds.find((item) => item.kind === 2);
+  const first = trace.records[0];
+  const held = fragment && trace.pairs.find((pair) => pair.a === first.id && pair.b === fragment.id);
+  const why = !fragment ? '' : keptIds.includes(fragment.id) ? `, and the fragment ${fragment.id} stays because it shares too little of the union`
+    : `, the fragment ${fragment.id} among them because it holds ${held.shared} of ${first.id}'s ${sizes[first.id]} shingles`;
   beats.push({ kind: 'outro', start: t, duration: OUTRO,
-    caption: `Kept ${trace.kept} of ${n}: ${keptIds.join(', ')}. Exact matching had kept all ${n}; the two near-copies of r1, ${droppedIds.join(' and ')}, are gone from the training set, and the fragment r5 stays because it shares too little of the union.` });
+    caption: `Kept ${trace.kept} of ${n}: ${keptIds.join(', ')}. Exact matching had kept all ${n}; the ${NUMBER[droppedIds.length]} near-copies of ${first.id}, ${listOf(droppedIds)}, are gone from the training set${why}.` });
   t += OUTRO;
   beats.push({ kind: 'practice-intro', start: t, duration: PRACTICE_INTRO,
     caption: `Practice variation: shingles of ${trace.practice.size} characters over the normalized text instead of ${trace.size} words, the same Jaccard and the same walk.` });

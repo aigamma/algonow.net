@@ -105,6 +105,10 @@ export const content = {
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks every update of the lesson run against a replay over exact fractions that uses no running totals, the equality with batches of eight and two, other values of accumulate, the rejected inputs, and the practice variation, and pins the animation fixtures to the solution. The seeded property checks and the comparison with the loop that shipped are in test_measurements.py, in the project download.' },
     { path: 'python/fixtures/batches.json', role: 'fixture', language: 'json',
       description: 'The learning rate, the accumulation count, the five micro-batches, and the practice packing and target exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further sets of micro-batches, each with its own learning rate and micro-batches to an update, that the animation trains on after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further set of micro-batches; only the tests read it.' },
   ],
 
   evidence: (

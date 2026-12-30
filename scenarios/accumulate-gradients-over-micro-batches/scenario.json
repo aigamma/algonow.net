@@ -54,6 +54,16 @@
       "path": "python/fixtures/expected-trace.json",
       "description": "Each micro-batch of the first epoch with the weight it was computed at and its gradient sum, the first epoch's updates, the weight after every update over three epochs for the accumulated loop, for batches of eight and two, and for the loop that shipped, and the practice answer's run on the ragged packing (six decimals), all derived from the Python files; the animation must replay it exactly.",
       "sha256": "0e9ef04970011b7253a195313d4ae1360ff919fb8d5bc47d0a79b8be25288c10"
+    },
+    {
+      "path": "python/fixtures/alternate-inputs.json",
+      "description": "Two further sets of micro-batches, each with its own learning rate, micro-batches to an update, and the practice's ragged micro-batches and threshold, which the animation trains on after each rest.",
+      "sha256": "e01cbfcc6c7c93389fb9adb22e2c10cde18be58e6e096d9aa9d83340fec651f6"
+    },
+    {
+      "path": "python/fixtures/alternate-traces.json",
+      "description": "The trace that gradient_sum, train_epoch and shipped_epoch, with the practice answer's trigger on examples waiting, produce for each further set of micro-batches in alternate-inputs.json. A test derives every trace from the real code; only the tests read this file.",
+      "sha256": "9f743fb56be6580f7cc905576a7825e762c3a5f08474d6af4dbda998d20ccf85"
     }
   ],
   "checks": [
@@ -184,6 +194,13 @@
       "function": "test_expected_trace_is_what_the_solution_does"
     },
     {
+      "id": "further-inputs",
+      "kind": "correctness",
+      "description": "alternate-traces.json holds the traces the lesson's functions produce for the two further sets of micro-batches in alternate-inputs.json; each has two to five micro-batches of one size, two or more of them to an update but no more than there are, examples whose line and gradient sums fit their cards, examples of y near 3x, so the error is smallest within 0.2 of 3, a row label of at most twelve characters, every accumulated weight on the line with its number inside the right edge, a loop that shipped which lands on the line further from 3 each time with its landings printed apart, and a practice that updates at least twice in a line that fits; training on the large batches directly gives the same weights, and the first step that shipped is the accumulated one times the micro-batches to an update. In the first, five micro-batches of two with three to an update, so the last update takes the two left over, which what shipped never uses; in the second, four micro-batches with four to an update, so nothing is left over and what shipped is wrong by its step alone, which the lesson's own micro-batches cannot show.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_further_inputs_of_the_animation_are_what_the_solution_does"
+    },
+    {
       "id": "matches-exact-replay",
       "kind": "correctness",
       "description": "On two hundred seeded random data sets, packings, accumulation counts, and starting weights every update equals the exact replay to ten decimal places and every example is in exactly one update.",
@@ -245,7 +262,7 @@
       "kind": "canvas",
       "path": "visuals/AccumulationViz.jsx",
       "description": "A short animation of the worked example, a little under half a minute in all. Five cards across the top are the micro-batches with their examples. One at a time, each card is outlined, its gradient sum is written on it, and the box of what is waiting shows the held sum and the examples seen going up: -15.0 from 2, -44.0 from 4, -62.0 from 6, -102.0 from 8. On the fourth the box shows the mean, -102.0 over 8, and the update, and a green marker moves along a weight line from 0 to 1.9125; the fifth card, left over, moves it to 2.3203. Two more epochs follow and the marker settles near 3, under a dashed line; a row of the six weights fills in beside the box, with a note that batches of eight and two give the same six. Then the loop that shipped is run: red marks jump to 7.65, -3.63, and 13.01 under the line. The last beat states the practice variation's result. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
-      "correctness": "The animation is driven by visuals/accumulationModel.js, a JavaScript port of gradient_sum, train_epoch, shipped_epoch, and the practice answer's trigger that runs on python/fixtures/batches.json; tests/accumulate-gradients-over-micro-batches-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that the held sum and the examples seen grow one micro-batch at a time and return to zero only after an update has finished, that the weight does not move before the fourth micro-batch and moves to the recorded values, that the comparison rows show only weights already reached, that the loop that shipped appears only in its own beat, that the captions carry the measured sums, means, and weights, and that the final scene holds every weight and the practice line. drawScene is exercised against a bare context at sampled moments.",
+      "correctness": "The animation is driven by visuals/accumulationModel.js, a JavaScript port of gradient_sum, train_epoch, shipped_epoch, and the practice answer's trigger that runs on python/fixtures/batches.json; tests/accumulate-gradients-over-micro-batches-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that the held sum and the examples seen grow one micro-batch at a time and return to zero only after an update has finished, that the weight does not move before the fourth micro-batch and moves to the recorded values, that the comparison rows show only weights already reached, that the loop that shipped appears only in its own beat, that the captions carry the measured sums, means, and weights, and that the final scene holds every weight and the practice line. drawScene is exercised against a bare context at sampled moments. After each rest the figure replays the next of two further inputs (python/fixtures/alternate-inputs.json), whose traces (python/fixtures/alternate-traces.json) the further-inputs check derives from the same functions; tests/accumulate-gradients-over-micro-batches-viz.test.mjs replays each exactly, pins every caption in order and the lesson's own published captions word for word, writes every caption again from the input and its trace, checks that the captions refuse what they cannot state truthfully and the canvas what it has no room for, and checks that each input's cards drop in from left to right, then the box, the line with its ticks, and the dashed mark; that for each micro-batch an outline closes in on its card, its gradient sum drops onto it, and a copy flies straight down into the box, landing as the held sum and the count change; that on every update the mean and the step drop in, the marker slides along the line, and the box empties as it arrives; that in the later epochs the marker glides from weight to weight; that what shipped jumps right, left, then right below the line, each landing written down; and that the large-batch row, the note on what shipped and the practice line drop into place in the input's own words; every text stays on the canvas and apart from the others, in motion by the site's audit rule and strictly on every frame a step starts or ends on; and the lesson's own frames draw exactly as before.",
       "check": "trace-fixture"
     }
   ]

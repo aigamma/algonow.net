@@ -21,11 +21,11 @@ from lesson_support import (FIXTURES, PACKAGE, exact_run, expected, groups_by_co
 BIG_BATCHES = [MICRO_BATCHES[0] + MICRO_BATCHES[1] + MICRO_BATCHES[2] + MICRO_BATCHES[3], MICRO_BATCHES[4]]
 
 
-def three_epochs(epoch, batches, accumulate):
+def three_epochs(epoch, batches, accumulate, learning_rate=LEARNING_RATE):
     """The weight after every update over three epochs from 0.0."""
     weight, weights = 0.0, []
     for _ in range(3):
-        weight, updates = epoch(weight, batches, LEARNING_RATE, accumulate)
+        weight, updates = epoch(weight, batches, learning_rate, accumulate)
         weights.extend(update["weight"] for update in updates)
     return weights
 
@@ -195,42 +195,67 @@ def six(value):
     return round(float(value), 6)
 
 
-def derive_trace():
+def big_batches(micro_batches, accumulate):
+    """The large batches the accumulated loop stands in for: each run of
+    `accumulate` micro-batches joined into one, the last run perhaps shorter.
+    For the lesson's own five micro-batches and four to an update, BIG_BATCHES."""
+    return [[example for batch in micro_batches[start:start + accumulate] for example in batch]
+            for start in range(0, len(micro_batches), accumulate)]
+
+
+def derive_trace(micro_batches=MICRO_BATCHES, learning_rate=LEARNING_RATE, accumulate=ACCUMULATE,
+                 ragged=practice_answer.RAGGED, min_examples=practice_answer.MIN_EXAMPLES):
     """Everything the animation needs, from the real functions: each
     micro-batch of the first epoch with the weight it was computed at and its
     gradient sum, the first epoch's updates, the weight after every update over
-    three epochs for the accumulated loop, for batches of eight and two, and
-    for the loop that shipped, and the practice answer's run on the ragged
-    packing. Floats carry six decimals. The animation's JavaScript port must
-    reproduce this exactly."""
-    weight, updates = train_epoch(0.0, MICRO_BATCHES, LEARNING_RATE, ACCUMULATE)
+    three epochs for the accumulated loop, for the large batches it stands in
+    for (eight and two in the lesson), and for the loop that shipped, and the
+    practice answer's run on the ragged packing. Floats carry six decimals. The
+    animation's JavaScript port must reproduce this exactly. The arguments
+    default to the lesson's own; the further inputs pass their own."""
+    weight, updates = train_epoch(0.0, micro_batches, learning_rate, accumulate)
     contributions = []
     at = 0.0
     done = {update["step"]: update["weight"] for update in updates}
-    for step, batch in enumerate(MICRO_BATCHES, start=1):
+    for step, batch in enumerate(micro_batches, start=1):
         contributions.append({"step": step, "weight": six(at), "sum": six(gradient_sum(at, batch)), "examples": len(batch)})
         at = done.get(step, at)
-    practice_weight, practice_updates = practice_answer.train_epoch(0.0, practice_answer.RAGGED, LEARNING_RATE, practice_answer.MIN_EXAMPLES)
+    practice_weight, practice_updates = practice_answer.train_epoch(0.0, ragged, learning_rate, min_examples)
 
     def records(items):
         return [{"step": u["step"], "examples": u["examples"], "gradient": six(u["gradient"]), "weight": six(u["weight"])} for u in items]
 
     return {
-        "learningRate": LEARNING_RATE,
-        "accumulate": ACCUMULATE,
+        "learningRate": learning_rate,
+        "accumulate": accumulate,
         "contributions": contributions,
         "updates": records(updates),
-        "accumulated": [six(value) for value in three_epochs(train_epoch, MICRO_BATCHES, ACCUMULATE)],
-        "direct": [six(value) for value in three_epochs(train_epoch, BIG_BATCHES, 1)],
-        "shipped": [six(value) for value in three_epochs(shipped_epoch, MICRO_BATCHES, ACCUMULATE)],
-        "practice": {"sizes": [len(batch) for batch in practice_answer.RAGGED], "minExamples": practice_answer.MIN_EXAMPLES,
+        "accumulated": [six(value) for value in three_epochs(train_epoch, micro_batches, accumulate, learning_rate)],
+        "direct": [six(value) for value in three_epochs(train_epoch, big_batches(micro_batches, accumulate), 1, learning_rate)],
+        "shipped": [six(value) for value in three_epochs(shipped_epoch, micro_batches, accumulate, learning_rate)],
+        "practice": {"sizes": [len(batch) for batch in ragged], "minExamples": min_examples,
                      "updates": records(practice_updates), "weight": six(practice_weight)},
     }
 
 
+def js_fixed(value, places):
+    """JavaScript's toFixed, which the figure prints with: the exact double,
+    rounded half away from zero."""
+    from decimal import ROUND_HALF_UP, Decimal
+    text = f"{Decimal(float(value)).copy_abs().quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP):.{places}f}"
+    return "-" + text if float(value) < 0 and float(text) != 0 else text
+
+
+def js_tidy(value):
+    """A gradient sum as the figure writes it: -15.0 when it is whole, -5.4375 when it is not."""
+    return js_fixed(value, 1) if float(value).is_integer() else js_fixed(value, 4)
+
+
 class AnimationFixtures(unittest.TestCase):
     """The page's animation runs on batches.json and replays expected-trace.json;
-    both are pinned to the lesson files here, so the picture cannot drift."""
+    both are pinned to the lesson files here, so the picture cannot drift. After
+    each rest it replays two further inputs, alternate-inputs.json, whose traces,
+    alternate-traces.json, are derived here from the same functions."""
 
     def test_batches_fixture_is_the_lesson_input(self):
         fixture = json.loads((FIXTURES / "batches.json").read_text(encoding="utf-8"))
@@ -252,6 +277,78 @@ class AnimationFixtures(unittest.TestCase):
         self.assertEqual(trace["shipped"], [7.65, -3.63375, 13.009781])
         self.assertEqual(trace["practice"]["updates"], [{"step": 2, "examples": 5, "gradient": -11.6, "weight": 1.74},
                                                         {"step": 5, "examples": 5, "gradient": -5.188, "weight": 2.5182}])
+        self.assertEqual(big_batches(MICRO_BATCHES, ACCUMULATE), BIG_BATCHES)
+
+    def test_further_inputs_of_the_animation_are_what_the_solution_does(self):
+        """Each stored trace is what the real functions do on its input, and
+        each input keeps to the limits accumulationModel.js's refuse() sets, so
+        that every caption stays true and every number has room: two to five
+        micro-batches of one size, two of them or more to an update and no more
+        than there are, examples and sums short enough for their cards, examples
+        of y near 3x (the dashed mark), every weight on the line from -5 to 14
+        with room for the marker's number, a loop that shipped which lands
+        further from 3 each time with its landings printed apart, and a
+        practice that updates at least twice in a line that fits. Then what the further inputs show that the lesson's own
+        cannot: two micro-batches left over, and none."""
+        inputs = json.loads((FIXTURES / "alternate-inputs.json").read_text(encoding="utf-8"))
+        traces = json.loads((FIXTURES / "alternate-traces.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(inputs), 2)
+        self.assertEqual(len(traces), 2)
+        as_tuples = lambda batches: [[tuple(example) for example in batch] for batch in batches]
+        x_of = lambda weight: 70 + (weight + 5) / 19 * 780
+        derived = []
+        for data, stored in zip(inputs, traces, strict=True):
+            micro_batches = as_tuples(data["microBatches"])
+            accumulate = data["accumulate"]
+            trace = derive_trace(micro_batches, data["learningRate"], accumulate, as_tuples(data["ragged"]), data["minExamples"])
+            self.assertEqual(stored, trace)
+            derived.append(trace)
+            n = len(micro_batches)
+            self.assertTrue(2 <= n <= 5, "two to five cards")
+            self.assertEqual(len({len(batch) for batch in micro_batches}), 1, "micro-batches of one size")
+            self.assertTrue(2 <= accumulate <= n, "a micro-batch that waits, and an update that is due")
+            for batch, entry in zip(micro_batches, trace["contributions"], strict=True):
+                self.assertLessEqual(7.2 * len(" ".join(f"({x}, {y})" for x, y in batch)), 136, "the examples fit their card")
+                self.assertLessEqual(6.3 * len(f"gradient sum {js_tidy(entry['sum'])}"), 136, "the sum fits its card")
+            xy = sum(Fraction(x) * y for batch in micro_batches for x, y in batch)
+            xx = sum(Fraction(x) * x for batch in micro_batches for x, y in batch)
+            self.assertLessEqual(abs(xy / xx - 3), Fraction(1, 5), "the error is smallest near 3, where the dashed mark is")
+            for weight in trace["accumulated"]:
+                self.assertTrue(-5 <= weight <= 14, "on the line")
+                self.assertLessEqual(x_of(weight) + 10 + 6.6 * len(js_fixed(weight, 4)), 892, "room for the marker's number")
+            shipped = trace["shipped"]
+            self.assertTrue(all(-5 <= weight <= 14 for weight in shipped), "what shipped stays on the line")
+            out = [abs(Fraction(weight) - 3) for weight in shipped]
+            self.assertTrue(all(later > earlier for earlier, later in zip(out, out[1:])), "further out each time")
+            landings = sorted((x_of(weight), 3.3 * len(f"{index + 1}: {js_fixed(weight, 2)}")) for index, weight in enumerate(shipped))
+            for (x, half), (next_x, next_half) in zip(landings, landings[1:]):
+                self.assertGreaterEqual(next_x - x, half + next_half + 4, "the landings print apart")
+            sizes = [len(batch) for batch in big_batches(micro_batches, accumulate)]
+            label = f"a batch of {sizes[0]}" if len(sizes) == 1 else "batches " + ", ".join(map(str, sizes))
+            self.assertLessEqual(6.3 * len(label), 78, "the row label clears its weights")
+            practice = trace["practice"]
+            self.assertGreaterEqual(len(practice["updates"]), 2, "the practice caption says the updates")
+            line = (f"practice: micro-batches of {', '.join(map(str, practice['sizes']))}; update at {practice['minExamples']} examples or more: "
+                    + "; ".join(f"{u['examples']} examples, weight {js_fixed(u['weight'], 4)}" for u in practice["updates"]))
+            self.assertLessEqual(6.3 * len(line), 840, "the practice line fits")
+            # What the captions say of every input: the large batches give the same weights, and what shipped
+            # first lands `accumulate` times as far as the accumulated loop's first update.
+            self.assertEqual(trace["accumulated"], trace["direct"])
+            self.assertAlmostEqual(shipped[0], accumulate * trace["accumulated"][0], places=5)
+        second, third = derived
+        updates = lambda trace: [(update["step"], update["examples"]) for update in trace["updates"]]
+        self.assertEqual(updates(derive_trace()), [(4, 8), (5, 2)], "the lesson leaves one micro-batch over")
+        # Three to an update: the leftover update spans two micro-batches, four examples, and what shipped never
+        # uses either of them.
+        self.assertEqual((second["accumulate"], second["learningRate"]), (3, 0.16))
+        self.assertEqual(updates(second), [(3, 6), (5, 4)])
+        self.assertEqual(len(second["shipped"]), 3)
+        # Four micro-batches and four to an update: nothing left over, so what shipped steps as often as the
+        # accumulated loop, and only its step is wrong.
+        self.assertEqual((third["accumulate"], third["learningRate"]), (4, 0.11))
+        self.assertEqual(updates(third), [(4, 8)])
+        self.assertEqual(len(third["shipped"]), len(third["accumulated"]))
+        self.assertEqual([[u["examples"] for u in trace["practice"]["updates"]] for trace in derived], [[7, 3], [5, 3]])
 
 
 if __name__ == "__main__":

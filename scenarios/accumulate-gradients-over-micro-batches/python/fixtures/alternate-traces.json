@@ -1,0 +1,173 @@
+[
+ {
+  "learningRate": 0.16,
+  "accumulate": 3,
+  "contributions": [
+   {
+    "step": 1,
+    "weight": 0.0,
+    "sum": -29.0,
+    "examples": 2
+   },
+   {
+    "step": 2,
+    "weight": 0.0,
+    "sum": -24.0,
+    "examples": 2
+   },
+   {
+    "step": 3,
+    "weight": 0.0,
+    "sum": -34.0,
+    "examples": 2
+   },
+   {
+    "step": 4,
+    "weight": 2.32,
+    "sum": -3.4,
+    "examples": 2
+   },
+   {
+    "step": 5,
+    "weight": 2.32,
+    "sum": -3.8,
+    "examples": 2
+   }
+  ],
+  "updates": [
+   {
+    "step": 3,
+    "examples": 6,
+    "gradient": -14.5,
+    "weight": 2.32
+   },
+   {
+    "step": 5,
+    "examples": 4,
+    "gradient": -1.8,
+    "weight": 2.608
+   }
+  ],
+  "accumulated": [
+   2.32,
+   2.608,
+   2.980693,
+   2.872277,
+   3.047644,
+   2.899057
+  ],
+  "direct": [
+   2.32,
+   2.608,
+   2.980693,
+   2.872277,
+   3.047644,
+   2.899057
+  ],
+  "shipped": [
+   6.96,
+   -1.6704,
+   9.031296
+  ],
+  "practice": {
+   "sizes": [
+    2,
+    2,
+    3,
+    3
+   ],
+   "minExamples": 5,
+   "updates": [
+    {
+     "step": 3,
+     "examples": 7,
+     "gradient": -14.142857,
+     "weight": 2.262857
+    },
+    {
+     "step": 4,
+     "examples": 3,
+     "gradient": -1.702857,
+     "weight": 2.535314
+    }
+   ],
+   "weight": 2.535314
+  }
+ },
+ {
+  "learningRate": 0.11,
+  "accumulate": 4,
+  "contributions": [
+   {
+    "step": 1,
+    "weight": 0.0,
+    "sum": -14.0,
+    "examples": 2
+   },
+   {
+    "step": 2,
+    "weight": 0.0,
+    "sum": -38.0,
+    "examples": 2
+   },
+   {
+    "step": 3,
+    "weight": 0.0,
+    "sum": -42.0,
+    "examples": 2
+   },
+   {
+    "step": 4,
+    "weight": 0.0,
+    "sum": -37.0,
+    "examples": 2
+   }
+  ],
+  "updates": [
+   {
+    "step": 4,
+    "examples": 8,
+    "gradient": -16.375,
+    "weight": 1.80125
+   }
+  ],
+  "accumulated": [
+   1.80125,
+   2.512744,
+   2.793784
+  ],
+  "direct": [
+   1.80125,
+   2.512744,
+   2.793784
+  ],
+  "shipped": [
+   7.205,
+   -3.0261,
+   11.502062
+  ],
+  "practice": {
+   "sizes": [
+    2,
+    3,
+    3
+   ],
+   "minExamples": 4,
+   "updates": [
+    {
+     "step": 2,
+     "examples": 5,
+     "gradient": -12.8,
+     "weight": 1.408
+    },
+    {
+     "step": 3,
+     "examples": 3,
+     "gradient": -12.008,
+     "weight": 2.72888
+    }
+   ],
+   "weight": 2.72888
+  }
+ }
+]

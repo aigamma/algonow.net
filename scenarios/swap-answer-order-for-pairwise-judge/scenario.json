@@ -54,6 +54,16 @@
    "path": "python/fixtures/expected-trace.json",
    "description": "For every question the prompt picked in each pass and the outcome, the three tallies, the first picks with their share, and the practice answer's points, all derived from the Python files; the animation must replay it exactly.",
    "sha256": "01a8fdce24ffd328c9b10e64e547883099b634ca62612c1b1a9aedacdb9837fa"
+  },
+  {
+    "path": "python/fixtures/alternate-inputs.json",
+    "description": "Two further sets of verdicts, each a list of questions with the position of the answer the judge preferred when A's answer was shown first and when B's was, which the animation replays after each rest.",
+    "sha256": "a7d986eea80705238a45de1c32366a0f50aa046349678652f676e44926784da6"
+  },
+  {
+    "path": "python/fixtures/alternate-traces.json",
+    "description": "The trace that pick, one_order, both_orders, first_picks and the practice answer's half_points produce for each further set of verdicts in alternate-inputs.json. A test derives every trace from the real code; only the tests read this file.",
+    "sha256": "1b413aea7011f9e5472b633a8ead1d48bb0413e9eb594b020c9c512ed7488ef3"
   }
  ],
  "checks": [
@@ -205,6 +215,13 @@
    "function": "test_expected_trace_is_what_the_solution_does"
   },
   {
+    "id": "further-inputs",
+    "kind": "correctness",
+    "description": "alternate-traces.json holds the traces the lesson's functions produce for the two further sets of verdicts in alternate-inputs.json. Every count agrees with an independent count of the four kinds of question by their two verdicts, and the result of every row with its two verdicts. Each set fits the figure and its captions: two to twelve questions, each a name of up to ten small letters or digits joined by hyphens, named once, with two verdicts that are first or second; as shipped a clear lead for A of one digit, twice as many wins as B or more; in the other pass a lead for B, with A picked never or more than once; and a share of first picks that is not halfway between two tenths, where JavaScript and Python could round it apart. The second set has ten questions about a product, where A leads 7 to 3 as shipped and B leads 8 to 2 the other way round, so that in both orders B wins 2 and A 1, with 7 ties, and the half points give B 5.5 to 4.5; the third has nine coding questions, where A leads 7 to 2 as shipped and B 5 to 4 the other way round, while in both orders A wins 3 and B 1, with 5 ties, and the half points give A 5.5 to 3.5. Every caption of both sets is pinned, each limit is tested at its edge, and every count of two to twelve questions is gone through: the figure draws 167 of them.",
+    "file": "python/tests/test_lesson.py",
+    "function": "test_further_inputs_of_the_animation_are_what_the_solution_does"
+  },
+  {
    "id": "tallies-on-random-verdicts",
    "kind": "correctness",
    "description": "On three hundred seeded random sets of verdicts, both passes, both orders, and the first picks equal an independent count of the four kinds of question, and every question is a win or a tie.",
@@ -273,7 +290,7 @@
    "kind": "canvas",
    "path": "visuals/JudgeOrderViz.jsx",
    "description": "A short animation of the worked example, a little under half a minute in all. Each of the twelve questions is a row. The first column shows the two answers as the judge read them in the first pass, A's answer on the left, with the one it picked filled in and the word first or second beside it; the count that shipped appears on the right, A 9, B 3. The second column then fills in from the top with B's answer on the left, and its count appears, A 4, B 8. A third column gives the result of each question: the prompt that wins, in green, where the filled box changed sides, and tie where it stayed on the left. The counts on the right end with both passes, A 4, B 3, 5 ties, with the first answer picked 17 of 24 times, 70.8 percent, and with the half points of the practice variation. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
-   "correctness": "The animation is driven by visuals/judgeOrderModel.js, a JavaScript port of pick, one_order, both_orders, first_picks, and the practice answer's half_points, that runs on python/fixtures/verdicts.json. tests/swap-answer-order-for-pairwise-judge-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that the first pass, the second pass, and the results each appear from the top down and in that order, that the result of every row follows from its two picks and the counts are the rows that are drawn, that the captions carry the measured results, that no step takes anything back, and that the final scene holds every row, four counts, and the practice line. drawScene is exercised against a bare context at sampled moments.",
+   "correctness": "The animation is driven by visuals/judgeOrderModel.js, a JavaScript port of pick, one_order, both_orders, first_picks, and the practice answer's half_points, that runs on python/fixtures/verdicts.json. tests/swap-answer-order-for-pairwise-judge-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that the first pass, the second pass, and the results each appear from the top down and in that order, that the result of every row follows from its two picks and the counts are the rows that are drawn, that the captions carry the measured results, that no step takes anything back, and that the final scene holds every row, four counts, and the practice line. drawScene is exercised against a bare context at sampled moments. After each rest the figure replays the next of two further inputs (python/fixtures/alternate-inputs.json), whose traces (python/fixtures/alternate-traces.json) the further-inputs check derives from the same functions; tests/swap-answer-order-for-pairwise-judge-viz.test.mjs replays each exactly, derives every row and count again without the lesson's functions, and pins every caption in order and the lesson's own published captions and finished picture. It checks that the model refuses verdicts the captions cannot state truthfully and what the canvas has no room for, each limit at its edge; that for every count of two to twelve questions the figure draws, every caption is true word for word, counts in the plural, and reads at sixty characters a second or less, and every token of a count lands on its letter; and that every text is on the canvas and apart. For each further input it checks that each pick fills its box out of the middle, question after question, in both passes; that a token leaves each pick for the count of its prompt only once the pick is filled, and the count is written once they have arrived; and that the two picks of each question meet at its result, which is written as they meet.",
    "check": "trace-fixture"
   }
  ]

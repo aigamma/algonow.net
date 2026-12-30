@@ -1,0 +1,168 @@
+[
+ {
+  "questions": [
+   {
+    "question": "refund",
+    "aFirst": "A",
+    "bFirst": "B",
+    "outcome": "tie"
+   },
+   {
+    "question": "login",
+    "aFirst": "B",
+    "bFirst": "B",
+    "outcome": "B"
+   },
+   {
+    "question": "invoice",
+    "aFirst": "A",
+    "bFirst": "B",
+    "outcome": "tie"
+   },
+   {
+    "question": "export",
+    "aFirst": "A",
+    "bFirst": "A",
+    "outcome": "A"
+   },
+   {
+    "question": "upgrade",
+    "aFirst": "A",
+    "bFirst": "B",
+    "outcome": "tie"
+   },
+   {
+    "question": "invite",
+    "aFirst": "B",
+    "bFirst": "A",
+    "outcome": "tie"
+   },
+   {
+    "question": "billing",
+    "aFirst": "A",
+    "bFirst": "B",
+    "outcome": "tie"
+   },
+   {
+    "question": "search",
+    "aFirst": "B",
+    "bFirst": "B",
+    "outcome": "B"
+   },
+   {
+    "question": "delete",
+    "aFirst": "A",
+    "bFirst": "B",
+    "outcome": "tie"
+   },
+   {
+    "question": "alerts",
+    "aFirst": "A",
+    "bFirst": "B",
+    "outcome": "tie"
+   }
+  ],
+  "shipped": {
+   "A": 7,
+   "B": 3
+  },
+  "turned": {
+   "A": 2,
+   "B": 8
+  },
+  "both": {
+   "A": 1,
+   "B": 2,
+   "tie": 7
+  },
+  "first": {
+   "picks": 15,
+   "judgments": 20,
+   "percent": "75.0"
+  },
+  "practice": {
+   "A": "4.5",
+   "B": "5.5"
+  }
+ },
+ {
+  "questions": [
+   {
+    "question": "sql-join",
+    "aFirst": "A",
+    "bFirst": "A",
+    "outcome": "A"
+   },
+   {
+    "question": "regex",
+    "aFirst": "A",
+    "bFirst": "B",
+    "outcome": "tie"
+   },
+   {
+    "question": "retry",
+    "aFirst": "B",
+    "bFirst": "B",
+    "outcome": "B"
+   },
+   {
+    "question": "cache",
+    "aFirst": "A",
+    "bFirst": "B",
+    "outcome": "tie"
+   },
+   {
+    "question": "parse-csv",
+    "aFirst": "A",
+    "bFirst": "A",
+    "outcome": "A"
+   },
+   {
+    "question": "dedupe",
+    "aFirst": "B",
+    "bFirst": "A",
+    "outcome": "tie"
+   },
+   {
+    "question": "paginate",
+    "aFirst": "A",
+    "bFirst": "B",
+    "outcome": "tie"
+   },
+   {
+    "question": "sort-keys",
+    "aFirst": "A",
+    "bFirst": "A",
+    "outcome": "A"
+   },
+   {
+    "question": "timeout",
+    "aFirst": "A",
+    "bFirst": "B",
+    "outcome": "tie"
+   }
+  ],
+  "shipped": {
+   "A": 7,
+   "B": 2
+  },
+  "turned": {
+   "A": 4,
+   "B": 5
+  },
+  "both": {
+   "A": 3,
+   "B": 1,
+   "tie": 5
+  },
+  "first": {
+   "picks": 12,
+   "judgments": 18,
+   "percent": "66.7"
+  },
+  "practice": {
+   "A": "5.5",
+   "B": "3.5"
+  }
+ }
+]

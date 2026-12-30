@@ -5,6 +5,12 @@
 // reading-pace timeline, and turned into a drawable scene for any moment.
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
+//
+// After each rest the figure replays further sets of verdicts
+// (python/fixtures/alternate-inputs.json), each traced the same way by the
+// Python suite in alternate-traces.json. refuseInput() and refuse() turn away
+// verdicts the captions cannot state truthfully or the canvas has no room for;
+// the lesson's own verdicts pass every check.
 
 import { clamp01, ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
 
@@ -44,12 +50,13 @@ export function halfPoints(verdicts) {
 }
 
 export function buildTrace(data) {
+  refuseInput(data);
   const { verdicts } = data;
   const shipped = oneOrder(verdicts, 'AB');
   const turned = oneOrder(verdicts, 'BA');
   const first = firstPicks(verdicts);
   const points = halfPoints(verdicts);
-  return {
+  const trace = {
     questions: verdicts.map(([question, aFirst, bFirst]) => {
       const once = pick('AB', aFirst);
       const again = pick('BA', bFirst);
@@ -61,6 +68,8 @@ export function buildTrace(data) {
     first: { picks: first, judgments: 2 * verdicts.length, percent: (100 * first / (2 * verdicts.length)).toFixed(1) },
     practice: { A: points.A.toFixed(1), B: points.B.toFixed(1) },
   };
+  refuse(trace);
+  return trace;
 }
 
 // ---------------------------------------------------------------- timeline
@@ -247,4 +256,50 @@ export function drawScene(ctx, scene) {
   label(ctx, 'in each pair of boxes, the left one is the answer the judge read first', 300, 439);
   label(ctx, 'a pick that stays on the left in both passes follows the position, not the prompt', LEFT, 466);
   ctx.globalAlpha = 1;
+}
+
+// ------------------------------------------------------------------ limits
+
+// refuseInput() and refuse() turn away verdicts the figure cannot draw truthfully: the captions would say what is not
+// so, or the canvas has no room for them. refuseInput() looks at the input before the lesson's functions run on it,
+// and refuse() at what they give. The lesson's own verdicts pass every check, and so do the further inputs.
+export const MAX_QUESTIONS = 12;   // in the second pass the twelfth pick is filled at 3.78 s, before its token leaves at 3.81 s
+export const MAX_NAME = 10;        // a name is written from 28 px at 6.3 px a letter: ten end at 91 px, before the boxes at 110 px
+const plural = (count, one, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
+const why = (text) => { throw new Error(`these verdicts cannot be drawn truthfully: ${text}`); };
+const NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const isVerdict = (verdict) => verdict === 'first' || verdict === 'second';
+
+export function refuseInput(data) {
+  const verdicts = data && typeof data === 'object' ? data.verdicts : undefined;
+  // One row a question, 0.28 s after the one before: in the second pass the pick of a thirteenth would still be filling
+  // when its token leaves for the count at 3.82 s. And the intro speaks of the questions in the plural.
+  const count = Array.isArray(verdicts) ? verdicts.length : 0;
+  if (count < 2 || count > MAX_QUESTIONS) why(`it has ${plural(count, 'question')}: the figure draws two to twelve, one to a row, as the captions count them in the plural, and in the second pass the pick of a thirteenth would still be filling at 3.82 s, when its token leaves for the count`);
+  const shapeless = verdicts.find((row) => !Array.isArray(row) || row.length !== 3);
+  if (shapeless !== undefined) why(`the row ${JSON.stringify(shapeless)} is not a question and its two verdicts`);
+  const nameless = verdicts.find(([name]) => typeof name !== 'string' || name.length > MAX_NAME || !NAME.test(name));
+  if (nameless !== undefined) why(`the question ${JSON.stringify(nameless[0])} is not a name of up to ten small letters or digits joined by hyphens: a name is written from 28 px at 6.3 px a letter, and ten end at 91 px, before the boxes of the first pass at 110 px`);
+  const unread = verdicts.find(([, aFirst, bFirst]) => !isVerdict(aFirst) || !isVerdict(bFirst));
+  if (unread !== undefined) why(`the question ${unread[0]} has the verdicts ${JSON.stringify(unread.slice(1))}: a verdict is first or second`);
+  const names = verdicts.map(([name]) => name);
+  const twice = names.find((name, index) => names.indexOf(name) !== index);
+  if (twice !== undefined) why(`the question ${twice} is in the verdicts twice: each row is one question, known by its name`);
+}
+
+export function refuse(trace) {
+  const { questions, shipped, turned, first } = trace;
+  // What the captions say: what shipped looks like a clear lead for A, the prompt shown first, and in the other pass
+  // the lead changes sides.
+  if (shipped.A < 2 * shipped.B) why(`as shipped, A wins ${shipped.A} and B ${shipped.B}: the captions tell of a clear lead for A, the prompt shown first, which takes twice as many wins as B or more`);
+  // A token of B goes to where the letter B is in a count line such as "A 9, B 3": an A of two digits moves it on.
+  if (shipped.A > 9) why(`as shipped, A wins ${shipped.A}: the tokens of B go to where the letter B is in a count line such as "A 9, B 3", and a count of A of two digits moves that letter on`);
+  if (turned.B <= turned.A) why(`in the other pass the judge picks A ${turned.A} times and B ${turned.B}: the caption says the lead has changed sides`);
+  if (turned.A === 1) why('in the other pass the judge picks A once: the caption counts its picks of A in the plural');
+  // The share of first picks is written to one place: halfway between two tenths, toFixed rounds up and Python's
+  // format to even.
+  if ((1000 * first.picks) % questions.length === 0 && ((1000 * first.picks) / questions.length) % 2 === 1) why(`the judge chose the answer it read first ${first.picks} times in ${first.judgments}, ${(100 * first.picks / first.judgments).toFixed(2)}%, halfway between two tenths, where JavaScript's toFixed and Python's format can round it apart`);
+  // Under these limits the other claims hold for every set of verdicts: two ties or more, a habit of picking the first
+  // answer more than half the time, and no caption read faster than sixty characters a second. A test goes through
+  // every count of up to twelve questions.
 }

@@ -11,7 +11,6 @@ export const CONNECTED_SITES = [
   'about.aigamma.com',
   'ai-firehose.com',
   'aigamma.com',
-  'alohacarbon.org',
   'codexproof.com',
   'leaderlogic.org',
   'learnrust.ai',

@@ -5,6 +5,12 @@
 // reading-pace timeline, and turned into a drawable scene for any moment.
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
+//
+// After each rest the figure replays further help centers
+// (python/fixtures/alternate-inputs.json), each traced the same way by the
+// Python suite in alternate-traces.json. refuseInput() and refuse() turn away
+// help centers the captions cannot state truthfully or the canvas has no room
+// for; the lesson's own help center passes every check.
 
 import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
 
@@ -48,11 +54,12 @@ export function sectionsByTotal(hits, k) {
 }
 
 export function buildTrace(data) {
+  refuseInput(data);
   const { sections, hits, answer, k } = data;
   const shipped = sentencesOnly(hits, sections, k);
   const whole = wholeSections(hits, sections, k);
   const side = (context) => ({ sentences: context.length, ...measure(context, sections, answer) });
-  return {
+  const trace = {
     question: data.question, answer, steps: sections[answer].length, k,
     hits: bestHits(hits, k).map(([section, index, score], place) => ({ rank: place + 1, section, index, score: score.toFixed(2) })),
     shipped: side(shipped),
@@ -60,6 +67,8 @@ export function buildTrace(data) {
     whole: side(whole),
     practice: sectionsByTotal(hits, k).map(([section, total]) => ({ section, total: total.toFixed(2) })),
   };
+  refuse(trace);
+  return trace;
 }
 
 // ---------------------------------------------------------------- timeline
@@ -134,10 +143,16 @@ export function sceneAt(timeline, trace, data, elapsed) {
   // Sent whole, the green shade sweeps across each sentence of the sections that are sent, from the top down.
   let row = 0;
   for (const section of sections) for (const sentence of section.sentences) { sentence.sweep = section.place === null ? 0 : state('whole', 0.5 + row * 0.06, 0.5); row += 1; }
+  // A box for each step of the answer, filled for the steps a context holds: what shipped holds the steps it hit, and
+  // the sections sent whole hold every step once the answer's section is among them.
+  const hitSteps = new Set(trace.hits.filter((hit) => hit.section === trace.answer).map((hit) => hit.index));
+  const answerSent = trace.sections.some((entry) => entry.section === trace.answer);
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, question: trace.question, steps: trace.steps, k: trace.k, sections,
     hits: trace.hits.map((hit) => ({ ...hit, alpha: hitAlpha(hit.rank) })),
-    shipped: { ...trace.shipped, alpha: state('shipped', 1.4, 0.5), bar: state('shipped', 1.6, 0.9), steps: [0, 1, 2, 3].map((step) => state('shipped', 1.9 + step * 0.2, 0.4)) },
-    whole: { ...trace.whole, alpha: state('whole', 1.6, 0.5), bar: state('whole', 1.7, 0.9), steps: [0, 1, 2, 3].map((step) => state('whole', 2.0 + step * 0.2, 0.4)) },
+    shipped: { ...trace.shipped, alpha: state('shipped', 1.4, 0.5), bar: state('shipped', 1.6, 0.9), steps: Array.from({ length: trace.steps }, (_, step) => state('shipped', 1.9 + step * 0.2, 0.4)),
+      filled: Array.from({ length: trace.steps }, (_, step) => hitSteps.has(step)) },
+    whole: { ...trace.whole, alpha: state('whole', 1.6, 0.5), bar: state('whole', 1.7, 0.9), steps: Array.from({ length: trace.steps }, (_, step) => state('whole', 2.0 + step * 0.2, 0.4)),
+      filled: Array.from({ length: trace.steps }, () => answerSent) },
     practice: finished ? 1 : state('practice', 0.6, 0.5), practiceTrace: trace.practice, finished };
 }
 
@@ -255,7 +270,7 @@ export function drawScene(ctx, scene) {
   say(shipped.alpha, `${shipped.words} words, ${shipped.held} of ${scene.steps} steps of the answer`, 234, AMBER);
   say(whole.alpha, `their sections: ${whole.sentences} sentences`, 272, GREEN);
   say(whole.alpha, `${whole.words} words, ${whole.held} of ${scene.steps} steps of the answer`, 290, GREEN);
-  // The words as a bar that grows, and the steps of the answer as boxes, filled when the context holds them.
+  // The words as a bar that grows, and the steps of the answer as boxes, each filled when the context holds that step.
   for (const [counts, y0, color] of [[shipped, 240, AMBER], [whole, 296, GREEN]]) {
     if (counts.bar > 0) { ctx.fillStyle = color; ctx.fillRect(LEFT, y0, counts.words * WORD * ease(counts.bar), 6); }
     counts.steps.forEach((p, step) => {
@@ -263,7 +278,7 @@ export function drawScene(ctx, scene) {
       const x = LEFT + 250 + step * (STEP_BOX + STEP_GAP);
       ctx.strokeStyle = color;
       ctx.strokeRect(x + 0.5, y0 - 1.5, STEP_BOX - 1, STEP_BOX - 1);
-      if (step < counts.held) {
+      if (counts.filled[step]) {
         const side = (STEP_BOX - 2) * ease(p);
         ctx.fillStyle = color;
         ctx.fillRect(x + STEP_BOX / 2 - side / 2, y0 - 1 + (STEP_BOX - 2) / 2 - side / 2, side, side);
@@ -285,4 +300,87 @@ export function drawScene(ctx, scene) {
   label(ctx, 'a sentence sent with its whole section', RIGHT + 30, 447);
   label(ctx, 'a small chunk is good for matching, and too small for answering', LEFT, 470);
   ctx.globalAlpha = 1;
+}
+
+// ------------------------------------------------------------------ limits
+
+// refuseInput() and refuse() turn away a help center the figure cannot draw truthfully: the captions would say what
+// is not so, or the canvas has no room for it. refuseInput() looks at the input before the lesson's functions run on
+// it, and refuse() at what they give. The lesson's own help center passes every check, and so do the further inputs.
+export const ROWS_END = 410;       // the help center ends 10 px above the line of the key at 420 px
+export const MAX_WORDS = 96;       // as a bar of 2.5 px a word from 28 px, 96 words end 10 px before the boxes of the steps
+export const MAX_TOTAL = 1.75;     // as a bar of 120 px a point from 600 px, a total of 1.75 ends about 10 px before "sent 1st"
+const plural = (count, one, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
+const why = (text) => { throw new Error(`this help center cannot be drawn truthfully: ${text}`); };
+const NAME = /^[a-z]+(-[a-z]+)*$/;
+// Printable characters with single spaces between words, so that both languages count the words alike.
+const SENTENCE = /^[\x21-\x7e]+( [\x21-\x7e]+)*$/;
+const QUESTION = /^[A-Z][\x20-\x7e]*\?$/;
+const isNumber = (value) => typeof value === 'number' && Number.isFinite(value);
+
+export function refuseInput(data) {
+  const { sections, question, answer, k, hits } = data;
+  // The sections enter one after another while the intro lasts, the fourth by 3.6 s of its 4 s, and the practice
+  // compares two.
+  const count = sections && typeof sections === 'object' && !Array.isArray(sections) ? Object.keys(sections).length : 0;
+  if (count < 2 || count > 4) why(`it has ${plural(count, 'section')}: the figure draws two to four, which enter one after another while the intro lasts, and the practice compares two`);
+  const names = Object.keys(sections);
+  // The heading of the answer writes "the answer: 4 steps" after its name, from 6.9 px a letter, before the totals at
+  // 600 px: sixteen letters end that at 594 px.
+  for (const name of names) {
+    if (name.length > 16 || !NAME.test(name)) why(`the section ${JSON.stringify(name)} is not a name of up to sixteen small letters joined by hyphens: the heading of the answer writes "the answer" after its name, before the totals at 600 px`);
+  }
+  // A sentence is written from 406 px, and its outline ends at 872 px: 64 characters end by 823 px, and by 853 px as
+  // they slide in.
+  for (const name of names) {
+    const rows = sections[name];
+    if (!Array.isArray(rows) || rows.length === 0 || !rows.every((text) => typeof text === 'string' && text.length <= 64 && SENTENCE.test(text))) why(`the section ${name} needs one sentence or more, each of up to 64 printable characters with single spaces between its words: a sentence is written from 406 px, inside its outline, and its words are counted between spaces`);
+  }
+  const every = names.flatMap((name) => sections[name]);
+  const twice = every.find((text, index) => every.indexOf(text) !== index);
+  if (twice !== undefined) why(`the sentence ${JSON.stringify(twice)} is in the help center twice: the steps of the answer that a context holds are counted by their text`);
+  const bottom = TOP + names.length * HEAD + every.length * ROW + (names.length - 1) * GAP;
+  if (bottom > ROWS_END) why(`its ${plural(names.length, 'section')} and ${plural(every.length, 'sentence')} end at ${bottom} px: the help center must end by ${ROWS_END} px, above the line of the key`);
+  if (typeof question !== 'string' || question.length > 60 || !QUESTION.test(question)) why(`the question ${JSON.stringify(question)} is not one of up to 60 characters that starts with a capital and ends with a question mark: the intro writes it in its sentence`);
+  if (typeof answer !== 'string' || !names.includes(answer)) why(`the answer ${JSON.stringify(answer)} is not one of the sections`);
+  // A box for each step of the answer, 16 px apart from 278 px: a fifth would end against the help center at 352 px.
+  if (sections[answer].length < 2 || sections[answer].length > 4) why(`the answer, ${answer}, has ${plural(sections[answer].length, 'step')}: the figure draws two to four boxes for its steps`);
+  // Each hit's outline flies in 0.7 s, 0.9 s after the one before, from 0.5 s into a step of 4.6 s: the fifth would
+  // still be on its way when the step ends. The practice tells of a section whose hits add up to more than the best hit
+  // of a section before it, which takes two hits on one section and one on another.
+  if (!Number.isInteger(k) || k < 3 || k > 4) why(`k is ${k}: the step of the hits has time for four outlines to fly to their sentences, and the practice needs three hits, two of them on one section`);
+  const many = Array.isArray(hits) ? hits.length : 0;
+  if (many < k) why(`there ${many === 1 ? 'is 1 hit' : `are ${many} hits`} for the ${k} best`);
+  for (const hit of hits) {
+    const shaped = Array.isArray(hit) && hit.length === 3 && typeof hit[0] === 'string' && names.includes(hit[0]) && Number.isInteger(hit[1]) && hit[1] >= 0 && hit[1] < sections[hit[0]].length;
+    if (!shaped) why(`the hit ${JSON.stringify(hit)} is not a section, the number of one of its sentences, and a score`);
+  }
+  // The hits write their scores to two places and the practice adds them up, so every score is one of two decimals.
+  for (const [, , score] of hits) {
+    if (!isNumber(score) || Math.round(score * 100) / 100 !== score || score < 0.01 || score > 0.99) why(`the score ${JSON.stringify(score)} is not a number of two decimals from 0.01 to 0.99: the hits write their scores to two places, and the practice adds them up`);
+  }
+  const hitTwice = hits.find(([name, index], place) => hits.findIndex(([other, number]) => other === name && number === index) !== place);
+  if (hitTwice) why(`sentence ${hitTwice[1]} of ${hitTwice[0]} is hit twice: what shipped would send it twice, where each hit is one sentence`);
+  const sameScore = hits.find(([, , score], place) => hits.findIndex((other) => other[2] === score) !== place);
+  if (sameScore) why(`two hits score ${sameScore[2].toFixed(2)}: the best hits are ranked by score, and equal scores would be ranked by the order they came in`);
+}
+
+export function refuse(trace) {
+  const { steps, shipped, whole, practice } = trace;
+  // What the captions say: the sentences alone miss a step of the answer, which the sections sent whole hold.
+  if (shipped.held >= steps) why(`what shipped holds ${steps === 2 ? 'both' : `all ${steps}`} steps of the answer: the caption names the steps it is missing`);
+  if (whole.held < steps) why(`the sections sent hold ${whole.held} of the ${steps} steps of the answer: the captions say the sections hold all of it`);
+  if (whole.words > MAX_WORDS) why(`the sections sent whole have ${whole.words} words: as a bar of ${WORD} px a word from ${LEFT} px, more than ${MAX_WORDS} end past ${LEFT + MAX_WORDS * WORD} px, less than 10 px before the boxes of the steps at 278 px`);
+  // The price is written to one place: halfway between two tenths, toFixed rounds up and Python's format to even.
+  if ((whole.words * 20) % shipped.words === 0 && (whole.words * 10) % shipped.words !== 0) why(`the price, ${whole.words} words over ${shipped.words}, is ${(whole.words / shipped.words).toFixed(2)}, halfway between two tenths, where JavaScript's toFixed and Python's format can round it apart`);
+  // The practice says that, ordered by total score, a section comes before one that came before it by best hit.
+  const order = trace.sections.map((entry) => entry.section);
+  if (practice.length < 2) why(`the ${trace.k} best hits all come from ${practice[0].section}: the practice compares two sections`);
+  const [first, second] = practice;
+  if (order.indexOf(second.section) > order.indexOf(first.section)) why(`ordered by total score, ${first.section} (${first.total}) comes before ${second.section} (${second.total}), as it does by its best hit: the practice tells of a section that moves ahead`);
+  if (first.total === second.total) why(`ordered by total score, ${first.section} and ${second.section} both have ${first.total}: the practice says one comes before the other`);
+  const wide = practice.find((entry) => Number(entry.total) > MAX_TOTAL);
+  if (wide) why(`the total of ${wide.section} is ${wide.total}: as a bar of ${TOTAL.per} px a point from ${TOTAL.x} px, more than ${MAX_TOTAL} ends past ${TOTAL.x + MAX_TOTAL * TOTAL.per} px, less than 10 px before the label that says where it is sent`);
+  // Under these limits no caption is read faster than sixty characters a second: a test fills every caption with the
+  // longest names and numbers they allow and measures it.
 }

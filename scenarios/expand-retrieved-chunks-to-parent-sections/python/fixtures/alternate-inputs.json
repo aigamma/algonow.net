@@ -1,0 +1,121 @@
+[
+ {
+  "sections": {
+   "returns": [
+    "Start a return from Orders within 30 days.",
+    "Print the label and attach it to the box.",
+    "Refunds reach your card in five days."
+   ],
+   "track-order": [
+    "Open Orders and choose the order.",
+    "Select Track to see where it is.",
+    "Turn on alerts to hear when it moves."
+   ],
+   "delivery-times": [
+    "Standard delivery takes three to five days.",
+    "Express orders placed by noon ship that day."
+   ],
+   "gift-cards": [
+    "Gift cards never expire.",
+    "Check a balance under Wallet."
+   ]
+  },
+  "question": "How do I track my order?",
+  "answer": "track-order",
+  "hits": [
+   [
+    "returns",
+    0,
+    0.64
+   ],
+   [
+    "track-order",
+    2,
+    0.72
+   ],
+   [
+    "delivery-times",
+    1,
+    0.81
+   ],
+   [
+    "gift-cards",
+    1,
+    0.31
+   ],
+   [
+    "track-order",
+    1,
+    0.79
+   ],
+   [
+    "track-order",
+    0,
+    0.58
+   ]
+  ],
+  "k": 3
+ },
+ {
+  "sections": {
+   "notifications": [
+    "Mute a channel from its menu.",
+    "Set quiet hours under Preferences."
+   ],
+   "create-channel": [
+    "Choose New channel in the sidebar.",
+    "Give the channel a short name."
+   ],
+   "channel-roles": [
+    "Owners can rename or archive a channel.",
+    "Members can post and invite guests."
+   ],
+   "add-members": [
+    "Open the channel you want to share.",
+    "Choose Members at the top right.",
+    "Type a name or an email address.",
+    "Select Add, and they join at once."
+   ]
+  },
+  "question": "How do I add someone to a channel?",
+  "answer": "add-members",
+  "hits": [
+   [
+    "add-members",
+    0,
+    0.61
+   ],
+   [
+    "channel-roles",
+    1,
+    0.86
+   ],
+   [
+    "notifications",
+    0,
+    0.44
+   ],
+   [
+    "add-members",
+    2,
+    0.69
+   ],
+   [
+    "create-channel",
+    0,
+    0.8
+   ],
+   [
+    "add-members",
+    3,
+    0.38
+   ],
+   [
+    "add-members",
+    1,
+    0.77
+   ]
+  ],
+  "k": 4
+ }
+]

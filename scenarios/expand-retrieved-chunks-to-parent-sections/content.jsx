@@ -100,6 +100,10 @@ export const content = {
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks the best hits, what shipped sent, the sections and their order against an independent grouping, the words and steps of both contexts, and the practice variation, and pins the animation fixtures to the solution. The seeded property checks and the measurement of what shipped are in test_measurements.py, in the project download.' },
     { path: 'python/fixtures/help-center.json', role: 'fixture', language: 'json',
       description: 'The sections, the question, and the hits exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further help centers that the animation replays after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further help center; only the tests read it.' },
   ],
 
   evidence: (
@@ -220,9 +224,9 @@ export const content = {
           section, each section sliding in. On the left the four best hits appear, best first, and the amber
           outline of each flies from its line to its sentence on the right: one in account-security, two in
           reset-password, one in billing. What shipped sent those four sentences alone, and the count on the
-          left says 36 words, as a bar that grows, and 2 of 4 steps, as boxes that fill. Then each section that
-          holds a hit gets its place and a green bracket down its sentences: account-security first,
-          reset-password second, billing third. Sent whole, a green shade sweeps across all eleven sentences,
+          left says 36 words, as a bar that grows, and 2 of 4 steps, as boxes that fill for steps 1 and 4. Then
+          each section that holds a hit gets its place and a green bracket down its sentences:
+          account-security first, reset-password second, billing third. Sent whole, a green shade sweeps across all eleven sentences,
           and the count says 89 words and 4 of 4 steps. The last step states the practice variation, and the
           total score of each section grows as a bar on its heading row. Step through with the buttons. The figure rests for two
           minutes before it plays again, and the motion setting in the site header can slow or stop it. Every

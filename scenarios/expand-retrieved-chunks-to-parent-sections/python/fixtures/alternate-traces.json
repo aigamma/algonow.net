@@ -1,0 +1,145 @@
+[
+ {
+  "question": "How do I track my order?",
+  "answer": "track-order",
+  "steps": 3,
+  "k": 3,
+  "hits": [
+   {
+    "rank": 1,
+    "section": "delivery-times",
+    "index": 1,
+    "score": "0.81"
+   },
+   {
+    "rank": 2,
+    "section": "track-order",
+    "index": 1,
+    "score": "0.79"
+   },
+   {
+    "rank": 3,
+    "section": "track-order",
+    "index": 2,
+    "score": "0.72"
+   }
+  ],
+  "shipped": {
+   "sentences": 3,
+   "words": 23,
+   "held": 2
+  },
+  "sections": [
+   {
+    "section": "delivery-times",
+    "ranks": [
+     1
+    ],
+    "sentences": 2
+   },
+   {
+    "section": "track-order",
+    "ranks": [
+     2,
+     3
+    ],
+    "sentences": 3
+   }
+  ],
+  "whole": {
+   "sentences": 5,
+   "words": 36,
+   "held": 3
+  },
+  "practice": [
+   {
+    "section": "track-order",
+    "total": "1.51"
+   },
+   {
+    "section": "delivery-times",
+    "total": "0.81"
+   }
+  ]
+ },
+ {
+  "question": "How do I add someone to a channel?",
+  "answer": "add-members",
+  "steps": 4,
+  "k": 4,
+  "hits": [
+   {
+    "rank": 1,
+    "section": "channel-roles",
+    "index": 1,
+    "score": "0.86"
+   },
+   {
+    "rank": 2,
+    "section": "create-channel",
+    "index": 0,
+    "score": "0.80"
+   },
+   {
+    "rank": 3,
+    "section": "add-members",
+    "index": 1,
+    "score": "0.77"
+   },
+   {
+    "rank": 4,
+    "section": "add-members",
+    "index": 2,
+    "score": "0.69"
+   }
+  ],
+  "shipped": {
+   "sentences": 4,
+   "words": 25,
+   "held": 2
+  },
+  "sections": [
+   {
+    "section": "channel-roles",
+    "ranks": [
+     1
+    ],
+    "sentences": 2
+   },
+   {
+    "section": "create-channel",
+    "ranks": [
+     2
+    ],
+    "sentences": 2
+   },
+   {
+    "section": "add-members",
+    "ranks": [
+     3,
+     4
+    ],
+    "sentences": 4
+   }
+  ],
+  "whole": {
+   "sentences": 8,
+   "words": 52,
+   "held": 4
+  },
+  "practice": [
+   {
+    "section": "add-members",
+    "total": "1.46"
+   },
+   {
+    "section": "channel-roles",
+    "total": "0.86"
+   },
+   {
+    "section": "create-channel",
+    "total": "0.80"
+   }
+  ]
+ }
+]

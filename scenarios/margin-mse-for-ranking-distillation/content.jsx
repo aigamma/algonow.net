@@ -102,6 +102,10 @@ export const content = {
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks both losses on the lesson pairs against the same arithmetic over exact fractions, the count of pairs in order, the rejected inputs, and the practice variation, and pins the animation fixtures to the solution. The seeded property checks and the comparison of what each loss prefers are in test_measurements.py, in the project download.' },
     { path: 'python/fixtures/pairs.json', role: 'fixture', language: 'json',
       description: 'The four pairs of the teacher and of each student exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further sets of score pairs that the animation replays after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further set of pairs; only the tests read it.' },
   ],
 
   evidence: (

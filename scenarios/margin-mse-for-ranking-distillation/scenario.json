@@ -54,6 +54,16 @@
    "path": "python/fixtures/expected-trace.json",
    "description": "The pairs, margins, and pairs in order of the teacher and of each student, both losses for each student, and the practice answer's per-pair errors and worst pair, all derived from the Python files; the animation must replay it exactly.",
    "sha256": "ecfb2db2e9033109cbc92d9baf83af31daa95fc20c58b9b415fd4852aa80d1f0"
+  },
+  {
+    "path": "python/fixtures/alternate-inputs.json",
+    "description": "Two further sets of score pairs, each with a teacher, a student a one shift away, and a student b on the teacher's scale, which the animation replays after each rest.",
+    "sha256": "f623f151701deae1b0bdbcb8f6e05e706f21183fdf3ffcb82d3f97ac80602ad7"
+  },
+  {
+    "path": "python/fixtures/alternate-traces.json",
+    "description": "The trace that score_mse, margin_mse and pairs_in_order, with the practice answer's worst_pair, produce for each further set of pairs in alternate-inputs.json. A test derives every trace from the real code; only the tests read this file.",
+    "sha256": "33e21caaae00f0a5e2581899093cb605104a354eefdb9749dbc6c2c58f3e1949"
   }
  ],
  "checks": [
@@ -163,6 +173,13 @@
    "function": "test_expected_trace_is_what_the_solution_does"
   },
   {
+    "id": "further-inputs",
+    "kind": "correctness",
+    "description": "alternate-traces.json holds the traces the lesson's functions produce for the two further sets of pairs in alternate-inputs.json. Student a is the teacher one shift away in every score, so its loss that shipped is the shift squared and its margin loss is nothing; every margin, count, loss, difference and practice number the figure prints is confirmed against exact fractions and rounded as JavaScript's toFixed rounds, and one pair alone costs student b the most. Each input fits the figure: three or four pairs (two move for less than six seconds), scores in whole tenths, each column within one unit of its lowest whole number, the teacher's margin over student b's row clear of student a's margins and, on the pair the practice rings, inside its box, student a's loss that shipped narrow enough to stand beside its title at 0.62 em, and the teacher's scale label inside the canvas; and the captions can state it truthfully: the teacher ranks every pair, student a keeps every gap on another scale one shift away, student b stays on the teacher's scale keeping a third of each gap at most, ranks fewer pairs, and is preferred by the loss that shipped, which is not on a rounding tie, and no other pair ties the worst. The second is three queries with student a three lower, where student b ranks one pair and reverses the third, which costs it the most; the third is four queries with student a 2.5 higher, where student b ranks none and the last pair costs it the most. Each limit is tested at its edge.",
+    "file": "python/tests/test_lesson.py",
+    "function": "test_further_inputs_of_the_animation_are_what_the_solution_does"
+  },
+  {
    "id": "losses-match-fractions",
    "kind": "correctness",
    "description": "On three hundred seeded random batches of one to eight pairs, both losses equal the same arithmetic over exact fractions to twelve decimal places and are 0 for a batch against itself.",
@@ -224,7 +241,7 @@
    "kind": "canvas",
    "path": "visuals/MarginViz.jsx",
    "description": "A short animation of the worked example, a little under half a minute in all. Three columns stand side by side: the teacher, student a, and student b. Each of the four pairs is a line with two points on it, the relevant passage in white and the other one in grey, and the green bar between them is the margin, with its value at the right. The teacher's pairs appear first. Student a's column follows on a scale from 5 to 6, with bars as long as the teacher's, then the number of pairs it ranks in order and its two losses: 25.0000 on raw scores and 0.0000 on margins. Student b's column is on the teacher's scale with bars that have almost disappeared; two pairs have no bar at all and their point is ringed in red; its losses are 0.0375 and 0.1500. Two lines then state which student each loss prefers, and the last step boxes the pair the practice variation finds and states its squared difference. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
-   "correctness": "The animation is driven by visuals/marginModel.js, a JavaScript port of score_mse, margin_mse, pairs_in_order, and the practice answer's worst_pair that runs on python/fixtures/pairs.json. tests/margin-mse-for-ranking-distillation-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that the pairs of each column appear one at a time and in the order teacher, student a, student b, that each student's count and losses appear only after its last pair, that the verdict and the practice box appear only in their own steps, that the captions carry the measured numbers, and that the final scene holds all three columns, both losses for both students, and the practice line. drawScene is exercised against a bare context at sampled moments.",
+   "correctness": "The animation is driven by visuals/marginModel.js, a JavaScript port of score_mse, margin_mse, pairs_in_order, and the practice answer's worst_pair that runs on python/fixtures/pairs.json. tests/margin-mse-for-ranking-distillation-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that the pairs of each column appear one at a time and in the order teacher, student a, student b, that each student's count and losses appear only after its last pair, that the verdict and the practice box appear only in their own steps, that the captions carry the measured numbers, and that the final scene holds all three columns, both losses for both students, and the practice line. drawScene is exercised against a bare context at sampled moments. After each rest the figure replays the next of two further inputs (python/fixtures/alternate-inputs.json), whose traces (python/fixtures/alternate-traces.json) the further-inputs check derives from the same functions; tests/margin-mse-for-ranking-distillation-viz.test.mjs replays each exactly, pins every caption in order and the lesson's own published captions word for word, writes every caption again from the pairs alone in whole tenths, checks that the model refuses what the captions cannot state truthfully and what the figure has no room for, each limit at its edge, that every caption reads at sixty characters a second or less, and checks that each input's columns fill one pair at a time, teacher first; that every pair's points slide out from the start of its scale to their scores, the other passage in step; that a pair in order draws its bar and margin in green while a tie or a reversed pair draws them in red and rings its relevant passage; that the teacher's margins leave one after another and slide onto each student's row, ending at its relevant passage, clear of student a's margins and inside the practice box; that each count and loss appears only after the last pair, the loss that shipped first; that the scales, readouts, verdict and practice line say the input's own numbers; that the practice box grows around the pair that costs student b the most; and that every text stays on the canvas and apart from the others.",
    "check": "trace-fixture"
   }
  ]

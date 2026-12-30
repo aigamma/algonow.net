@@ -4,13 +4,17 @@
 // out on a reading-pace timeline, and turned into a drawable scene for any
 // moment. Tests compare the trace with python/fixtures/expected-trace.json,
 // which the Python suite derives from the real functions, so the picture
-// cannot drift.
+// cannot drift. After each rest the page replays two further inputs on the
+// same model (python/fixtures/alternate-inputs.json), each traced by the
+// Python solution; refuse() turns away an input the captions cannot state
+// truthfully or the canvas has no room for.
 
 import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
 
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
+export const EM = 0.62;                // a character of the monospace, in em, with room for Apple's (about 0.617)
 
 const six = (x) => Number(x.toFixed(6));
 const f2 = (x) => x.toFixed(2);
@@ -55,12 +59,69 @@ export function worstPair(teacher, student) {
 export function buildTrace(data) {
   const side = (scores) => ({ pairs: scores, margins: scores.map(([pos, neg]) => six(pos - neg)), inOrder: pairsInOrder(scores) });
   const worst = worstPair(data.teacher, data.b);
-  return {
+  const trace = {
     teacher: side(data.teacher),
     a: { ...side(data.a), scoreMse: six(scoreMse(data.teacher, data.a)), marginMse: six(marginMse(data.teacher, data.a)) },
     b: { ...side(data.b), scoreMse: six(scoreMse(data.teacher, data.b)), marginMse: six(marginMse(data.teacher, data.b)) },
     practice: { errors: marginErrors(data.teacher, data.b).map(six), worst: worst.number, worstError: six(worst.error) },
   };
+  refuse(trace);
+  return trace;
+}
+
+// What the figure can draw truthfully. The canvas has room for four pairs above the readouts, and fewer than three
+// leave the figure under six seconds of motion; each column shows one unit of scores from its lowest whole number.
+// Every score is a whole number of tenths, so every margin, shift and difference prints exactly, and every loss is
+// hundredths over a count. The captions say the teacher ranks every pair; that student a keeps every gap on another
+// scale, one shift away; that student b stays on the teacher's scale while its gaps nearly vanish (none keeps more
+// than a third of the teacher's, as in the lesson's own pairs), ranks fewer pairs, and is preferred by the loss that
+// shipped; and which one pair costs it the most. Over tenths only student b's loss that shipped can sit on a rounding
+// tie at four decimals (an odd number of hundredths over eight scores), and the margin loss always prefers student a,
+// whose gaps are the teacher's, over student b, whose gaps are a third of them at most. At rest the teacher's margin
+// laid over student b's row stays clear of student a's margins, and inside the practice box on the pair it rings.
+// Two texts grow with the scores: student a's loss that shipped must clear its title, and the teacher's scale label,
+// which student b's column repeats, must end inside the canvas. With both in room, student a's label fits too (its
+// column is 28 px wider, and its scores are within a thousand of the teacher's), and so does the verdict line.
+export function refuse(trace) {
+  const fail = (why) => { throw new Error(`this input cannot be drawn truthfully: ${why}`); };
+  const { teacher, a, b } = trace;
+  const n = teacher.pairs.length;
+  if (n < 3 || n > 4) fail(`${n} pairs; the figure has room for 4 rows above its readouts, and fewer than 3 move for less than six seconds`);
+  const sides = [['the teacher', teacher], ['student a', a], ['student b', b]];
+  for (const [name, side] of sides) {
+    for (const score of side.pairs.flat()) {
+      if (Math.abs(score * 10 - Math.round(score * 10)) > 1e-9) fail(`${name} gives a score of ${score}, not a whole number of tenths`);
+    }
+  }
+  for (const [name, side] of sides) {
+    const scores = side.pairs.flat();
+    if (Math.max(...scores) > lowOf(side) + 1 + 1e-9) fail(`${name}'s scores run from ${Math.min(...scores)} to ${Math.max(...scores)}, more than the one unit its scale shows`);
+  }
+  teacher.margins.forEach((margin, index) => { if (margin <= 0) fail(`the teacher does not rank pair ${index + 1}; the captions take its order as the truth`); });
+  a.margins.forEach((margin, index) => { if (margin !== teacher.margins[index]) fail(`student a changes the gap of pair ${index + 1}; the caption says it keeps every gap`); });
+  const shifts = a.pairs.map(([pos], index) => six(pos - teacher.pairs[index][0]));
+  if (shifts.some((shift) => shift !== shifts[0])) fail('student a is not one shift away from the teacher; the captions name one shift');
+  if (lowOf(a) === lowOf(teacher)) fail("student a's scores sit on the teacher's scale; the caption says another scale");
+  if (lowOf(b) !== lowOf(teacher)) fail(`student b's scores sit on the scale from ${lowOf(b)} to ${lowOf(b) + 1}; the caption says it stays on the teacher's`);
+  b.margins.forEach((margin, index) => {
+    if (3 * Math.abs(Math.round(margin * 10)) > Math.round(teacher.margins[index] * 10)) fail(`student b keeps more than a third of the teacher's gap in pair ${index + 1}; the caption says its gaps nearly vanish`);
+  });
+  if (b.inOrder >= a.inOrder) fail(`student b ranks ${b.inOrder} of ${n} pairs; the verdict says it ranks fewer than student a`);
+  if (b.scoreMse >= a.scoreMse) fail('the loss that shipped does not prefer student b; the verdict says it does');
+  if (Math.abs(((b.scoreMse * 10000) % 1) - 0.5) < 1e-6) fail(`student b's loss that shipped, ${b.scoreMse}, sits on a rounding tie at four decimals`);
+  const { errors, worst } = trace.practice;
+  errors.forEach((error, index) => {
+    if (index + 1 !== worst && error === errors[worst - 1]) fail(`pairs ${Math.min(worst, index + 1)} and ${Math.max(worst, index + 1)} cost student b the same; the practice names one pair`);
+  });
+  b.pairs.forEach(([pos], index) => {
+    const left = COLUMN_X[2] + (pos - lowOf(b)) * SCALE_W - teacher.margins[index] * SCALE_W;
+    if (left < COLUMN_X[1] + SCALE_W + 46 + 4) fail(`the teacher's margin laid over student b's pair ${index + 1} would reach student a's margins`);
+    if (index + 1 === worst && left < COLUMN_X[2] - 8) fail(`the teacher's margin laid over student b's pair ${index + 1} would stick out of the practice box around it`);
+  });
+  const value = f4(a.scoreMse);
+  if (SCALE_W + 46 - value.length * EM * 12 < 'score mse (shipped)'.length * EM * 10.5 + 4) fail(`student a's loss that shipped, ${value}, is too wide to stand beside its title`);
+  const scale = `scores from ${lowOf(teacher)} to ${lowOf(teacher) + 1}`;
+  if (78 + scale.length * EM * 10.5 > W - COLUMN_X[2] - 4) fail(`the teacher's scale label, "${scale}", is too wide for student b's column`);
 }
 
 // ---------------------------------------------------------------- timeline
@@ -82,20 +143,22 @@ export function buildTimeline(trace) {
   const add = (beat, duration) => { beats.push({ ...beat, start: t, duration }); t += duration; };
   const n = trace.teacher.pairs.length;
   const margins = (side) => side.margins.map(f2).join(', ');
-  const shift = trace.a.pairs[0][0] - trace.teacher.pairs[0][0];
+  // One shift in tenths, said either way: a whole number of tenths prints as itself (5, 3, 2.5).
+  const shift = six(trace.a.pairs[0][0] - trace.teacher.pairs[0][0]);
+  const by = String(Math.abs(shift));
   add({ kind: 'intro',
     caption: `${n} queries. For each one the teacher scores a relevant passage and another one, and the gap between the two scores is the margin: ${margins(trace.teacher)}.` }, INTRO);
   add({ kind: 'student', label: 'a',
-    caption: `Student a scores on another scale, ${Math.round(shift)} higher everywhere, and keeps every gap: ${margins(trace.a)}. It ranks ${trace.a.inOrder} of ${n} pairs.` }, STUDENT);
+    caption: `Student a scores on another scale, ${by} ${shift > 0 ? 'higher' : 'lower'} everywhere, and keeps every gap: ${margins(trace.a)}. It ranks ${trace.a.inOrder} of ${n} pairs.` }, STUDENT);
   add({ kind: 'losses', label: 'a',
-    caption: `The loss that shipped compares scores. Every one is off by ${Math.round(shift)}, so its value is ${f4(trace.a.scoreMse)}. The margin loss compares gaps, and its value is ${f4(trace.a.marginMse)}.` }, LOSSES);
+    caption: `The loss that shipped compares scores. Every one is off by ${by}, so its value is ${f4(trace.a.scoreMse)}. The margin loss compares gaps, and its value is ${f4(trace.a.marginMse)}.` }, LOSSES);
   const largest = Math.max(...trace.b.pairs.flatMap(([pos, neg], index) => [Math.abs(pos - trace.teacher.pairs[index][0]), Math.abs(neg - trace.teacher.pairs[index][1])]));
   add({ kind: 'student', label: 'b',
     caption: `Student b stays on the teacher's scale, but its gaps nearly vanish: ${margins(trace.b)}. It ranks ${trace.b.inOrder} of ${n} pairs.` }, STUDENT);
   add({ kind: 'losses', label: 'b',
     caption: `None of its scores is more than ${f2(largest)} from the teacher's, so the loss that shipped is only ${f4(trace.b.scoreMse)}. Its margin loss is ${f4(trace.b.marginMse)}.` }, LOSSES);
   add({ kind: 'verdict',
-    caption: `Training on the loss that shipped prefers student b, ${f4(trace.b.scoreMse)} against ${f4(trace.a.scoreMse)}, although it ranks ${trace.b.inOrder} pairs where student a ranks ${trace.a.inOrder}. The margin loss prefers student a.` }, VERDICT);
+    caption: `Training on the loss that shipped prefers student b, ${f4(trace.b.scoreMse)} against ${f4(trace.a.scoreMse)}, although it ranks ${trace.b.inOrder} ${trace.b.inOrder === 1 ? 'pair' : 'pairs'} where student a ranks ${trace.a.inOrder}. The margin loss prefers student a.` }, VERDICT);
   const total = trace.practice.errors.reduce((sum, error) => sum + error, 0);
   add({ kind: 'practice',
     caption: `Practice variation: which pair costs the most? For student b it is pair ${trace.practice.worst}, with ${f4(trace.practice.worstError)} of the ${f4(total)} total.` }, PRACTICE);
@@ -222,7 +285,7 @@ export function drawScene(ctx, scene) {
   const [, a, b] = scene.columns;
   if (scene.verdict > 0) {
     ctx.globalAlpha = scene.verdict;
-    label(ctx, `the loss that shipped prefers student b: ${f4(b.scoreMse)} against ${f4(a.scoreMse)}, with ${b.inOrder} pairs in order against ${a.inOrder}`, LEFT, 392, AMBER);
+    label(ctx, `the loss that shipped prefers student b: ${f4(b.scoreMse)} against ${f4(a.scoreMse)}, with ${b.inOrder} ${b.inOrder === 1 ? 'pair' : 'pairs'} in order against ${a.inOrder}`, LEFT, 392, AMBER);
     label(ctx, `the margin loss prefers student a: ${f4(a.marginMse)} against ${f4(b.marginMse)}`, LEFT, 412, GREEN);
     ctx.globalAlpha = 1;
   }

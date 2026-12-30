@@ -1,0 +1,22 @@
+[
+ {
+  "csv_text": "ticket_id,customer_question,agent_reply,status\nd1,How do I roll back a deploy?,Open Deploys and publish the previous build.,closed\nd2,Can a build run longer than 15 minutes?,\"No, the limit is 15 minutes.\",closed\nd3,Where are the build logs?,\"Open the deploy and choose Logs.\nThey are kept for 30 days.\",closed\nd4,Can I pin a deploy to one region?,Checking with the platform team.,pending\nd5,Do previews count against build minutes?,,closed\n",
+  "required": [
+   "ticket_id",
+   "customer_question",
+   "agent_reply",
+   "status"
+  ],
+  "max_chars": 80
+ },
+ {
+  "csv_text": "ticket_id,customer_question,agent_reply,status\nb1,Can I change my billing email?,\"Yes, under Billing and then Contacts.\",closed\nb2,When is my card charged each month?,On the first day of the month at midnight UTC.,closed\nb3,How do I get a refund?,\"Reply to the receipt.\nRefunds take a week.\",closed\nb4,Do you bill by the seat?,,closed\nb5,Why was I charged twice?,Looking into it with the payments team.,open\n",
+  "required": [
+   "ticket_id",
+   "customer_question",
+   "agent_reply",
+   "status"
+  ],
+  "max_chars": 75
+ }
+]

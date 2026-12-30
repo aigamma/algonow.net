@@ -104,6 +104,10 @@ export const content = {
       description: 'Runs the three lesson files alone, checks the quoted fields, the status and reply rules, the rejected export, the JSON escaping, the budget and its boundary, pins the animation fixtures to the solution, and measures the split-on-commas parser that shipped against csv.DictReader on the same export.' },
     { path: 'python/fixtures/export.json', role: 'fixture', language: 'json',
       description: 'The CSV text, the required columns, the practice budget, and the five rows as csv.DictReader parses them, exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files. The trace fixture it replays ships in the project download.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further CSV exports that the animation converts after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further export, for the tests.' },
   ],
 
   evidence: (

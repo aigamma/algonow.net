@@ -100,3 +100,122 @@ test('drawScene runs against a bare 2D context at sampled moments', () => {
   }
   for (const needed of ['fillRect', 'fillText', 'stroke', 'fill', 'beginPath']) assert.ok(calls.has(needed), needed);
 });
+
+// After each rest the figure converts another export. Each must replay what
+// the Python functions do, its captions must state its own rows, counts and
+// decisions, every row must be parsed, split, decided and carried to its own
+// slot, and its split chips must stay inside the parser panel.
+import { motionRecorder } from './helpers/lesson-motion.mjs';
+const alternateTraces = read('../scenarios/convert-csv-rows-to-jsonl/python/fixtures/alternate-traces.json');
+const alternates = read('../scenarios/convert-csv-rows-to-jsonl/python/fixtures/alternate-inputs.json').map((input, index) => {
+  const own = buildTrace(input);
+  return { data: input, stored: alternateTraces[index], trace: own, timeline: buildTimeline(own, input) };
+});
+const sceneOf = (run, seconds) => sceneAt(run.timeline, run.trace, run.data, seconds);
+// The recorder, with rounded rectangles recorded as rectangles.
+const drawnFor = (run, seconds) => {
+  const out = motionRecorder(W, H);
+  const ctx = new Proxy(out.ctx, {
+    get: (target, key) => (key === 'roundRect' ? (x, y, w, h) => target.rect(x, y, w, h) : target[key]),
+    set: (target, key, value) => { target[key] = value; return true; },
+  });
+  drawScene(ctx, sceneOf(run, seconds));
+  return out;
+};
+const PARSER = [324, 78, 596, 378];                 // the parser panel the model draws (checked below)
+const DECISION = [334, 340];                        // where a decided row's chip starts
+const outSlot = (n) => [616, 78 + n * 52];          // the n-th JSONL line
+const skipSlot = (n) => [616, 262 + n * 18];        // the n-th entry of the skipped box
+const FURTHER = [
+  ['5 rows of the support export, one ticket per record: id, question, reply, status. Two replies are quoted: one holds a comma, one holds a line break.',
+    'That gives 6 lines with 4, 5, 3, 2, 4, 4 fields: 3 broken lines, two of the 5 rows shredded.',
+    'd1: 4 fields, no quotes. Status closed, reply present: kept as JSONL line 1.',
+    'd2: the reply is quoted, so the comma inside it stays in one field; split on commas would give 5 fields. Status closed, reply present: kept as JSONL line 2.',
+    'd3: the quoted reply spans two lines of the file, and the module reads it as one field (split on commas would give 3 and 2 fields). json.dumps writes the line break as two characters, so JSONL line 3 stays one line.',
+    'd4: status "pending", so it is skipped as not_closed; the reply is never looked at.',
+    'd5: status closed, but the reply is empty after strip, so it is skipped as empty_reply.',
+    '5 rows read, 3 examples kept: JSONL lines 1 to 3. Skipped: not_closed d4; empty_reply d5. Each kept line is one JSON object, and the line break inside d3 travels as two characters.',
+    'a character budget of 80 on the prompt plus the completion',
+    'd3 is 84 characters, over the budget of 80, so it is skipped as too_long; d1 (72) and d2 (67) fit. 2 examples kept.'],
+  ['Two replies are quoted: one holds a comma, one holds a line break.',
+    'That gives 6 lines with 5, 4, 3, 2, 4, 4 fields: 3 broken lines, two of the 5 rows shredded.',
+    'b1: the reply is quoted, so the comma inside it stays in one field; split on commas would give 5 fields. Status closed, reply present: kept as JSONL line 1.',
+    'b2: 4 fields, no quotes. Status closed, reply present: kept as JSONL line 2.',
+    'b3: the quoted reply spans two lines of the file, and the module reads it as one field (split on commas would give 3 and 2 fields).',
+    'b4: status closed, but the reply is empty after strip, so it is skipped as empty_reply.',
+    'b5: status "open", so it is skipped as not_closed; the reply is never looked at.',
+    '5 rows read, 3 examples kept: JSONL lines 1 to 3. Skipped: not_closed b5; empty_reply b4. Each kept line is one JSON object, and the line break inside b3 travels as two characters.',
+    'b2 is 81 characters, over the budget of 75, so it is skipped as too_long; b1 (67) and b3 (64) fit. 2 examples kept.'],
+];
+
+test('the further inputs replay what the Python solution does, and their captions and the drawn summary state their own rows, counts and decisions', () => {
+  assert.equal(alternates.length, FURTHER.length);
+  alternates.forEach((alt, index) => {
+    assert.deepEqual(alt.trace, alt.stored);
+    const captions = alt.timeline.beats.map((beat) => `${beat.caption} ${beat.captionLate || ''}`).join(' ');
+    for (const phrase of FURTHER[index]) assert.ok(captions.includes(phrase), `input ${index + 2}: ${phrase}`);
+    assert.ok(!/\bt[1-5]\b|API key|invoice|write scope/.test(captions), `input ${index + 2} borrows nothing from the lesson's export`);
+    const shredded = alt.trace.steps.filter((step) => step.naive_lines.map((line) => line.length).join() !== '4');
+    assert.deepEqual([alt.trace.naive.lines.length, alt.trace.steps.length, shredded.length], [6, 5, 2], 'the drawn "six lines for five rows: two rows shredded" holds');
+    const outro = alt.timeline.beats.find((beat) => beat.kind === 'outro');
+    const atOutro = sceneOf(alt, outro.start + 0.1);
+    assert.deepEqual(atOutro.output.map((line) => line.text), alt.trace.steps.filter((step) => step.decision === 'kept').map((step) => step.line));
+    assert.deepEqual(atOutro.skipped.map((entry) => [entry.id, entry.reason]), alt.trace.steps.filter((step) => step.decision !== 'kept').map((step) => [step.id, step.decision]));
+    assert.deepEqual(atOutro.counts, { rows: 5, kept: 3, skipped: 2 });
+    const end = sceneOf(alt, alt.timeline.duration);
+    assert.deepEqual(end.meter.items.map((item) => [item.id, item.chars, item.over]),
+      alt.trace.practice.steps.filter((step) => step.decision === 'kept' || step.decision === 'too_long').map((step) => [step.id, step.chars, step.decision === 'too_long']));
+    assert.deepEqual([end.meter.items.filter((item) => item.over).length, end.meter.kept, end.meter.budget], [1, 2, alt.data.max_chars]);
+  });
+});
+
+test('each further input: every row is parsed into its fields and split into its shards, and once decided its chip travels straight to its own slot', () => {
+  for (const alt of alternates) {
+    let kept = 0;
+    let skipped = 0;
+    for (const beat of alt.timeline.beats.filter((b) => b.kind === 'row')) {
+      const step = beat.step;
+      const mid = sceneOf(alt, beat.start + 1.9);
+      assert.deepEqual(mid.parser.fields.map((field) => field.value), step.fields);
+      assert.deepEqual(mid.parser.shards, step.naive_lines);
+      assert.equal(mid.parser.decision, step.decision);
+      const label = step.decision === 'kept' ? `${step.id}: line ${kept + 1}` : `${step.id}: ${step.decision}`;
+      const [toX, toY] = step.decision === 'kept' ? outSlot(kept) : skipSlot(skipped);
+      const points = [];
+      for (let t = beat.start; t < beat.start + beat.duration; t += 0.02) {
+        const chip = drawnFor(alt, t).texts.find((item) => item.text === label);
+        if (chip) points.push([chip.x - 8, chip.y - 15]);
+      }
+      assert.ok(points.length >= 10 && new Set(points.map(([x]) => x.toFixed(1))).size >= 8, `${label} is seen travelling`);
+      for (const [x, y] of points) assert.ok(Math.abs((x - DECISION[0]) * (toY - DECISION[1]) - (y - DECISION[1]) * (toX - DECISION[0])) < 1e-6, `${label} keeps to the straight way`);
+      points.forEach(([x], i) => i === 0 || assert.ok(x >= points[i - 1][0], `${label} only goes toward its slot`));
+      const end = sceneOf(alt, beat.start + beat.duration - 0.01);
+      assert.equal(end.parser.moving, false);
+      if (step.decision === 'kept') { assert.equal(end.output[kept].text, step.line); kept += 1; } else { assert.deepEqual([end.skipped[skipped].id, end.skipped[skipped].reason], [step.id, step.decision]); skipped += 1; }
+      assert.deepEqual(end.counts, { rows: kept + skipped, kept, skipped });
+    }
+  }
+});
+
+test('each further input: the split chips stay inside the parser panel, every text stays on the canvas, and each meter bar ends before its count', () => {
+  alternates.forEach((alt, number) => {
+    for (let t = 0; t <= alt.timeline.duration; t += 0.1) {
+      const drawn = drawnFor(alt, t);
+      assert.ok(drawn.paths.some((path) => path.kind === 'fill' && path.box.join() === PARSER.join()), 'the parser panel is where this test expects it');
+      for (const item of drawn.texts) {
+        const width = item.text.length * Number(/([\d.]+)px/.exec(item.font)[1]) * 0.61;
+        const left = item.align === 'right' ? item.x - width : item.x;
+        assert.ok(left >= 4 && left + width <= W - 4, `input ${number + 2} at ${t.toFixed(1)}: "${item.text}" stays on the canvas`);
+      }
+      for (const chip of drawn.paths.filter((path) => path.kind === 'stroke' && Math.abs(path.box[3] - path.box[1] - 15) < 1e-6)) {
+        assert.ok(chip.box[2] <= PARSER[2] - 2, `input ${number + 2} at ${t.toFixed(1)}: a split chip ends at ${chip.box[2].toFixed(1)}, inside the parser panel`);
+      }
+    }
+    const end = drawnFor(alt, alt.timeline.duration);
+    for (const item of sceneOf(alt, alt.timeline.duration).meter.items) {
+      const bar = end.rects.find((rect) => rect.color !== '#141b2c' && Math.abs(rect.h - 14) < 1e-6 && Math.abs(rect.w - item.chars * 1.96) < 1e-6);
+      const count = end.texts.find((text) => text.text === String(item.chars) && text.align === 'right');
+      assert.ok(bar.x + bar.w <= count.x - count.text.length * 6.1 - 2, `input ${number + 2}: ${item.id}'s bar ends before its count`);
+    }
+  });
+});

@@ -156,13 +156,14 @@ class PracticeVariation(unittest.TestCase):
         self.assertEqual(segment(answer, "def to_jsonl"), segment(starter, "def to_jsonl"))
 
 
-def derive_trace():
+def derive_trace(csv_text=CSV_TEXT, max_chars=MAX_CHARS):
     """Every row's parse, decision, and JSONL line, the split-on-commas shards
     that shipped, and the practice decisions, all from the lesson's functions.
-    The animation's JavaScript must reproduce this exactly."""
-    rows = list(csv.DictReader(io.StringIO(CSV_TEXT)))
-    records = split_records(CSV_TEXT)[1:]
-    examples, skipped = rows_to_examples(CSV_TEXT)
+    The animation's JavaScript must reproduce this exactly. The defaults are the
+    lesson's own export; the figure's further inputs pass theirs."""
+    rows = list(csv.DictReader(io.StringIO(csv_text)))
+    records = split_records(csv_text)[1:]
+    examples, skipped = rows_to_examples(csv_text)
     lines = to_jsonl(examples).splitlines()
     steps = []
     kept = 0
@@ -180,7 +181,7 @@ def derive_trace():
             step["line"] = lines[kept]
             kept += 1
         steps.append(step)
-    p_examples, p_skipped = practice_answer.rows_to_examples(CSV_TEXT, max_chars=MAX_CHARS)
+    p_examples, p_skipped = practice_answer.rows_to_examples(csv_text, max_chars=max_chars)
     practice_steps = []
     for step in steps:
         decision = step["decision"]
@@ -189,9 +190,9 @@ def derive_trace():
         practice_steps.append({"id": step["id"], "chars": step["chars"], "decision": decision})
     return {
         "required": REQUIRED, "rows": rows, "steps": steps,
-        "naive": {"lines": CSV_TEXT.strip("\n").split("\n")[1:], "field_counts": [len(r) for r in split_on_commas(CSV_TEXT)]},
+        "naive": {"lines": csv_text.strip("\n").split("\n")[1:], "field_counts": [len(r) for r in split_on_commas(csv_text)]},
         "kept": [s["id"] for s in steps if s["decision"] == "kept"], "skipped": skipped, "jsonl": to_jsonl(examples),
-        "practice": {"max_chars": MAX_CHARS, "steps": practice_steps, "kept": [s["id"] for s in practice_steps if s["decision"] == "kept"],
+        "practice": {"max_chars": max_chars, "steps": practice_steps, "kept": [s["id"] for s in practice_steps if s["decision"] == "kept"],
                      "skipped": p_skipped, "jsonl": to_jsonl(p_examples)},
     }
 
@@ -214,6 +215,37 @@ class AnimationFixtures(unittest.TestCase):
         self.assertEqual([s["quoted"] for s in trace["steps"]], [False, True, True, False, False])
         self.assertEqual(trace["naive"]["field_counts"], [4, 5, 4, 2, 4, 4])
         self.assertEqual(trace["practice"]["kept"], ["t2", "t3"])
+
+    def test_further_inputs_of_the_animation_are_what_the_solution_does(self):
+        """After each rest the figure converts another export. Each stored trace
+        is what csv.DictReader, rows_to_examples, to_jsonl and the practice's
+        budgeted rows_to_examples produce, and each export keeps the fixed text
+        true: five rows, two quoted replies (one holding a comma, one holding a
+        single line break) that are both kept, six lines of which split on
+        commas shreds exactly those two rows, one not_closed and one
+        empty_reply after the quoted rows, three JSONL lines, and exactly one
+        kept row over the budget, which stays under the meter's 100."""
+        inputs = json.loads((FIXTURES / "alternate-inputs.json").read_text(encoding="utf-8"))
+        traces = json.loads((FIXTURES / "alternate-traces.json").read_text(encoding="utf-8"))
+        self.assertEqual((len(inputs), len(traces)), (2, 2))
+        for data, stored in zip(inputs, traces):
+            self.assertEqual(data["required"], REQUIRED)
+            self.assertEqual(stored, derive_trace(data["csv_text"], data["max_chars"]))
+            steps = stored["steps"]
+            self.assertEqual(len(steps), 5)
+            quoted = [step for step in steps if step["quoted"]]
+            self.assertEqual(sorted(("," in step["fields"][2], step["fields"][2].count("\n")) for step in quoted), [(False, 1), (True, 0)],
+                             "'Two replies are quoted: one holds a comma, one holds a line break'")
+            self.assertTrue(all(step["decision"] == "kept" for step in quoted))
+            self.assertEqual(len(stored["naive"]["lines"]), 6, "'six lines for five rows'")
+            self.assertEqual([step["id"] for step in steps if [len(line) for line in step["naive_lines"]] != [4]], [step["id"] for step in quoted], "'two rows shredded'")
+            self.assertEqual([len(stored["skipped"]["not_closed"]), len(stored["skipped"]["empty_reply"])], [1, 1])
+            last_quoted = max(index for index, step in enumerate(steps) if step["quoted"])
+            self.assertTrue(all(step["decision"] == "kept" for step in steps[:last_quoted + 1]), "the skipped rows come after the quoted ones")
+            self.assertEqual(len(stored["kept"]), 3)
+            self.assertEqual(len(stored["practice"]["skipped"]["too_long"]), 1, "'so it is skipped as too_long'")
+            self.assertLess(data["max_chars"], 100)
+            self.assertTrue(all(step["chars"] <= 90 for step in steps if step["decision"] == "kept"), "each meter bar ends before its count")
 
 
 class SplitOnCommasOnTheSameExport(unittest.TestCase):

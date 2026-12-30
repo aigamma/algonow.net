@@ -1,0 +1,466 @@
+[
+ {
+  "required": [
+   "ticket_id",
+   "customer_question",
+   "agent_reply",
+   "status"
+  ],
+  "rows": [
+   {
+    "ticket_id": "d1",
+    "customer_question": "How do I roll back a deploy?",
+    "agent_reply": "Open Deploys and publish the previous build.",
+    "status": "closed"
+   },
+   {
+    "ticket_id": "d2",
+    "customer_question": "Can a build run longer than 15 minutes?",
+    "agent_reply": "No, the limit is 15 minutes.",
+    "status": "closed"
+   },
+   {
+    "ticket_id": "d3",
+    "customer_question": "Where are the build logs?",
+    "agent_reply": "Open the deploy and choose Logs.\nThey are kept for 30 days.",
+    "status": "closed"
+   },
+   {
+    "ticket_id": "d4",
+    "customer_question": "Can I pin a deploy to one region?",
+    "agent_reply": "Checking with the platform team.",
+    "status": "pending"
+   },
+   {
+    "ticket_id": "d5",
+    "customer_question": "Do previews count against build minutes?",
+    "agent_reply": "",
+    "status": "closed"
+   }
+  ],
+  "steps": [
+   {
+    "id": "d1",
+    "raw": "d1,How do I roll back a deploy?,Open Deploys and publish the previous build.,closed",
+    "quoted": false,
+    "naive_lines": [
+     [
+      "d1",
+      "How do I roll back a deploy?",
+      "Open Deploys and publish the previous build.",
+      "closed"
+     ]
+    ],
+    "fields": [
+     "d1",
+     "How do I roll back a deploy?",
+     "Open Deploys and publish the previous build.",
+     "closed"
+    ],
+    "chars": 72,
+    "decision": "kept",
+    "line": "{\"prompt\": \"How do I roll back a deploy?\", \"completion\": \"Open Deploys and publish the previous build.\"}"
+   },
+   {
+    "id": "d2",
+    "raw": "d2,Can a build run longer than 15 minutes?,\"No, the limit is 15 minutes.\",closed",
+    "quoted": true,
+    "naive_lines": [
+     [
+      "d2",
+      "Can a build run longer than 15 minutes?",
+      "\"No",
+      " the limit is 15 minutes.\"",
+      "closed"
+     ]
+    ],
+    "fields": [
+     "d2",
+     "Can a build run longer than 15 minutes?",
+     "No, the limit is 15 minutes.",
+     "closed"
+    ],
+    "chars": 67,
+    "decision": "kept",
+    "line": "{\"prompt\": \"Can a build run longer than 15 minutes?\", \"completion\": \"No, the limit is 15 minutes.\"}"
+   },
+   {
+    "id": "d3",
+    "raw": "d3,Where are the build logs?,\"Open the deploy and choose Logs.\nThey are kept for 30 days.\",closed",
+    "quoted": true,
+    "naive_lines": [
+     [
+      "d3",
+      "Where are the build logs?",
+      "\"Open the deploy and choose Logs."
+     ],
+     [
+      "They are kept for 30 days.\"",
+      "closed"
+     ]
+    ],
+    "fields": [
+     "d3",
+     "Where are the build logs?",
+     "Open the deploy and choose Logs.\nThey are kept for 30 days.",
+     "closed"
+    ],
+    "chars": 84,
+    "decision": "kept",
+    "line": "{\"prompt\": \"Where are the build logs?\", \"completion\": \"Open the deploy and choose Logs.\\nThey are kept for 30 days.\"}"
+   },
+   {
+    "id": "d4",
+    "raw": "d4,Can I pin a deploy to one region?,Checking with the platform team.,pending",
+    "quoted": false,
+    "naive_lines": [
+     [
+      "d4",
+      "Can I pin a deploy to one region?",
+      "Checking with the platform team.",
+      "pending"
+     ]
+    ],
+    "fields": [
+     "d4",
+     "Can I pin a deploy to one region?",
+     "Checking with the platform team.",
+     "pending"
+    ],
+    "chars": 65,
+    "decision": "not_closed"
+   },
+   {
+    "id": "d5",
+    "raw": "d5,Do previews count against build minutes?,,closed",
+    "quoted": false,
+    "naive_lines": [
+     [
+      "d5",
+      "Do previews count against build minutes?",
+      "",
+      "closed"
+     ]
+    ],
+    "fields": [
+     "d5",
+     "Do previews count against build minutes?",
+     "",
+     "closed"
+    ],
+    "chars": 40,
+    "decision": "empty_reply"
+   }
+  ],
+  "naive": {
+   "lines": [
+    "d1,How do I roll back a deploy?,Open Deploys and publish the previous build.,closed",
+    "d2,Can a build run longer than 15 minutes?,\"No, the limit is 15 minutes.\",closed",
+    "d3,Where are the build logs?,\"Open the deploy and choose Logs.",
+    "They are kept for 30 days.\",closed",
+    "d4,Can I pin a deploy to one region?,Checking with the platform team.,pending",
+    "d5,Do previews count against build minutes?,,closed"
+   ],
+   "field_counts": [
+    4,
+    5,
+    3,
+    2,
+    4,
+    4
+   ]
+  },
+  "kept": [
+   "d1",
+   "d2",
+   "d3"
+  ],
+  "skipped": {
+   "not_closed": [
+    "d4"
+   ],
+   "empty_reply": [
+    "d5"
+   ]
+  },
+  "jsonl": "{\"prompt\": \"How do I roll back a deploy?\", \"completion\": \"Open Deploys and publish the previous build.\"}\n{\"prompt\": \"Can a build run longer than 15 minutes?\", \"completion\": \"No, the limit is 15 minutes.\"}\n{\"prompt\": \"Where are the build logs?\", \"completion\": \"Open the deploy and choose Logs.\\nThey are kept for 30 days.\"}\n",
+  "practice": {
+   "max_chars": 80,
+   "steps": [
+    {
+     "id": "d1",
+     "chars": 72,
+     "decision": "kept"
+    },
+    {
+     "id": "d2",
+     "chars": 67,
+     "decision": "kept"
+    },
+    {
+     "id": "d3",
+     "chars": 84,
+     "decision": "too_long"
+    },
+    {
+     "id": "d4",
+     "chars": 65,
+     "decision": "not_closed"
+    },
+    {
+     "id": "d5",
+     "chars": 40,
+     "decision": "empty_reply"
+    }
+   ],
+   "kept": [
+    "d1",
+    "d2"
+   ],
+   "skipped": {
+    "not_closed": [
+     "d4"
+    ],
+    "empty_reply": [
+     "d5"
+    ],
+    "too_long": [
+     "d3"
+    ]
+   },
+   "jsonl": "{\"prompt\": \"How do I roll back a deploy?\", \"completion\": \"Open Deploys and publish the previous build.\"}\n{\"prompt\": \"Can a build run longer than 15 minutes?\", \"completion\": \"No, the limit is 15 minutes.\"}\n"
+  }
+ },
+ {
+  "required": [
+   "ticket_id",
+   "customer_question",
+   "agent_reply",
+   "status"
+  ],
+  "rows": [
+   {
+    "ticket_id": "b1",
+    "customer_question": "Can I change my billing email?",
+    "agent_reply": "Yes, under Billing and then Contacts.",
+    "status": "closed"
+   },
+   {
+    "ticket_id": "b2",
+    "customer_question": "When is my card charged each month?",
+    "agent_reply": "On the first day of the month at midnight UTC.",
+    "status": "closed"
+   },
+   {
+    "ticket_id": "b3",
+    "customer_question": "How do I get a refund?",
+    "agent_reply": "Reply to the receipt.\nRefunds take a week.",
+    "status": "closed"
+   },
+   {
+    "ticket_id": "b4",
+    "customer_question": "Do you bill by the seat?",
+    "agent_reply": "",
+    "status": "closed"
+   },
+   {
+    "ticket_id": "b5",
+    "customer_question": "Why was I charged twice?",
+    "agent_reply": "Looking into it with the payments team.",
+    "status": "open"
+   }
+  ],
+  "steps": [
+   {
+    "id": "b1",
+    "raw": "b1,Can I change my billing email?,\"Yes, under Billing and then Contacts.\",closed",
+    "quoted": true,
+    "naive_lines": [
+     [
+      "b1",
+      "Can I change my billing email?",
+      "\"Yes",
+      " under Billing and then Contacts.\"",
+      "closed"
+     ]
+    ],
+    "fields": [
+     "b1",
+     "Can I change my billing email?",
+     "Yes, under Billing and then Contacts.",
+     "closed"
+    ],
+    "chars": 67,
+    "decision": "kept",
+    "line": "{\"prompt\": \"Can I change my billing email?\", \"completion\": \"Yes, under Billing and then Contacts.\"}"
+   },
+   {
+    "id": "b2",
+    "raw": "b2,When is my card charged each month?,On the first day of the month at midnight UTC.,closed",
+    "quoted": false,
+    "naive_lines": [
+     [
+      "b2",
+      "When is my card charged each month?",
+      "On the first day of the month at midnight UTC.",
+      "closed"
+     ]
+    ],
+    "fields": [
+     "b2",
+     "When is my card charged each month?",
+     "On the first day of the month at midnight UTC.",
+     "closed"
+    ],
+    "chars": 81,
+    "decision": "kept",
+    "line": "{\"prompt\": \"When is my card charged each month?\", \"completion\": \"On the first day of the month at midnight UTC.\"}"
+   },
+   {
+    "id": "b3",
+    "raw": "b3,How do I get a refund?,\"Reply to the receipt.\nRefunds take a week.\",closed",
+    "quoted": true,
+    "naive_lines": [
+     [
+      "b3",
+      "How do I get a refund?",
+      "\"Reply to the receipt."
+     ],
+     [
+      "Refunds take a week.\"",
+      "closed"
+     ]
+    ],
+    "fields": [
+     "b3",
+     "How do I get a refund?",
+     "Reply to the receipt.\nRefunds take a week.",
+     "closed"
+    ],
+    "chars": 64,
+    "decision": "kept",
+    "line": "{\"prompt\": \"How do I get a refund?\", \"completion\": \"Reply to the receipt.\\nRefunds take a week.\"}"
+   },
+   {
+    "id": "b4",
+    "raw": "b4,Do you bill by the seat?,,closed",
+    "quoted": false,
+    "naive_lines": [
+     [
+      "b4",
+      "Do you bill by the seat?",
+      "",
+      "closed"
+     ]
+    ],
+    "fields": [
+     "b4",
+     "Do you bill by the seat?",
+     "",
+     "closed"
+    ],
+    "chars": 24,
+    "decision": "empty_reply"
+   },
+   {
+    "id": "b5",
+    "raw": "b5,Why was I charged twice?,Looking into it with the payments team.,open",
+    "quoted": false,
+    "naive_lines": [
+     [
+      "b5",
+      "Why was I charged twice?",
+      "Looking into it with the payments team.",
+      "open"
+     ]
+    ],
+    "fields": [
+     "b5",
+     "Why was I charged twice?",
+     "Looking into it with the payments team.",
+     "open"
+    ],
+    "chars": 63,
+    "decision": "not_closed"
+   }
+  ],
+  "naive": {
+   "lines": [
+    "b1,Can I change my billing email?,\"Yes, under Billing and then Contacts.\",closed",
+    "b2,When is my card charged each month?,On the first day of the month at midnight UTC.,closed",
+    "b3,How do I get a refund?,\"Reply to the receipt.",
+    "Refunds take a week.\",closed",
+    "b4,Do you bill by the seat?,,closed",
+    "b5,Why was I charged twice?,Looking into it with the payments team.,open"
+   ],
+   "field_counts": [
+    5,
+    4,
+    3,
+    2,
+    4,
+    4
+   ]
+  },
+  "kept": [
+   "b1",
+   "b2",
+   "b3"
+  ],
+  "skipped": {
+   "not_closed": [
+    "b5"
+   ],
+   "empty_reply": [
+    "b4"
+   ]
+  },
+  "jsonl": "{\"prompt\": \"Can I change my billing email?\", \"completion\": \"Yes, under Billing and then Contacts.\"}\n{\"prompt\": \"When is my card charged each month?\", \"completion\": \"On the first day of the month at midnight UTC.\"}\n{\"prompt\": \"How do I get a refund?\", \"completion\": \"Reply to the receipt.\\nRefunds take a week.\"}\n",
+  "practice": {
+   "max_chars": 75,
+   "steps": [
+    {
+     "id": "b1",
+     "chars": 67,
+     "decision": "kept"
+    },
+    {
+     "id": "b2",
+     "chars": 81,
+     "decision": "too_long"
+    },
+    {
+     "id": "b3",
+     "chars": 64,
+     "decision": "kept"
+    },
+    {
+     "id": "b4",
+     "chars": 24,
+     "decision": "empty_reply"
+    },
+    {
+     "id": "b5",
+     "chars": 63,
+     "decision": "not_closed"
+    }
+   ],
+   "kept": [
+    "b1",
+    "b3"
+   ],
+   "skipped": {
+    "not_closed": [
+     "b5"
+    ],
+    "empty_reply": [
+     "b4"
+    ],
+    "too_long": [
+     "b2"
+    ]
+   },
+   "jsonl": "{\"prompt\": \"Can I change my billing email?\", \"completion\": \"Yes, under Billing and then Contacts.\"}\n{\"prompt\": \"How do I get a refund?\", \"completion\": \"Reply to the receipt.\\nRefunds take a week.\"}\n"
+  }
+ }
+]

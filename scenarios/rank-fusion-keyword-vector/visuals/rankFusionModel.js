@@ -3,7 +3,8 @@
 // trace, laid out on a reading-pace timeline, and turned into a drawable scene
 // for any moment. Tests compare the trace with python/fixtures/expected-trace.json,
 // which the Python suite derives from the real solution, so the picture cannot
-// drift from the code.
+// drift from the code. The further inputs the figure plays after each rest
+// (python/fixtures/alternate-inputs.json) are held to the same standard.
 
 export const W = 900;
 export const H = 486;
@@ -14,6 +15,15 @@ export const BAR_FULL = 0.05;              // a bar is full at this fused score
 const round6 = (x) => Number(x.toFixed(6));
 const fmt = (x) => x.toFixed(6);
 const ordinal = (n) => ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh'][n - 1] || `${n}th`;
+const word = (n) => ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven'][n] || `${n}`;
+
+// What the captions name. The lesson's own input is the key rotation question,
+// whose error table the shipped merge buried; a further input brings its own
+// question and the document its shipped merge buried.
+export function figureOf(data) {
+  const figure = data.figure || {};
+  return { question: figure.question || null, spotlight: figure.spotlight || SPOTLIGHT };
+}
 
 // fusion_order from solution.py as a comparator: highest score first, ties by name.
 export function fusionOrder(a, b) {
@@ -92,14 +102,17 @@ function tieText(fused) {
 
 export function buildTimeline(trace, data) {
   const k = data.k;
+  const { question, spotlight } = figureOf(data);
+  const sizes = Object.values(data.rankings).map((ranking) => ranking.length);
+  const each = sizes.every((n) => n === sizes[0]) ? `${word(sizes[0])} documents each` : `${sizes.map(word).join(' and ')} documents`;
   const beats = [];
   let t = 0;
-  const spotShipped = trace.shipped.indexOf(SPOTLIGHT) + 1;
-  const spotFused = trace.fused.findIndex((entry) => entry.doc === SPOTLIGHT) + 1;
-  const spotWeighted = trace.weighted.fused.findIndex((entry) => entry.doc === SPOTLIGHT) + 1;
+  const spotShipped = trace.shipped.indexOf(spotlight) + 1;
+  const spotFused = trace.fused.findIndex((entry) => entry.doc === spotlight) + 1;
+  const spotWeighted = trace.weighted.fused.findIndex((entry) => entry.doc === spotlight) + 1;
   beats.push({ kind: 'intro', start: t, duration: INTRO,
-    caption: 'Two rankings for one question: the keyword index on the left, the vector index on the right, five documents each. The prompt has room for the top three.',
-    captionLate: `What shipped: the vector list first, then the keyword leftovers. ${SPOTLIGHT} lands ${ordinal(spotShipped)} and is dropped from the prompt.` });
+    caption: `Two rankings for one question${question ? ` ("${question}")` : ''}: the keyword index on the left, the vector index on the right, ${each}. The prompt has room for the top three.`,
+    captionLate: `What shipped: the vector list first, then the keyword leftovers. ${spotlight} lands ${ordinal(spotShipped)} and is dropped from the prompt.` });
   t += INTRO;
   const totals = {};
   trace.contributions.forEach((contribution, index) => {
@@ -116,7 +129,7 @@ export function buildTimeline(trace, data) {
     caption: `Sort by score, ties by name: ${top.map((entry) => `${entry.doc} ${fmt(entry.score)}`).join(', ')} lead${tieText(trace.fused)}.` });
   t += SORT;
   beats.push({ kind: 'outro', start: t, duration: OUTRO,
-    caption: `The top three go into the prompt: ${top.map((entry) => entry.doc).join(', ')}. ${SPOTLIGHT} moves from ${ordinal(spotShipped)} to ${ordinal(spotFused)}: it appears in both lists, and two middling ranks beat one top rank alone.` });
+    caption: `The top three go into the prompt: ${top.map((entry) => entry.doc).join(', ')}. ${spotlight} moves from ${ordinal(spotShipped)} to ${ordinal(spotFused)}: it appears in both lists, and two middling ranks beat one top rank alone.` });
   t += OUTRO;
   const weights = trace.weighted.weights;
   const weightedTop = trace.weighted.fused.slice(0, 3);
@@ -127,7 +140,7 @@ export function buildTimeline(trace, data) {
     caption: `Keyword contributions count ${weights.keyword} times, vector contributions ${weights.vector}. New totals: ${weightedTop.map((entry) => `${entry.doc} ${fmt(entry.score)}`).join(', ')}.` });
   t += PRACTICE_SCORE;
   beats.push({ kind: 'practice-sort', start: t, duration: PRACTICE_SORT,
-    caption: `Weighted order: ${weightedTop.map((entry) => entry.doc).join(', ')} lead. ${SPOTLIGHT} is ${ordinal(spotWeighted)} when the keyword list is trusted more.` });
+    caption: `Weighted order: ${weightedTop.map((entry) => entry.doc).join(', ')} lead. ${spotlight} is ${ordinal(spotWeighted)} when the keyword list is trusted more.` });
   t += PRACTICE_SORT;
   return { beats, duration: t, markers: beats.map((beat) => beat.start) };
 }
@@ -268,8 +281,8 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const frameAlpha = beat.kind === 'outro' ? ramp(local, 0.2, 0.5) : (beatIndex > outroBeat ? 1 : 0);
   const practice = beatIndex >= practiceIntroBeat;
   const caption = beat.kind === 'intro' && local >= INTRO_SHIPPED_AT ? beat.captionLate : beat.caption;
-  return { t, beatIndex, beat: beat.kind, caption, lists, rows, ghost, shippedAlpha, shipped: trace.shipped, frameAlpha, practice,
-    k: data.k, weights: data.weights, finished: t >= timeline.duration };
+  return { t, beatIndex, beat: beat.kind, caption, lists, rows, ghost, shippedAlpha, shipped: trace.shipped, spotlight: figureOf(data).spotlight,
+    frameAlpha, practice, k: data.k, weights: data.weights, finished: t >= timeline.duration };
 }
 
 // ------------------------------------------------------------------ drawing
@@ -329,7 +342,7 @@ export function drawScene(ctx, scene) {
     ctx.globalAlpha = scene.shippedAlpha;
     scene.shipped.forEach((doc, index) => {
       const r = rowRect(index);
-      const spot = doc === SPOTLIGHT;
+      const spot = doc === scene.spotlight;
       ctx.fillStyle = spot ? RED : DIM;
       ctx.font = `12px ${MONO}`;
       ctx.fillText(`${index + 1}. ${doc}${spot ? '   dropped from the prompt' : ''}`, r.x + 8, r.y + 24);

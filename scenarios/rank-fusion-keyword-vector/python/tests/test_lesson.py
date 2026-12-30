@@ -190,6 +190,34 @@ class AnimationFixtures(unittest.TestCase):
         self.assertEqual(fused[0]["ranks"], {"keyword": 3, "vector": 1})
         self.assertEqual(fused[1]["ranks"], {"keyword": 1, "vector": 4})
 
+    def test_further_inputs_of_the_animation_are_what_the_solution_does(self):
+        """After each rest the figure fuses another pair of rankings for another question.
+        Each stored trace is what fuse, the weighted practice fuse and the shipped merge do
+        with that pair, and each pair fits the figure and makes the lesson's point."""
+        alternates = json.loads((FIXTURES / "alternate-inputs.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(alternates), 2)
+        for alternate in alternates:
+            data, stored = alternate["input"], alternate["trace"]
+            rankings, spotlight = data["rankings"], data["figure"]["spotlight"]
+            self.assertEqual((data["k"], data["weights"]), (K, WEIGHTS))
+            contributions, fused = derive_trace(rankings, K, fuse)
+            weighted_contributions, weighted_fused = derive_trace(rankings, K, practice_answer.fuse, WEIGHTS)
+            self.assertEqual(stored, {"k": K, "contributions": contributions, "fused": fused, "shipped": shipped_order(rankings),
+                                      "weighted": {"weights": WEIGHTS, "contributions": weighted_contributions,
+                                                   "fused": weighted_fused}})
+            self.assertEqual([len(rankings["keyword"]), len(rankings["vector"])], [5, 5])
+            self.assertLessEqual(len(set(rankings["keyword"]) | set(rankings["vector"])), 7, "the figure has room for seven rows")
+            self.assertIn(spotlight, rankings["keyword"])
+            self.assertIn(spotlight, rankings["vector"])
+            self.assertGreater(shipped_order(rankings).index(spotlight) + 1, 3, "the shipped merge drops it from a top-three prompt")
+            self.assertLessEqual(docs(fuse(rankings, K)).index(spotlight) + 1, 3, "fusion puts it in the prompt")
+            for pairs in (fuse(rankings, K), practice_answer.fuse(rankings, K, WEIGHTS)):
+                shown = {}
+                for doc, score in pairs:
+                    shown.setdefault(round(score, 6), set()).add(score)
+                self.assertTrue(all(len(scores) == 1 for scores in shown.values()),
+                                "two documents shown with the same six decimals really tie")
+
 
 class ShippedApproachOnTheSameInput(unittest.TestCase):
     """The evaluation that separates the repair from the bug, on the same two lists."""

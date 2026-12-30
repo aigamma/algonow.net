@@ -1,0 +1,600 @@
+[
+  {
+    "input": {
+      "k": 60,
+      "rankings": {
+        "keyword": [
+          "webhook retries",
+          "errors W1102",
+          "alert firing rules",
+          "webhook endpoints",
+          "deprecation notices"
+        ],
+        "vector": [
+          "webhook delivery guide",
+          "webhook endpoints",
+          "webhook retries",
+          "event subscriptions",
+          "errors W1102"
+        ]
+      },
+      "weights": {
+        "keyword": 2,
+        "vector": 1
+      },
+      "figure": {
+        "question": "webhook stopped firing, W1102",
+        "spotlight": "errors W1102"
+      }
+    },
+    "trace": {
+      "k": 60,
+      "contributions": [
+        {
+          "list": "keyword",
+          "rank": 1,
+          "doc": "webhook retries",
+          "add": 0.016393,
+          "total": 0.016393
+        },
+        {
+          "list": "keyword",
+          "rank": 2,
+          "doc": "errors W1102",
+          "add": 0.016129,
+          "total": 0.016129
+        },
+        {
+          "list": "keyword",
+          "rank": 3,
+          "doc": "alert firing rules",
+          "add": 0.015873,
+          "total": 0.015873
+        },
+        {
+          "list": "keyword",
+          "rank": 4,
+          "doc": "webhook endpoints",
+          "add": 0.015625,
+          "total": 0.015625
+        },
+        {
+          "list": "keyword",
+          "rank": 5,
+          "doc": "deprecation notices",
+          "add": 0.015385,
+          "total": 0.015385
+        },
+        {
+          "list": "vector",
+          "rank": 1,
+          "doc": "webhook delivery guide",
+          "add": 0.016393,
+          "total": 0.016393
+        },
+        {
+          "list": "vector",
+          "rank": 2,
+          "doc": "webhook endpoints",
+          "add": 0.016129,
+          "total": 0.031754
+        },
+        {
+          "list": "vector",
+          "rank": 3,
+          "doc": "webhook retries",
+          "add": 0.015873,
+          "total": 0.032266
+        },
+        {
+          "list": "vector",
+          "rank": 4,
+          "doc": "event subscriptions",
+          "add": 0.015625,
+          "total": 0.015625
+        },
+        {
+          "list": "vector",
+          "rank": 5,
+          "doc": "errors W1102",
+          "add": 0.015385,
+          "total": 0.031514
+        }
+      ],
+      "fused": [
+        {
+          "doc": "webhook retries",
+          "score": 0.032266,
+          "ranks": {
+            "keyword": 1,
+            "vector": 3
+          }
+        },
+        {
+          "doc": "webhook endpoints",
+          "score": 0.031754,
+          "ranks": {
+            "keyword": 4,
+            "vector": 2
+          }
+        },
+        {
+          "doc": "errors W1102",
+          "score": 0.031514,
+          "ranks": {
+            "keyword": 2,
+            "vector": 5
+          }
+        },
+        {
+          "doc": "webhook delivery guide",
+          "score": 0.016393,
+          "ranks": {
+            "vector": 1
+          }
+        },
+        {
+          "doc": "alert firing rules",
+          "score": 0.015873,
+          "ranks": {
+            "keyword": 3
+          }
+        },
+        {
+          "doc": "event subscriptions",
+          "score": 0.015625,
+          "ranks": {
+            "vector": 4
+          }
+        },
+        {
+          "doc": "deprecation notices",
+          "score": 0.015385,
+          "ranks": {
+            "keyword": 5
+          }
+        }
+      ],
+      "shipped": [
+        "webhook delivery guide",
+        "webhook endpoints",
+        "webhook retries",
+        "event subscriptions",
+        "errors W1102",
+        "alert firing rules",
+        "deprecation notices"
+      ],
+      "weighted": {
+        "weights": {
+          "keyword": 2,
+          "vector": 1
+        },
+        "contributions": [
+          {
+            "list": "keyword",
+            "rank": 1,
+            "doc": "webhook retries",
+            "add": 0.032787,
+            "total": 0.032787
+          },
+          {
+            "list": "keyword",
+            "rank": 2,
+            "doc": "errors W1102",
+            "add": 0.032258,
+            "total": 0.032258
+          },
+          {
+            "list": "keyword",
+            "rank": 3,
+            "doc": "alert firing rules",
+            "add": 0.031746,
+            "total": 0.031746
+          },
+          {
+            "list": "keyword",
+            "rank": 4,
+            "doc": "webhook endpoints",
+            "add": 0.03125,
+            "total": 0.03125
+          },
+          {
+            "list": "keyword",
+            "rank": 5,
+            "doc": "deprecation notices",
+            "add": 0.030769,
+            "total": 0.030769
+          },
+          {
+            "list": "vector",
+            "rank": 1,
+            "doc": "webhook delivery guide",
+            "add": 0.016393,
+            "total": 0.016393
+          },
+          {
+            "list": "vector",
+            "rank": 2,
+            "doc": "webhook endpoints",
+            "add": 0.016129,
+            "total": 0.047379
+          },
+          {
+            "list": "vector",
+            "rank": 3,
+            "doc": "webhook retries",
+            "add": 0.015873,
+            "total": 0.04866
+          },
+          {
+            "list": "vector",
+            "rank": 4,
+            "doc": "event subscriptions",
+            "add": 0.015625,
+            "total": 0.015625
+          },
+          {
+            "list": "vector",
+            "rank": 5,
+            "doc": "errors W1102",
+            "add": 0.015385,
+            "total": 0.047643
+          }
+        ],
+        "fused": [
+          {
+            "doc": "webhook retries",
+            "score": 0.04866,
+            "ranks": {
+              "keyword": 1,
+              "vector": 3
+            }
+          },
+          {
+            "doc": "errors W1102",
+            "score": 0.047643,
+            "ranks": {
+              "keyword": 2,
+              "vector": 5
+            }
+          },
+          {
+            "doc": "webhook endpoints",
+            "score": 0.047379,
+            "ranks": {
+              "keyword": 4,
+              "vector": 2
+            }
+          },
+          {
+            "doc": "alert firing rules",
+            "score": 0.031746,
+            "ranks": {
+              "keyword": 3
+            }
+          },
+          {
+            "doc": "deprecation notices",
+            "score": 0.030769,
+            "ranks": {
+              "keyword": 5
+            }
+          },
+          {
+            "doc": "webhook delivery guide",
+            "score": 0.016393,
+            "ranks": {
+              "vector": 1
+            }
+          },
+          {
+            "doc": "event subscriptions",
+            "score": 0.015625,
+            "ranks": {
+              "vector": 4
+            }
+          }
+        ]
+      }
+    }
+  },
+  {
+    "input": {
+      "k": 60,
+      "rankings": {
+        "keyword": [
+          "duplicate charges",
+          "billing cycles",
+          "refund a payment",
+          "invoice history",
+          "tax receipts"
+        ],
+        "vector": [
+          "payment disputes",
+          "duplicate charges",
+          "billing cycles",
+          "refund a payment",
+          "card verification holds"
+        ]
+      },
+      "weights": {
+        "keyword": 2,
+        "vector": 1
+      },
+      "figure": {
+        "question": "charged twice for one invoice",
+        "spotlight": "refund a payment"
+      }
+    },
+    "trace": {
+      "k": 60,
+      "contributions": [
+        {
+          "list": "keyword",
+          "rank": 1,
+          "doc": "duplicate charges",
+          "add": 0.016393,
+          "total": 0.016393
+        },
+        {
+          "list": "keyword",
+          "rank": 2,
+          "doc": "billing cycles",
+          "add": 0.016129,
+          "total": 0.016129
+        },
+        {
+          "list": "keyword",
+          "rank": 3,
+          "doc": "refund a payment",
+          "add": 0.015873,
+          "total": 0.015873
+        },
+        {
+          "list": "keyword",
+          "rank": 4,
+          "doc": "invoice history",
+          "add": 0.015625,
+          "total": 0.015625
+        },
+        {
+          "list": "keyword",
+          "rank": 5,
+          "doc": "tax receipts",
+          "add": 0.015385,
+          "total": 0.015385
+        },
+        {
+          "list": "vector",
+          "rank": 1,
+          "doc": "payment disputes",
+          "add": 0.016393,
+          "total": 0.016393
+        },
+        {
+          "list": "vector",
+          "rank": 2,
+          "doc": "duplicate charges",
+          "add": 0.016129,
+          "total": 0.032522
+        },
+        {
+          "list": "vector",
+          "rank": 3,
+          "doc": "billing cycles",
+          "add": 0.015873,
+          "total": 0.032002
+        },
+        {
+          "list": "vector",
+          "rank": 4,
+          "doc": "refund a payment",
+          "add": 0.015625,
+          "total": 0.031498
+        },
+        {
+          "list": "vector",
+          "rank": 5,
+          "doc": "card verification holds",
+          "add": 0.015385,
+          "total": 0.015385
+        }
+      ],
+      "fused": [
+        {
+          "doc": "duplicate charges",
+          "score": 0.032522,
+          "ranks": {
+            "keyword": 1,
+            "vector": 2
+          }
+        },
+        {
+          "doc": "billing cycles",
+          "score": 0.032002,
+          "ranks": {
+            "keyword": 2,
+            "vector": 3
+          }
+        },
+        {
+          "doc": "refund a payment",
+          "score": 0.031498,
+          "ranks": {
+            "keyword": 3,
+            "vector": 4
+          }
+        },
+        {
+          "doc": "payment disputes",
+          "score": 0.016393,
+          "ranks": {
+            "vector": 1
+          }
+        },
+        {
+          "doc": "invoice history",
+          "score": 0.015625,
+          "ranks": {
+            "keyword": 4
+          }
+        },
+        {
+          "doc": "card verification holds",
+          "score": 0.015385,
+          "ranks": {
+            "vector": 5
+          }
+        },
+        {
+          "doc": "tax receipts",
+          "score": 0.015385,
+          "ranks": {
+            "keyword": 5
+          }
+        }
+      ],
+      "shipped": [
+        "payment disputes",
+        "duplicate charges",
+        "billing cycles",
+        "refund a payment",
+        "card verification holds",
+        "invoice history",
+        "tax receipts"
+      ],
+      "weighted": {
+        "weights": {
+          "keyword": 2,
+          "vector": 1
+        },
+        "contributions": [
+          {
+            "list": "keyword",
+            "rank": 1,
+            "doc": "duplicate charges",
+            "add": 0.032787,
+            "total": 0.032787
+          },
+          {
+            "list": "keyword",
+            "rank": 2,
+            "doc": "billing cycles",
+            "add": 0.032258,
+            "total": 0.032258
+          },
+          {
+            "list": "keyword",
+            "rank": 3,
+            "doc": "refund a payment",
+            "add": 0.031746,
+            "total": 0.031746
+          },
+          {
+            "list": "keyword",
+            "rank": 4,
+            "doc": "invoice history",
+            "add": 0.03125,
+            "total": 0.03125
+          },
+          {
+            "list": "keyword",
+            "rank": 5,
+            "doc": "tax receipts",
+            "add": 0.030769,
+            "total": 0.030769
+          },
+          {
+            "list": "vector",
+            "rank": 1,
+            "doc": "payment disputes",
+            "add": 0.016393,
+            "total": 0.016393
+          },
+          {
+            "list": "vector",
+            "rank": 2,
+            "doc": "duplicate charges",
+            "add": 0.016129,
+            "total": 0.048916
+          },
+          {
+            "list": "vector",
+            "rank": 3,
+            "doc": "billing cycles",
+            "add": 0.015873,
+            "total": 0.048131
+          },
+          {
+            "list": "vector",
+            "rank": 4,
+            "doc": "refund a payment",
+            "add": 0.015625,
+            "total": 0.047371
+          },
+          {
+            "list": "vector",
+            "rank": 5,
+            "doc": "card verification holds",
+            "add": 0.015385,
+            "total": 0.015385
+          }
+        ],
+        "fused": [
+          {
+            "doc": "duplicate charges",
+            "score": 0.048916,
+            "ranks": {
+              "keyword": 1,
+              "vector": 2
+            }
+          },
+          {
+            "doc": "billing cycles",
+            "score": 0.048131,
+            "ranks": {
+              "keyword": 2,
+              "vector": 3
+            }
+          },
+          {
+            "doc": "refund a payment",
+            "score": 0.047371,
+            "ranks": {
+              "keyword": 3,
+              "vector": 4
+            }
+          },
+          {
+            "doc": "invoice history",
+            "score": 0.03125,
+            "ranks": {
+              "keyword": 4
+            }
+          },
+          {
+            "doc": "tax receipts",
+            "score": 0.030769,
+            "ranks": {
+              "keyword": 5
+            }
+          },
+          {
+            "doc": "payment disputes",
+            "score": 0.016393,
+            "ranks": {
+              "vector": 1
+            }
+          },
+          {
+            "doc": "card verification holds",
+            "score": 0.015385,
+            "ranks": {
+              "vector": 5
+            }
+          }
+        ]
+      }
+    }
+  }
+]

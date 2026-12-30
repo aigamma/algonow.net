@@ -54,6 +54,11 @@
       "path": "python/fixtures/expected-trace.json",
       "description": "Every contribution with its running total in loop order, the fused order with the ranks each document came from, the vector-first order that shipped, and the weighted practice run, all derived from the Python files; the animation must replay it exactly.",
       "sha256": "75d3416495c58fb6715a3a729a95685fb3303cf3336a045c21edf9d206b810c6"
+    },
+    {
+      "path": "python/fixtures/alternate-inputs.json",
+      "description": "Two further pairs of rankings for two other questions, which the animation fuses after each rest: each with its question, the document its shipped merge buried, and the trace the Python solution, the weighted practice answer and the shipped merge produce for it. A test derives every trace from the real code.",
+      "sha256": "9804f30e71aadc68ae6314fa3cf0a3c2a23592c9a6cc376c0226c7ff14680632"
     }
   ],
   "checks": [
@@ -163,6 +168,13 @@
       "function": "test_expected_trace_is_what_the_solution_does"
     },
     {
+      "id": "further-inputs",
+      "kind": "correctness",
+      "description": "alternate-inputs.json holds two further pairs of five-document rankings with the traces fuse, the weighted practice fuse and the shipped merge produce for them; in each, the buried document is in both lists, outside the shipped top three and inside the fused top three, and no two different scores print alike.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_further_inputs_of_the_animation_are_what_the_solution_does"
+    },
+    {
       "id": "vector-first-drops-error-table",
       "kind": "evaluation",
       "description": "On the same two lists the shipped merge (vector list, then keyword leftovers) places errors E4031 fourth, outside a three-chunk prompt, while fusion places it second and fills the prompt with the three documents both retrievers found.",
@@ -182,7 +194,7 @@
       "kind": "canvas",
       "path": "visuals/RankFusionViz.jsx",
       "description": "A short animation of the worked example, about two and a half seconds per contribution and under forty seconds in all: the keyword ranking as five cards on the left, the vector ranking as five cards on the right, and the fused rows in the middle with a score bar that is full at 0.05. The intro shows the vector-first order that shipped with errors E4031 fourth and dropped from a three-row prompt frame; then each document is carried from its card to its row while the bar grows by 1/(60 + rank) and the caption states the addition and the running total; the rows glide into the fused order (0.032266, 0.032018, 0.032002, then the lone documents, the two fifth places tied and sorted by name); the prompt frame marks the top three with the error table second; then the practice variation doubles the keyword contributions, the bars grow to the weighted totals, and the rows re-sort with the error table first at 0.048412. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
-      "correctness": "The animation is driven by visuals/rankFusionModel.js, a JavaScript port of fuse and the weighted practice answer that runs on python/fixtures/rankings.json and records a trace; tests/rank-fusion-keyword-vector-viz.test.mjs asserts that trace deep-equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that every beat lasts at least a second and each contribution between two and three seconds, that the rows hold the fused totals before the sort and stand in the fused order after it with errors E4031 second, that the final scene shows the weighted order and scores, and that every sampled scene keeps scores within the bar and settled positions distinct. Rendered frames inspected at several moments via the viz-t deep link.",
+      "correctness": "The animation is driven by visuals/rankFusionModel.js, a JavaScript port of fuse and the weighted practice answer that runs on python/fixtures/rankings.json and records a trace; tests/rank-fusion-keyword-vector-viz.test.mjs asserts that trace deep-equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that every beat lasts at least a second and each contribution between two and three seconds, that the rows hold the fused totals before the sort and stand in the fused order after it with errors E4031 second, that the final scene shows the weighted order and scores, and that every sampled scene keeps scores within the bar and settled positions distinct. Rendered frames inspected at several moments via the viz-t deep link. After each rest the figure replays the next of two further inputs (python/fixtures/alternate-inputs.json), whose traces the further-inputs check derives from the same functions; tests/rank-fusion-keyword-vector-viz.test.mjs replays each exactly, checks that its captions state that input's own question, buried document, places and sums, and that every sampled scene stays consistent and ends in the weighted order, and the lesson's own input draws exactly as before.",
       "check": "trace-fixture"
     }
   ]

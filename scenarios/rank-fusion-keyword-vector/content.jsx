@@ -92,6 +92,8 @@ export const content = {
       description: 'Runs the three lesson files alone and checks the scores, the tie rule, the duplicate guard, the shipped order, why k matters, and the animation fixtures.' },
     { path: 'python/fixtures/rankings.json', role: 'fixture', language: 'json',
       description: 'The two rankings, k, and the practice weights exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further pairs of rankings that the animation fuses after each rest, each with the trace the Python solution produces for it.' },
   ],
 
   evidence: (

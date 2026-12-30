@@ -4,11 +4,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { buildTrace, buildTimeline, sceneAt, drawScene, traceFusion, SPOTLIGHT, BAR_FULL, W, H } from '../scenarios/rank-fusion-keyword-vector/visuals/rankFusionModel.js';
+import { buildTrace, buildTimeline, sceneAt, drawScene, traceFusion, figureOf, SPOTLIGHT, BAR_FULL, W, H } from '../scenarios/rank-fusion-keyword-vector/visuals/rankFusionModel.js';
 
 const read = (relative) => JSON.parse(fs.readFileSync(new URL(relative, import.meta.url), 'utf8'));
 const data = read('../scenarios/rank-fusion-keyword-vector/python/fixtures/rankings.json');
 const expected = read('../scenarios/rank-fusion-keyword-vector/python/fixtures/expected-trace.json');
+const alternates = read('../scenarios/rank-fusion-keyword-vector/python/fixtures/alternate-inputs.json');
 const trace = buildTrace(data);
 const timeline = buildTimeline(trace, data);
 const kinds = timeline.beats.map((beat) => beat.kind);
@@ -81,4 +82,76 @@ test('drawScene runs against a bare 2D context at sampled moments', () => {
     drawScene(ctx, sceneAt(timeline, trace, data, t));
   }
   for (const needed of ['fillRect', 'fillText', 'stroke', 'fill', 'beginPath']) assert.ok(calls.has(needed), needed);
+});
+
+// After each rest the figure fuses a further pair of rankings. Each must replay
+// what the Python solution does with it, and every caption must state that
+// input's own question, buried document, positions and arithmetic.
+const FURTHER = [
+  ['one question ("webhook stopped firing, W1102"): the keyword index', 'five documents each', 'errors W1102 lands fifth and is dropped from the prompt',
+    'errors W1102 adds 1/(60 + 5) = 0.015385 to 0.016129: total 0.031514', 'webhook retries 0.032266, webhook endpoints 0.031754, errors W1102 0.031514 lead.',
+    'errors W1102 moves from fifth to third: it appears in both lists', 'webhook retries 0.048660, errors W1102 0.047643, webhook endpoints 0.047379',
+    'errors W1102 is second when the keyword list is trusted more'],
+  ['one question ("charged twice for one invoice"): the keyword index', 'five documents each', 'refund a payment lands fourth and is dropped from the prompt',
+    'refund a payment adds 1/(60 + 4) = 0.015625 to 0.015873: total 0.031498',
+    'duplicate charges 0.032522, billing cycles 0.032002, refund a payment 0.031498 lead; card verification holds and tax receipts tie at 0.015385 and sort by name',
+    'refund a payment moves from fourth to third: it appears in both lists', 'duplicate charges 0.048916, billing cycles 0.048131, refund a payment 0.047371',
+    'refund a payment is third when the keyword list is trusted more'],
+];
+
+test('the further inputs replay what the Python solution does, and their captions state their own question, document and sums', () => {
+  assert.equal(alternates.length, FURTHER.length);
+  alternates.forEach(({ input, trace: stored }, index) => {
+    const own = buildTrace(input);
+    assert.deepEqual(own, stored);
+    const line = buildTimeline(own, input);
+    assert.equal(line.beats.filter((beat) => beat.kind === 'contribution').length, 10);
+    const captions = line.beats.map((beat) => `${beat.caption} ${beat.captionLate || ''}`).join(' ');
+    for (const phrase of FURTHER[index]) assert.ok(captions.includes(phrase), `input ${index + 2}: ${phrase}`);
+    assert.ok(!captions.includes(SPOTLIGHT), `input ${index + 2} never names the lesson's own document`);
+    assert.equal(figureOf(input).spotlight, input.figure.spotlight);
+  });
+  const ownCaptions = timeline.beats.map((beat) => beat.caption).join(' ');
+  assert.ok(ownCaptions.includes('Two rankings for one question: the keyword index'), 'the lesson\'s own input names no question');
+  assert.deepEqual(figureOf(data), { question: null, spotlight: SPOTLIGHT });
+  const uneven = { k: 60, rankings: { keyword: ['a', 'b', 'c'], vector: ['b', 'd'] }, weights: { keyword: 2, vector: 1 }, figure: { spotlight: 'b' } };
+  assert.ok(buildTimeline(buildTrace(uneven), uneven).beats[0].caption.includes('the vector index on the right, three and two documents.'), 'the count comes from the lists');
+  const three = { ...uneven, rankings: { keyword: ['a', 'b', 'c'], vector: ['b', 'c', 'd'] } };
+  assert.ok(buildTimeline(buildTrace(three), three).beats[0].caption.includes('the vector index on the right, three documents each.'), 'the count comes from the lists');
+});
+
+test('every further input stays consistent at every sampled moment and ends sorted by the weighted scores', () => {
+  for (const [index, { input, trace: stored }] of alternates.entries()) {
+    const line = buildTimeline(stored, input);
+    for (let t = 0; t <= line.duration; t += 0.25) {
+      const scene = sceneAt(line, stored, input, t);
+      assert.ok(scene.rows.length <= 7, `input ${index + 2}: rows at ${t}`);
+      for (const row of scene.rows) {
+        assert.ok(row.score >= 0 && row.score <= BAR_FULL, `input ${index + 2}: score ${row.score} at ${t}`);
+        assert.ok(row.position >= 0 && row.position <= 6, `input ${index + 2}: position ${row.position} at ${t}`);
+      }
+      if (scene.ghost) assert.ok(scene.ghost.toRow < scene.rows.length);
+      const settled = scene.rows.filter((row) => Number.isInteger(row.position)).map((row) => row.position);
+      assert.equal(new Set(settled).size, settled.length, `input ${index + 2}: two rows share a place at ${t}`);
+    }
+    const sortBeat = line.beats.find((beat) => beat.kind === 'sort');
+    const sorted = [...sceneAt(line, stored, input, sortBeat.start + sortBeat.duration).rows].sort((a, b) => a.position - b.position);
+    assert.deepEqual(sorted.map((row) => row.doc), stored.fused.map((entry) => entry.doc));
+    const end = [...sceneAt(line, stored, input, line.duration).rows].sort((a, b) => a.position - b.position);
+    assert.deepEqual(end.map((row) => row.doc), stored.weighted.fused.map((entry) => entry.doc));
+    assert.deepEqual(end.map((row) => Number(row.score.toFixed(6))), stored.weighted.fused.map((entry) => entry.score));
+  }
+});
+
+test('the shipped order marks each input\'s own buried document, at its own place', () => {
+  for (const [index, { input, trace: stored }] of alternates.entries()) {
+    const line = buildTimeline(stored, input);
+    const texts = [];
+    const ctx = new Proxy({}, { get: (target, key) => (key === 'fillText' ? (text) => texts.push(text) : () => undefined), set: () => true });
+    drawScene(ctx, sceneAt(line, stored, input, 2.5));
+    const marked = texts.filter((text) => text.includes('dropped from the prompt'));
+    const place = stored.shipped.indexOf(input.figure.spotlight) + 1;
+    assert.deepEqual(marked, [`${place}. ${input.figure.spotlight}   dropped from the prompt`], `input ${index + 2}`);
+    assert.ok(place > 3, 'outside the top three of what shipped');
+  }
 });

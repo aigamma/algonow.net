@@ -9,6 +9,7 @@ property checks and the measurement of what shipped live beside this file in
 test_measurements.py."""
 import copy
 import json
+import re
 import unittest
 
 from lesson_support import FIXTURES, PACKAGE, exact_pairs, expected, run_alone, run_source_alone
@@ -186,29 +187,123 @@ class PracticeVariation(unittest.TestCase):
                          "the practice runs on the same scores with the same ranking_pairs")
 
 
-def derive_trace():
+def derive_trace(scores=SCORES, min_margin=MIN_MARGIN, wobble=WOBBLE, per_query=PER_QUERY):
     """Everything the animation needs, from the real functions: each query's
     passages in order of score, every pair with its margin and whether the
     margin keeps it and whether it lies inside two wobbles, the counts for
     each query, and the practice answer's pairs. The animation's JavaScript
-    port must reproduce this exactly."""
-    every_pair = ranking_pairs(SCORES, 0.0)
-    kept = ranking_pairs(SCORES, MIN_MARGIN)
-    hardest = practice_answer.hardest_pairs(SCORES, MIN_MARGIN, PER_QUERY)
+    port must reproduce this exactly, for the lesson's scores and for each
+    further set of scores the figure replays."""
+    every_pair = ranking_pairs(scores, 0.0)
+    kept = ranking_pairs(scores, min_margin)
+    hardest = practice_answer.hardest_pairs(scores, min_margin, per_query)
     queries = []
-    for query, passages in SCORES.items():
+    for query, passages in scores.items():
         ranked = sorted(passages, key=lambda passage: (-passage[1], passage[0]))
         mine = [pair for pair in every_pair if pair[0] == query]
         queries.append({"query": query, "ranked": [list(passage) for passage in ranked], "pairs": len(mine),
                         "kept": len([pair for pair in mine if pair in kept]), "hardest": len([pair for pair in hardest if pair[0] == query])})
     return {
-        "minMargin": MIN_MARGIN,
-        "wobble": WOBBLE,
+        "minMargin": min_margin,
+        "wobble": wobble,
         "queries": queries,
         "pairs": [{"query": query, "better": better, "worse": worse, "margin": margin, "kept": (query, better, worse, margin) in kept,
-                   "shaky": margin < 2 * WOBBLE, "hardest": (query, better, worse, margin) in hardest} for query, better, worse, margin in every_pair],
-        "practice": {"perQuery": PER_QUERY, "pairs": [list(pair) for pair in hardest]},
+                   "shaky": margin < 2 * wobble, "hardest": (query, better, worse, margin) in hardest} for query, better, worse, margin in every_pair],
+        "practice": {"perQuery": per_query, "pairs": [list(pair) for pair in hardest]},
     }
+
+
+def f2(value):
+    return f"{value:.2f}"
+
+
+def listed(values):
+    values = [str(value) for value in values]
+    return values[0] if len(values) == 1 else ", ".join(values[:-1]) + " and " + values[-1]
+
+
+def captions(trace):
+    """The seven captions, written as the figure's model writes them."""
+    queries, pairs = trace["queries"], trace["pairs"]
+    first = queries[0]
+    shaky = [pair for pair in pairs if pair["shaky"]]
+    kept = [pair for pair in pairs if pair["kept"]]
+
+    def each(key):
+        return listed([f"{entry[key]} for {entry['query']}" for entry in queries])
+
+    sizes = listed([f"{len(entry['ranked'])} for {entry['query']}" for entry in queries])
+    best, score = first["ranked"][0]
+    per = trace["practice"]["perQuery"]
+    most = ("keep at most 1 pair for each query, the one with the smallest margin that passes" if per == 1
+            else f"keep at most {per} pairs for each query, the ones with the smallest margins that pass")
+    close = listed([f2(pair["margin"]) for pair in shaky])
+    return [
+        f"{len(queries)} queries. For each one the teacher scored some passages: {sizes}. Sorted by score, the best passage of {first['query']} is {best} with {f2(score)}.",
+        f"Take every pair of passages of a query once, the better one first, and write down how far apart their scores are. That is {each('pairs')}.",
+        f"What shipped trained the student on all {len(pairs)} pairs.",
+        f"But the teacher's scores move by up to {f2(trace['wobble'])} between two runs. Two scores closer than {f2(2 * trace['wobble'])} can swap, and {len(shaky)} pairs are that close: {close} apart.",
+        f"Keep a pair only when its scores differ by at least {f2(trace['minMargin'])}. {len(kept)} pairs are kept, and the {len(pairs) - len(kept)} that could swap are left out.",
+        f"{first['query']} still supplies {first['kept']} of the {len(kept)} pairs, because it has more passages. The margin does not change that.",
+        f"Practice variation: {most}. That leaves {each('hardest')}.",
+    ]
+
+
+def limits_broken(trace):
+    """The limits refuse() in the figure's model enforces, by name and in its
+    order. The model stops at the first; a further input must break none."""
+    broken = []
+    queries, pairs = trace["queries"], trace["pairs"]
+    two = len(queries) == 2
+
+    def hundredths(value):
+        return abs(value * 100 - round(value * 100)) < 1e-9
+
+    def cents(value):
+        return round(value * 100)
+
+    names = [entry["query"] for entry in queries] + [name for entry in queries for name, _ in entry["ranked"]]
+    if any(not re.fullmatch(r"[A-Za-z][A-Za-z0-9]{0,5}", name) for name in names):
+        broken.append("name")
+    if not two:
+        broken.append("queries")
+    if any(not 2 <= len(entry["ranked"]) <= 5 for entry in queries):
+        broken.append("passages")
+    if two and len(queries[0]["ranked"]) <= len(queries[1]["ranked"]):
+        broken.append("more passages")
+    if len(pairs) > 14:
+        broken.append("pairs")
+    if any(len({name for name, _ in entry["ranked"]}) < len(entry["ranked"]) for entry in queries):
+        broken.append("twice")
+    if any(not (0 <= score <= 1 and hundredths(score)) for entry in queries for _, score in entry["ranked"]):
+        broken.append("score")
+    if any(pair["margin"] == 0 for pair in pairs):
+        broken.append("tie")
+    if not (trace["wobble"] > 0 and hundredths(trace["wobble"])):
+        broken.append("wobble")
+    if not hundredths(trace["minMargin"]):
+        broken.append("margin")
+    if cents(trace["minMargin"]) <= 2 * cents(trace["wobble"]):
+        broken.append("above two wobbles")
+    if any(pair["kept"] == pair["shaky"] for pair in pairs):
+        broken.append("astray")
+    if len([pair for pair in pairs if pair["shaky"]]) < 2:
+        broken.append("shaky")
+    if two:
+        first, second = queries
+        if second["kept"] < 1:
+            broken.append("second keeps none")
+        if first["kept"] <= second["kept"]:
+            broken.append("first keeps more")
+        per = trace["practice"]["perQuery"]
+        if not isinstance(per, int) or per >= first["kept"]:
+            broken.append("per query")
+        for entry in queries:
+            margins = sorted(pair["margin"] for pair in pairs if pair["query"] == entry["query"] and pair["kept"])
+            if len(margins) > per and margins[per] == margins[per - 1]:
+                broken.append("cut")
+                break
+    return broken
 
 
 class AnimationFixtures(unittest.TestCase):
@@ -230,6 +325,150 @@ class AnimationFixtures(unittest.TestCase):
         self.assertEqual([(pair["better"], pair["worse"]) for pair in trace["pairs"] if not pair["kept"]], [("p2", "p4"), ("p1", "p5"), ("p6", "p8")])
         self.assertEqual([pair["shaky"] for pair in trace["pairs"]], [not pair["kept"] for pair in trace["pairs"]], "here the pairs left out are exactly the shaky ones")
         self.assertEqual(len(trace["practice"]["pairs"]), 5)
+
+    def test_further_inputs_of_the_animation_are_what_the_solution_does(self):
+        """After each rest the figure replays two further sets of scores; their
+        traces are the real functions' and every pair, kept pair and practice
+        pick is confirmed again in exact hundredths, each caption is written
+        out, and every limit of the figure's model is held at its edge."""
+        inputs = json.loads((FIXTURES / "alternate-inputs.json").read_text(encoding="utf-8"))
+        stored = json.loads((FIXTURES / "alternate-traces.json").read_text(encoding="utf-8"))
+
+        def trace_of(data):
+            return derive_trace(data["scores"], data["minMargin"], data["wobble"], data["perQuery"])
+
+        traces = [trace_of(data) for data in inputs]
+        self.assertEqual(stored, traces)
+        for data, trace in zip(inputs, traces):
+            scores = data["scores"]
+            pairs = [(pair["query"], pair["better"], pair["worse"], pair["margin"]) for pair in trace["pairs"]]
+            self.assertEqual(set(pairs), exact_pairs(scores, 0.0), "every pair once, against the independent builder")
+            self.assertEqual(len(pairs), len(set(pairs)))
+            self.assertEqual({pair for pair, entry in zip(pairs, trace["pairs"]) if entry["kept"]}, exact_pairs(scores, data["minMargin"]))
+            wobble = round(data["wobble"] * 100)
+            for entry in trace["pairs"]:
+                self.assertEqual(entry["shaky"], round(entry["margin"] * 100) < 2 * wobble)
+                self.assertEqual(entry["kept"], not entry["shaky"], "the pairs left out are exactly the ones that could swap")
+            for entry in trace["queries"]:
+                kept = [pair for pair in trace["pairs"] if pair["query"] == entry["query"] and pair["kept"]]
+                chosen = [pair for pair in trace["practice"]["pairs"] if pair[0] == entry["query"]]
+                self.assertEqual(len(chosen), min(data["perQuery"], len(kept)))
+                margins = [pair[3] for pair in chosen]
+                self.assertEqual(margins, sorted(margins), "the smallest margins first")
+                passed_over = [pair["margin"] for pair in kept if [pair["query"], pair["better"], pair["worse"], pair["margin"]] not in chosen]
+                self.assertTrue(all(margin > max(margins) for margin in passed_over), "every kept pair passed over is further apart")
+                self.assertEqual((entry["pairs"], entry["kept"], entry["hardest"]),
+                                 (len(entry["ranked"]) * (len(entry["ranked"]) - 1) // 2, len(kept), len(chosen)))
+            self.assertEqual(limits_broken(trace), [])
+        self.assertEqual([([len(entry["ranked"]) for entry in trace["queries"]], [entry["kept"] for entry in trace["queries"]],
+                           [pair["margin"] for pair in trace["pairs"] if pair["shaky"]], trace["minMargin"], trace["wobble"], trace["practice"]["perQuery"],
+                           [pair[1] + ">" + pair[2] for pair in trace["practice"]["pairs"]]) for trace in traces],
+                         [([4, 3], [5, 2], [0.03, 0.02], 0.05, 0.02, 1, ["p10>p11", "p13>p14"]),
+                          ([5, 2], [6, 1], [0.04, 0.08, 0.04, 0.06], 0.15, 0.05, 2, ["p16>p17", "p20>p17", "p22>p21"])])
+        self.assertEqual([captions(trace) for trace in traces], [[
+            "2 queries. For each one the teacher scored some passages: 4 for q3 and 3 for q4. Sorted by score, the best passage of q3 is p12 with 0.71.",
+            "Take every pair of passages of a query once, the better one first, and write down how far apart their scores are. That is 6 for q3 and 3 for q4.",
+            "What shipped trained the student on all 9 pairs.",
+            "But the teacher's scores move by up to 0.02 between two runs. Two scores closer than 0.04 can swap, and 2 pairs are that close: 0.03 and 0.02 apart.",
+            "Keep a pair only when its scores differ by at least 0.05. 7 pairs are kept, and the 2 that could swap are left out.",
+            "q3 still supplies 5 of the 7 pairs, because it has more passages. The margin does not change that.",
+            "Practice variation: keep at most 1 pair for each query, the one with the smallest margin that passes. That leaves 1 for q3 and 1 for q4.",
+        ], [
+            "2 queries. For each one the teacher scored some passages: 5 for q7 and 2 for q8. Sorted by score, the best passage of q7 is p19 with 0.66.",
+            "Take every pair of passages of a query once, the better one first, and write down how far apart their scores are. That is 10 for q7 and 1 for q8.",
+            "What shipped trained the student on all 11 pairs.",
+            "But the teacher's scores move by up to 0.05 between two runs. Two scores closer than 0.10 can swap, and 4 pairs are that close: 0.04, 0.08, 0.04 and 0.06 apart.",
+            "Keep a pair only when its scores differ by at least 0.15. 7 pairs are kept, and the 4 that could swap are left out.",
+            "q7 still supplies 6 of the 7 pairs, because it has more passages. The margin does not change that.",
+            "Practice variation: keep at most 2 pairs for each query, the ones with the smallest margins that pass. That leaves 2 for q7 and 1 for q8.",
+        ]])
+        self.assertEqual(captions(derive_trace())[3], "But the teacher's scores move by up to 0.03 between two runs. Two scores closer than 0.06 can swap, and 3 pairs are that close: 0.02, 0.03 and 0.02 apart.")
+        self.assertEqual(limits_broken(derive_trace()), [], "the lesson's own scores fit as well")
+
+        def broken_after(which, *changes):
+            data = copy.deepcopy(inputs[which])
+            for change in changes:
+                change(data)
+            return limits_broken(trace_of(data))
+
+        def scored(query, name, value):
+            def change(data):
+                data["scores"][query] = [[passage, value if passage == name else score] for passage, score in data["scores"][query]]
+            return change
+
+        def renamed(query, old, new):
+            def change(data):
+                data["scores"][query] = [[new if passage == old else passage, score] for passage, score in data["scores"][query]]
+            return change
+
+        def requeried(old, new):
+            def change(data):
+                data["scores"] = {(new if query == old else query): passages for query, passages in data["scores"].items()}
+            return change
+
+        def setting(key, value):
+            def change(data):
+                data[key] = value
+            return change
+
+        def adding(query, *passages):
+            def change(data):
+                data["scores"].setdefault(query, []).extend([list(passage) for passage in passages])
+            return change
+
+        def dropping(query):
+            def change(data):
+                del data["scores"][query]
+            return change
+
+        def popping(query):
+            def change(data):
+                data["scores"][query].pop()
+            return change
+
+        close = setting("scores", {"q3": [["p9", 0.69], ["p10", 0.68], ["p11", 0.12], ["p12", 0.71]], "q4": inputs[0]["scores"]["q4"]})
+        second, third = 0, 1
+        for changes, which, broken in [
+            ((renamed("q3", "p9", "p12345"),), second, []),
+            ((renamed("q3", "p9", "p123456"),), second, ["name"]),
+            ((requeried("q3", "query3"),), second, []),
+            ((requeried("q3", "query33"),), second, ["name"]),
+            ((requeried("q4", "12"),), second, ["name"]),
+            ((adding("q5", ("p30", 0.9), ("p31", 0.2)),), second, ["queries"]),
+            ((dropping("q4"),), second, ["queries", "shaky"]),
+            ((adding("q7", ("p23", 0.95)),), third, ["passages", "pairs"]),
+            ((popping("q8"),), third, ["passages", "second keeps none"]),
+            ((adding("q4", ("p16", 0.9)),), second, ["more passages", "first keeps more"]),
+            ((adding("q8", ("p23", 0.37)),), third, []),
+            ((adding("q8", ("p23", 0.37), ("p24", 0.85)),), third, ["pairs"]),
+            ((renamed("q3", "p9", "p10"),), second, ["twice"]),
+            ((scored("q8", "p22", 1),), third, []),
+            ((scored("q8", "p22", 1.01),), third, ["score"]),
+            ((scored("q4", "p14", 0),), second, []),
+            ((scored("q4", "p14", -0.01),), second, ["score"]),
+            ((scored("q3", "p10", 0.345),), second, ["score"]),
+            ((scored("q7", "p16", 0.61),), third, []),
+            ((scored("q7", "p16", 0.62),), third, ["tie"]),
+            ((setting("wobble", 0),), second, ["wobble", "astray", "shaky"]),
+            ((setting("wobble", 0.021),), second, ["wobble"]),
+            ((setting("wobble", 0.01), scored("q3", "p12", 0.69), scored("q4", "p15", 0.46)), second, []),
+            ((setting("minMargin", 0.051),), second, ["margin"]),
+            ((setting("minMargin", 0.04),), second, ["above two wobbles"]),
+            ((setting("minMargin", 0.22),), second, []),
+            ((setting("minMargin", 0.23),), second, ["astray"]),
+            ((scored("q3", "p12", 0.73),), second, ["shaky"]),
+            ((scored("q8", "p22", 0.55),), third, []),
+            ((scored("q8", "p22", 0.45),), third, ["second keeps none"]),
+            ((close,), second, []),
+            ((close, scored("q4", "p15", 0.71)), second, ["first keeps more"]),
+            ((setting("perQuery", 5),), third, []),
+            ((setting("perQuery", 6),), third, ["per query"]),
+            ((scored("q7", "p18", 0.25),), third, []),
+            ((scored("q7", "p18", 0.26),), third, ["cut"]),
+        ]:
+            self.assertEqual(broken_after(which, *changes), broken, (which, broken))
+        with self.assertRaises(ValueError):
+            broken_after(third, setting("perQuery", 0))
 
 
 if __name__ == "__main__":

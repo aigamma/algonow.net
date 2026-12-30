@@ -1,0 +1,326 @@
+[
+ {
+  "minMargin": 0.05,
+  "wobble": 0.02,
+  "queries": [
+   {
+    "query": "q3",
+    "ranked": [
+     [
+      "p12",
+      0.71
+     ],
+     [
+      "p9",
+      0.68
+     ],
+     [
+      "p10",
+      0.34
+     ],
+     [
+      "p11",
+      0.12
+     ]
+    ],
+    "pairs": 6,
+    "kept": 5,
+    "hardest": 1
+   },
+   {
+    "query": "q4",
+    "ranked": [
+     [
+      "p15",
+      0.47
+     ],
+     [
+      "p13",
+      0.45
+     ],
+     [
+      "p14",
+      0.2
+     ]
+    ],
+    "pairs": 3,
+    "kept": 2,
+    "hardest": 1
+   }
+  ],
+  "pairs": [
+   {
+    "query": "q3",
+    "better": "p12",
+    "worse": "p9",
+    "margin": 0.03,
+    "kept": false,
+    "shaky": true,
+    "hardest": false
+   },
+   {
+    "query": "q3",
+    "better": "p12",
+    "worse": "p10",
+    "margin": 0.37,
+    "kept": true,
+    "shaky": false,
+    "hardest": false
+   },
+   {
+    "query": "q3",
+    "better": "p12",
+    "worse": "p11",
+    "margin": 0.59,
+    "kept": true,
+    "shaky": false,
+    "hardest": false
+   },
+   {
+    "query": "q3",
+    "better": "p9",
+    "worse": "p10",
+    "margin": 0.34,
+    "kept": true,
+    "shaky": false,
+    "hardest": false
+   },
+   {
+    "query": "q3",
+    "better": "p9",
+    "worse": "p11",
+    "margin": 0.56,
+    "kept": true,
+    "shaky": false,
+    "hardest": false
+   },
+   {
+    "query": "q3",
+    "better": "p10",
+    "worse": "p11",
+    "margin": 0.22,
+    "kept": true,
+    "shaky": false,
+    "hardest": true
+   },
+   {
+    "query": "q4",
+    "better": "p15",
+    "worse": "p13",
+    "margin": 0.02,
+    "kept": false,
+    "shaky": true,
+    "hardest": false
+   },
+   {
+    "query": "q4",
+    "better": "p15",
+    "worse": "p14",
+    "margin": 0.27,
+    "kept": true,
+    "shaky": false,
+    "hardest": false
+   },
+   {
+    "query": "q4",
+    "better": "p13",
+    "worse": "p14",
+    "margin": 0.25,
+    "kept": true,
+    "shaky": false,
+    "hardest": true
+   }
+  ],
+  "practice": {
+   "perQuery": 1,
+   "pairs": [
+    [
+     "q3",
+     "p10",
+     "p11",
+     0.22
+    ],
+    [
+     "q4",
+     "p13",
+     "p14",
+     0.25
+    ]
+   ]
+  }
+ },
+ {
+  "minMargin": 0.15,
+  "wobble": 0.05,
+  "queries": [
+   {
+    "query": "q7",
+    "ranked": [
+     [
+      "p19",
+      0.66
+     ],
+     [
+      "p20",
+      0.62
+     ],
+     [
+      "p16",
+      0.58
+     ],
+     [
+      "p17",
+      0.3
+     ],
+     [
+      "p18",
+      0.24
+     ]
+    ],
+    "pairs": 10,
+    "kept": 6,
+    "hardest": 2
+   },
+   {
+    "query": "q8",
+    "ranked": [
+     [
+      "p22",
+      0.81
+     ],
+     [
+      "p21",
+      0.4
+     ]
+    ],
+    "pairs": 1,
+    "kept": 1,
+    "hardest": 1
+   }
+  ],
+  "pairs": [
+   {
+    "query": "q7",
+    "better": "p19",
+    "worse": "p20",
+    "margin": 0.04,
+    "kept": false,
+    "shaky": true,
+    "hardest": false
+   },
+   {
+    "query": "q7",
+    "better": "p19",
+    "worse": "p16",
+    "margin": 0.08,
+    "kept": false,
+    "shaky": true,
+    "hardest": false
+   },
+   {
+    "query": "q7",
+    "better": "p19",
+    "worse": "p17",
+    "margin": 0.36,
+    "kept": true,
+    "shaky": false,
+    "hardest": false
+   },
+   {
+    "query": "q7",
+    "better": "p19",
+    "worse": "p18",
+    "margin": 0.42,
+    "kept": true,
+    "shaky": false,
+    "hardest": false
+   },
+   {
+    "query": "q7",
+    "better": "p20",
+    "worse": "p16",
+    "margin": 0.04,
+    "kept": false,
+    "shaky": true,
+    "hardest": false
+   },
+   {
+    "query": "q7",
+    "better": "p20",
+    "worse": "p17",
+    "margin": 0.32,
+    "kept": true,
+    "shaky": false,
+    "hardest": true
+   },
+   {
+    "query": "q7",
+    "better": "p20",
+    "worse": "p18",
+    "margin": 0.38,
+    "kept": true,
+    "shaky": false,
+    "hardest": false
+   },
+   {
+    "query": "q7",
+    "better": "p16",
+    "worse": "p17",
+    "margin": 0.28,
+    "kept": true,
+    "shaky": false,
+    "hardest": true
+   },
+   {
+    "query": "q7",
+    "better": "p16",
+    "worse": "p18",
+    "margin": 0.34,
+    "kept": true,
+    "shaky": false,
+    "hardest": false
+   },
+   {
+    "query": "q7",
+    "better": "p17",
+    "worse": "p18",
+    "margin": 0.06,
+    "kept": false,
+    "shaky": true,
+    "hardest": false
+   },
+   {
+    "query": "q8",
+    "better": "p22",
+    "worse": "p21",
+    "margin": 0.41,
+    "kept": true,
+    "shaky": false,
+    "hardest": true
+   }
+  ],
+  "practice": {
+   "perQuery": 2,
+   "pairs": [
+    [
+     "q7",
+     "p16",
+     "p17",
+     0.28
+    ],
+    [
+     "q7",
+     "p20",
+     "p17",
+     0.32
+    ],
+    [
+     "q8",
+     "p22",
+     "p21",
+     0.41
+    ]
+   ]
+  }
+ }
+]

@@ -54,6 +54,16 @@
    "path": "python/fixtures/expected-trace.json",
    "description": "Each query's passages in order of score, every pair with its margin and whether it is kept, inside two wobbles, or among the hardest, the counts for each query, and the practice answer's pairs, all derived from the Python files; the animation must replay it exactly.",
    "sha256": "cd5928b13b009a8cb590008d83f03b9f08e91d5fe1247388aac0a17e4021641d"
+  },
+  {
+    "path": "python/fixtures/alternate-inputs.json",
+    "description": "Two further sets of teacher scores, each with its wobble, its minimum margin and the practice's limit, which the animation replays after each rest.",
+    "sha256": "65281406f4f7b8ddcb6fff33c0ee23e95df4b53f003b968394ab1eccd1cc4825"
+  },
+  {
+    "path": "python/fixtures/alternate-traces.json",
+    "description": "The trace that ranking_pairs and the practice answer's hardest_pairs produce for each further set of scores in alternate-inputs.json. A test derives every trace from the real code; only the tests read this file.",
+    "sha256": "3d80f56b2521f8cccc498bee18d8efd172ee777ca3a2996e401e636002a1cf82"
   }
  ],
  "checks": [
@@ -184,6 +194,13 @@
    "function": "test_expected_trace_is_what_the_solution_does"
   },
   {
+    "id": "further-inputs",
+    "kind": "correctness",
+    "description": "alternate-traces.json holds the traces the lesson's functions produce for the two further sets of scores in alternate-inputs.json. Every pair and every kept pair is confirmed again by the independent builder in exact fractions, each pair could swap exactly when its margin is under two wobbles in whole hundredths and is left out exactly when it could swap, and the practice keeps for each query at most its limit of the kept pairs, the smallest margins first, every kept pair it passes over further apart. Each set fits the figure and its captions: names of a letter and up to five more letters or digits; two queries of 2 to 5 passages, the first with more; at most 14 pairs; no passage named twice in a query; scores in whole hundredths from 0 to 1, no two alike in a query; a wobble and a margin in whole hundredths, the margin above two wobbles; a margin that leaves out exactly the pairs that could swap, at least two of them; each query keeping a pair, the first more than the second; and a practice limit that is a whole number below the first query's kept pairs, with no tie at its cut. The second is seven passages of q3 and q4, where a wobble of 0.02 puts two pairs, 0.03 and 0.02 apart, inside the 0.04 by which two scores can move, a margin of 0.05 keeps the other seven, five of them from q3, and the practice keeps one pair for each query; the third is seven passages of q7 and q8, five and two, where a wobble of 0.05 puts four pairs inside 0.10, a margin of 0.15 keeps the other seven, six of them from q7, and the practice keeps two and one. Each limit is tested at its edge.",
+    "file": "python/tests/test_lesson.py",
+    "function": "test_further_inputs_of_the_animation_are_what_the_solution_does"
+  },
+  {
    "id": "matches-independent-builder",
    "kind": "correctness",
    "description": "On three hundred seeded random score tables and four margins, the pairs equal those of an independent builder that works in exact fractions, with no pair twice, and at a margin of zero each query yields n times n minus one over two pairs: 5,455 in all.",
@@ -252,7 +269,7 @@
    "kind": "canvas",
    "path": "visuals/PairMiningViz.jsx",
    "description": "A short animation of the worked example, a little under half a minute in all. Each of the two queries has a triangular grid whose rows are the better passage and whose columns are the worse one, both in order of teacher score with the scores written beside them, so there is one cell for every pair and none for a pair the other way round. The cells fill in one at a time with the margin of the pair, ten for q1 and three for q2. An amber outline then marks all thirteen, which is what shipped trained on. Three cells turn red, the pairs 0.02, 0.03, and 0.02 apart, closer than the 0.06 by which two scores can move against each other. With the margin the other ten are outlined in green and those three are struck out. Lines of text under the grids record each step with its counts, and the last step marks with an amber dot the five pairs the practice variation keeps. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
-   "correctness": "The animation is driven by visuals/pairMiningModel.js, a JavaScript port of ranking_pairs and the practice answer's hardest_pairs that runs on python/fixtures/scores.json. tests/ranking-pairs-with-minimum-margin-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that the pairs are written one at a time in the order the function builds them and only in the upper triangle of each grid, that what shipped marks all thirteen, the wobble marks exactly three, and the margin keeps the other ten, that the summary lines appear in the order of the steps, that the captions carry the measured numbers, and that the final scene holds every pair with its decision and the five practice marks. drawScene is exercised against a bare context at sampled moments.",
+   "correctness": "The animation is driven by visuals/pairMiningModel.js, a JavaScript port of ranking_pairs and the practice answer's hardest_pairs that runs on python/fixtures/scores.json. tests/ranking-pairs-with-minimum-margin-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that the pairs are written one at a time in the order the function builds them and only in the upper triangle of each grid, that what shipped marks all thirteen, the wobble marks exactly three, and the margin keeps the other ten, that the summary lines appear in the order of the steps, that the captions carry the measured numbers, and that the final scene holds every pair with its decision and the five practice marks. drawScene is exercised against a bare context at sampled moments. After each rest the figure replays the next of two further inputs (python/fixtures/alternate-inputs.json), whose traces (python/fixtures/alternate-traces.json) the further-inputs check derives from the same functions; tests/ranking-pairs-with-minimum-margin-viz.test.mjs replays each exactly, pins every caption in order and the lesson's own published captions and summary lines word for word, writes every caption again from the scores alone, checks that the model refuses what the captions cannot state truthfully and what the figure has no room for, each limit at its edge, that every shape of scores the limits allow is drawn with every caption at sixty characters a second or less and every text on the canvas, and checks that each input's passages sort from the order their scores came in, passing side by side, and then head the columns; that its pairs are written one at a time in the order the function builds them, each in the cell of its two passages, growing a bar as long as its margin, with only the bars of kept pairs reaching the tick; that what shipped marks every pair, the pairs closer than two wobbles turn red one after another, and the decision sweeps from the first pair to the last; that every outline grows out of the middle of its cell and the pairs left out are struck through; that the practice dots grow one after another in the order the variation picks them; that the final scene holds every pair with its decision and the input's own passages, summary lines and key; and that every text stays on the canvas and apart from the others at the end of every step.",
    "check": "trace-fixture"
   }
  ]

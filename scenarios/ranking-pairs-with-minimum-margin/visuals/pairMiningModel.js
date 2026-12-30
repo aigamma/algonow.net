@@ -4,13 +4,20 @@
 // laid out on a reading-pace timeline, and turned into a drawable scene for
 // any moment. Tests compare the trace with
 // python/fixtures/expected-trace.json, which the Python suite derives from the
-// real functions, so the picture cannot drift.
+// real functions, so the picture cannot drift. After each rest the figure
+// replays two further sets of scores (python/fixtures/alternate-inputs.json),
+// each checked the same way against alternate-traces.json; refuse() turns
+// away any set the captions cannot state truthfully or the canvas has no room
+// for.
 
 import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
 
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
+export const EM = 0.62;                // the widest a character of the monospace font is drawn, in ems
+export const PACE = 60;                // the most characters a second a caption may ask a reader to take in
+export const wide = (text, size = 10.5) => text.length * size * EM;
 
 const f2 = (x) => x.toFixed(2);
 const byScore = (passages) => [...passages].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : (a[0] > b[0] ? 1 : 0)));
@@ -51,13 +58,15 @@ export function buildTrace(data) {
   const kept = rankingPairs(scores, minMargin);
   const hardest = hardestPairs(scores, minMargin, perQuery);
   const countOf = (pairs, query) => pairs.filter((pair) => pair[0] === query).length;
-  return {
+  const trace = {
     minMargin,
     wobble,
     queries: Object.entries(scores).map(([query, passages]) => ({ query, ranked: byScore(passages), pairs: countOf(everyPair, query), kept: countOf(kept, query), hardest: countOf(hardest, query) })),
     pairs: everyPair.map((pair) => ({ query: pair[0], better: pair[1], worse: pair[2], margin: pair[3], kept: kept.some(sameAs(pair)), shaky: pair[3] < 2 * wobble, hardest: hardest.some(sameAs(pair)) })),
     practice: { perQuery, pairs: hardest },
   };
+  refuse(trace);
+  return trace;
 }
 
 // ---------------------------------------------------------------- timeline
@@ -93,7 +102,9 @@ export function buildTimeline(trace) {
   push('noise', `But the teacher's scores move by up to ${f2(trace.wobble)} between two runs. Two scores closer than ${f2(2 * trace.wobble)} can swap, and ${shaky.length} pairs are that close: ${listed(shaky.map((pair) => f2(pair.margin)))} apart.`);
   push('margin', `Keep a pair only when its scores differ by at least ${f2(trace.minMargin)}. ${kept.length} pairs are kept, and the ${pairs.length - kept.length} that could swap are left out.`);
   push('balance', `${first.query} still supplies ${first.kept} of the ${kept.length} pairs, because it has more passages. The margin does not change that.`);
-  push('practice', `Practice variation: keep at most ${trace.practice.perQuery} pairs for each query, the ones with the smallest margins that pass. That leaves ${each('hardest')}.`);
+  const most = trace.practice.perQuery === 1 ? 'keep at most 1 pair for each query, the one with the smallest margin that passes'
+    : `keep at most ${trace.practice.perQuery} pairs for each query, the ones with the smallest margins that pass`;
+  push('practice', `Practice variation: ${most}. That leaves ${each('hardest')}.`);
   return { beats, duration: t, markers: beats.map((beat) => beat.start) };
 }
 
@@ -262,7 +273,8 @@ export function drawScene(ctx, scene) {
   say(lines.noise, `a score moves by up to ${f2(scene.wobble)} between runs, so ${shaky} pairs under ${f2(2 * scene.wobble)} can come out the other way round`, 348, RED);
   say(lines.margin, `with a margin of at least ${f2(scene.minMargin)}: ${kept} kept, ${cells.length - kept} left out`, 368, GREEN);
   say(lines.balance, `kept pairs: ${each('kept')}`, 388, GREEN);
-  say(lines.practice, `practice: at most ${scene.perQuery} for each query, the smallest margins that pass: ${each('hardest')}`, 408, AMBER);
+  const smallest = scene.perQuery === 1 ? 'the smallest margin that passes' : 'the smallest margins that pass';
+  say(lines.practice, `practice: at most ${scene.perQuery} for each query, ${smallest}: ${each('hardest')}`, 408, AMBER);
 
   // The key.
   ctx.lineWidth = 1.5;
@@ -279,4 +291,63 @@ export function drawScene(ctx, scene) {
   ctx.fillStyle = GREEN; ctx.fillRect(564 + BAR.per * scene.minMargin - 0.5, 439 - BAR.tick / 2, 1, BAR.tick);
   label(ctx, `a bar as long as the margin, a tick at ${f2(scene.minMargin)}`, 594, 443);
   ctx.globalAlpha = 1;
+}
+
+// ------------------------------------------------------------------ limits
+
+// The captions are written for one shape of scores: two queries, the first with more passages and more kept pairs,
+// a margin above two wobbles that leaves out exactly the pairs that could swap, at least two of them, and a practice
+// that keeps fewer pairs than the first query has. refuse() turns away, with the reason, any set of scores that does
+// not have it, and any the canvas has no room for.
+const hundredths = (value) => Math.abs(value * 100 - Math.round(value * 100)) < 1e-9;
+const cents = (value) => Math.round(value * 100);
+function refuse(trace) {
+  const fail = (why) => { throw new Error(`this input cannot be drawn truthfully: ${why}`); };
+  const { queries, pairs, minMargin, wobble } = trace;
+  const many = (n, one, more) => `${n} ${n === 1 ? one : more}`;
+  // First, since a name all of digits would put itself first among the keys of the scores in JavaScript, which
+  // otherwise keep the order of the file.
+  const names = [...queries.map((entry) => entry.query), ...queries.flatMap((entry) => entry.ranked.map(([name]) => name))];
+  const odd = names.find((name) => !/^[A-Za-z][A-Za-z0-9]{0,5}$/.test(name));
+  if (odd !== undefined) fail(`the name ${JSON.stringify(odd)} is not a letter and up to five more letters or digits: a longer one runs into its score`);
+  if (queries.length !== 2) fail(`${many(queries.length, 'query', 'queries')}: the figure has a grid for each of 2`);
+  const crowded = queries.find((entry) => entry.ranked.length < 2 || entry.ranked.length > 5);
+  if (crowded) fail(`${crowded.query} has ${many(crowded.ranked.length, 'passage', 'passages')}: a grid has room for 2 to 5, above the lines`);
+  const [first, second] = queries;
+  if (first.ranked.length <= second.ranked.length) fail(`${first.query} has no more passages than ${second.query}: the captions say it supplies more pairs because it has more passages`);
+  if (pairs.length > 14) fail(`${pairs.length} pairs: the pairs step writes one every ${CELL_STEP} s and has room for 14`);
+  const twice = queries.find((entry) => new Set(entry.ranked.map(([name]) => name)).size < entry.ranked.length);
+  if (twice) fail(`${twice.query} names a passage twice`);
+  const score = queries.flatMap((entry) => entry.ranked).find(([, value]) => !(value >= 0 && value <= 1 && hundredths(value)));
+  if (score) fail(`the score ${score[1]} of ${score[0]} is not a whole hundredth from 0 to 1: the figure writes two decimals and draws a margin of 1 as a full bar`);
+  const tie = pairs.find((pair) => pair.margin === 0);
+  if (tie) fail(`${tie.better} and ${tie.worse} have the same score: neither is the better one`);
+  if (!(wobble > 0 && hundredths(wobble))) fail(`a wobble of ${wobble} is not a whole hundredth above 0`);
+  if (!hundredths(minMargin)) fail(`a margin of ${minMargin} is not a whole hundredth: the figure writes two decimals`);
+  if (cents(minMargin) <= 2 * cents(wobble)) fail(`a margin of ${f2(minMargin)} is not above two wobbles, ${f2(2 * wobble)}: the lesson sets it above them, because each of the two scores can move`);
+  // Above two wobbles, a kept pair cannot swap: only a pair left out that cannot swap is astray.
+  const astray = pairs.find((pair) => pair.kept === pair.shaky);
+  if (astray) fail(`the pair ${astray.better} and ${astray.worse}, ${f2(astray.margin)} apart, is left out though it could not swap: the captions say the margin leaves out exactly the pairs that could swap`);
+  const shaky = pairs.filter((pair) => pair.shaky).length;
+  if (shaky < 2) fail(`${many(shaky, 'pair', 'pairs')} could swap: the captions speak of pairs that are that close`);
+  if (second.kept < 1) fail(`${second.query} keeps no pair: the balance step compares what the two queries supply`);
+  if (first.kept <= second.kept) fail(`${first.query} keeps no more pairs than ${second.query}: the captions say it still supplies more`);
+  const { perQuery } = trace.practice;
+  if (!Number.isInteger(perQuery)) fail(`at most ${perQuery} pairs for each query is not a whole number`);
+  if (perQuery >= first.kept) fail(`at most ${perQuery} pairs for each query keeps all ${first.kept} of ${first.query}: the practice is there to keep fewer`);
+  // The smallest margins that pass, unambiguous: no two margins equal at the cut.
+  let margin = 0;
+  const cut = queries.find((entry) => {
+    const margins = pairs.filter((pair) => pair.query === entry.query && pair.kept).map((pair) => pair.margin).sort((a, b) => a - b);
+    margin = margins[perQuery];
+    return margins.length > perQuery && margins[perQuery] === margins[perQuery - 1];
+  });
+  if (cut) fail(`two pairs of ${cut.query} are ${f2(margin)} apart at the practice's cut: the captions do not say which one the variation keeps`);
+  // Nothing else needs a check of its own. The limits above leave four shapes, 4 and 2 passages, 4 and 3, 5 and 2, and
+  // 5 and 3 (3 and 2 leave at most one pair that could swap, since the first query keeps two of its three and the
+  // second its only one), so at most 13 pairs and at most 10 that could swap, 13 less the 3 or more kept: the red
+  // outlines of the noise step finish inside it, and the practice dots, at most 9 of the first query and 3 of the
+  // second, inside theirs. Names of at most 6 characters keep every text on the canvas
+  // and apart, and no caption reads faster than the noise step's 51.8 characters a second, with ten pairs that could swap; the tests build the widest and the fastest sets of
+  // scores the limits allow to show it.
 }

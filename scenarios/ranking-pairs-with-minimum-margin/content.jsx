@@ -101,6 +101,10 @@ export const content = {
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks every pair of the lesson against an independent builder that works in exact fractions, the margin, equal scores, the rejected input, and the practice variation, and pins the animation fixtures to the solution. The seeded property checks and the measurement of what shipped are in test_measurements.py, in the project download.' },
     { path: 'python/fixtures/scores.json', role: 'fixture', language: 'json',
       description: 'The scores, the wobble, and the minimum margin exactly as the lesson files define them, and the limit of the practice variation; the animation runs on this copy and a test pins it to the files.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further sets of teacher scores that the animation replays after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further set of scores; only the tests read it.' },
   ],
 
   evidence: (

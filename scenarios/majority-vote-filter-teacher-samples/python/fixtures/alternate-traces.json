@@ -1,0 +1,398 @@
+[
+ {
+  "threshold": 0.8,
+  "prompts": [
+   {
+    "id": "p1",
+    "votes": [
+     "outage",
+     "outage",
+     "outage",
+     "outage",
+     "outage"
+    ],
+    "normalized": [
+     "outage",
+     "outage",
+     "outage",
+     "outage",
+     "outage"
+    ],
+    "counts": [
+     [
+      "outage",
+      5
+     ]
+    ],
+    "action": "kept",
+    "label": "outage",
+    "agreement": 1.0,
+    "reason": null
+   },
+   {
+    "id": "p2",
+    "votes": [
+     "access",
+     "billing",
+     "billing",
+     "billing",
+     "billing"
+    ],
+    "normalized": [
+     "access",
+     "billing",
+     "billing",
+     "billing",
+     "billing"
+    ],
+    "counts": [
+     [
+      "billing",
+      4
+     ],
+     [
+      "access",
+      1
+     ]
+    ],
+    "action": "kept",
+    "label": "billing",
+    "agreement": 0.8,
+    "reason": null
+   },
+   {
+    "id": "p3",
+    "votes": [
+     "billing",
+     "billing",
+     "access",
+     "billing",
+     "outage"
+    ],
+    "normalized": [
+     "billing",
+     "billing",
+     "access",
+     "billing",
+     "outage"
+    ],
+    "counts": [
+     [
+      "billing",
+      3
+     ],
+     [
+      "access",
+      1
+     ],
+     [
+      "outage",
+      1
+     ]
+    ],
+    "action": "dropped",
+    "label": null,
+    "agreement": null,
+    "reason": "agreement 0.60 below 0.80"
+   },
+   {
+    "id": "p4",
+    "votes": [
+     " access",
+     "ACCESS",
+     "access",
+     "Access ",
+     "outage"
+    ],
+    "normalized": [
+     "access",
+     "access",
+     "access",
+     "access",
+     "outage"
+    ],
+    "counts": [
+     [
+      "access",
+      4
+     ],
+     [
+      "outage",
+      1
+     ]
+    ],
+    "action": "kept",
+    "label": "access",
+    "agreement": 0.8,
+    "reason": null
+   },
+   {
+    "id": "p5",
+    "votes": [
+     "outage",
+     "access",
+     "access",
+     "outage",
+     "billing"
+    ],
+    "normalized": [
+     "outage",
+     "access",
+     "access",
+     "outage",
+     "billing"
+    ],
+    "counts": [
+     [
+      "outage",
+      2
+     ],
+     [
+      "access",
+      2
+     ],
+     [
+      "billing",
+      1
+     ]
+    ],
+    "action": "dropped",
+    "label": null,
+    "agreement": null,
+    "reason": "tie at 2"
+   }
+  ],
+  "kept": 3,
+  "shipped": {
+   "labels": [
+    {
+     "id": "p1",
+     "first": "outage",
+     "status": "same"
+    },
+    {
+     "id": "p2",
+     "first": "access",
+     "status": "minority"
+    },
+    {
+     "id": "p3",
+     "first": "billing",
+     "status": "unsettled"
+    },
+    {
+     "id": "p4",
+     "first": "access",
+     "status": "same"
+    },
+    {
+     "id": "p5",
+     "first": "outage",
+     "status": "unsettled"
+    }
+   ],
+   "wrong": 3
+  },
+  "practice": {
+   "tiers": [
+    {
+     "id": "p1",
+     "tier": "gold"
+    },
+    {
+     "id": "p2",
+     "tier": "silver"
+    },
+    {
+     "id": "p3",
+     "tier": "dropped"
+    },
+    {
+     "id": "p4",
+     "tier": "silver"
+    },
+    {
+     "id": "p5",
+     "tier": "dropped"
+    }
+   ],
+   "counts": {
+    "gold": 1,
+    "silver": 2,
+    "dropped": 2
+   }
+  }
+ },
+ {
+  "threshold": 0.75,
+  "prompts": [
+   {
+    "id": "p1",
+    "votes": [
+     "access",
+     "access",
+     "access",
+     "access"
+    ],
+    "normalized": [
+     "access",
+     "access",
+     "access",
+     "access"
+    ],
+    "counts": [
+     [
+      "access",
+      4
+     ]
+    ],
+    "action": "kept",
+    "label": "access",
+    "agreement": 1.0,
+    "reason": null
+   },
+   {
+    "id": "p2",
+    "votes": [
+     "outage",
+     "billing",
+     "billing",
+     "outage"
+    ],
+    "normalized": [
+     "outage",
+     "billing",
+     "billing",
+     "outage"
+    ],
+    "counts": [
+     [
+      "outage",
+      2
+     ],
+     [
+      "billing",
+      2
+     ]
+    ],
+    "action": "dropped",
+    "label": null,
+    "agreement": null,
+    "reason": "tie at 2"
+   },
+   {
+    "id": "p3",
+    "votes": [
+     "billing",
+     "Outage",
+     "outage",
+     "OUTAGE "
+    ],
+    "normalized": [
+     "billing",
+     "outage",
+     "outage",
+     "outage"
+    ],
+    "counts": [
+     [
+      "outage",
+      3
+     ],
+     [
+      "billing",
+      1
+     ]
+    ],
+    "action": "kept",
+    "label": "outage",
+    "agreement": 0.75,
+    "reason": null
+   },
+   {
+    "id": "p4",
+    "votes": [
+     "access",
+     "billing",
+     "outage",
+     "access"
+    ],
+    "normalized": [
+     "access",
+     "billing",
+     "outage",
+     "access"
+    ],
+    "counts": [
+     [
+      "access",
+      2
+     ],
+     [
+      "billing",
+      1
+     ],
+     [
+      "outage",
+      1
+     ]
+    ],
+    "action": "dropped",
+    "label": null,
+    "agreement": null,
+    "reason": "agreement 0.50 below 0.75"
+   }
+  ],
+  "kept": 2,
+  "shipped": {
+   "labels": [
+    {
+     "id": "p1",
+     "first": "access",
+     "status": "same"
+    },
+    {
+     "id": "p2",
+     "first": "outage",
+     "status": "unsettled"
+    },
+    {
+     "id": "p3",
+     "first": "billing",
+     "status": "minority"
+    },
+    {
+     "id": "p4",
+     "first": "access",
+     "status": "unsettled"
+    }
+   ],
+   "wrong": 3
+  },
+  "practice": {
+   "tiers": [
+    {
+     "id": "p1",
+     "tier": "gold"
+    },
+    {
+     "id": "p2",
+     "tier": "dropped"
+    },
+    {
+     "id": "p3",
+     "tier": "silver"
+    },
+    {
+     "id": "p4",
+     "tier": "dropped"
+    }
+   ],
+   "counts": {
+    "gold": 1,
+    "silver": 1,
+    "dropped": 2
+   }
+  }
+ }
+]

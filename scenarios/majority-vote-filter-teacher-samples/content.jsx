@@ -99,6 +99,10 @@ export const content = {
       description: 'Runs the three lesson files alone, checks the normalization, every tally against a plain-dictionary count, the decisions, the threshold edges, the rejected inputs, the practice tiers, and what the first-sample labels got wrong; pins the animation fixtures to the solution.' },
     { path: 'python/fixtures/samples.json', role: 'fixture', language: 'json',
       description: 'The five prompts with their sampled answers and the threshold exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further batches of teacher samples that the animation votes on after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further batch of teacher samples; only the tests read it.' },
   ],
 
   evidence: (

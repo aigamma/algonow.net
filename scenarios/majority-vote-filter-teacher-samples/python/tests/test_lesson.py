@@ -135,9 +135,9 @@ class PracticeVariation(unittest.TestCase):
         self.assertEqual(segment(answer, "def decide"), segment(starter, "def decide"))
 
 
-def shipped_labels(decisions):
+def shipped_labels(decisions, samples=SAMPLES):
     rows = []
-    for prompt, decision in zip(SAMPLES, decisions):
+    for prompt, decision in zip(samples, decisions):
         first = normalize(prompt["votes"][0])
         if decision["action"] == "kept" and first == decision["label"]:
             status = "same"
@@ -149,20 +149,21 @@ def shipped_labels(decisions):
     return rows
 
 
-def derive_trace():
+def derive_trace(samples=SAMPLES, threshold=THRESHOLD):
     """Every tally, decision, and shipped label of the real functions, plus the
-    practice tiers, all from the lesson's own code. The animation's JavaScript
-    port must reproduce this exactly."""
-    decisions = filter_samples(SAMPLES, THRESHOLD)
-    tiers = practice_answer.filter_samples(SAMPLES, THRESHOLD)
-    shipped = shipped_labels(decisions)
+    practice tiers, all from the lesson's own code, on the lesson's own samples
+    and threshold unless others are given. The animation's JavaScript port must
+    reproduce this exactly."""
+    decisions = filter_samples(samples, threshold)
+    tiers = practice_answer.filter_samples(samples, threshold)
+    shipped = shipped_labels(decisions, samples)
     prompts = []
-    for prompt, decision in zip(SAMPLES, decisions):
+    for prompt, decision in zip(samples, decisions):
         prompts.append({"id": prompt["id"], "votes": prompt["votes"], "normalized": [normalize(v) for v in prompt["votes"]],
                         "counts": [[answer, count] for answer, count in decision["counts"].items()], "action": decision["action"],
                         "label": decision.get("label"), "agreement": decision.get("agreement"), "reason": decision.get("reason")})
     return {
-        "threshold": THRESHOLD,
+        "threshold": threshold,
         "prompts": prompts,
         "kept": sum(1 for d in decisions if d["action"] == "kept"),
         "shipped": {"labels": shipped, "wrong": sum(1 for row in shipped if row["status"] != "same")},
@@ -174,7 +175,9 @@ def derive_trace():
 
 class AnimationFixtures(unittest.TestCase):
     """The page's animation runs on samples.json and replays expected-trace.json;
-    both are pinned to the lesson files here, so the picture cannot drift."""
+    after each rest it replays the further batches in alternate-inputs.json,
+    whose traces are alternate-traces.json. All are pinned to the lesson files
+    here, so the picture cannot drift."""
 
     def test_samples_fixture_is_the_lesson_input(self):
         fixture = json.loads((FIXTURES / "samples.json").read_text(encoding="utf-8"))
@@ -190,6 +193,56 @@ class AnimationFixtures(unittest.TestCase):
         self.assertEqual(trace["prompts"][4]["counts"], [["billing", 3], ["outage", 1], ["access", 1]])
         self.assertEqual(trace["shipped"]["wrong"], 2)
         self.assertEqual(trace["practice"]["counts"], {"gold": 1, "silver": 3, "dropped": 1})
+
+    def test_further_inputs_of_the_animation_are_what_the_solution_does(self):
+        """Each further batch is traced by the real functions, and stays inside what
+        the captions state: k of n samples is exactly the threshold, a respelled
+        prompt has every raw spelling different and normalizes to one answer, one
+        prompt is dropped by a tie and one for agreement below the threshold (which
+        the lesson's own 0.60 over five samples can never show), and the wrong first
+        samples are one minority answer and two unsettled prompts."""
+        inputs = json.loads((FIXTURES / "alternate-inputs.json").read_text(encoding="utf-8"))
+        stored = json.loads((FIXTURES / "alternate-traces.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(inputs), 2)
+        self.assertEqual(stored, [derive_trace(data["samples"], data["threshold"]) for data in inputs])
+        for data, trace in zip(inputs, stored):
+            samples, threshold = data["samples"], data["threshold"]
+            each = len(samples[0]["votes"])
+            self.assertIn(each, (4, 5), "five chips fill a row before the tally")
+            self.assertTrue(4 <= len(samples) <= 5, "five rows fill the canvas")
+            self.assertEqual([p["id"] for p in samples], [f"p{k + 1}" for k in range(len(samples))])
+            needed = next(k for k in range(each + 1) if k / each >= threshold)
+            self.assertEqual(needed / each, threshold, "the intro's k of n is exactly the threshold")
+            kinds = set()
+            for prompt, row in zip(samples, trace["prompts"]):
+                self.assertEqual(len(prompt["votes"]), each)
+                self.assertTrue(all(len(vote) <= 9 for vote in prompt["votes"]), "a chip shows nine characters")
+                self.assertLessEqual(set(row["normalized"]), {"billing", "access", "outage"}, "an answer colour for each")
+                self.assertEqual(dict(row["counts"]), plain_tally(prompt["votes"]), prompt["id"])
+                respelled = [vote for vote in prompt["votes"] if vote != normalize(vote)]
+                if respelled:
+                    self.assertEqual(len(set(prompt["votes"])), each, "every raw spelling differs, so without normalization each counts once")
+                    self.assertEqual(len({normalize(vote) for vote in respelled}), 1, "the respelled votes normalize to one answer")
+                top = row["counts"][0][1]
+                if row["action"] == "kept":
+                    self.assertEqual(row["agreement"], top / each)
+                    self.assertTrue(row["agreement"] in (1.0, threshold) or abs(row["agreement"] - threshold) > 0.01, "at the threshold or clearly not")
+                    kinds.add("kept")
+                elif row["reason"].startswith("tie"):
+                    kinds.add("tie")
+                else:
+                    self.assertLess(top / each, threshold)
+                    kinds.add("below")
+            self.assertEqual(kinds, {"kept", "tie", "below"})
+            statuses = [label["status"] for label in trace["shipped"]["labels"]]
+            self.assertEqual((statuses.count("minority"), statuses.count("unsettled")), (1, 2), "one minority answer and two unsettled prompts")
+            self.assertTrue(all(trace["practice"]["counts"].values()), "gold, silver and dropped all used")
+        self.assertEqual([(data["threshold"], len(data["samples"]), len(data["samples"][0]["votes"])) for data in inputs], [(0.8, 5, 5), (0.75, 4, 4)])
+        self.assertEqual([[row["reason"] or row["label"] for row in trace["prompts"]] for trace in stored],
+                         [["outage", "billing", "agreement 0.60 below 0.80", "access", "tie at 2"],
+                          ["access", "tie at 2", "outage", "agreement 0.50 below 0.75"]])
+        self.assertEqual([[label["status"] for label in trace["shipped"]["labels"]] for trace in stored],
+                         [["same", "minority", "unsettled", "same", "unsettled"], ["same", "unsettled", "minority", "unsettled"]])
 
 
 class WhatShippedOnTheSameSamples(unittest.TestCase):

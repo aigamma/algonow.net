@@ -53,6 +53,16 @@
       "path": "python/fixtures/expected-trace.json",
       "description": "Every prompt's normalized answers, tally in most-common order, decision, label, agreement, or reason, the kept count, the first-sample labels with their status, and the practice tiers, all derived from the Python files; the animation must replay it exactly.",
       "sha256": "40ed2a32975fe23003f2546bffd4162b4153a82aad52e3b613d3afe042689ad1"
+    },
+    {
+      "path": "python/fixtures/alternate-inputs.json",
+      "description": "Two further batches of teacher samples, each with a threshold of its own, which the animation votes on after each rest.",
+      "sha256": "6350f8c3ef785207d75693c8721d043395ad11122b6379fe9d09079d6e3743ef"
+    },
+    {
+      "path": "python/fixtures/alternate-traces.json",
+      "description": "The trace that decide, filter_samples, the shipped first samples and the practice answer's tiers produce for each further batch in alternate-inputs.json. A test derives every trace from the real code; only the tests read this file.",
+      "sha256": "67373fbfd5f2f8e755c29bcdda73d903e1a59ab6cb491376fa09b45bdb8b59b9"
     }
   ],
   "checks": [
@@ -141,6 +151,13 @@
       "function": "test_expected_trace_is_what_the_solution_does"
     },
     {
+      "id": "further-inputs",
+      "kind": "correctness",
+      "description": "alternate-traces.json holds the traces the lesson's functions produce for the two further batches in alternate-inputs.json; each batch has four or five prompts with the same number of samples, four or five, whose answers normalize to billing, access or outage in at most nine raw characters; the fewest samples that reach the threshold are exactly the threshold as a share; a respelled prompt has every raw spelling different and normalizes to one answer; each batch keeps some prompts, drops one by a tie and one for agreement below the threshold, which the lesson's own threshold of 0.60 over five samples can never show; and the first samples that shipped wrong are one minority answer and two unsettled prompts. The first batch, five prompts at 0.80, drops the three of five that the lesson keeps; the second, four prompts of four samples at 0.75, ties at two and falls short at two of four.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_further_inputs_of_the_animation_are_what_the_solution_does"
+    },
+    {
       "id": "shipped-first-sample",
       "kind": "evaluation",
       "description": "The first sample as the label matches the majority for p1, p2, and p4, labels p3 although the teacher never settled, and labels p5 with the minority answer outage.",
@@ -167,7 +184,7 @@
       "kind": "canvas",
       "path": "visuals/VotesViz.jsx",
       "description": "A short animation of the worked example, under three seconds per prompt and under half a minute in all: five rows, each with its five sample chips, a tally of bars in most-common order, and a decision tag. Each beat snaps the chips to their normalized spelling (the respelled ones outlined in amber), feeds them one by one into the tally as the bars grow, and then shows the decision, green kept with the label and agreement or red dropped with the reason. A summary beat counts the kept prompts, a beat outlines in red the first chips that shipped as wrong or unsettled labels, and the practice variation turns the tags into gold and silver tiers. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
-      "correctness": "The animation is driven by visuals/votesModel.js, a JavaScript port of normalize, the Counter tally in most-common order, decide, filter_samples, and tier_of that runs on python/fixtures/samples.json; tests/majority-vote-filter-teacher-samples-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that each prompt beat ends with every chip counted, the tally at its final counts, and the decision shown, that chips are counted in order with the running tally never exceeding the final counts, that the shipped beat marks exactly p3 and p5, that the practice shows the fixture's tiers, that decided rows only accumulate at every sampled moment, that captions carry the measured tallies, agreements, and tier counts, and that drawScene runs against a bare context at sampled moments.",
+      "correctness": "The animation is driven by visuals/votesModel.js, a JavaScript port of normalize, the Counter tally in most-common order, decide, filter_samples, and tier_of that runs on python/fixtures/samples.json; tests/majority-vote-filter-teacher-samples-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that each prompt beat ends with every chip counted, the tally at its final counts, and the decision shown, that chips are counted in order with the running tally never exceeding the final counts, that the shipped beat marks exactly p3 and p5, that the practice shows the fixture's tiers, that decided rows only accumulate at every sampled moment, that captions carry the measured tallies, agreements, and tier counts, and that drawScene runs against a bare context at sampled moments. After each rest the figure replays the next of two further inputs (python/fixtures/alternate-inputs.json), whose traces (python/fixtures/alternate-traces.json) the further-inputs check derives from the same functions; tests/majority-vote-filter-teacher-samples-viz.test.mjs replays each exactly, pins every caption in order and the lesson's own published captions word for word, works every claim out again from the samples alone (tallies, decisions, the threshold as k of n, at the threshold and unanimous, the normalization notes, the prompts that wait, what shipped and the tiers), and checks that each input's rows drop in one after another, the highlight slides from row to row, respelled chips snap inside a closing amber ring, every chip's token flies into the tally as its bar grows to meet it, each decision drops in at a column that leaves its ring room at the canvas edge, the summary rings close in, what shipped rings the wrong first chips, the threshold is drawn down the tallies where only kept prompts reach it, and the practice swaps tags for tiers and rings the gold one; every text stays on the canvas and apart from the others, in motion by the site's audit rule and strictly on every frame a step starts or ends on, and the lesson's own frames draw exactly as before.",
       "check": "trace-fixture"
     }
   ]

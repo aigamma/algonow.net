@@ -4,6 +4,10 @@
 // on a reading-pace timeline, and turned into a drawable scene for any moment.
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
+// After each rest the figure replays a further batch
+// (python/fixtures/alternate-inputs.json, traced in alternate-traces.json):
+// every caption is worked out from the trace, and the decision column moves
+// left only where a long tag would leave its ring no room at the edge.
 
 import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
 
@@ -85,21 +89,40 @@ const OUTRO = 2.0;
 const PRACTICE_INTRO = 1.0;
 const PRACTICE = 3.5;
 
+const listOf = (items) => (items.length < 3 ? items.join(' and ') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`);
+
+// The first samples that shipped a wrong label, in prompt order, with the unsettled ones gathered where the first of
+// them comes: each group is { status: 'unsettled', rows } or { status: 'minority', rows: [row] }. The captions join
+// two groups at most.
+function wrongGroups(trace) {
+  const groups = [];
+  for (const row of trace.shipped.labels.filter((label) => label.status !== 'same')) {
+    const gathered = row.status === 'unsettled' && groups.find((group) => group.status === 'unsettled');
+    if (gathered) gathered.rows.push(row); else groups.push({ status: row.status, rows: [row] });
+  }
+  if (groups.length > 2) throw new Error(`${groups.length} groups of wrong first samples: the captions join two at most`);
+  return groups;
+}
+
 export function buildTimeline(trace) {
   const beats = [];
   let t = 0;
   const n = trace.prompts.length;
   const samplesEach = trace.prompts[0].votes.length;
   const needed = Math.ceil(trace.threshold * samplesEach);
-  const wrong = trace.shipped.labels.filter((row) => row.status !== 'same');
+  if (trace.prompts.some((prompt) => prompt.votes.length !== samplesEach)) throw new Error('every prompt needs the same number of samples: the intro states one');
+  if (needed / samplesEach !== trace.threshold) throw new Error(`${needed} of ${samplesEach} is not the threshold ${trace.threshold}: the intro states them as one`);
+  const groups = wrongGroups(trace);
   beats.push({ kind: 'intro', start: t, duration: INTRO,
     caption: `${n} prompts, ${samplesEach} teacher samples each, taken at a temperature above zero. The threshold: ${needed} of ${samplesEach} (${f2(trace.threshold)}) must agree on the normalized answer.`,
-    captionLate: `What shipped: the first sample became the label. ${wrong.map((row) => (row.status === 'unsettled' ? `${row.id}'s samples never settled` : `${row.id}'s first sample, ${row.first}, was a minority answer`)).join(', and ')}: ${trace.shipped.wrong} of ${n} labels wrong or unsettled.` });
+    captionLate: `What shipped: the first sample became the label. ${groups.map((group) => (group.status === 'unsettled' ? `${listOf(group.rows.map((row) => `${row.id}'s`))} samples never settled` : `${group.rows[0].id}'s first sample, ${group.rows[0].first}, was a minority answer`)).join(', and ')}: ${trace.shipped.wrong} of ${n} labels wrong or unsettled.` });
   t += INTRO;
   trace.prompts.forEach((prompt, index) => {
     const counts = prompt.counts.map(([answer, count]) => `${answer} ${count}`).join(', ');
     const respelled = prompt.votes.filter((vote, i) => vote !== prompt.normalized[i]);
-    const note = respelled.length ? `${respelled.map((vote) => `"${vote}"`).join(' and ')} normalize to ${prompt.normalized[prompt.votes.indexOf(respelled[0])]}, so ` : '';
+    if (respelled.length && new Set(respelled.map(normalize)).size !== 1) throw new Error(`${prompt.id}: the respelled votes must normalize to one answer for the caption to name it`);
+    if (respelled.length && new Set(prompt.votes).size !== prompt.votes.length) throw new Error(`${prompt.id}: "every spelling would count once" needs every raw spelling to differ`);
+    const note = respelled.length ? `${listOf(respelled.map((vote) => `"${vote}"`))} ${respelled.length === 1 ? 'normalizes' : 'normalize'} to ${prompt.normalized[prompt.votes.indexOf(respelled[0])]}, so ` : '';
     let verdict;
     if (prompt.action === 'kept') verdict = `agreement ${f2(prompt.agreement)}${prompt.agreement === 1 ? ', unanimous' : (prompt.agreement === trace.threshold ? ', at the threshold' : '')}. Kept as ${prompt.label}.`;
     else verdict = prompt.reason.startsWith('tie') ? `a ${prompt.reason}, the teacher could not settle it. Dropped.` : `${prompt.reason}. Dropped.`;
@@ -108,11 +131,12 @@ export function buildTimeline(trace) {
     t += PROMPT_BEAT;
   });
   const dropped = trace.prompts.filter((p) => p.action === 'dropped').map((p) => p.id);
+  if (!dropped.length) throw new Error('the summary names the prompts that wait: at least one must be dropped');
   beats.push({ kind: 'summary', start: t, duration: SUMMARY,
-    caption: `Kept ${trace.kept} of ${n} with the majority answer as the label; ${dropped.join(', ')} waits for a human or for more samples.` });
+    caption: `Kept ${trace.kept} of ${n} with the majority answer as the label; ${listOf(dropped)} ${dropped.length === 1 ? 'waits' : 'wait'} for a human or for more samples.` });
   t += SUMMARY;
   beats.push({ kind: 'shipped', start: t, duration: SHIPPED,
-    caption: `What shipped, on the same samples: the first sample as the label. ${wrong.map((row) => (row.status === 'unsettled' ? `${row.id} got ${row.first} for a prompt the teacher could not settle` : `${row.id} got ${row.first}, a minority answer against a majority`)).join('; ')}: ${trace.shipped.wrong} of ${n} labels wrong or unsettled.` });
+    caption: `What shipped, on the same samples: the first sample as the label. ${groups.map((group) => (group.status === 'unsettled' ? `${listOf(group.rows.map((row) => `${row.id} got ${row.first}`))} for ${group.rows.length === 1 ? 'a prompt' : 'prompts'} the teacher could not settle` : `${group.rows[0].id} got ${group.rows[0].first}, a minority answer against a majority`)).join('; ')}: ${trace.shipped.wrong} of ${n} labels wrong or unsettled.` });
   t += SHIPPED;
   beats.push({ kind: 'outro', start: t, duration: OUTRO,
     caption: `Count the normalized answers, read the most common, compare its share with the threshold: one Counter and two comparisons turn noisy samples into labels the student can trust.` });
@@ -241,12 +265,25 @@ export function tagOf(row, tiered) {
   return { text: `dropped: ${row.reason}`, color: RED };
 }
 
+// The decision column starts at TAG_X, or further left where its longest tag, at 0.6 em a character (the widest
+// common monospace advance), would leave its ring, closing in from CLOSE_IN outside, no room at the canvas edge: a
+// drop for agreement below the threshold reads "dropped: agreement 0.50 below 0.75", 34 characters.
+export function tagXOf(trace) {
+  const texts = trace.prompts.flatMap((prompt, index) => {
+    const row = { ...prompt, tier: trace.practice.tiers[index].tier };
+    return [tagOf(row, false).text, tagOf(row, true).text];
+  });
+  const widest = Math.max(...texts.map((text) => text.length)) * 10.5 * 0.6;
+  return Math.min(TAG_X, Math.floor(W - 6 - CLOSE_IN - widest));
+}
+
 export function drawScene(ctx, scene, trace) {
   ctx.fillStyle = BG;
   ctx.fillRect(0, 0, W, H);
   ctx.font = `13px ${MONO}`;
   ctx.textBaseline = 'alphabetic';
   ctx.textAlign = 'left';
+  const tagX = tagXOf(trace);                          // the decision column
   ctx.fillStyle = INK;
   ctx.fillText(`majority vote over teacher samples: keep the most common answer when at least ${f2(trace.threshold)} of the samples agree`, 28, 36);
   ctx.font = `10px ${MONO}`;
@@ -255,7 +292,7 @@ export function drawScene(ctx, scene, trace) {
   ctx.fillText('tally', TALLY_X, 62);
   const tier = swapping(scene.tierSwap);               // the tags turning into tiers
   ctx.globalAlpha = tier.alpha;
-  ctx.fillText(tier.next ? 'tier' : 'decision', TAG_X, 62 - tier.lift);
+  ctx.fillText(tier.next ? 'tier' : 'decision', tagX, 62 - tier.lift);
   ctx.globalAlpha = 1;
 
   // The highlight of the current prompt, sliding in from the row before (dropping in for the first).
@@ -336,19 +373,19 @@ export function drawScene(ctx, scene, trace) {
       ctx.globalAlpha = row.alpha * row.decided * swap.alpha;
       ctx.font = `10.5px ${MONO}`;
       ctx.fillStyle = tag.color;
-      ctx.fillText(tag.text, TAG_X, y + 4 - DROP * (1 - row.decided) - swap.lift);
+      ctx.fillText(tag.text, tagX, y + 4 - DROP * (1 - row.decided) - swap.lift);
       ctx.globalAlpha = 1;
       if (scene.summaryRings) {
         const { close, gone } = scene.summaryRings[index];
-        ring(ctx, TAG_X - 5, y - 9, textWidth(ctx, tag.text, 10.5) + 10, 18, row.action === 'kept' ? GREEN : RED, close, gone);
+        ring(ctx, tagX - 5, y - 9, textWidth(ctx, tag.text, 10.5) + 10, 18, row.action === 'kept' ? GREEN : RED, close, gone);
       }
-      if (scene.goldRing && row.tier === 'gold') ring(ctx, TAG_X - 5, y - 9, textWidth(ctx, tag.text, 10.5) + 10, 18, AMBER, scene.goldRing.close, scene.goldRing.gone);
+      if (scene.goldRing && row.tier === 'gold') ring(ctx, tagX - 5, y - 9, textWidth(ctx, tag.text, 10.5) + 10, 18, AMBER, scene.goldRing.close, scene.goldRing.gone);
       if (scene.shippedAlpha > 0) {
         ctx.globalAlpha = row.alpha * scene.shippedAlpha;
         ctx.fillStyle = row.shipped.status === 'same' ? DIM : RED;
         ctx.font = `9.5px ${MONO}`;
         const note = row.shipped.status === 'same' ? `shipped ${row.shipped.first}: same` : (row.shipped.status === 'minority' ? `shipped ${row.shipped.first}: minority` : `shipped ${row.shipped.first}: unsettled`);
-        ctx.fillText(note, TAG_X, y + 20 - DROP * (1 - scene.shippedAlpha));
+        ctx.fillText(note, tagX, y + 20 - DROP * (1 - scene.shippedAlpha));
       }
     }
     ctx.globalAlpha = 1;

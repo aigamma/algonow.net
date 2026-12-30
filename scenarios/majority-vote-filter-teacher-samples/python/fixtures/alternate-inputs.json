@@ -1,0 +1,98 @@
+[
+ {
+  "samples": [
+   {
+    "id": "p1",
+    "votes": [
+     "outage",
+     "outage",
+     "outage",
+     "outage",
+     "outage"
+    ]
+   },
+   {
+    "id": "p2",
+    "votes": [
+     "access",
+     "billing",
+     "billing",
+     "billing",
+     "billing"
+    ]
+   },
+   {
+    "id": "p3",
+    "votes": [
+     "billing",
+     "billing",
+     "access",
+     "billing",
+     "outage"
+    ]
+   },
+   {
+    "id": "p4",
+    "votes": [
+     " access",
+     "ACCESS",
+     "access",
+     "Access ",
+     "outage"
+    ]
+   },
+   {
+    "id": "p5",
+    "votes": [
+     "outage",
+     "access",
+     "access",
+     "outage",
+     "billing"
+    ]
+   }
+  ],
+  "threshold": 0.8
+ },
+ {
+  "samples": [
+   {
+    "id": "p1",
+    "votes": [
+     "access",
+     "access",
+     "access",
+     "access"
+    ]
+   },
+   {
+    "id": "p2",
+    "votes": [
+     "outage",
+     "billing",
+     "billing",
+     "outage"
+    ]
+   },
+   {
+    "id": "p3",
+    "votes": [
+     "billing",
+     "Outage",
+     "outage",
+     "OUTAGE "
+    ]
+   },
+   {
+    "id": "p4",
+    "votes": [
+     "access",
+     "billing",
+     "outage",
+     "access"
+    ]
+   }
+  ],
+  "threshold": 0.75
+ }
+]

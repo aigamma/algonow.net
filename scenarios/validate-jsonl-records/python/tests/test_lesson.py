@@ -205,6 +205,43 @@ class AnimationFixtures(unittest.TestCase):
         self.assertEqual([step["reason"] for step in practice["steps"]][8:], ["duplicate prompt", None])
         self.assertEqual(worked["steps"][7]["answer_chars"], 345)
 
+    def test_further_inputs_of_the_animation_are_what_the_solution_does(self):
+        """After each rest the figure plays another export with its own limit and faults.
+        Each stored trace is what validate and the practice validate do with its lines,
+        and each export has the shape the figure draws: one trailing blank line, a
+        practice line before it that repeats one kept prompt, and stacks that fit."""
+        alternates = json.loads((FIXTURES / "alternate-inputs.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(alternates), 2)
+        for alternate in alternates:
+            data, stored = alternate["input"], alternate["trace"]
+            lines, practice_lines, limit = data["lines"], data["practice_lines"], data["max_answer_chars"]
+            worked = derive_trace(lines, validate, limit)
+            practice = derive_trace(practice_lines, practice_answer.validate, limit)
+            self.assertEqual(stored, {"max_answer_chars": limit, "steps": worked["steps"], "by_reason": worked["by_reason"],
+                                      "practice": practice})
+            self.assertEqual(lines[-1], "")
+            self.assertEqual(practice_lines, lines[:-1] + [practice_lines[-2], ""], "one practice line, before the blank")
+            decide = lambda steps: [(step["outcome"], step["reason"]) for step in steps]
+            self.assertEqual(decide(practice["steps"][:len(lines) - 1]), decide(worked["steps"][:-1]))
+            self.assertEqual(practice["steps"][len(lines) - 1]["reason"], "duplicate prompt")
+            repeat = json.loads(practice_lines[-2])
+            first = [json.loads(lines[step["line"] - 1]) for step in worked["steps"] if step["outcome"] == "kept"]
+            self.assertEqual([record["answer"] != repeat["answer"] for record in first if record["prompt"] == repeat["prompt"]], [True])
+            self.assertTrue(all(len(record["prompt"]) <= 31 for record in first), "kept prompts fit their stack rows")
+            self.assertIn("malformed json", [step["reason"] for step in worked["steps"]], "the crash caption names a malformed line")
+            self.assertLessEqual(worked["steps"][-1]["kept_count"], 5)
+            self.assertLessEqual(practice["steps"][-1]["rejected_count"], 6)
+            for run in (worked, practice):
+                seen = []
+                for step in run["steps"]:
+                    if step["reason"] and step["reason"] not in seen:
+                        seen.append(step["reason"])
+                self.assertEqual([reason for reason, count in run["by_reason"]], seen, "the drawn tally keeps most_common's order")
+            for step in worked["steps"]:
+                if step["reason"] == "missing answer":
+                    self.assertNotIn("answer", json.loads(lines[step["line"] - 1]), "its caption says there is no answer key")
+            self.assertTrue(all(line.isascii() for line in practice_lines), "lengths agree with JavaScript")
+
 
 class ShippedApproachOnTheSameInput(unittest.TestCase):
     """The evaluation that separates the repair from the bug, on the same lines."""

@@ -103,6 +103,8 @@ export const content = {
       description: 'Runs the three lesson files alone and checks every rejection reason at its boundary, that the generator is lazy and never raises on content, the duplicate rule, and the unguarded and half-guarded readers that shipped, and pins the animation fixtures to the solution.' },
     { path: 'python/fixtures/lines.json', role: 'fixture', language: 'json',
       description: 'The nine lines, the answer limit, and the practice file\'s ten lines, exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files. The trace fixture it replays ships in the project download.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further exports that the animation plays after each rest, each with the trace the Python solution produces for it.' },
   ],
 
   evidence: (

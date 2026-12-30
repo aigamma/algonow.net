@@ -1,0 +1,536 @@
+[
+  {
+    "input": {
+      "max_answer_chars": 200,
+      "lines": [
+        "{\"prompt\": \"How do I add a webhook?\", \"answer\": \"Open Settings, then Webhooks, and add the endpoint URL with the events it should receive.\"}",
+        "[\"Which events can I subscribe to?\", \"Every invoice and payment event.\"]",
+        "{\"prompt\": \"Why did a delivery fail?\", \"answer\": \"The endpoint answered outside 200 to 299, so the delivery is retried.\"}",
+        "{\"prompt\": \"How are deliveries signed?\", \"answer\": \"Each request carries a signature header made with your signing secret.\",}",
+        "{\"question\": \"Can I replay an event?\", \"answer\": \"Yes, from the event's page in the dashboard.\"}",
+        "{\"prompt\": \"   \", \"answer\": \"Failed deliveries are retried for three days.\"}",
+        "{\"prompt\": \"How often are failures retried?\", \"answer\": \"Five times in the first hour, then once an hour for three days. Each retry uses the same event id, so an endpoint that already processed it should answer 200 and skip it. After the last retry the event is marked failed and an email goes to the account owner.\"}",
+        "{\"prompt\": \"Can I pause a webhook?\", \"answer\": \"Yes. Disable it in Settings; events wait for three days.\"}",
+        ""
+      ],
+      "practice_lines": [
+        "{\"prompt\": \"How do I add a webhook?\", \"answer\": \"Open Settings, then Webhooks, and add the endpoint URL with the events it should receive.\"}",
+        "[\"Which events can I subscribe to?\", \"Every invoice and payment event.\"]",
+        "{\"prompt\": \"Why did a delivery fail?\", \"answer\": \"The endpoint answered outside 200 to 299, so the delivery is retried.\"}",
+        "{\"prompt\": \"How are deliveries signed?\", \"answer\": \"Each request carries a signature header made with your signing secret.\",}",
+        "{\"question\": \"Can I replay an event?\", \"answer\": \"Yes, from the event's page in the dashboard.\"}",
+        "{\"prompt\": \"   \", \"answer\": \"Failed deliveries are retried for three days.\"}",
+        "{\"prompt\": \"How often are failures retried?\", \"answer\": \"Five times in the first hour, then once an hour for three days. Each retry uses the same event id, so an endpoint that already processed it should answer 200 and skip it. After the last retry the event is marked failed and an email goes to the account owner.\"}",
+        "{\"prompt\": \"Can I pause a webhook?\", \"answer\": \"Yes. Disable it in Settings; events wait for three days.\"}",
+        "{\"prompt\": \"How do I add a webhook?\", \"answer\": \"Call the webhooks endpoint with the URL and its events.\"}",
+        ""
+      ]
+    },
+    "trace": {
+      "max_answer_chars": 200,
+      "steps": [
+        {
+          "line": 1,
+          "text_preview": "{\"prompt\": \"How do I add a webhook?\", \"a",
+          "outcome": "kept",
+          "reason": null,
+          "prompt_preview": "How do I add a webhook?",
+          "answer_chars": 89,
+          "kept_count": 1,
+          "rejected_count": 0
+        },
+        {
+          "line": 2,
+          "text_preview": "[\"Which events can I subscribe to?\", \"Ev",
+          "outcome": "rejected",
+          "reason": "not an object",
+          "prompt_preview": null,
+          "answer_chars": null,
+          "kept_count": 1,
+          "rejected_count": 1
+        },
+        {
+          "line": 3,
+          "text_preview": "{\"prompt\": \"Why did a delivery fail?\", \"",
+          "outcome": "kept",
+          "reason": null,
+          "prompt_preview": "Why did a delivery fail?",
+          "answer_chars": 69,
+          "kept_count": 2,
+          "rejected_count": 1
+        },
+        {
+          "line": 4,
+          "text_preview": "{\"prompt\": \"How are deliveries signed?\",",
+          "outcome": "rejected",
+          "reason": "malformed json",
+          "prompt_preview": null,
+          "answer_chars": null,
+          "kept_count": 2,
+          "rejected_count": 2
+        },
+        {
+          "line": 5,
+          "text_preview": "{\"question\": \"Can I replay an event?\", \"",
+          "outcome": "rejected",
+          "reason": "missing prompt",
+          "prompt_preview": null,
+          "answer_chars": null,
+          "kept_count": 2,
+          "rejected_count": 3
+        },
+        {
+          "line": 6,
+          "text_preview": "{\"prompt\": \"   \", \"answer\": \"Failed deli",
+          "outcome": "rejected",
+          "reason": "empty prompt",
+          "prompt_preview": null,
+          "answer_chars": null,
+          "kept_count": 2,
+          "rejected_count": 4
+        },
+        {
+          "line": 7,
+          "text_preview": "{\"prompt\": \"How often are failures retri",
+          "outcome": "rejected",
+          "reason": "answer too long",
+          "prompt_preview": null,
+          "answer_chars": 258,
+          "kept_count": 2,
+          "rejected_count": 5
+        },
+        {
+          "line": 8,
+          "text_preview": "{\"prompt\": \"Can I pause a webhook?\", \"an",
+          "outcome": "kept",
+          "reason": null,
+          "prompt_preview": "Can I pause a webhook?",
+          "answer_chars": 56,
+          "kept_count": 3,
+          "rejected_count": 5
+        },
+        {
+          "line": 9,
+          "text_preview": "",
+          "outcome": "blank",
+          "reason": null,
+          "prompt_preview": null,
+          "answer_chars": null,
+          "kept_count": 3,
+          "rejected_count": 5
+        }
+      ],
+      "by_reason": [
+        [
+          "not an object",
+          1
+        ],
+        [
+          "malformed json",
+          1
+        ],
+        [
+          "missing prompt",
+          1
+        ],
+        [
+          "empty prompt",
+          1
+        ],
+        [
+          "answer too long",
+          1
+        ]
+      ],
+      "practice": {
+        "steps": [
+          {
+            "line": 1,
+            "text_preview": "{\"prompt\": \"How do I add a webhook?\", \"a",
+            "outcome": "kept",
+            "reason": null,
+            "prompt_preview": "How do I add a webhook?",
+            "answer_chars": 89,
+            "kept_count": 1,
+            "rejected_count": 0
+          },
+          {
+            "line": 2,
+            "text_preview": "[\"Which events can I subscribe to?\", \"Ev",
+            "outcome": "rejected",
+            "reason": "not an object",
+            "prompt_preview": null,
+            "answer_chars": null,
+            "kept_count": 1,
+            "rejected_count": 1
+          },
+          {
+            "line": 3,
+            "text_preview": "{\"prompt\": \"Why did a delivery fail?\", \"",
+            "outcome": "kept",
+            "reason": null,
+            "prompt_preview": "Why did a delivery fail?",
+            "answer_chars": 69,
+            "kept_count": 2,
+            "rejected_count": 1
+          },
+          {
+            "line": 4,
+            "text_preview": "{\"prompt\": \"How are deliveries signed?\",",
+            "outcome": "rejected",
+            "reason": "malformed json",
+            "prompt_preview": null,
+            "answer_chars": null,
+            "kept_count": 2,
+            "rejected_count": 2
+          },
+          {
+            "line": 5,
+            "text_preview": "{\"question\": \"Can I replay an event?\", \"",
+            "outcome": "rejected",
+            "reason": "missing prompt",
+            "prompt_preview": null,
+            "answer_chars": null,
+            "kept_count": 2,
+            "rejected_count": 3
+          },
+          {
+            "line": 6,
+            "text_preview": "{\"prompt\": \"   \", \"answer\": \"Failed deli",
+            "outcome": "rejected",
+            "reason": "empty prompt",
+            "prompt_preview": null,
+            "answer_chars": null,
+            "kept_count": 2,
+            "rejected_count": 4
+          },
+          {
+            "line": 7,
+            "text_preview": "{\"prompt\": \"How often are failures retri",
+            "outcome": "rejected",
+            "reason": "answer too long",
+            "prompt_preview": null,
+            "answer_chars": 258,
+            "kept_count": 2,
+            "rejected_count": 5
+          },
+          {
+            "line": 8,
+            "text_preview": "{\"prompt\": \"Can I pause a webhook?\", \"an",
+            "outcome": "kept",
+            "reason": null,
+            "prompt_preview": "Can I pause a webhook?",
+            "answer_chars": 56,
+            "kept_count": 3,
+            "rejected_count": 5
+          },
+          {
+            "line": 9,
+            "text_preview": "{\"prompt\": \"How do I add a webhook?\", \"a",
+            "outcome": "rejected",
+            "reason": "duplicate prompt",
+            "prompt_preview": null,
+            "answer_chars": null,
+            "kept_count": 3,
+            "rejected_count": 6
+          },
+          {
+            "line": 10,
+            "text_preview": "",
+            "outcome": "blank",
+            "reason": null,
+            "prompt_preview": null,
+            "answer_chars": null,
+            "kept_count": 3,
+            "rejected_count": 6
+          }
+        ],
+        "by_reason": [
+          [
+            "not an object",
+            1
+          ],
+          [
+            "malformed json",
+            1
+          ],
+          [
+            "missing prompt",
+            1
+          ],
+          [
+            "empty prompt",
+            1
+          ],
+          [
+            "answer too long",
+            1
+          ],
+          [
+            "duplicate prompt",
+            1
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "input": {
+      "max_answer_chars": 160,
+      "lines": [
+        "{\"prompt\": \"Where is my order?\", \"answer\": \"Open Orders and pick the order; the tracking link is under Shipping.\"}",
+        "{'prompt': 'How do I return an item?', 'answer': 'Start a return from the order page.'}",
+        "{\"prompt\": \"Can I change the address?\", \"answers\": [\"Yes, until the order ships.\"]}",
+        "{\"prompt\": \"Do you ship abroad?\", \"answer\": \"Yes, to forty countries; duties are shown at checkout.\"}",
+        "{\"prompt\": \"How long does a refund take?\", \"answer\": \"Refunds reach the card in five to ten business days.\"}",
+        "{\"prompt\": \"Why was my order split?\", \"answer\": \"Items ship from different warehou",
+        "{\"prompt\": \"Can I cancel an order?\", \"answer\": \"Yes, until it ships: open the order and choose Cancel. After it ships, start a return instead; the refund follows once the parcel is scanned back at the warehouse.\"}",
+        "{\"prompt\": \"Do you price match?\", \"answer\": \"No, but a sale price applies to open orders.\"}",
+        ""
+      ],
+      "practice_lines": [
+        "{\"prompt\": \"Where is my order?\", \"answer\": \"Open Orders and pick the order; the tracking link is under Shipping.\"}",
+        "{'prompt': 'How do I return an item?', 'answer': 'Start a return from the order page.'}",
+        "{\"prompt\": \"Can I change the address?\", \"answers\": [\"Yes, until the order ships.\"]}",
+        "{\"prompt\": \"Do you ship abroad?\", \"answer\": \"Yes, to forty countries; duties are shown at checkout.\"}",
+        "{\"prompt\": \"How long does a refund take?\", \"answer\": \"Refunds reach the card in five to ten business days.\"}",
+        "{\"prompt\": \"Why was my order split?\", \"answer\": \"Items ship from different warehou",
+        "{\"prompt\": \"Can I cancel an order?\", \"answer\": \"Yes, until it ships: open the order and choose Cancel. After it ships, start a return instead; the refund follows once the parcel is scanned back at the warehouse.\"}",
+        "{\"prompt\": \"Do you price match?\", \"answer\": \"No, but a sale price applies to open orders.\"}",
+        "{\"prompt\": \"Where is my order?\", \"answer\": \"Track it from the email sent when it shipped.\"}",
+        ""
+      ]
+    },
+    "trace": {
+      "max_answer_chars": 160,
+      "steps": [
+        {
+          "line": 1,
+          "text_preview": "{\"prompt\": \"Where is my order?\", \"answer",
+          "outcome": "kept",
+          "reason": null,
+          "prompt_preview": "Where is my order?",
+          "answer_chars": 68,
+          "kept_count": 1,
+          "rejected_count": 0
+        },
+        {
+          "line": 2,
+          "text_preview": "{'prompt': 'How do I return an item?', '",
+          "outcome": "rejected",
+          "reason": "malformed json",
+          "prompt_preview": null,
+          "answer_chars": null,
+          "kept_count": 1,
+          "rejected_count": 1
+        },
+        {
+          "line": 3,
+          "text_preview": "{\"prompt\": \"Can I change the address?\", ",
+          "outcome": "rejected",
+          "reason": "missing answer",
+          "prompt_preview": null,
+          "answer_chars": null,
+          "kept_count": 1,
+          "rejected_count": 2
+        },
+        {
+          "line": 4,
+          "text_preview": "{\"prompt\": \"Do you ship abroad?\", \"answe",
+          "outcome": "kept",
+          "reason": null,
+          "prompt_preview": "Do you ship abroad?",
+          "answer_chars": 54,
+          "kept_count": 2,
+          "rejected_count": 2
+        },
+        {
+          "line": 5,
+          "text_preview": "{\"prompt\": \"How long does a refund take?",
+          "outcome": "kept",
+          "reason": null,
+          "prompt_preview": "How long does a refund take?",
+          "answer_chars": 52,
+          "kept_count": 3,
+          "rejected_count": 2
+        },
+        {
+          "line": 6,
+          "text_preview": "{\"prompt\": \"Why was my order split?\", \"a",
+          "outcome": "rejected",
+          "reason": "malformed json",
+          "prompt_preview": null,
+          "answer_chars": null,
+          "kept_count": 3,
+          "rejected_count": 3
+        },
+        {
+          "line": 7,
+          "text_preview": "{\"prompt\": \"Can I cancel an order?\", \"an",
+          "outcome": "rejected",
+          "reason": "answer too long",
+          "prompt_preview": null,
+          "answer_chars": 163,
+          "kept_count": 3,
+          "rejected_count": 4
+        },
+        {
+          "line": 8,
+          "text_preview": "{\"prompt\": \"Do you price match?\", \"answe",
+          "outcome": "kept",
+          "reason": null,
+          "prompt_preview": "Do you price match?",
+          "answer_chars": 44,
+          "kept_count": 4,
+          "rejected_count": 4
+        },
+        {
+          "line": 9,
+          "text_preview": "",
+          "outcome": "blank",
+          "reason": null,
+          "prompt_preview": null,
+          "answer_chars": null,
+          "kept_count": 4,
+          "rejected_count": 4
+        }
+      ],
+      "by_reason": [
+        [
+          "malformed json",
+          2
+        ],
+        [
+          "missing answer",
+          1
+        ],
+        [
+          "answer too long",
+          1
+        ]
+      ],
+      "practice": {
+        "steps": [
+          {
+            "line": 1,
+            "text_preview": "{\"prompt\": \"Where is my order?\", \"answer",
+            "outcome": "kept",
+            "reason": null,
+            "prompt_preview": "Where is my order?",
+            "answer_chars": 68,
+            "kept_count": 1,
+            "rejected_count": 0
+          },
+          {
+            "line": 2,
+            "text_preview": "{'prompt': 'How do I return an item?', '",
+            "outcome": "rejected",
+            "reason": "malformed json",
+            "prompt_preview": null,
+            "answer_chars": null,
+            "kept_count": 1,
+            "rejected_count": 1
+          },
+          {
+            "line": 3,
+            "text_preview": "{\"prompt\": \"Can I change the address?\", ",
+            "outcome": "rejected",
+            "reason": "missing answer",
+            "prompt_preview": null,
+            "answer_chars": null,
+            "kept_count": 1,
+            "rejected_count": 2
+          },
+          {
+            "line": 4,
+            "text_preview": "{\"prompt\": \"Do you ship abroad?\", \"answe",
+            "outcome": "kept",
+            "reason": null,
+            "prompt_preview": "Do you ship abroad?",
+            "answer_chars": 54,
+            "kept_count": 2,
+            "rejected_count": 2
+          },
+          {
+            "line": 5,
+            "text_preview": "{\"prompt\": \"How long does a refund take?",
+            "outcome": "kept",
+            "reason": null,
+            "prompt_preview": "How long does a refund take?",
+            "answer_chars": 52,
+            "kept_count": 3,
+            "rejected_count": 2
+          },
+          {
+            "line": 6,
+            "text_preview": "{\"prompt\": \"Why was my order split?\", \"a",
+            "outcome": "rejected",
+            "reason": "malformed json",
+            "prompt_preview": null,
+            "answer_chars": null,
+            "kept_count": 3,
+            "rejected_count": 3
+          },
+          {
+            "line": 7,
+            "text_preview": "{\"prompt\": \"Can I cancel an order?\", \"an",
+            "outcome": "rejected",
+            "reason": "answer too long",
+            "prompt_preview": null,
+            "answer_chars": 163,
+            "kept_count": 3,
+            "rejected_count": 4
+          },
+          {
+            "line": 8,
+            "text_preview": "{\"prompt\": \"Do you price match?\", \"answe",
+            "outcome": "kept",
+            "reason": null,
+            "prompt_preview": "Do you price match?",
+            "answer_chars": 44,
+            "kept_count": 4,
+            "rejected_count": 4
+          },
+          {
+            "line": 9,
+            "text_preview": "{\"prompt\": \"Where is my order?\", \"answer",
+            "outcome": "rejected",
+            "reason": "duplicate prompt",
+            "prompt_preview": null,
+            "answer_chars": null,
+            "kept_count": 4,
+            "rejected_count": 5
+          },
+          {
+            "line": 10,
+            "text_preview": "",
+            "outcome": "blank",
+            "reason": null,
+            "prompt_preview": null,
+            "answer_chars": null,
+            "kept_count": 4,
+            "rejected_count": 5
+          }
+        ],
+        "by_reason": [
+          [
+            "malformed json",
+            2
+          ],
+          [
+            "missing answer",
+            1
+          ],
+          [
+            "answer too long",
+            1
+          ],
+          [
+            "duplicate prompt",
+            1
+          ]
+        ]
+      }
+    }
+  }
+]

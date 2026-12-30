@@ -272,3 +272,86 @@ test('every step ends on its own picture: no ring left, only the links, and ever
     for (const item of drawn.texts) assert.ok(rests.has(item.y.toFixed(6)), `"${item.text}" in place at the end of ${beat.kind}`);
   }
 });
+
+// After each rest the figure plays another export of eight records with its
+// own evaluation prompts. Each must replay what the Python functions do, its
+// captions must state its own keys and decisions, and its set, chips, rings and
+// tags must stand where its decisions put them.
+const alternateTraces = read('../scenarios/dedupe-training-records/python/fixtures/alternate-traces.json');
+const alternates = read('../scenarios/dedupe-training-records/python/fixtures/alternate-inputs.json').map((input, index) => {
+  const own = buildTrace(input);
+  return { input, stored: alternateTraces[index], trace: own, timeline: buildTimeline(own, input) };
+});
+const FURTHER = [
+  { phrases: ['A set of the raw prompts has 8 members, because every spelling differs, so nothing was dropped.',
+    'r3 "how do i update my card" normalizes to "how do i update my card": already seen, so it is dropped as a duplicate of r1. 2 kept, 1 dropped.',
+    'r5 "Why was I charged TWICE?" normalizes to "why was i charged twice": already seen, so it is dropped as a duplicate of r2.',
+    'r6 "How do I update my card ?" normalizes to "how do i update my card"', '2 of 3 have a twin among the kept records (r2, r7).',
+    '4 kept, 4 dropped, each drop naming its twin.',
+    'With the overlap removed: 2 kept (r1, r4), 3 duplicates (r3, r6, r8), 3 overlaps (r2, r5, r7). r5 shares the key of r2, so it is an overlap too, never a duplicate of a kept record.'],
+    end: '2 kept, 3 dropped, 3 overlaps removed' },
+  { phrases: ['r8 "WHY did my deploy fail" normalizes to "why did my deploy fail": already seen, so it is dropped as a duplicate of r1. 5 kept, 3 dropped.',
+    'r7 "Where are build logs stored?" normalizes to "where are build logs stored": not seen before, so it is kept. 5 kept, 2 dropped.',
+    '2 of 3 have a twin among the kept records (r4, r7).', '5 kept, 3 dropped, each drop naming its twin.',
+    'With the overlap removed: 3 kept (r1, r2, r6), 3 duplicates (r3, r5, r8), 2 overlaps (r4, r7).'],
+    end: '3 kept, 3 dropped, 2 overlaps removed', noSharedTwin: true },
+];
+const drawnFor = (alt, seconds) => {
+  const out = motionRecorder(W, H);
+  const ctx = new Proxy(out.ctx, {
+    get: (target, key) => {
+      if (key === 'measureText') return measureText;
+      if (key === 'bezierCurveTo') return (x1, y1, x2, y2, x, y) => target.lineTo(x, y);
+      return target[key];
+    },
+    set: (target, key, value) => { target[key] = value; return true; },
+  });
+  drawScene(ctx, sceneAt(alt.timeline, alt.trace, alt.input, seconds));
+  return out;
+};
+
+test('the further inputs replay what the Python functions do, and their captions state their own keys and decisions', () => {
+  assert.equal(alternates.length, FURTHER.length);
+  alternates.forEach((alt, index) => {
+    assert.deepEqual(alt.trace, alt.stored);
+    const captions = alt.timeline.beats.map((beat) => `${beat.caption} ${beat.captionLate || ''}`).join(' ');
+    for (const phrase of FURTHER[index].phrases) assert.ok(captions.includes(phrase), `input ${index + 2}: ${phrase}`);
+    if (FURTHER[index].noSharedTwin) assert.ok(!captions.includes('shares the key of'), `input ${index + 2} names no shared twin`);
+    const end = drawnFor(alt, alt.timeline.duration);
+    assert.ok(end.texts.some((item) => item.text === FURTHER[index].end), `input ${index + 2} ends on ${FURTHER[index].end}`);
+  });
+});
+
+test('each further input: the set ends above the kept chips, each landing key is ringed green when new and red when seen, and no card reads "duplicates null"', () => {
+  alternates.forEach((alt, index) => {
+    assert.ok(SET_Y + 16 + alt.trace.kept.length * ROW_STEP <= KEPT_Y - 24, `input ${index + 2}'s set ends above "kept records"`);
+    assert.ok(SET_X + (alt.trace.kept.length - 1) * CHIP_STEP + CHIP_W <= SET_X + SET_W, `input ${index + 2}'s chips fit beside the set`);
+    for (const beat of alt.timeline.beats.filter((b) => b.kind === 'record')) {
+      const scene = sceneAt(alt.timeline, alt.trace, alt.input, beat.start + 2.2);
+      const row = scene.setRows.findIndex((entry) => entry.key === beat.step.key);
+      const color = beat.step.decision === 'kept' ? COLOR.green : COLOR.red;
+      assert.ok(scene.rings.some((r) => r.color === color && within(r.box[1], rowRect(row).y - 3, 1e-9) && r.close > 0), `input ${index + 2}: ${beat.step.id} ringed ${beat.step.decision}`);
+    }
+    for (let t = 0; t <= alt.timeline.duration; t += 0.25) {
+      assert.ok(!drawnFor(alt, t).texts.some((item) => /null|undefined/.test(item.text)), `input ${index + 2} at ${t}`);
+      assert.ok(sceneAt(alt.timeline, alt.trace, alt.input, t).setRows.length <= 5);
+    }
+  });
+});
+
+test('every step of every further input ends on its own picture: no ring left, and the counts only grow until the practice', () => {
+  for (const alt of alternates) {
+    for (const beat of alt.timeline.beats) {
+      const scene = sceneAt(alt.timeline, alt.trace, alt.input, beat.start + beat.duration - 1e-6);
+      assert.equal(scene.rings.filter((r) => r.close > 0 && r.gone < 1).length, 0, `no ring at the end of ${beat.kind}`);
+    }
+    const practice = alt.timeline.beats.find((beat) => beat.kind === 'practice-intro').start;
+    let previous = { kept: 0, dropped: 0 };
+    for (let t = 0; t < practice; t += 0.25) {
+      const { counts } = sceneAt(alt.timeline, alt.trace, alt.input, t);
+      assert.ok(counts.kept >= previous.kept && counts.dropped >= previous.dropped, `counts fall at ${t}`);
+      previous = counts;
+    }
+    assert.deepEqual(previous, { kept: alt.trace.kept.length, dropped: alt.trace.dropped.length, overlaps: 0 });
+  }
+});

@@ -1,0 +1,100 @@
+[
+  {
+    "records": [
+      {
+        "id": "r1",
+        "prompt": "How do I update my card?",
+        "answer": "Open Billing, then Payment method, and add the new card."
+      },
+      {
+        "id": "r2",
+        "prompt": "Why was I charged twice?",
+        "answer": "A retried payment can post twice; the duplicate is voided within five days."
+      },
+      {
+        "id": "r3",
+        "prompt": "how do i update my card",
+        "answer": "Billing, Payment method, Replace card."
+      },
+      {
+        "id": "r4",
+        "prompt": "Can I get a refund?",
+        "answer": "Refunds are available within thirty days of a charge."
+      },
+      {
+        "id": "r5",
+        "prompt": "Why was I charged TWICE?",
+        "answer": "The second charge is a pending authorization and drops off on its own."
+      },
+      {
+        "id": "r6",
+        "prompt": "How do I update my card ?",
+        "answer": "Add the new card first, then remove the old one."
+      },
+      {
+        "id": "r7",
+        "prompt": "Where is my receipt?",
+        "answer": "Every charge emails a receipt; Billing, History has them all."
+      },
+      {
+        "id": "r8",
+        "prompt": "can i get a refund",
+        "answer": "Ask support within thirty days and the charge is reversed."
+      }
+    ],
+    "eval_prompts": [
+      "why was i charged twice",
+      "How do I cancel my plan?",
+      "Where is my receipt?"
+    ]
+  },
+  {
+    "records": [
+      {
+        "id": "r1",
+        "prompt": "Why did my deploy fail?",
+        "answer": "Open the build log; the first red line names the failing step."
+      },
+      {
+        "id": "r2",
+        "prompt": "How do I roll back a release?",
+        "answer": "Releases, pick the last good one, then Promote."
+      },
+      {
+        "id": "r3",
+        "prompt": "Why did my deploy fail??",
+        "answer": "Most failures are a missing environment variable."
+      },
+      {
+        "id": "r4",
+        "prompt": "What is a canary release?",
+        "answer": "A release that serves a small share of traffic first."
+      },
+      {
+        "id": "r5",
+        "prompt": "how do I roll back a release",
+        "answer": "Promote the previous release; nothing is rebuilt."
+      },
+      {
+        "id": "r6",
+        "prompt": "Can I pin a build version?",
+        "answer": "Set the version in the build settings and it stays fixed."
+      },
+      {
+        "id": "r7",
+        "prompt": "Where are build logs stored?",
+        "answer": "Each deploy keeps its log for ninety days."
+      },
+      {
+        "id": "r8",
+        "prompt": "WHY did my deploy fail",
+        "answer": "Check the log, then the environment variables."
+      }
+    ],
+    "eval_prompts": [
+      "What is a canary release",
+      "Where are build logs stored?",
+      "How long are logs kept?"
+    ]
+  }
+]

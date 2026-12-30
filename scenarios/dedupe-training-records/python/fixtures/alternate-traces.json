@@ -1,0 +1,371 @@
+[
+  {
+    "steps": [
+      {
+        "id": "r1",
+        "prompt": "How do I update my card?",
+        "key": "how do i update my card",
+        "decision": "kept",
+        "twin": null
+      },
+      {
+        "id": "r2",
+        "prompt": "Why was I charged twice?",
+        "key": "why was i charged twice",
+        "decision": "kept",
+        "twin": null
+      },
+      {
+        "id": "r3",
+        "prompt": "how do i update my card",
+        "key": "how do i update my card",
+        "decision": "dropped",
+        "twin": "r1"
+      },
+      {
+        "id": "r4",
+        "prompt": "Can I get a refund?",
+        "key": "can i get a refund",
+        "decision": "kept",
+        "twin": null
+      },
+      {
+        "id": "r5",
+        "prompt": "Why was I charged TWICE?",
+        "key": "why was i charged twice",
+        "decision": "dropped",
+        "twin": "r2"
+      },
+      {
+        "id": "r6",
+        "prompt": "How do I update my card ?",
+        "key": "how do i update my card",
+        "decision": "dropped",
+        "twin": "r1"
+      },
+      {
+        "id": "r7",
+        "prompt": "Where is my receipt?",
+        "key": "where is my receipt",
+        "decision": "kept",
+        "twin": null
+      },
+      {
+        "id": "r8",
+        "prompt": "can i get a refund",
+        "key": "can i get a refund",
+        "decision": "dropped",
+        "twin": "r4"
+      }
+    ],
+    "kept": [
+      "r1",
+      "r2",
+      "r4",
+      "r7"
+    ],
+    "dropped": [
+      [
+        "r3",
+        "r1"
+      ],
+      [
+        "r5",
+        "r2"
+      ],
+      [
+        "r6",
+        "r1"
+      ],
+      [
+        "r8",
+        "r4"
+      ]
+    ],
+    "overlap": {
+      "eval_keys": [
+        "why was i charged twice",
+        "how do i cancel my plan",
+        "where is my receipt"
+      ],
+      "matches": [
+        {
+          "eval": "why was i charged twice",
+          "key": "why was i charged twice",
+          "training_id": "r2"
+        },
+        {
+          "eval": "Where is my receipt?",
+          "key": "where is my receipt",
+          "training_id": "r7"
+        }
+      ]
+    },
+    "practice": {
+      "steps": [
+        {
+          "id": "r1",
+          "prompt": "How do I update my card?",
+          "key": "how do i update my card",
+          "decision": "kept",
+          "twin": null
+        },
+        {
+          "id": "r2",
+          "prompt": "Why was I charged twice?",
+          "key": "why was i charged twice",
+          "decision": "overlap",
+          "twin": null
+        },
+        {
+          "id": "r3",
+          "prompt": "how do i update my card",
+          "key": "how do i update my card",
+          "decision": "dropped",
+          "twin": "r1"
+        },
+        {
+          "id": "r4",
+          "prompt": "Can I get a refund?",
+          "key": "can i get a refund",
+          "decision": "kept",
+          "twin": null
+        },
+        {
+          "id": "r5",
+          "prompt": "Why was I charged TWICE?",
+          "key": "why was i charged twice",
+          "decision": "overlap",
+          "twin": null
+        },
+        {
+          "id": "r6",
+          "prompt": "How do I update my card ?",
+          "key": "how do i update my card",
+          "decision": "dropped",
+          "twin": "r1"
+        },
+        {
+          "id": "r7",
+          "prompt": "Where is my receipt?",
+          "key": "where is my receipt",
+          "decision": "overlap",
+          "twin": null
+        },
+        {
+          "id": "r8",
+          "prompt": "can i get a refund",
+          "key": "can i get a refund",
+          "decision": "dropped",
+          "twin": "r4"
+        }
+      ],
+      "kept": [
+        "r1",
+        "r4"
+      ],
+      "dropped": [
+        [
+          "r3",
+          "r1"
+        ],
+        [
+          "r6",
+          "r1"
+        ],
+        [
+          "r8",
+          "r4"
+        ]
+      ],
+      "overlaps": [
+        "r2",
+        "r5",
+        "r7"
+      ]
+    }
+  },
+  {
+    "steps": [
+      {
+        "id": "r1",
+        "prompt": "Why did my deploy fail?",
+        "key": "why did my deploy fail",
+        "decision": "kept",
+        "twin": null
+      },
+      {
+        "id": "r2",
+        "prompt": "How do I roll back a release?",
+        "key": "how do i roll back a release",
+        "decision": "kept",
+        "twin": null
+      },
+      {
+        "id": "r3",
+        "prompt": "Why did my deploy fail??",
+        "key": "why did my deploy fail",
+        "decision": "dropped",
+        "twin": "r1"
+      },
+      {
+        "id": "r4",
+        "prompt": "What is a canary release?",
+        "key": "what is a canary release",
+        "decision": "kept",
+        "twin": null
+      },
+      {
+        "id": "r5",
+        "prompt": "how do I roll back a release",
+        "key": "how do i roll back a release",
+        "decision": "dropped",
+        "twin": "r2"
+      },
+      {
+        "id": "r6",
+        "prompt": "Can I pin a build version?",
+        "key": "can i pin a build version",
+        "decision": "kept",
+        "twin": null
+      },
+      {
+        "id": "r7",
+        "prompt": "Where are build logs stored?",
+        "key": "where are build logs stored",
+        "decision": "kept",
+        "twin": null
+      },
+      {
+        "id": "r8",
+        "prompt": "WHY did my deploy fail",
+        "key": "why did my deploy fail",
+        "decision": "dropped",
+        "twin": "r1"
+      }
+    ],
+    "kept": [
+      "r1",
+      "r2",
+      "r4",
+      "r6",
+      "r7"
+    ],
+    "dropped": [
+      [
+        "r3",
+        "r1"
+      ],
+      [
+        "r5",
+        "r2"
+      ],
+      [
+        "r8",
+        "r1"
+      ]
+    ],
+    "overlap": {
+      "eval_keys": [
+        "what is a canary release",
+        "where are build logs stored",
+        "how long are logs kept"
+      ],
+      "matches": [
+        {
+          "eval": "What is a canary release",
+          "key": "what is a canary release",
+          "training_id": "r4"
+        },
+        {
+          "eval": "Where are build logs stored?",
+          "key": "where are build logs stored",
+          "training_id": "r7"
+        }
+      ]
+    },
+    "practice": {
+      "steps": [
+        {
+          "id": "r1",
+          "prompt": "Why did my deploy fail?",
+          "key": "why did my deploy fail",
+          "decision": "kept",
+          "twin": null
+        },
+        {
+          "id": "r2",
+          "prompt": "How do I roll back a release?",
+          "key": "how do i roll back a release",
+          "decision": "kept",
+          "twin": null
+        },
+        {
+          "id": "r3",
+          "prompt": "Why did my deploy fail??",
+          "key": "why did my deploy fail",
+          "decision": "dropped",
+          "twin": "r1"
+        },
+        {
+          "id": "r4",
+          "prompt": "What is a canary release?",
+          "key": "what is a canary release",
+          "decision": "overlap",
+          "twin": null
+        },
+        {
+          "id": "r5",
+          "prompt": "how do I roll back a release",
+          "key": "how do i roll back a release",
+          "decision": "dropped",
+          "twin": "r2"
+        },
+        {
+          "id": "r6",
+          "prompt": "Can I pin a build version?",
+          "key": "can i pin a build version",
+          "decision": "kept",
+          "twin": null
+        },
+        {
+          "id": "r7",
+          "prompt": "Where are build logs stored?",
+          "key": "where are build logs stored",
+          "decision": "overlap",
+          "twin": null
+        },
+        {
+          "id": "r8",
+          "prompt": "WHY did my deploy fail",
+          "key": "why did my deploy fail",
+          "decision": "dropped",
+          "twin": "r1"
+        }
+      ],
+      "kept": [
+        "r1",
+        "r2",
+        "r6"
+      ],
+      "dropped": [
+        [
+          "r3",
+          "r1"
+        ],
+        [
+          "r5",
+          "r2"
+        ],
+        [
+          "r8",
+          "r1"
+        ]
+      ],
+      "overlaps": [
+        "r4",
+        "r7"
+      ]
+    }
+  }
+]

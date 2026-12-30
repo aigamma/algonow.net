@@ -216,6 +216,31 @@ class AnimationFixtures(unittest.TestCase):
         self.assertEqual([step["decision"] for step in derived["practice"]["steps"]],
                          ["kept", "overlap", "kept", "dropped", "overlap", "overlap", "dropped", "kept"])
 
+    def test_further_inputs_of_the_animation_are_what_the_solution_does(self):
+        """After each rest the figure plays another export of eight records with its own
+        evaluation prompts. Each stored trace is what dedupe and the practice dedupe do with
+        it, and each export keeps the captions true: every raw spelling differs (so
+        exact-string dedupe drops nothing), the set and the kept chips fit, at least two
+        evaluation prompts have a twin, and the practice names at most one shared twin."""
+        inputs = json.loads((FIXTURES / "alternate-inputs.json").read_text(encoding="utf-8"))
+        traces = json.loads((FIXTURES / "alternate-traces.json").read_text(encoding="utf-8"))
+        self.assertEqual((len(inputs), len(traces)), (2, 2))
+        for data, stored in zip(inputs, traces):
+            self.assertEqual(stored, derive_trace(data["records"], data["eval_prompts"]))
+            prompts = [record["prompt"] for record in data["records"]]
+            self.assertEqual(len(set(prompts)), 8, "eight records, every raw spelling different")
+            self.assertLessEqual(len(stored["kept"]), 5, "at most five keys, so the set ends above the kept chips")
+            self.assertGreaterEqual(len(stored["dropped"]), 2)
+            self.assertEqual(len(data["eval_prompts"]), 3)
+            matched = [match["training_id"] for match in stored["overlap"]["matches"]]
+            self.assertGreaterEqual(len(matched), 2, "the evaluation items, plural, that would be memorized")
+            practice = stored["practice"]
+            self.assertGreaterEqual(min(len(practice["dropped"]), len(practice["overlaps"])), 2)
+            shared = [step for step in practice["steps"] if step["decision"] == "overlap" and step["id"] not in matched]
+            self.assertLessEqual(len(shared), 1, "the practice caption names one shared twin at most")
+            for text in prompts + data["eval_prompts"]:
+                self.assertLessEqual(len(normalize(text)), 30, "whole keys in the set rows")
+
 
 class ShippedApproachOnTheSameInput(unittest.TestCase):
     """The evaluation that separates the repair from the bug, on the same records."""

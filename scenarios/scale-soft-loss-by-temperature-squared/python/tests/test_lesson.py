@@ -9,6 +9,7 @@ measurement of what shipped live beside this file in test_measurements.py."""
 import copy
 import json
 import math
+import re
 import unittest
 
 from lesson_support import (FIXTURES, PACKAGE, cross_entropy, divergence, expected, hard_slopes, high_temperature_limit,
@@ -208,31 +209,165 @@ class PracticeVariation(unittest.TestCase):
             self.assertIn(line, text)
 
 
-def derive_trace():
+def lesson_ticket():
+    return {
+        "classes": CLASSES, "teacher": TEACHER, "student": STUDENT, "label": LABEL, "alpha": ALPHA, "temperatures": TEMPERATURES,
+        "practice": {"teachers": practice_answer.TEACHERS, "students": practice_answer.STUDENTS, "temperature": practice_answer.TEMPERATURE},
+    }
+
+
+def derive_trace(data=None):
     """Everything the animation needs, from the real functions, as text with
     a fixed number of decimals: the probabilities of the teacher and of the
     student at each temperature, the soft loss, the pull of each term and the
     teacher's share with and without the factor, and the practice answer's
-    batch loss. The animation's JavaScript port must reproduce this exactly."""
+    batch loss. The animation's JavaScript port must reproduce this exactly.
+    With no ticket it is the lesson's own; the further inputs pass theirs."""
+    data = data or lesson_ticket()
+    teacher, student, label, alpha = data["teacher"], data["student"], data["label"], data["alpha"]
     percent = lambda values: [f"{100 * value:.1f}" for value in values]
     rows = []
-    for temperature in TEMPERATURES:
-        from_label, from_teacher = pulls(STUDENT, TEACHER, LABEL, temperature, ALPHA, 1)
-        _, scaled = pulls(STUDENT, TEACHER, LABEL, temperature, ALPHA, temperature * temperature)
-        soft = soft_loss(STUDENT, TEACHER, temperature)
+    for temperature in data["temperatures"]:
+        from_label, from_teacher = pulls(student, teacher, label, temperature, alpha, 1)
+        _, scaled = pulls(student, teacher, label, temperature, alpha, temperature * temperature)
+        soft = soft_loss(student, teacher, temperature)
         rows.append({
             "temperature": temperature,
-            "teacher": percent(softmax(TEACHER, temperature)), "student": percent(softmax(STUDENT, temperature)),
+            "teacher": percent(softmax(teacher, temperature)), "student": percent(softmax(student, temperature)),
             "soft": f"{soft:.4f}", "softScaled": f"{temperature * temperature * soft:.4f}", "label": f"{from_label:.4f}",
             "shipped": {"teacher": f"{from_teacher:.4f}", "share": f"{100 * from_teacher / (from_label + from_teacher):.1f}"},
             "scaled": {"teacher": f"{scaled:.4f}", "share": f"{100 * scaled / (from_label + scaled):.1f}"},
         })
-    students, teachers, temperature = practice_answer.STUDENTS, practice_answer.TEACHERS, practice_answer.TEMPERATURE
+    students, teachers, temperature = data["practice"]["students"], data["practice"]["teachers"], data["practice"]["temperature"]
     batch = practice_answer.batch_soft_loss(students, teachers, temperature)
     return {
-        "classes": CLASSES, "label": LABEL, "alpha": ALPHA, "rows": rows,
+        "classes": data["classes"], "label": label, "alpha": alpha, "rows": rows,
         "practice": {"temperature": temperature, "examples": len(students), "classes": len(students[0]), "batch": f"{batch:.4f}", "perEntry": f"{batch / len(students[0]):.4f}"},
     }
+
+
+DURATIONS = [4.2, 4.6, 5.0, 4.4, 5.0, 4.6]   # the model's seconds for its six steps, in order
+ROUND_APART = 0.002                          # as the model's ROUND_APART, in parts of a last place
+
+
+def written(data):
+    """Every number the figure writes, with the places it is written to, in the order the model's buildTrace writes them."""
+    out = []
+    teacher, student, label, alpha = data["teacher"], data["student"], data["label"], data["alpha"]
+    for temperature in data["temperatures"]:
+        from_label, from_teacher = pulls(student, teacher, label, temperature, alpha, 1)
+        _, scaled = pulls(student, teacher, label, temperature, alpha, temperature * temperature)
+        soft = soft_loss(student, teacher, temperature)
+        out += [(100 * value, 1) for value in softmax(teacher, temperature) + softmax(student, temperature)]
+        out += [(soft, 4), (temperature * temperature * soft, 4), (from_label, 4), (from_teacher, 4), (100 * from_teacher / (from_label + from_teacher), 1),
+                (scaled, 4), (100 * scaled / (from_label + scaled), 1)]
+    practice = data["practice"]
+    batch = practice_answer.batch_soft_loss(practice["students"], practice["teachers"], practice["temperature"])
+    return out + [(batch, 4), (batch / len(practice["students"][0]), 4)]
+
+
+def kinds(data):
+    """What each number of written() is, in the same order."""
+    out = []
+    for temperature in data["temperatures"]:
+        out += [f"teacher percent at T = {temperature}"] * len(data["classes"]) + [f"student percent at T = {temperature}"] * len(data["classes"])
+        out += [f"{name} at T = {temperature}" for name in ("soft", "softScaled", "label", "shipped teacher", "shipped share", "scaled teacher", "scaled share")]
+    return out + ["batch", "perEntry"]
+
+
+def margin(value, places):
+    """How far a number is from where it would round the other way, in parts of the last place it is written to."""
+    scaled = value * 10 ** places
+    return abs(scaled - math.floor(scaled) - 0.5)
+
+
+def listed(values):
+    values = [str(value) for value in values]
+    return values[0] if len(values) == 1 else f"{', '.join(values[:-1])} and {values[-1]}"
+
+
+def captions(trace):
+    """The six captions, as the model's buildTimeline writes them."""
+    classes, rows, practice = trace["classes"], trace["rows"], trace["practice"]
+    first, last = rows[0], rows[-1]
+    top = lambda shares: shares.index(max(shares))
+    teacher_top, student_top = top([float(v) for v in first["teacher"]]), top([float(v) for v in first["student"]])
+    values = [float(v) for v in last["teacher"]]
+    second_at = values.index(sorted(values, reverse=True)[1])
+    shipped = listed([f"{row['shipped']['share']}% at T = {row['temperature']}" for row in rows])
+    scaled_pulls = listed([row["scaled"]["teacher"] for row in rows])
+    scaled_shares = listed([f"{row['scaled']['share']}%" for row in rows])
+    return [
+        f"One ticket, {len(classes)} classes, and the label is {classes[trace['label']]}. The teacher says {classes[teacher_top]} with {first['teacher'][teacher_top]}%. "
+        f"The student says {classes[student_top]} with {first['student'][student_top]}%. Two terms pull on the student: the label, and the teacher's whole distribution.",
+        f"A temperature softens both distributions, so that the teacher's second choices show. At T = {last['temperature']} the teacher gives "
+        f"{classes[teacher_top]} {last['teacher'][teacher_top]}% and {classes[second_at]} {last['teacher'][second_at]}%.",
+        f"What shipped weighted the two terms half and half. The teacher's share of the pull is {shipped}. The label does nearly all the work.",
+        f"The softer the distributions, the flatter the soft loss. The teacher's pull falls from {' to '.join(row['shipped']['teacher'] for row in rows)}: about as 1 over T squared.",
+        f"Multiply the soft loss by T squared. The teacher's pull is {scaled_pulls}, and its share {scaled_shares}. Raising the temperature no longer turns the teacher down.",
+        f"Practice variation: for a batch, average the soft loss over the examples, not over every entry. Dividing by examples times classes makes it "
+        f"{practice['classes']} times too small: {practice['perEntry']} where {practice['batch']} belongs.",
+    ]
+
+
+def limits_broken(data):
+    """Every limit of the figure a ticket breaks, in the order the model's refuseInput() and refuse() check them. When
+    the ticket itself breaks a limit, the lesson's functions are not run on it, and only those limits are named."""
+    keys = []
+    whole = lambda value: isinstance(value, int) and not isinstance(value, bool)
+    finite = lambda value: isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+    classes = data["classes"]
+    count = len(classes)
+    if not 2 <= count <= 5:
+        keys.append("class count")
+    if any(not isinstance(name, str) or not re.fullmatch(r"[a-z]{1,8}", name) for name in classes) or len(set(classes)) != count:
+        keys.append("class names")
+    rows_fit = lambda rows: all(isinstance(row, list) and len(row) == count and all(finite(value) and -15 <= value <= 15 for value in row) for row in rows)
+    if not rows_fit([data["teacher"], data["student"]]):
+        keys.append("logits")
+    if not whole(data["label"]) or not 0 <= data["label"] < count:
+        keys.append("label")
+    if data["alpha"] != 0.5:
+        keys.append("alpha")
+    temperatures = data["temperatures"]
+    if len(temperatures) != 3:
+        keys.append("temperature count")
+    if temperatures[0] != 1:
+        keys.append("first temperature")
+    if any(not whole(t) or t > 10 or (index and t <= temperatures[index - 1]) for index, t in enumerate(temperatures)):
+        keys.append("temperatures")
+    practice = data["practice"]
+    if len(practice["students"]) < 2 or len(practice["teachers"]) != len(practice["students"]):
+        keys.append("practice batch")
+    if not rows_fit(practice["students"] + practice["teachers"]):
+        keys.append("practice logits")
+    if not whole(practice["temperature"]) or not 1 <= practice["temperature"] <= 10:
+        keys.append("practice temperature")
+    if keys:
+        return keys
+    rows = derive_trace(data)["rows"]
+    ranked = lambda values: sorted((float(v) for v in values), reverse=True)
+    if any(ranked(rows[0][who])[0] == ranked(rows[0][who])[1] for who in ("teacher", "student")):
+        keys.append("top")
+    lasts = ranked(rows[-1]["teacher"])
+    if lasts[0] == lasts[1] or (len(lasts) > 2 and lasts[1] == lasts[2]):
+        keys.append("second")
+    if any(float(v) >= 100 for row in rows for v in row["student"]):
+        keys.append("hundred")
+    pulled = [float(row["shipped"]["teacher"]) for row in rows]
+    if any(b >= a for a, b in zip(pulled, pulled[1:])):
+        keys.append("falls")
+    times = [float(row["scaled"]["teacher"]) for row in rows]
+    if max(times) > 1.25 * min(times):
+        keys.append("square")
+    if float(rows[-1]["shipped"]["share"]) >= 5:
+        keys.append("nearly all")
+    shares = [float(row["scaled"]["share"]) for row in rows]
+    if max(shares) - min(shares) >= 5:
+        keys.append("keeps")
+    if min(margin(value, places) for value, places in written(data)) < ROUND_APART:
+        keys.append("rounding")
+    return keys
 
 
 class AnimationFixtures(unittest.TestCase):
@@ -256,6 +391,158 @@ class AnimationFixtures(unittest.TestCase):
         self.assertEqual([row["softScaled"] for row in trace["rows"]], ["0.6386", "0.8408", "0.9005"])
         self.assertEqual(trace["rows"][2]["teacher"], ["41.8", "28.7", "17.4", "12.0"])
         self.assertEqual(trace["practice"], {"temperature": 4, "examples": 3, "classes": 4, "batch": "0.6185", "perEntry": "0.1546"})
+
+
+    def test_further_inputs_of_the_animation_are_what_the_solution_does(self):
+        """After each rest the figure replays two further tickets: each stored trace is what the real functions give,
+        every number in it is what the textbook formulas give as written, and every caption is pinned."""
+        inputs = json.loads((FIXTURES / "alternate-inputs.json").read_text(encoding="utf-8"))
+        traces = json.loads((FIXTURES / "alternate-traces.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(inputs), 2)
+        for data, stored in zip(inputs, traces):
+            self.assertEqual(stored, derive_trace(data))
+            self.assertEqual(limits_broken(data), [])
+            teacher, student, label, alpha = data["teacher"], data["student"], data["label"], data["alpha"]
+            practice = data["practice"]
+            self.assertEqual((practice["teachers"][0], practice["students"][0]), (teacher, student), "the practice batch starts with the ticket, as in the lesson")
+            # The slopes in closed form, against the pulls the lesson measures by nudging, compared as the figure writes them.
+            hard = math.fsum(abs(slope) for slope in hard_slopes(student, label))
+            for row in stored["rows"]:
+                temperature = row["temperature"]
+                soft = math.fsum(abs(slope) for slope in soft_slopes(student, teacher, temperature))
+                self.assertEqual(row["teacher"], [f"{100 * p:.1f}" for p in probabilities(teacher, temperature)])
+                self.assertEqual(row["student"], [f"{100 * q:.1f}" for q in probabilities(student, temperature)])
+                self.assertEqual((row["soft"], row["softScaled"]), (f"{divergence(student, teacher, temperature):.4f}", f"{temperature ** 2 * divergence(student, teacher, temperature):.4f}"))
+                self.assertEqual(row["label"], f"{alpha * hard:.4f}")
+                self.assertEqual(row["shipped"], {"teacher": f"{(1 - alpha) * soft:.4f}", "share": f"{100 * soft / (hard + soft):.1f}"})
+                self.assertEqual(row["scaled"], {"teacher": f"{(1 - alpha) * temperature ** 2 * soft:.4f}", "share": f"{100 * temperature ** 2 * soft / (hard + temperature ** 2 * soft):.1f}"})
+            batch = practice["temperature"] ** 2 * math.fsum(divergence(s, t, practice["temperature"]) for s, t in zip(practice["students"], practice["teachers"])) / len(practice["students"])
+            self.assertEqual((stored["practice"]["batch"], stored["practice"]["perEntry"]), (f"{batch:.4f}", f"{batch / len(data['classes']):.4f}"))
+        self.assertEqual([captions(trace) for trace in traces], [
+            ["One ticket, 3 classes, and the label is login. The teacher says login with 66.5%. The student says refund with 55.0%. Two terms pull on the student: the label, and the teacher's whole distribution.",
+             "A temperature softens both distributions, so that the teacher's second choices show. At T = 6 the teacher gives login 39.0% and refund 33.0%.",
+             "What shipped weighted the two terms half and half. The teacher's share of the pull is 35.7% at T = 1, 5.8% at T = 3 and 1.5% at T = 6. The label does nearly all the work.",
+             "The softer the distributions, the flatter the soft loss. The teacher's pull falls from 0.4180 to 0.0466 to 0.0114: about as 1 over T squared.",
+             "Multiply the soft loss by T squared. The teacher's pull is 0.4180, 0.4197 and 0.4116, and its share 35.7%, 35.8% and 35.4%. Raising the temperature no longer turns the teacher down.",
+             "Practice variation: for a batch, average the soft loss over the examples, not over every entry. Dividing by examples times classes makes it 3 times too small: 0.0870 where 0.2610 belongs."],
+            ["One ticket, 5 classes, and the label is delivery. The teacher says delivery with 45.4%. The student says refund with 46.3%. Two terms pull on the student: the label, and the teacher's whole distribution.",
+             "A temperature softens both distributions, so that the teacher's second choices show. At T = 5 the teacher gives delivery 26.1% and refund 23.6%.",
+             "What shipped weighted the two terms half and half. The teacher's share of the pull is 29.8% at T = 1, 10.4% at T = 2 and 2.0% at T = 5. The label does nearly all the work.",
+             "The softer the distributions, the flatter the soft loss. The teacher's pull falls from 0.3847 to 0.1048 to 0.0181: about as 1 over T squared.",
+             "Multiply the soft loss by T squared. The teacher's pull is 0.3847, 0.4194 and 0.4526, and its share 29.8%, 31.6% and 33.3%. Raising the temperature no longer turns the teacher down.",
+             "Practice variation: for a batch, average the soft loss over the examples, not over every entry. Dividing by examples times classes makes it 5 times too small: 0.0949 where 0.4747 belongs."],
+        ])
+        self.assertEqual(captions(derive_trace())[1], "A temperature softens both distributions, so that the teacher's second choices show. At T = 4 the teacher gives billing 41.8% and bug 28.7%.")
+
+    def test_the_limits_of_the_figure_turn_away_what_it_cannot_draw_each_at_its_edge(self):
+        """limits_broken mirrors the model's refuseInput() and refuse() and names every limit a ticket breaks, in the
+        model's order; each limit sits beside a ticket that fits at its edge. The model's test holds the same tickets."""
+        own = lesson_ticket()
+        second, third = json.loads((FIXTURES / "alternate-inputs.json").read_text(encoding="utf-8"))
+
+        def changed(data, edit):
+            out = copy.deepcopy(data)
+            edit(out)
+            return out
+
+        def ticket_with(data, teacher=None, student=None, **fields):
+            """A copy of a ticket with other logits, the practice's first example following the ticket as in the lesson."""
+            out = copy.deepcopy(data)
+            if teacher is not None:
+                out["teacher"] = out["practice"]["teachers"][0] = teacher
+            if student is not None:
+                out["student"] = out["practice"]["students"][0] = student
+            out.update(fields)
+            return out
+
+        def practice(data, **fields):
+            return changed(data, lambda out: out["practice"].update(fields))
+
+        two = {"classes": ["refund", "login"], "teacher": [0.0, 0.5], "student": [0.9, -0.8], "label": 1, "alpha": 0.5, "temperatures": [1, 2, 4],
+               "practice": {"teachers": [[0.0, 0.5], [-0.5, 0.5]], "students": [[0.9, -0.8], [0.7, 2.0]], "temperature": 4}}
+        six = lambda d: d.update(classes=d["classes"] + ["spam"], teacher=d["teacher"] + [1.0], student=d["student"] + [0.5],
+                                 practice={"teachers": [row + [0.0] for row in d["practice"]["teachers"]], "students": [row + [0.0] for row in d["practice"]["students"]], "temperature": 5})
+        one = lambda d: d.update(classes=["refund"], teacher=[4.0], student=[1.1], label=0, practice={"teachers": [[4.0], [0.5]], "students": [[1.1], [-0.8]], "temperature": 6})
+        rounding = ["rounding"]
+        cases = [
+            (["class count"], "one class", changed(second, one)),
+            ([], "two classes", two),
+            (["class count"], "six classes", changed(third, six)),
+            ([], "names of eight letters", changed(second, lambda d: d.update(classes=["accounts", "password", "spamming"]))),
+            (["class names"], "a class of nine letters", changed(third, lambda d: d.update(classes=["billing", "refund", "damage", "deliverys", "other"]))),
+            (["class names"], "a class with a capital", changed(second, lambda d: d.update(classes=["refund", "Login", "spam"]))),
+            (["class names"], "a class named twice", changed(second, lambda d: d.update(classes=["refund", "login", "refund"]))),
+            ([], "a teacher shifted up by 10, to 15", ticket_with(second, teacher=[14.0, 15.0, 13.0])),
+            (["logits"], "a teacher logit of 15.5", changed(second, lambda d: d.update(teacher=[14.5, 15.5, 13.5]))),
+            ([], "a student shifted down by 14, to -15", ticket_with(third, student=[-12.3, -12.0, -13.8, -13.6, -15.0])),
+            (["logits"], "a student of two logits for three classes", changed(second, lambda d: d.update(student=[1.1, 0.3]))),
+            ([], "a label of the last class", ticket_with(second, label=2)),
+            (["label"], "a label of 3 for three classes", ticket_with(second, label=3)),
+            (["label"], "a label of -1", ticket_with(second, label=-1)),
+            (["alpha"], "alpha 0.7", ticket_with(second, alpha=0.7)),
+            (["temperature count"], "two temperatures", ticket_with(second, temperatures=[1, 6])),
+            (["temperature count"], "four temperatures", ticket_with(second, temperatures=[1, 2, 3, 6])),
+            (["first temperature"], "a first temperature of 2", ticket_with(second, temperatures=[2, 3, 6])),
+            ([], "temperatures up to 10", ticket_with(second, temperatures=[1, 4, 10])),
+            (["temperatures"], "temperatures that do not rise", ticket_with(second, temperatures=[1, 3, 3])),
+            (["temperatures"], "a temperature of 11", ticket_with(second, temperatures=[1, 3, 11])),
+            (["temperatures"], "a temperature of 2.5", ticket_with(second, temperatures=[1, 2.5, 6])),
+            (["practice batch"], "a practice batch of one example", practice(second, teachers=[[4.0, 5.0, 3.0]], students=[[1.1, 0.3, 0.1]])),
+            (["practice batch"], "a practice of three students and two teachers", practice(second, students=[[1.1, 0.3, 0.1], [-0.8, 0.1, 2.1], [0.0, 0.0, 0.0]])),
+            (["practice logits"], "a practice example of two logits", practice(second, students=[[1.1, 0.3, 0.1], [-0.8, 0.1]])),
+            (["practice logits"], "a practice logit of 16", practice(second, teachers=[[4.0, 5.0, 3.0], [0.5, 16.0, 2.5]])),
+            ([], "a practice temperature of 10", practice(second, temperature=10)),
+            ([], "a practice temperature of 1", practice(second, temperature=1)),
+            (["practice temperature"], "a practice temperature of 11", practice(second, temperature=11)),
+            (["practice temperature"], "a practice temperature of 0.5", practice(second, temperature=0.5)),
+            (["top", "second", "square"], "a teacher that ties at T = 1", ticket_with(second, teacher=[5.0, 5.0, 3.0])),
+            (["top", "rounding"], "a student that ties at T = 1", ticket_with(second, student=[1.1, 1.1, 0.1])),
+            (["second", "square"], "a teacher whose first two choices meet at T = 6", ticket_with(second, teacher=[4.999, 5.0, 3.0])),
+            (["second"], "a teacher whose second and third choices meet at T = 6", ticket_with(second, teacher=[4.0, 5.0, 4.0])),
+            (["hundred", "square", "nearly all", "keeps"], "a student sure of refund", ticket_with(second, student=[7.4, -0.5, -1.9])),
+            (["falls"], "a student that already agrees with its teacher", ticket_with(second, student=[1.1, 2.1, 0.1])),
+            (["falls", "square", "nearly all", "keeps", "rounding"], "a student and a teacher both sure of refund", ticket_with(second, teacher=[8.0, 1.0, 0.0], student=[7.0, 0.5, 0.0], label=0)),
+            ([], "a pull times T squared 1.24 times its least", ticket_with(third, student=[2.5, 2.0, -0.3, 0.4, -1.4])),
+            (["square"], "a pull times T squared 1.25 times its least", ticket_with(third, student=[1.7, 1.5, 1.4, 0.4, -1.0])),
+            ([], "as shipped the teacher has 4.9% at T = 4", ticket_with(own, student=[0.75, 1.8, 0.05, -0.5])),
+            (["nearly all"], "as shipped the teacher has 5.1% at T = 4", ticket_with(own, teacher=[3.9, 2.0, 0.5, -1.0])),
+            ([], "with the factor a share that moves 4.9 points", ticket_with(third, student=[3.4, 1.0, -1.1, -0.8, -1.4])),
+            (["keeps"], "with the factor a share that moves 5.2 points", ticket_with(third, student=[1.7, 3.8, 0.2, -0.1, -0.3])),
+            ([], "a number 0.0024 of a place from rounding the other way", ticket_with(second, student=[1.26, 0.3, 0.3])),
+            (rounding, "a teacher's percent near rounding", ticket_with(second, teacher=[3.95, 4.65, 2.95])),
+            (rounding, "a student's percent near rounding", ticket_with(third, student=[2.5, 2.0, 0.2, -0.05, -1.95])),
+            (rounding, "a soft loss near rounding", ticket_with(second, student=[1.15, -0.7, -0.5])),
+            (rounding, "a soft loss times T squared near rounding", ticket_with(second, student=[0.35, -0.25, 0.15])),
+            (rounding, "a pull of the label near rounding", ticket_with(third, student=[1.75, 2.0, 0.11, 0.28, -1.0])),
+            (rounding, "a pull of the teacher as shipped near rounding", ticket_with(second, student=[1.05, 0.6, 0.9])),
+            (rounding, "a share as shipped near rounding", ticket_with(second, student=[2.1, 1.1, -0.2])),
+            (rounding, "a pull of the teacher with the factor near rounding", ticket_with(second, student=[0.75, 0.3, 0.1])),
+            (rounding, "a share with the factor near rounding", ticket_with(third, student=[1.7, 2.13, 0.4, 0.49, -1.0])),
+            (rounding, "a batch loss near rounding", ticket_with(third, student=[2.35, 1.15, 0.2, -0.25, -1.0])),
+            (rounding, "a loss per entry near rounding", ticket_with(third, student=[1.7, 2.0, 0.37, 0.41, -1.15])),
+        ]
+        for keys, label, data in cases:
+            with self.subTest(label):
+                self.assertEqual(limits_broken(data), keys)
+        fitting = [(label, data) for keys, label, data in cases if not keys]
+        self.assertEqual((len(cases), len(fitting)), (55, 12))
+        speeds = {label: max(len(caption) / seconds for caption, seconds in zip(captions(derive_trace(data)), DURATIONS)) for label, data in fitting}
+        self.assertLessEqual(max(speeds.values()), 60)
+        self.assertEqual(max(speeds, key=speeds.get), "names of eight letters")
+        # Each case near rounding is refused for the one kind of number it names, and nothing else is near.
+        near = {label: sorted({kind.split(" at ")[0] for (value, places), kind in zip(written(data), kinds(data)) if margin(value, places) < ROUND_APART})
+                for keys, label, data in cases if label.endswith("near rounding")}
+        self.assertEqual(near, {
+            "a teacher's percent near rounding": ["teacher percent"], "a student's percent near rounding": ["student percent"],
+            "a soft loss near rounding": ["soft"], "a soft loss times T squared near rounding": ["softScaled"], "a pull of the label near rounding": ["label"],
+            "a pull of the teacher as shipped near rounding": ["shipped teacher"], "a share as shipped near rounding": ["shipped share"],
+            "a pull of the teacher with the factor near rounding": ["scaled teacher"], "a share with the factor near rounding": ["scaled share"],
+            "a batch loss near rounding": ["batch"], "a loss per entry near rounding": ["perEntry"],
+        })
+        # The lesson looks only at the gaps between logits: a ticket shifted by a constant gives the same trace.
+        self.assertEqual(derive_trace(ticket_with(second, teacher=[14.0, 15.0, 13.0])), derive_trace(second))
+        self.assertEqual(derive_trace(ticket_with(third, student=[-12.3, -12.0, -13.8, -13.6, -15.0])), derive_trace(third))
+        self.assertEqual([round(margin(value, places), 6) for value, places in [(0.25, 1), (24.05, 1), (0.12345, 4), (41.9, 1), (0.0475, 4)]], [0, 0, 0, 0.5, 0.5])
 
 
 if __name__ == "__main__":

@@ -1,0 +1,196 @@
+[
+ {
+  "classes": [
+   "refund",
+   "login",
+   "spam"
+  ],
+  "label": 1,
+  "alpha": 0.5,
+  "rows": [
+   {
+    "temperature": 1,
+    "teacher": [
+     "24.5",
+     "66.5",
+     "9.0"
+    ],
+    "student": [
+     "55.0",
+     "24.7",
+     "20.2"
+    ],
+    "soft": "0.3871",
+    "softScaled": "0.3871",
+    "label": "0.7527",
+    "shipped": {
+     "teacher": "0.4180",
+     "share": "35.7"
+    },
+    "scaled": {
+     "teacher": "0.4180",
+     "share": "35.7"
+    }
+   },
+   {
+    "temperature": 3,
+    "teacher": [
+     "32.1",
+     "44.8",
+     "23.0"
+    ],
+    "student": [
+     "40.3",
+     "30.9",
+     "28.9"
+    ],
+    "soft": "0.0430",
+    "softScaled": "0.3870",
+    "label": "0.7527",
+    "shipped": {
+     "teacher": "0.0466",
+     "share": "5.8"
+    },
+    "scaled": {
+     "teacher": "0.4197",
+     "share": "35.8"
+    }
+   },
+   {
+    "temperature": 6,
+    "teacher": [
+     "33.0",
+     "39.0",
+     "28.0"
+    ],
+    "student": [
+     "36.7",
+     "32.2",
+     "31.1"
+    ],
+    "soft": "0.0104",
+    "softScaled": "0.3758",
+    "label": "0.7527",
+    "shipped": {
+     "teacher": "0.0114",
+     "share": "1.5"
+    },
+    "scaled": {
+     "teacher": "0.4116",
+     "share": "35.4"
+    }
+   }
+  ],
+  "practice": {
+   "temperature": 6,
+   "examples": 2,
+   "classes": 3,
+   "batch": "0.2610",
+   "perEntry": "0.0870"
+  }
+ },
+ {
+  "classes": [
+   "billing",
+   "refund",
+   "damage",
+   "delivery",
+   "other"
+  ],
+  "label": 3,
+  "alpha": 0.5,
+  "rows": [
+   {
+    "temperature": 1,
+    "teacher": [
+     "16.7",
+     "27.5",
+     "10.1",
+     "45.4",
+     "0.3"
+    ],
+    "student": [
+     "34.3",
+     "46.3",
+     "7.7",
+     "9.4",
+     "2.3"
+    ],
+    "soft": "0.4744",
+    "softScaled": "0.4744",
+    "label": "0.9064",
+    "shipped": {
+     "teacher": "0.3847",
+     "share": "29.8"
+    },
+    "scaled": {
+     "teacher": "0.3847",
+     "share": "29.8"
+    }
+   },
+   {
+    "temperature": 2,
+    "teacher": [
+     "20.6",
+     "26.5",
+     "16.1",
+     "34.0",
+     "2.8"
+    ],
+    "student": [
+     "29.3",
+     "34.0",
+     "13.8",
+     "15.3",
+     "7.6"
+    ],
+    "soft": "0.1299",
+    "softScaled": "0.5194",
+    "label": "0.9064",
+    "shipped": {
+     "teacher": "0.1048",
+     "share": "10.4"
+    },
+    "scaled": {
+     "teacher": "0.4194",
+     "share": "31.6"
+    }
+   },
+   {
+    "temperature": 5,
+    "teacher": [
+     "21.4",
+     "23.6",
+     "19.3",
+     "26.1",
+     "9.6"
+    ],
+    "student": [
+     "24.1",
+     "25.5",
+     "17.8",
+     "18.6",
+     "14.0"
+    ],
+    "soft": "0.0244",
+    "softScaled": "0.6097",
+    "label": "0.9064",
+    "shipped": {
+     "teacher": "0.0181",
+     "share": "2.0"
+    },
+    "scaled": {
+     "teacher": "0.4526",
+     "share": "33.3"
+    }
+   }
+  ],
+  "practice": {
+   "temperature": 5,
+   "examples": 4,
+   "classes": 5,
+   "batch": "0.4747",
+   "perEntry": "0.0949"
+  }
+ }
+]

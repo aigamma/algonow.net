@@ -6,6 +6,12 @@
 // python/fixtures/expected-trace.json, which the Python suite derives from the
 // real functions, so the picture cannot drift. Every number in the trace is
 // text with a fixed number of decimals, as the Python side writes it.
+//
+// After each rest the figure replays further tickets
+// (python/fixtures/alternate-inputs.json), each traced the same way by the
+// Python suite in alternate-traces.json. refuseInput() and refuse() turn away
+// tickets the captions cannot state truthfully or the canvas has no room for;
+// the lesson's own ticket passes every check.
 
 import { ease, ramp } from '../../../src/viz/lessonMotion.js';
 
@@ -61,23 +67,29 @@ export function batchSoftLoss(students, teachers, temperature) {
   return temperature * temperature * total / students.length;
 }
 
-const percent = (values) => values.map((value) => (100 * value).toFixed(1));
-
 export function buildTrace(data) {
+  refuseInput(data);
   const { teacher, student, label, alpha } = data;
+  // Every number the figure writes, kept with the places it is written to, so that refuse() can tell how near each one
+  // comes to rounding the other way.
+  const written = [];
+  const fixed = (value, places) => { written.push([value, places]); return value.toFixed(places); };
+  const percent = (values) => values.map((value) => fixed(100 * value, 1));
   const rows = data.temperatures.map((temperature) => {
     const [fromLabel, fromTeacher] = pulls(student, teacher, label, temperature, alpha, 1);
     const scaled = pulls(student, teacher, label, temperature, alpha, temperature * temperature)[1];
     const soft = softLoss(student, teacher, temperature);
     return { temperature, teacher: percent(softmax(teacher, temperature)), student: percent(softmax(student, temperature)),
-      soft: soft.toFixed(4), softScaled: (temperature * temperature * soft).toFixed(4), label: fromLabel.toFixed(4),
-      shipped: { teacher: fromTeacher.toFixed(4), share: (100 * fromTeacher / (fromLabel + fromTeacher)).toFixed(1) },
-      scaled: { teacher: scaled.toFixed(4), share: (100 * scaled / (fromLabel + scaled)).toFixed(1) } };
+      soft: fixed(soft, 4), softScaled: fixed(temperature * temperature * soft, 4), label: fixed(fromLabel, 4),
+      shipped: { teacher: fixed(fromTeacher, 4), share: fixed(100 * fromTeacher / (fromLabel + fromTeacher), 1) },
+      scaled: { teacher: fixed(scaled, 4), share: fixed(100 * scaled / (fromLabel + scaled), 1) } };
   });
   const { students, teachers, temperature } = data.practice;
   const batch = batchSoftLoss(students, teachers, temperature);
-  return { classes: data.classes, label, alpha, rows,
-    practice: { temperature, examples: students.length, classes: students[0].length, batch: batch.toFixed(4), perEntry: (batch / students[0].length).toFixed(4) } };
+  const trace = { classes: data.classes, label, alpha, rows,
+    practice: { temperature, examples: students.length, classes: students[0].length, batch: fixed(batch, 4), perEntry: fixed(batch / students[0].length, 4) } };
+  refuse(trace, written);
+  return trace;
 }
 
 // ---------------------------------------------------------------- timeline
@@ -250,4 +262,80 @@ export function drawScene(ctx, scene) {
   label(ctx, 'the teacher\'s part, with T squared', 604, 434);
   label(ctx, 'the pull of a term is measured by nudging each of the student\'s logits and adding up the slopes', LEFT, 460);
   ctx.globalAlpha = 1;
+}
+
+// ------------------------------------------------------------------ limits
+
+// refuseInput() and refuse() turn away a ticket the figure cannot draw truthfully: the captions would say what is not
+// so, or the canvas has no room for it. refuseInput() looks at the ticket before the lesson's functions run on it, and
+// refuse() at what they give. The lesson's own ticket passes every check, and so do the further inputs.
+// The pulls are measured by nudging logits, which magnifies the last bits in which JavaScript's exp and log differ
+// from Python's: over 4,000 tickets, the numbers the figure writes came out up to 0.0002 of a last place apart in the
+// two languages at temperatures up to 10, and up to 0.0009 at 20. A number written within ROUND_APART of a place of
+// where it would round the other way, ten times that gap, could be written otherwise by the Python solution.
+export const ROUND_APART = 0.002;
+const plural = (count, one, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
+const why = (text) => { throw new Error(`this ticket cannot be drawn truthfully: ${text}`); };
+// How far a number is from where it would round the other way, in parts of the last place it is written to.
+export const margin = (value, places) => { const scaled = value * 10 ** places; return Math.abs(scaled - Math.floor(scaled) - 0.5); };
+
+export function refuseInput(data) {
+  const { classes, teacher, student, label, alpha, temperatures, practice } = data;
+  // A row of bars for each class ends above the line at 176 px, five rows at most; each class is written before its
+  // bars, which start 62 px in, and eight letters of 10.5 px, at 0.62 em, end 52 px in.
+  if (classes.length < 2 || classes.length > 5) why(`it has ${plural(classes.length, 'class', 'classes')}: the figure draws two to five, a row of bars for each above the line at 176 px`);
+  classes.forEach((name, index) => {
+    if (typeof name !== 'string' || !/^[a-z]{1,8}$/.test(name) || classes.indexOf(name) !== index) why(`the class ${JSON.stringify(name)} is not a name of its own in one to eight small letters, written before its bars`);
+  });
+  // With every logit from -15 to 15, no probability is exactly 0 or 1 in floating point, so every logarithm and every
+  // share is a number, and the practice's loss stays under 1000, written in digits as Python writes it.
+  const logits = (row) => Array.isArray(row) && row.length === classes.length && row.every((value) => typeof value === 'number' && Number.isFinite(value) && Math.abs(value) <= 15);
+  if (!logits(teacher) || !logits(student)) why(`the teacher and the student each need ${classes.length} logits, one for each class, each from -15 to 15, where no probability is exactly 0 or 1`);
+  if (!Number.isInteger(label) || label < 0 || label >= classes.length) why(`the label ${label} is not one of the ${classes.length} classes`);
+  if (alpha !== 0.5) why(`alpha is ${alpha}: the captions say what shipped weighted the two terms half and half`);
+  // The step that softens moves the bars twice, and the steps that share sweep out three bars each.
+  if (temperatures.length !== 3) why(`it has ${plural(temperatures.length, 'temperature')}: the steps that soften and share have time for three`);
+  if (temperatures[0] !== 1) why(`the first temperature is ${temperatures[0]}: the intro says what the teacher and the student say at T = 1`);
+  temperatures.forEach((temperature, index) => {
+    if (!Number.isInteger(temperature) || temperature > 10 || (index > 0 && temperature <= temperatures[index - 1])) why(`the temperature ${temperature} is not a whole number above the one before it, up to 10, where the two languages write the pulls alike`);
+  });
+  const { students, teachers } = practice;
+  if (students.length < 2 || teachers.length !== students.length) why(`the practice batch has ${plural(students.length, 'student')} and ${plural(teachers.length, 'teacher')}: the practice line averages two examples or more, each with its teacher`);
+  if (![...students, ...teachers].every(logits)) why(`every example of the practice batch needs ${classes.length} logits, one for each class, each from -15 to 15`);
+  if (!Number.isInteger(practice.temperature) || practice.temperature < 1 || practice.temperature > 10) why(`the practice's temperature ${practice.temperature} is not a whole number from 1 to 10, like the figure's own`);
+}
+
+export function refuse(trace, written) {
+  const { classes, rows } = trace;
+  const first = rows[0];
+  const last = rows[rows.length - 1];
+  const ranked = (values) => values.map(Number).sort((a, b) => b - a);
+  // The intro names the one class the teacher says and the one the student says; the step that softens names the
+  // teacher's first two choices at the last temperature.
+  for (const who of ['teacher', 'student']) {
+    const [top, next] = ranked(first[who]);
+    if (top === next) why(`at T = 1 the ${who} gives two classes ${top.toFixed(1)}%: the intro names the one class it says`);
+  }
+  const lasts = ranked(last.teacher);
+  if (lasts[0] === lasts[1] || lasts[1] === lasts[2]) why(`at T = ${last.temperature} the teacher gives ${lasts.slice(0, 3).map((value) => `${value.toFixed(1)}%`).join(', ')}: the step that softens names its first two choices, each a class of its own`);
+  // Each value is written after its bar: a student's 100.0% would run past the right edge.
+  for (const row of rows) {
+    const index = row.student.findIndex((value) => Number(value) >= 100);
+    if (index >= 0) why(`at T = ${row.temperature} the student gives ${classes[index]} ${row.student[index]}%: written after its bar, it runs past the right edge`);
+  }
+  // What the captions say: the teacher's pull falls, about as 1 over T squared, so that times T squared it stays within
+  // a quarter of itself; as shipped the label does nearly all the work at the last temperature, the teacher under 5%;
+  // and with the factor the teacher keeps its share, within 5 points. solution.py asserts the last two for the
+  // lesson's own ticket.
+  const pulled = rows.map((row) => row.shipped.teacher);
+  if (pulled.some((value, index) => index > 0 && Number(value) >= Number(pulled[index - 1]))) why(`the teacher's pull goes ${pulled.join(', ')}: the captions say it falls`);
+  const times = rows.map((row) => row.scaled.teacher);
+  if (Math.max(...times.map(Number)) > 1.25 * Math.min(...times.map(Number))) why(`the teacher's pull times T squared goes ${times.join(', ')}: the captions say the pull falls about as 1 over T squared, which keeps that within a quarter of itself`);
+  if (Number(last.shipped.share) >= 5) why(`as shipped the teacher has ${last.shipped.share}% of the pull at T = ${last.temperature}: the captions say the label does nearly all the work, the teacher under 5%`);
+  const shares = rows.map((row) => row.scaled.share);
+  if (Math.max(...shares.map(Number)) - Math.min(...shares.map(Number)) >= 5) why(`with the factor the teacher's share goes ${shares.map((share) => `${share}%`).join(', ')}: the title says it keeps its share, within 5 points`);
+  const near = written.find(([value, places]) => margin(value, places) < ROUND_APART);
+  if (near) why(`${near[0].toFixed(near[1] + 4)} is written to ${near[1]} places, within ${ROUND_APART} of a place of where it would round the other way: the Python solution could write it otherwise`);
+  // Under these limits no caption is read faster than sixty characters a second: a test fills every caption with the
+  // longest names and numbers they allow and measures it.
 }

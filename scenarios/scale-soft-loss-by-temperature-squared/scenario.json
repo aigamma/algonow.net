@@ -54,6 +54,16 @@
    "path": "python/fixtures/expected-trace.json",
    "description": "For each temperature the two distributions, the soft loss with and without the factor, the pull of each term, and the teacher's share, and the practice answer's batch loss, all derived from the Python files as text with a fixed number of decimals; the animation must replay it exactly.",
    "sha256": "0000a91e8c7fd0bc8e688e6a7c2236cf0f97ad1d696f4d1713f6b25102101ade"
+  },
+  {
+    "path": "python/fixtures/alternate-inputs.json",
+    "description": "Two further tickets, each with its classes, the teacher's and the student's logits, its label, alpha, three temperatures, and a practice batch that starts with the ticket, which the animation replays after each rest.",
+    "sha256": "2fec6857dc4aaa7c89ef784342ae2f0d03a2115dc9925ef3296b6b1c9f32301d"
+  },
+  {
+    "path": "python/fixtures/alternate-traces.json",
+    "description": "The trace that softmax, soft_loss, pulls and the practice answer's batch_soft_loss produce for each further ticket in alternate-inputs.json. A test derives every trace from the real code; only the tests read this file.",
+    "sha256": "874586fbdf8fae0aca2baf9f394143dc2b490253e99f570818191f161fc73bcb"
   }
  ],
  "checks": [
@@ -205,6 +215,13 @@
    "function": "test_expected_trace_is_what_the_solution_does"
   },
   {
+    "id": "further-inputs",
+    "kind": "correctness",
+    "description": "alternate-traces.json holds the traces the lesson's functions produce for the two further tickets in alternate-inputs.json. Every number in them, as written, is what the textbook gives: the probabilities from a log-sum-exp, the soft loss from the divergence, and each pull from the closed-form slopes, against the lesson's pulls measured by nudging. Each ticket fits the figure and its captions: two to five classes, each a name of one to eight small letters; logits from -15 to 15; alpha 0.5; three whole temperatures that rise from 1 to 10 at most; a practice batch of two examples or more at a whole temperature from 1 to 10; one class the teacher says and one the student says at T = 1, and two first choices of the teacher's at the last temperature, each a class of its own; a student under 100.0%; a pull of the teacher's that falls, and that times T squared stays within a quarter of itself; as shipped a teacher under 5% of the pull at the last temperature; with the factor a share that moves less than 5 points; and no number within 0.002 of a place of where it would round the other way, where JavaScript could write it otherwise. The second ticket has three classes at temperatures 1, 3 and 6, where as shipped the teacher's share falls from 35.7% to 1.5% and with the factor stays between 35.4% and 35.8%; the third has five classes at temperatures 1, 2 and 5, where it falls from 29.8% to 2.0% as shipped and rises from 29.8% to 33.3% with the factor. Every caption of both tickets is pinned, and each limit is tested at its edge.",
+    "file": "python/tests/test_lesson.py",
+    "function": "test_further_inputs_of_the_animation_are_what_the_solution_does"
+  },
+  {
    "id": "slopes-on-random-logits",
    "kind": "correctness",
    "description": "On three hundred seeded random pairs of logits with three to eight classes, every slope measured by nudging agrees with the textbook formula, for both losses, to better than a ten millionth.",
@@ -273,7 +290,7 @@
    "kind": "canvas",
    "path": "visuals/SoftLossViz.jsx",
    "description": "A short animation of the worked example, a little under half a minute in all. At the top, the probabilities that the teacher and the student give the four classes appear as bars: the teacher says billing with 79.4 percent and the student says bug with 57.1 percent. The temperature on show then rises from 1 to 2 to 4 and both sets of bars flatten. Below, on the left, one bar for each temperature shows who pulls on the student as shipped, the label's part in a neutral tint and the teacher's part in amber, with the teacher's share beside it: 41.9, 17.0, and 4.8 percent, and under the bars the three sizes of the teacher's pull. On the right the same bars appear for the soft loss times the temperature squared, with the teacher's part in green: 41.9, 44.9, and 44.7 percent. The last step states the practice variation. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
-   "correctness": "The animation is driven by visuals/softLossModel.js, a JavaScript port of softmax, hard_loss, soft_loss, slopes, pull, pulls, and the practice answer's batch_soft_loss, that runs on python/fixtures/ticket.json. tests/scale-soft-loss-by-temperature-squared-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that the port's measured slopes agree with the textbook formulas, that the classes appear one at a time and the temperature on show goes 1, 2, 4 while the teacher's first choice only shrinks, that the share bars appear one temperature at a time and each is as long as the share it states, that the captions carry the measured results, that no step takes anything back, and that the final scene holds both sets of bars, both lines of pulls, and the practice line. drawScene is exercised against a bare context at sampled moments.",
+   "correctness": "The animation is driven by visuals/softLossModel.js, a JavaScript port of softmax, hard_loss, soft_loss, slopes, pull, pulls, and the practice answer's batch_soft_loss, that runs on python/fixtures/ticket.json. tests/scale-soft-loss-by-temperature-squared-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that the port's measured slopes agree with the textbook formulas, that the classes appear one at a time and the temperature on show goes 1, 2, 4 while the teacher's first choice only shrinks, that the share bars appear one temperature at a time and each is as long as the share it states, that the captions carry the measured results, that no step takes anything back, and that the final scene holds both sets of bars, both lines of pulls, and the practice line. drawScene is exercised against a bare context at sampled moments. After each rest the figure replays the next of two further inputs (python/fixtures/alternate-inputs.json), whose traces (python/fixtures/alternate-traces.json) the further-inputs check derives from the same functions; tests/scale-soft-loss-by-temperature-squared-viz.test.mjs replays each exactly, checks every number against the textbook slopes, pins every caption in order and the lesson's own published captions and finished picture, checks that the model refuses tickets the captions cannot state truthfully and what the canvas has no room for, each limit at its edge, and that every caption, and the widest the limits allow, reads at sixty characters a second or less, with every text on the canvas and apart. For each further input it checks that the classes appear one at a time, each with two bars that grow out from the axis, the value riding the end of each, and the label written in ink; that as the temperature rises the bar of the teacher's first choice shrinks, its value riding its end, through each of the three temperatures; that each share bar sweeps out with the teacher's part in proportion all the way, its share riding the end, one temperature at a time, as shipped and then with the factor; and that the heading, the titles, the lines of pulls and the practice line drop into place, each saying what its ticket gives.",
    "check": "trace-fixture"
   }
  ]

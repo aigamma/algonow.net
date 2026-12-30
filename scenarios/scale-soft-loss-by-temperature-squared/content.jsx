@@ -97,6 +97,10 @@ export const content = {
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks the two losses against independent versions, the measured slopes against the textbook formulas, the pulls and shares of the lesson ticket, the value the scaled soft loss settles at, and the practice variation, and pins the animation fixtures to the solution. The seeded property checks and the measurement of what shipped are in test_measurements.py, in the project download.' },
     { path: 'python/fixtures/ticket.json', role: 'fixture', language: 'json',
       description: 'The logits, the label, the weight, and the temperatures exactly as the lesson files define them, and the batch of the practice variation; the animation runs on this copy and a test pins it to the files.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further tickets that the animation replays after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further ticket; only the tests read it.' },
   ],
 
   evidence: (

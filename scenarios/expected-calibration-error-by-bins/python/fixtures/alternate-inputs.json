@@ -1,0 +1,94 @@
+[
+ {
+  "predictions": [
+   [
+    0.66,
+    true
+   ],
+   [
+    0.23,
+    true
+   ],
+   [
+    0.7,
+    false
+   ],
+   [
+    0.26,
+    false
+   ],
+   [
+    0.62,
+    true
+   ],
+   [
+    0.68,
+    false
+   ],
+   [
+    0.21,
+    true
+   ],
+   [
+    0.64,
+    false
+   ]
+  ],
+  "bins": 5,
+  "practiceBins": 2
+ },
+ {
+  "predictions": [
+   [
+    0.89,
+    true
+   ],
+   [
+    0.44,
+    false
+   ],
+   [
+    0.24,
+    true
+   ],
+   [
+    0.97,
+    true
+   ],
+   [
+    0.5,
+    false
+   ],
+   [
+    0.82,
+    true
+   ],
+   [
+    0.28,
+    false
+   ],
+   [
+    0.41,
+    false
+   ],
+   [
+    0.92,
+    true
+   ],
+   [
+    0.21,
+    true
+   ],
+   [
+    0.47,
+    true
+   ],
+   [
+    0.85,
+    false
+   ]
+  ],
+  "bins": 5,
+  "practiceBins": 3
+ }
+]

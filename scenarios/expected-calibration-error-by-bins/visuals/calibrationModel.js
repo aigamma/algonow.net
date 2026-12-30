@@ -5,12 +5,16 @@
 // reading-pace timeline, and turned into a drawable scene for any moment.
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
+// After each rest the figure replays further predictions (alternate-inputs.json);
+// refuse() turns away any input the captions cannot state truthfully or the
+// canvas has no room for.
 
 import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
 
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
+export const EM = 0.62;                // a character's width, in ems, for the room checks (Apple's monospace is about 0.617)
 
 const six = (x) => Number(x.toFixed(6));
 const f1 = (x) => x.toFixed(1);
@@ -82,7 +86,7 @@ export function buildTrace(data) {
     const whole = calibrationTable(group, 1)[0];
     groups.push({ confidence: six(whole.confidence), accuracy: six(whole.accuracy), gap: six(expectedCalibrationError(group, 1)) });
   }
-  return {
+  const trace = {
     bins,
     predictions: predictions.map(([confidence, right]) => ({ confidence, right, bin: binIndex(confidence, bins) })),
     rows,
@@ -90,6 +94,83 @@ export function buildTrace(data) {
     shipped: { error: six(expectedCalibrationError(predictions, 1)), confidence: six(everything.confidence), accuracy: six(everything.accuracy) },
     practice: { bins: data.practiceBins, groups, error: six(equalCountEce(predictions, data.practiceBins)) },
   };
+  refuse(trace);
+  return trace;
+}
+
+// Where a bin's gap value is written: beside the gap, half way up it, at 10.5 px. Its box, at 0.62 em, runs from 0.78
+// of the size above the baseline to 0.22 below it.
+export function gapLabelBox(row) {
+  const x = xOf(row.confidence) + 7;
+  const base = (yOf(row.confidence) + yOf(row.accuracy)) / 2 + 4;
+  return [x, base - 0.78 * 10.5, x + f3(row.gap).length * EM * 10.5, base + 0.22 * 10.5];
+}
+
+// The weighted sum, as the panel writes it.
+export const errorLine = (full, total, error) => `${full.map((row) => `${row.count}/${total} x ${f3(row.gap)}`).join(' + ')} = ${f3(error)}`;
+
+// The limits a set of predictions must keep to be drawn and told truthfully. The table: 2 to 5 bins that divide 10,
+// since the table has five rows of room above the weighted sum and each range is printed with one decimal (two bins
+// cannot be drawn either: one of them would be empty, which leaves no room for a too modest bin and a too sure one, so
+// every figure has 5). The predictions: at most 13, since each one settles in 0.6 s from 0.3 s plus 0.24 s a prediction, inside the first
+// step's 3.8 s; no confidence on an edge between two bins, where its dot would stand on a divider; and the dots of one
+// outcome at least 0.02 apart, 6 px, so no dot hides another. The captions: one bin gives a gap of 0.000, and its two
+// means print alike, so the router was declared calibrated; some bin is empty, since the caption counts the empty ones; at most 3 bins hold
+// predictions, since the gaps step reveals one every 1.4 s and the third is done at 4.1 s of its 4.8; each gap is long
+// enough to hold its value between the bin's mean and its bar, which is 0.042 for a too modest bin, whose bar is above,
+// and 0.059 for a too sure one, whose bar is below, since a value is written 4 px under half way (a bin right exactly as
+// often as it says has no gap to write on); some bins are too modest and some too sure, and every too modest bin lies below every too sure one,
+// since the comparison says the router is too modest below a point and too sure above it; the practice cuts 2 to as
+// many bins as there are, since its dividers are the figure's own, slid to the cuts, and it gives an error other than
+// the bins', since the caption says the number depends on the cut. The practice's cuts: each falls between two
+// different confidences, so no divider stands on a dot, and each of its bins is at least 8 px wide inside its 3 px
+// margins. The panel, at 0.62 em: no two gap values meet; the error's bar, 800 px for an error of 1, carried to 540,
+// stays 4 px inside the canvas (an error up to 0.445); and no printed value lies half way between two values of three
+// decimals, where its rounding would rest on float noise. The weighted sum needs no guard of its own: three terms of at
+// most 13 characters ("13/13 x 0.123") and the total, from 410 at 12 px, end at 804. Nor does "every bin is too
+// modest", or too sure, arise from predictions: each gap is at least 0.04, so the one-bin gap would be too, and the
+// router would not have been declared calibrated; the guard holds a trace to it all the same.
+export function refuse(trace) {
+  const fail = (why) => { throw new Error(`this input cannot be drawn truthfully: ${why}`); };
+  const { bins, predictions, rows, practice } = trace;
+  const total = predictions.length;
+  const full = rows.filter((row) => row.count > 0);
+  if (!(bins >= 2 && bins <= 5 && 10 % bins === 0)) fail(`${bins} bins; the table has room for 5 rows, and each range is printed with one decimal`);
+  if (DOT_AT + (total - 1) * DOT_STEP + 0.6 > DURATION.intro) fail(`${total} predictions; each one settles inside the first step, which has room for 13`);
+  for (const { confidence } of predictions) {
+    if (confidence > 0 && confidence < 1 && Math.abs(confidence * bins - Math.round(confidence * bins)) < 1e-9) fail(`a confidence of ${confidence} sits on the edge between two bins, where its dot would stand on a divider`);
+  }
+  for (const right of [true, false]) {
+    const at = predictions.filter((prediction) => prediction.right === right).map((prediction) => prediction.confidence).sort((a, b) => a - b);
+    at.forEach((confidence, index) => { if (index > 0 && confidence - at[index - 1] < 0.02 - 1e-9) fail(`${at[index - 1]} and ${confidence} are both ${right ? 'right' : 'wrong'} and closer than 0.02, so one dot would hide the other`); });
+  }
+  if (f3(trace.shipped.error) !== '0.000') fail(`one bin gives a gap of ${f3(trace.shipped.error)}; the caption says the router was declared calibrated`);
+  if (f3(trace.shipped.confidence) !== f3(trace.shipped.accuracy)) fail(`one bin's mean confidence and share right print as ${f3(trace.shipped.confidence)} and ${f3(trace.shipped.accuracy)}, which the caption calls a gap of 0.000`);
+  if (full.length === rows.length) fail('no bin is empty; the caption counts the empty ones');
+  if (full.length > 3) fail(`${full.length} bins hold predictions; the gaps step reveals one every ${GAP_STEP} seconds and has room for 3`);
+  for (const row of full) {
+    const [, top, , bottom] = gapLabelBox(row);
+    const bar = yOf(row.accuracy);
+    if (bar < yOf(row.confidence) ? top < bar + 1 : bottom > bar - 1) fail(`the gap from ${range(row)} is too short to hold its value, ${f3(row.gap)}`);
+  }
+  const sure = full.filter((row) => row.confidence > row.accuracy);
+  const modest = full.filter((row) => row.confidence < row.accuracy);
+  if (!modest.length || !sure.length) fail(`every bin is too ${modest.length ? 'modest' : 'sure'}; the comparison names both`);
+  if (modest[modest.length - 1].high > sure[0].low) fail('a too sure bin lies below a too modest one; the comparison says the router is too modest below a point and too sure above it');
+  if (!(practice.bins >= 2 && practice.bins <= bins)) fail(`a practice of ${practice.bins} ${practice.bins === 1 ? 'bin' : 'bins'}; its cuts are the dividers of the ${bins} bins, slid there, and it has to cut at least once`);
+  if (f3(practice.error) === f3(trace.error)) fail(`the practice gives ${f3(practice.error)}, as the ${bins} bins do; the caption says the number depends on how the bins are cut`);
+  const sorted = ordered(predictions.map((prediction) => [prediction.confidence, prediction.right]));
+  const size = total / practice.bins;
+  for (let start = size; start < total; start += size) if (sorted[start - 1][0] === sorted[start][0]) fail(`the practice cuts between two predictions of ${sorted[start][0]}, so its divider would stand on their dots`);
+  const edges = [0, ...practiceCuts(predictions, practice.bins), 1];
+  edges.forEach((edge, index) => { if (index > 0 && xOf(edge) - xOf(edges[index - 1]) - 6 < 8) fail(`the practice bin from ${edges[index - 1]} to ${edge} is too narrow to draw`); });
+  const boxes = full.map(gapLabelBox);
+  boxes.forEach((box, index) => boxes.slice(index + 1).forEach((other, later) => {
+    if (Math.min(box[2], other[2]) > Math.max(box[0], other[0]) && Math.min(box[3], other[3]) > Math.max(box[1], other[1])) fail(`the gap values ${f3(full[index].gap)} and ${f3(full[index + 1 + later].gap)} would be written over each other`);
+  }));
+  if (PANEL_X + 130 + trace.error * ECE.scale + 4 > W) fail(`an error of ${f3(trace.error)} is a bar too long for the canvas`);
+  const printed = [trace.shipped.confidence, trace.shipped.accuracy, trace.shipped.error, trace.error, practice.error, ...full.flatMap((row) => [row.confidence, row.accuracy, row.gap])];
+  for (const value of printed) if (Math.abs(value * 1000 - Math.floor(value * 1000) - 0.5) < 1e-6) fail(`${value} lies half way between two values of three decimals`);
 }
 
 // ---------------------------------------------------------------- timeline
@@ -118,7 +199,9 @@ export function buildTimeline(trace) {
   const modest = full.filter((row) => row.confidence < row.accuracy);
   push('intro', `${total} predictions. Each dot sits at its confidence: at the top when the prediction was right, at the bottom when it was wrong. ${right} of the ${total} were right.`);
   push('shipped', `The check that shipped compared two averages. Mean confidence is ${f3(trace.shipped.confidence)} and the share right is ${f3(trace.shipped.accuracy)}, so the gap is ${f3(trace.shipped.error)} and the router was declared calibrated.`);
-  push('bins', `Now cut the confidence axis into ${trace.bins} bins and look inside each one. ${empty} are empty. The other ${full.length} hold ${listed([...new Set(full.map((row) => row.count))])} predictions each.`);
+  const counts = full.map((row) => row.count);
+  const held = counts.every((count) => count === counts[0]) ? `${counts[0]} ${counts[0] === 1 ? 'prediction' : 'predictions'} each` : `${listed(counts)} predictions`;
+  push('bins', `Now cut the confidence axis into ${trace.bins} bins and look inside each one. ${empty} are empty. The other ${full.length} hold ${held}.`);
   push('gaps', full.map((row, index) => (index === 0 ? `From ${range(row)} the router says ${f3(row.confidence)} and is right ${f3(row.accuracy)} of the time.`
     : `From ${range(row)}: ${f3(row.confidence)} against ${f3(row.accuracy)}.`)).join(' '));
   push('error', `Weight each gap by the share of predictions in its bin: ${listed(full.map((row) => `${row.count}/${total} of ${f3(row.gap)}`))}. The expected calibration error is ${f3(trace.error)}.`);
@@ -200,6 +283,20 @@ function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
   ctx.fillText(text, x, y);
 }
 
+// A gap's value, with a rim of the background around its digits, so that the dashed diagonal and the dividers drawn
+// before it never run through them.
+function rimmed(ctx, text, x, y) {
+  ctx.save();
+  ctx.font = `10.5px ${MONO}`;
+  ctx.textAlign = 'left';
+  ctx.strokeStyle = BG;
+  ctx.lineWidth = 3;
+  ctx.lineJoin = 'round';
+  ctx.strokeText(text, x, y);
+  ctx.restore();
+  label(ctx, text, x, y, INK);
+}
+
 function line(ctx, x1, y1, x2, y2, color, width = 1) {
   ctx.strokeStyle = color;
   ctx.lineWidth = width;
@@ -244,7 +341,7 @@ function drawPlot(ctx, scene) {
     if (row.gapGrow > 0) {
       const end = lerp(yOf(row.confidence), yOf(row.accuracy), ease(row.gapGrow));
       line(ctx, xOf(row.confidence), yOf(row.confidence), xOf(row.confidence), end, INK, 2);      // the gap
-      label(ctx, f3(row.gap), xOf(row.confidence) + 7, (yOf(row.confidence) + yOf(row.accuracy)) / 2 + 4, INK);
+      rimmed(ctx, f3(row.gap), xOf(row.confidence) + 7, (yOf(row.confidence) + yOf(row.accuracy)) / 2 + 4);
     }
     ctx.fillStyle = INK;
     ctx.beginPath(); ctx.arc(xOf(row.confidence), yOf(row.confidence), 3.5, 0, Math.PI * 2); ctx.fill();
@@ -321,7 +418,7 @@ export function drawScene(ctx, scene) {
   const full = scene.rows.filter((row) => row.count > 0);
   const errorY = TABLE_Y + 24 + scene.rows.length * ROW_H + 14;
   say(scene.error, "expected calibration error: each gap weighted by its bin's share", PANEL_X, errorY, GREEN, 10.5);
-  say(scene.error, `${full.map((row) => `${row.count}/${scene.total} x ${f3(row.gap)}`).join(' + ')} = ${f3(scene.errorValue)}`, PANEL_X, errorY + 22, GREEN);
+  say(scene.error, errorLine(full, scene.total, scene.errorValue), PANEL_X, errorY + 22, GREEN);
   // The error as a bar made of the weighted gaps, one after another; in the comparison it comes down beside the
   // number of the five bins, and the one bin of what shipped is a bar of nothing, a mark.
   const carry = ease(scene.carry);

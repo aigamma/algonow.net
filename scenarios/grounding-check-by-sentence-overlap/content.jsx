@@ -109,6 +109,10 @@ export const content = {
       description: 'Runs the three lesson files alone and checks the splitter, the citation split, the word sets, the score edges, the threshold boundary, the tie rule, the rejected answer, the practice verdicts, and the animation fixtures, and measures the citation-presence check that shipped against the overlap check on the same answer.' },
     { path: 'python/fixtures/answer.json', role: 'fixture', language: 'json',
       description: 'The chunks, the answer, the threshold, and the stopwords exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files. The trace fixture it replays ships in the project download.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further runbook answers that the animation checks after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further answer, for the tests.' },
   ],
 
   evidence: (

@@ -117,6 +117,8 @@ const WORDS_AT = 0.3, WORDS = 0.9;      // sub-phases inside a sentence beat
 const SCORES_AT = 1.0, SCORES = 1.1;
 const LINK_AT = 2.2, LINK = 0.6;
 const STAMP_AT = 2.7;
+// The phrase of the captions that names the lesson's own invented step; a further input brings its own (data.story).
+const STORY = { invented: 'the invented restart step' };
 
 function sentenceCaption(entry, trace) {
   const parts = entry.scores.map((s) => `${s.shared.length} with ${s.id} (${f3(s.score)})`).join(', ');
@@ -131,10 +133,11 @@ function sentenceCaption(entry, trace) {
 
 export function buildTimeline(trace, data) {
   const beats = [];
+  const story = { ...STORY, ...data.story };
   let t = 0;
   beats.push({ kind: 'intro', start: t, duration: INTRO,
     caption: `${data.chunks.length} retrieved runbook chunks on the left and the assistant's ${trace.sentences.length}-sentence answer on the right, each sentence ending in a citation.`,
-    captionLate: `What shipped: a citation-presence check. Every sentence carries a bracket, so ${trace.shipped.with_citation} of ${trace.shipped.total} passed, including the invented restart step.` });
+    captionLate: `What shipped: a citation-presence check. Every sentence carries a bracket, so ${trace.shipped.with_citation} of ${trace.shipped.total} passed, including ${story.invented}.` });
   t += INTRO;
   trace.sentences.forEach((entry, index) => {
     beats.push({ kind: 'sentence', start: t, duration: SENTENCE_BEAT, index, caption: sentenceCaption(entry, trace) });

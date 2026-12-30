@@ -1,0 +1,86 @@
+[
+ {
+  "chunks": [
+   {
+    "id": "r1",
+    "text": "To restore a database, stop writes to the primary, then load the latest snapshot into a fresh replica."
+   },
+   {
+    "id": "r2",
+    "text": "Check the restored replica against the snapshot checksum before you promote it to primary."
+   },
+   {
+    "id": "r3",
+    "text": "After promotion, point the application at the new primary and keep the old one for a day."
+   }
+  ],
+  "answer": "Stop writes to the primary and load the newest snapshot into a fresh replica [r1]. Then rebuild every index on the replica by hand so queries stay fast [r2]. Check the restored replica against the snapshot checksum before promoting it [r1, r2]. Point the application at the new primary, and keep the old one for a week [r1].",
+  "threshold": 0.5,
+  "stopwords": [
+   "a",
+   "after",
+   "an",
+   "and",
+   "as",
+   "be",
+   "been",
+   "by",
+   "has",
+   "is",
+   "it",
+   "of",
+   "only",
+   "so",
+   "that",
+   "the",
+   "then",
+   "to",
+   "with"
+  ],
+  "story": {
+   "invented": "the invented index rebuild"
+  }
+ },
+ {
+  "chunks": [
+   {
+    "id": "d1",
+    "text": "Drain traffic from the canary before the rollback begins, and keep the feature flags unchanged."
+   },
+   {
+    "id": "d2",
+    "text": "To start a rollback, pick the last release that passed its health checks and redeploy that build."
+   },
+   {
+    "id": "d3",
+    "text": "Once the rollback build is serving, post the incident link in the release channel and open a ticket."
+   }
+  ],
+  "answer": "First, clear the CDN cache so every user sees the rollback [d1]. Pick the newest release that passed its health checks and redeploy that build [d2]. Post the incident link in the team channel once the rollback build is serving [d2]. Open a ticket for the rollback in the release channel [d3].",
+  "threshold": 0.7,
+  "stopwords": [
+   "a",
+   "after",
+   "an",
+   "and",
+   "as",
+   "be",
+   "been",
+   "by",
+   "has",
+   "is",
+   "it",
+   "of",
+   "only",
+   "so",
+   "that",
+   "the",
+   "then",
+   "to",
+   "with"
+  ],
+  "story": {
+   "invented": "the invented CDN cache step"
+  }
+ }
+]

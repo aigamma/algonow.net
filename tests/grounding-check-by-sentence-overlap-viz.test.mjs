@@ -305,3 +305,195 @@ test('every step ends on its own picture: no ring, every link whole, every box, 
     }
   }
 });
+
+// ---------------------------------------------------------------- further inputs
+
+// After each rest the figure checks another runbook answer. Each must replay what the Python functions do, its captions
+// must state its own sentences, scores and verdicts, its links must grow to its own best chunks with each chunk turning
+// exactly its shared words green, its invented sentence must be stamped unsupported and its miscited one ringed with
+// its best chunk in the practice, and every text must stay inside its box.
+const alternateTraces = read('../scenarios/grounding-check-by-sentence-overlap/python/fixtures/alternate-traces.json');
+const alternates = read('../scenarios/grounding-check-by-sentence-overlap/python/fixtures/alternate-inputs.json').map((input, index) => {
+  const own = buildTrace(input);
+  return { data: input, stored: alternateTraces[index], trace: own, timeline: buildTimeline(own, input) };
+});
+const drawnFor = (run, seconds) => {
+  const out = motionRecorder(W, H);
+  const state = { globalAlpha: 1, fillStyle: '#000', strokeStyle: '#000', lineWidth: 1, font: '', textAlign: 'start' };
+  const stack = [];
+  const curves = [];
+  let at = null;
+  const ctx = new Proxy(out.ctx, {
+    get: (target, key) => {
+      if (key === 'roundRect') return (x, y, w, h) => target.rect(x, y, w, h);
+      if (key === 'save') return () => stack.push({ ...state });
+      if (key === 'restore') return () => { const saved = stack.pop(); if (saved) for (const [name, value] of Object.entries(saved)) { state[name] = value; target[name] = value; } };
+      if (key === 'moveTo') return (x, y) => { at = [x, y]; target.moveTo(x, y); };
+      if (key === 'bezierCurveTo') return (ax, ay, bx, by, x, y) => { curves.push({ from: at, c1: [ax, ay], c2: [bx, by], to: [x, y], color: state.strokeStyle, alpha: state.globalAlpha }); at = [x, y]; };
+      return target[key];
+    },
+    set: (target, key, value) => { state[key] = value; target[key] = value; return true; },
+  });
+  const scene = sceneAt(run.timeline, run.trace, run.data, seconds);
+  drawScene(ctx, scene);
+  return { ...out, curves, scene };
+};
+const framesFor = (run, beat) => momentsIn(beat).map((t) => [t, drawnFor(run, t)]);
+const beatOf = (run, kind) => run.timeline.beats.find((beat) => beat.kind === kind);
+const plain = (word) => word.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+const LESSON_WORDS = /\b(key|keys|gateway|scopes|revoke|revocation|restart|lost)\b|\bc[1-3]\b/i;
+const FURTHER = [
+  ["3 retrieved runbook chunks on the left and the assistant's 4-sentence answer on the right, each sentence ending in a citation.",
+    "What shipped: a citation-presence check. Every sentence carries a bracket, so 4 of 4 passed, including the invented index rebuild.",
+    "Sentence 1 (cites r1): 9 content words; shares 8 with r1 (0.889), 3 with r2 (0.333), 1 with r3 (0.111). Best r1 at 0.889, at or above 0.5: supported.",
+    "Sentence 2 (cites r2): 9 content words; shares 1 with r1 (0.111), 1 with r2 (0.111), 0 with r3 (0.000). Best r1 at 0.111, below 0.5: unsupported. No chunk says this.",
+    "Sentence 3 (cites r1, r2): 8 content words; shares 2 with r1 (0.250), 7 with r2 (0.875), 0 with r3 (0.000). Best r2 at 0.875, at or above 0.5: supported.",
+    "Sentence 4 (cites r1): 10 content words; shares 1 with r1 (0.100), 1 with r2 (0.100), 9 with r3 (0.900). Best r3 at 0.900, at or above 0.5: supported.",
+    "3 of 4 sentences supported; flagged: sentence 2. The shipped check passed all 4; the overlap check catches the one sentence no chunk supports.",
+    "Practice variation: with citations required, a supported sentence must cite its best chunk, or it is miscited.",
+    "Sentence 4 scores 0.900 against r3 but cites r1: miscited. Now 2 of 4 supported; flagged: sentence 2 (unsupported), 4 (miscited)."],
+  ["3 retrieved runbook chunks on the left and the assistant's 4-sentence answer on the right, each sentence ending in a citation.",
+    "What shipped: a citation-presence check. Every sentence carries a bracket, so 4 of 4 passed, including the invented CDN cache step.",
+    "Sentence 1 (cites d1): 8 content words; shares 1 with d1 (0.125), 1 with d2 (0.125), 1 with d3 (0.125). Best d1 at 0.125, below 0.7: unsupported. Every chunk shares only \"rollback\": the step is invented.",
+    "Sentence 2 (cites d2): 9 content words; shares 0 with d1 (0.000), 8 with d2 (0.889), 2 with d3 (0.222). Best d2 at 0.889, at or above 0.7: supported.",
+    "Sentence 3 (cites d2): 10 content words; shares 1 with d1 (0.100), 2 with d2 (0.200), 9 with d3 (0.900). Best d3 at 0.900, at or above 0.7: supported.",
+    "Sentence 4 (cites d3): 7 content words; shares 1 with d1 (0.143), 2 with d2 (0.286), 6 with d3 (0.857). Best d3 at 0.857, at or above 0.7: supported.",
+    "3 of 4 sentences supported; flagged: sentence 1. The shipped check passed all 4; the overlap check catches the one sentence no chunk supports.",
+    "Practice variation: with citations required, a supported sentence must cite its best chunk, or it is miscited.",
+    "Sentence 3 scores 0.900 against d3 but cites d2: miscited. Now 2 of 4 supported; flagged: sentence 1 (unsupported), 3 (miscited)."],
+];
+
+test('the further inputs replay what the Python solution does, and their captions state their own sentences, scores and verdicts', () => {
+  assert.equal(alternates.length, FURTHER.length);
+  alternates.forEach((alt, index) => {
+    assert.deepEqual(alt.trace, alt.stored);
+    assert.deepEqual(alt.timeline.beats.map((beat) => beat.kind), kinds);
+    const captions = alt.timeline.beats.flatMap((beat) => [beat.caption, beat.captionLate].filter(Boolean));
+    assert.deepEqual(captions, FURTHER[index], `input ${index + 2}: every caption, in order`);
+    assert.ok(!LESSON_WORDS.test(captions.join(' ')), `input ${index + 2} borrows nothing from the lesson's answer`);
+    for (const beat of alt.timeline.beats) {
+      for (const item of drawnFor(alt, beat.start + beat.duration - 1e-6).texts) {
+        assert.ok(!LESSON_WORDS.test(item.text), `input ${index + 2}: "${item.text}" at the end of ${beat.kind}`);
+      }
+    }
+    const outro = sceneAt(alt.timeline, alt.trace, alt.data, beatOf(alt, 'outro').start + 0.1);
+    assert.deepEqual(outro.summary, { checked: 4, total: 4, supported: 3, flagged: alt.trace.summary.flagged.map(String) });
+    const end = sceneAt(alt.timeline, alt.trace, alt.data, alt.timeline.duration);
+    assert.deepEqual(end.sentences.map((s) => s.verdict), alt.stored.practice.verdicts);
+    assert.deepEqual(end.sentences.map((s) => s.color), alt.stored.practice.verdicts.map((v) => ({ supported: 'green', miscited: 'amber', unsupported: 'red' })[v]));
+    assert.equal(end.finished, true);
+  });
+});
+
+test('each further input: in each sentence beat the link grows to its own best chunk with its score dropping in, the stamp comes down, and each chunk turns exactly its shared words green', () => {
+  for (const alt of alternates) {
+    for (const beat of alt.timeline.beats.filter((item) => item.kind === 'sentence')) {
+      const index = beat.index;
+      const entry = alt.trace.sentences[index];
+      const chunkIndex = alt.data.chunks.findIndex((chunk) => chunk.id === entry.best);
+      const [x0, y0] = [SN_X0, sentenceY(index) + SN_H / 2];
+      const [x1, y1] = [CH_X0 + CH_W, chunkY(chunkIndex) + CH_H / 2];
+      const frames = framesFor(alt, beat);
+      const ownCurve = (drawn) => drawn.curves.find((curve) => near(curve.from[0], x0) && near(curve.from[1], y0) && curve.alpha > 0);
+      const ends = frames.map(([, drawn]) => ownCurve(drawn)).filter(Boolean).map((curve) => curve.to);
+      rising(ends.map(([x]) => -x), `the link of sentence ${entry.number}`);
+      assert.ok(distinct(ends.map(([x]) => x)) >= 5, `the link of sentence ${entry.number} is seen growing`);
+      const end = drawnFor(alt, beat.start + beat.duration - 1e-6);
+      assert.deepEqual(ownCurve(end).to, [x1, y1], `the link of sentence ${entry.number} ends on ${entry.best}`);
+      const labelRest = (y0 + y1) / 2 - 5 + (index % 2 ? 11 : 0);
+      comesIn(ys(frames, (item) => item.text === entry.score.toFixed(3) && near(item.x, (x0 + x1) / 2) && near(item.y, labelRest, DROP + 1)), labelRest, `the score on the link of sentence ${entry.number}`);
+      const stampRest = sentenceY(index) + 17;
+      comesIn(ys(frames, (item) => item.text === entry.verdict && near(item.x, SN_X0 + SN_W - 10) && near(item.y, stampRest, DROP + 1)), stampRest, `the stamp of sentence ${entry.number}`);
+      alt.data.chunks.forEach((chunk, c) => {
+        const shared = new Set(entry.scores[c].shared);
+        const words = end.texts.filter((item) => item.x >= CH_X0 + 10 - 1e-9 && item.x < CH_X0 + CH_W && item.y > chunkY(c) + 20 && item.y < chunkY(c) + CH_H);
+        assert.equal(words.length, chunk.text.split(' ').length, `every word of ${chunk.id} is drawn`);
+        for (const item of words) assert.equal(item.color === COLOR.green, shared.has(plain(item.text)), `"${item.text}" of ${chunk.id} for sentence ${entry.number}`);
+        for (const word of shared) assert.ok(words.some((item) => plain(item.text) === word && item.color === COLOR.green), `the shared word ${word} turns green in ${chunk.id} for sentence ${entry.number}`);
+        assert.equal(end.texts.some((item) => item.text === `shares ${shared.size}` && near(item.y, chunkY(c) + 17, 1e-9)), shared.size > 0, `the share count of ${chunk.id} for sentence ${entry.number}`);
+      });
+      const best = new Set(entry.scores[chunkIndex].shared);
+      const own = end.texts.filter((item) => item.x >= SN_X0 + 10 - 1e-9 && item.x < SN_X0 + SN_W && item.y > sentenceY(index) + 20 && item.y < sentenceY(index) + SN_H);
+      assert.equal(own.length, entry.text.split(' ').length, `every word of sentence ${entry.number} is drawn`);
+      for (const item of own) assert.equal(item.color === COLOR.green, best.has(plain(item.text)), `"${item.text}" of sentence ${entry.number}`);
+      const chips = end.texts.filter((item) => item.y > BT_Y0 + 30 && item.y < BT_Y0 + 75 && item.x < BT_X0 + 480);
+      assert.deepEqual(chips.map((item) => item.text), entry.words, `the chips of sentence ${entry.number} are its content words`);
+      assert.ok(chips.every((item) => near(item.y, BT_Y0 + 42, 1e-9) || near(item.y, BT_Y0 + 62, 1e-9)), `the chips of sentence ${entry.number} keep to two rows`);
+      for (const item of chips) assert.equal(item.color === COLOR.green, best.has(item.text), `the chip ${item.text} of sentence ${entry.number}`);
+      const verdictLine = `best ${entry.best} ${entry.score.toFixed(3)} ${entry.score >= alt.trace.threshold ? 'at or above' : 'below'} ${alt.trace.threshold}: ${entry.verdict}`;
+      assert.ok(end.texts.some((item) => item.text === verdictLine && near(item.y, BT_Y0 + 80, 1e-9)), `the verdict line of sentence ${entry.number}`);
+    }
+  }
+});
+
+test("each further input: the shipped check rings every citation, the outro rings each stamp in its colour, the practice intro rings the supported citations, and the practice rings the miscited sentence and then its best chunk as its stamp drops in", () => {
+  for (const alt of alternates) {
+    const intro = framesFor(alt, beatOf(alt, 'intro'));
+    rising(alt.trace.sentences.map((entry, index) => closing(intro, 'cite', index, COLOR.amber, `the citation of sentence ${entry.number}`)), 'one citation after another');
+    const outro = framesFor(alt, beatOf(alt, 'outro'));
+    rising(alt.trace.sentences.map((entry, index) => closing(outro, 'verdict', index, entry.verdict === 'supported' ? COLOR.green : COLOR.red, `the stamp of sentence ${entry.number}`)), 'one stamp after another');
+    const rule = framesFor(alt, beatOf(alt, 'practice-intro'));
+    alt.trace.sentences.forEach((entry, index) => {
+      if (entry.verdict === 'supported') closing(rule, 'cite', index, COLOR.amber, `the citation of sentence ${entry.number}`);
+      else assert.ok(rule.every(([, drawn]) => !drawn.paths.some((item) => isRing(item) && centred(item, ringBox(drawn.scene, { kind: 'cite', index })))), `sentence ${entry.number} is unsupported, so the rule does not read its citation`);
+    });
+    const frames = framesFor(alt, beatOf(alt, 'practice'));
+    const changed = alt.trace.sentences.filter((entry, index) => alt.trace.practice.verdicts[index] !== entry.verdict);
+    assert.equal(changed.length, 1);
+    const [entry] = changed;
+    const index = entry.number - 1;
+    const cite = closing(frames, 'cite', index, COLOR.amber, `the citation of sentence ${entry.number}`);
+    const chunk = closing(frames, 'chunk', alt.data.chunks.findIndex((item) => item.id === entry.best), COLOR.amber, `chunk ${entry.best}`);
+    assert.ok(cite < chunk, 'the citation first, then the chunk it should have cited');
+    comesIn(ys(frames, (item) => item.text === 'miscited' && near(item.x, SN_X0 + SN_W - 10)), sentenceY(index) + 17, `the miscited stamp of sentence ${entry.number}`);
+    const p = alt.trace.practice;
+    const count = `${p.supported} of 4 sentences supported; flagged: sentence ${p.flagged.map((number) => `${number} (${p.verdicts[number - 1]})`).join(', ')}`;
+    comesIn(ys(frames, (item) => item.text === count && near(item.x, BT_X0 + 12)), BT_Y0 + 24, 'the new count');
+    const last = frames.at(-1)[1].curves.find((curve) => near(curve.from[1], sentenceY(index) + SN_H / 2));
+    assert.ok(last.color === COLOR.amber && near(last.alpha, 1, 1e-9), `the link of sentence ${entry.number} turns amber and full`);
+  }
+});
+
+test('each further input: every text stays on the canvas and inside its box, and the scores on the links stay clear of one another', () => {
+  const width = (item) => item.text.length * 0.6 * Number(/([\d.]+)px/.exec(item.font)[1]);
+  for (const alt of alternates) {
+    for (let t = 0; t <= alt.timeline.duration + 1e-9; t += 0.25) {
+      const drawn = drawnFor(alt, Math.min(t, alt.timeline.duration));
+      const texts = drawn.texts.filter((item) => item.alpha > 0);
+      for (const item of texts) {
+        const left = item.align === 'center' ? item.x - width(item) / 2 : item.align === 'right' ? item.x - width(item) : item.x;
+        const right = left + width(item);
+        assert.ok(left >= 0 && right <= W, `"${item.text}" on the canvas at ${t}`);
+        const chunk = [0, 1, 2].find((c) => item.x >= CH_X0 && item.x < CH_X0 + CH_W && item.y > chunkY(c) && item.y < chunkY(c) + CH_H);
+        if (chunk !== undefined) assert.ok(left >= CH_X0 + 4 && right <= CH_X0 + CH_W - 4 && item.y <= chunkY(chunk) + CH_H - 6, `"${item.text}" inside chunk ${chunk + 1} at ${t}`);
+        const sentence = [0, 1, 2, 3].find((s) => item.x >= SN_X0 && item.x < SN_X0 + SN_W && item.y > sentenceY(s) && item.y < sentenceY(s) + SN_H);
+        if (sentence !== undefined) assert.ok(left >= SN_X0 + 4 && right <= SN_X0 + SN_W - 4 && item.y <= sentenceY(sentence) + SN_H - 6, `"${item.text}" inside sentence ${sentence + 1} at ${t}`);
+        if (item.y > BT_Y0) assert.ok(left >= BT_X0 + 4 && right <= BT_X0 + 844 - 4 && item.y <= BT_Y0 + 90, `"${item.text}" inside the score panel at ${t}`);
+      }
+      const scores = texts.filter((item) => item.align === 'center' && /^\d\.\d{3}$/.test(item.text));
+      for (let a = 0; a < scores.length; a += 1) {
+        for (let b = a + 1; b < scores.length; b += 1) assert.ok(Math.abs(scores[a].y - scores[b].y) >= 11, `the link scores ${scores[a].text} and ${scores[b].text} clear of each other at ${t}`);
+      }
+    }
+    // With every link whole, no link runs through the score of another.
+    const along = (curve, u) => [0, 1].map((k) => (1 - u) ** 3 * curve.from[k] + 3 * (1 - u) ** 2 * u * curve.c1[k] + 3 * (1 - u) * u ** 2 * curve.c2[k] + u ** 3 * curve.to[k]);
+    for (const kind of ['outro', 'practice']) {
+      const beat = beatOf(alt, kind);
+      const drawn = drawnFor(alt, beat.start + beat.duration - 1e-6);
+      assert.equal(drawn.curves.length, 4, `every link drawn at the end of the ${kind}`);
+      alt.trace.sentences.forEach((entry, index) => {
+        const chunkIndex = alt.data.chunks.findIndex((chunk) => chunk.id === entry.best);
+        const labelY = (sentenceY(index) + SN_H / 2 + chunkY(chunkIndex) + CH_H / 2) / 2 - 5 + (index % 2 ? 11 : 0);
+        const label = drawn.texts.find((item) => item.text === entry.score.toFixed(3) && item.align === 'center' && near(item.y, labelY, 1e-9));
+        assert.ok(label, `the score of sentence ${entry.number} at the end of the ${kind}`);
+        const half = (label.text.length * 6.3) / 2;
+        for (const curve of drawn.curves.filter((item) => !near(item.from[1], sentenceY(index) + SN_H / 2))) {
+          for (let u = 0; u <= 1; u += 0.005) {
+            const [x, y] = along(curve, u);
+            assert.ok(!(x > label.x - half && x < label.x + half && y > label.y - 8 && y < label.y + 2), `a link runs through the score ${label.text} of sentence ${entry.number} at the end of the ${kind}`);
+          }
+        }
+      });
+    }
+  }
+});

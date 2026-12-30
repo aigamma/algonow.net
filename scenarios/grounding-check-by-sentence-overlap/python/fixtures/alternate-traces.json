@@ -1,0 +1,558 @@
+[
+ {
+  "threshold": 0.5,
+  "chunks": [
+   {
+    "id": "r1",
+    "words": [
+     "database",
+     "fresh",
+     "into",
+     "latest",
+     "load",
+     "primary",
+     "replica",
+     "restore",
+     "snapshot",
+     "stop",
+     "writes"
+    ]
+   },
+   {
+    "id": "r2",
+    "words": [
+     "against",
+     "before",
+     "check",
+     "checksum",
+     "primary",
+     "promote",
+     "replica",
+     "restored",
+     "snapshot",
+     "you"
+    ]
+   },
+   {
+    "id": "r3",
+    "words": [
+     "application",
+     "at",
+     "day",
+     "for",
+     "keep",
+     "new",
+     "old",
+     "one",
+     "point",
+     "primary",
+     "promotion"
+    ]
+   }
+  ],
+  "sentences": [
+   {
+    "number": 1,
+    "sentence": "Stop writes to the primary and load the newest snapshot into a fresh replica [r1].",
+    "text": "Stop writes to the primary and load the newest snapshot into a fresh replica.",
+    "cited": [
+     "r1"
+    ],
+    "words": [
+     "fresh",
+     "into",
+     "load",
+     "newest",
+     "primary",
+     "replica",
+     "snapshot",
+     "stop",
+     "writes"
+    ],
+    "scores": [
+     {
+      "id": "r1",
+      "shared": [
+       "fresh",
+       "into",
+       "load",
+       "primary",
+       "replica",
+       "snapshot",
+       "stop",
+       "writes"
+      ],
+      "score": 0.888889
+     },
+     {
+      "id": "r2",
+      "shared": [
+       "primary",
+       "replica",
+       "snapshot"
+      ],
+      "score": 0.333333
+     },
+     {
+      "id": "r3",
+      "shared": [
+       "primary"
+      ],
+      "score": 0.111111
+     }
+    ],
+    "best": "r1",
+    "score": 0.888889,
+    "verdict": "supported"
+   },
+   {
+    "number": 2,
+    "sentence": "Then rebuild every index on the replica by hand so queries stay fast [r2].",
+    "text": "Then rebuild every index on the replica by hand so queries stay fast.",
+    "cited": [
+     "r2"
+    ],
+    "words": [
+     "every",
+     "fast",
+     "hand",
+     "index",
+     "on",
+     "queries",
+     "rebuild",
+     "replica",
+     "stay"
+    ],
+    "scores": [
+     {
+      "id": "r1",
+      "shared": [
+       "replica"
+      ],
+      "score": 0.111111
+     },
+     {
+      "id": "r2",
+      "shared": [
+       "replica"
+      ],
+      "score": 0.111111
+     },
+     {
+      "id": "r3",
+      "shared": [],
+      "score": 0.0
+     }
+    ],
+    "best": "r1",
+    "score": 0.111111,
+    "verdict": "unsupported"
+   },
+   {
+    "number": 3,
+    "sentence": "Check the restored replica against the snapshot checksum before promoting it [r1, r2].",
+    "text": "Check the restored replica against the snapshot checksum before promoting it.",
+    "cited": [
+     "r1",
+     "r2"
+    ],
+    "words": [
+     "against",
+     "before",
+     "check",
+     "checksum",
+     "promoting",
+     "replica",
+     "restored",
+     "snapshot"
+    ],
+    "scores": [
+     {
+      "id": "r1",
+      "shared": [
+       "replica",
+       "snapshot"
+      ],
+      "score": 0.25
+     },
+     {
+      "id": "r2",
+      "shared": [
+       "against",
+       "before",
+       "check",
+       "checksum",
+       "replica",
+       "restored",
+       "snapshot"
+      ],
+      "score": 0.875
+     },
+     {
+      "id": "r3",
+      "shared": [],
+      "score": 0.0
+     }
+    ],
+    "best": "r2",
+    "score": 0.875,
+    "verdict": "supported"
+   },
+   {
+    "number": 4,
+    "sentence": "Point the application at the new primary, and keep the old one for a week [r1].",
+    "text": "Point the application at the new primary, and keep the old one for a week.",
+    "cited": [
+     "r1"
+    ],
+    "words": [
+     "application",
+     "at",
+     "for",
+     "keep",
+     "new",
+     "old",
+     "one",
+     "point",
+     "primary",
+     "week"
+    ],
+    "scores": [
+     {
+      "id": "r1",
+      "shared": [
+       "primary"
+      ],
+      "score": 0.1
+     },
+     {
+      "id": "r2",
+      "shared": [
+       "primary"
+      ],
+      "score": 0.1
+     },
+     {
+      "id": "r3",
+      "shared": [
+       "application",
+       "at",
+       "for",
+       "keep",
+       "new",
+       "old",
+       "one",
+       "point",
+       "primary"
+      ],
+      "score": 0.9
+     }
+    ],
+    "best": "r3",
+    "score": 0.9,
+    "verdict": "supported"
+   }
+  ],
+  "summary": {
+   "supported": 3,
+   "flagged": [
+    2
+   ]
+  },
+  "shipped": {
+   "with_citation": 4,
+   "total": 4
+  },
+  "practice": {
+   "verdicts": [
+    "supported",
+    "unsupported",
+    "supported",
+    "miscited"
+   ],
+   "supported": 2,
+   "flagged": [
+    2,
+    4
+   ]
+  }
+ },
+ {
+  "threshold": 0.7,
+  "chunks": [
+   {
+    "id": "d1",
+    "words": [
+     "before",
+     "begins",
+     "canary",
+     "drain",
+     "feature",
+     "flags",
+     "from",
+     "keep",
+     "rollback",
+     "traffic",
+     "unchanged"
+    ]
+   },
+   {
+    "id": "d2",
+    "words": [
+     "build",
+     "checks",
+     "health",
+     "its",
+     "last",
+     "passed",
+     "pick",
+     "redeploy",
+     "release",
+     "rollback",
+     "start"
+    ]
+   },
+   {
+    "id": "d3",
+    "words": [
+     "build",
+     "channel",
+     "in",
+     "incident",
+     "link",
+     "once",
+     "open",
+     "post",
+     "release",
+     "rollback",
+     "serving",
+     "ticket"
+    ]
+   }
+  ],
+  "sentences": [
+   {
+    "number": 1,
+    "sentence": "First, clear the CDN cache so every user sees the rollback [d1].",
+    "text": "First, clear the CDN cache so every user sees the rollback.",
+    "cited": [
+     "d1"
+    ],
+    "words": [
+     "cache",
+     "cdn",
+     "clear",
+     "every",
+     "first",
+     "rollback",
+     "sees",
+     "user"
+    ],
+    "scores": [
+     {
+      "id": "d1",
+      "shared": [
+       "rollback"
+      ],
+      "score": 0.125
+     },
+     {
+      "id": "d2",
+      "shared": [
+       "rollback"
+      ],
+      "score": 0.125
+     },
+     {
+      "id": "d3",
+      "shared": [
+       "rollback"
+      ],
+      "score": 0.125
+     }
+    ],
+    "best": "d1",
+    "score": 0.125,
+    "verdict": "unsupported"
+   },
+   {
+    "number": 2,
+    "sentence": "Pick the newest release that passed its health checks and redeploy that build [d2].",
+    "text": "Pick the newest release that passed its health checks and redeploy that build.",
+    "cited": [
+     "d2"
+    ],
+    "words": [
+     "build",
+     "checks",
+     "health",
+     "its",
+     "newest",
+     "passed",
+     "pick",
+     "redeploy",
+     "release"
+    ],
+    "scores": [
+     {
+      "id": "d1",
+      "shared": [],
+      "score": 0.0
+     },
+     {
+      "id": "d2",
+      "shared": [
+       "build",
+       "checks",
+       "health",
+       "its",
+       "passed",
+       "pick",
+       "redeploy",
+       "release"
+      ],
+      "score": 0.888889
+     },
+     {
+      "id": "d3",
+      "shared": [
+       "build",
+       "release"
+      ],
+      "score": 0.222222
+     }
+    ],
+    "best": "d2",
+    "score": 0.888889,
+    "verdict": "supported"
+   },
+   {
+    "number": 3,
+    "sentence": "Post the incident link in the team channel once the rollback build is serving [d2].",
+    "text": "Post the incident link in the team channel once the rollback build is serving.",
+    "cited": [
+     "d2"
+    ],
+    "words": [
+     "build",
+     "channel",
+     "in",
+     "incident",
+     "link",
+     "once",
+     "post",
+     "rollback",
+     "serving",
+     "team"
+    ],
+    "scores": [
+     {
+      "id": "d1",
+      "shared": [
+       "rollback"
+      ],
+      "score": 0.1
+     },
+     {
+      "id": "d2",
+      "shared": [
+       "build",
+       "rollback"
+      ],
+      "score": 0.2
+     },
+     {
+      "id": "d3",
+      "shared": [
+       "build",
+       "channel",
+       "in",
+       "incident",
+       "link",
+       "once",
+       "post",
+       "rollback",
+       "serving"
+      ],
+      "score": 0.9
+     }
+    ],
+    "best": "d3",
+    "score": 0.9,
+    "verdict": "supported"
+   },
+   {
+    "number": 4,
+    "sentence": "Open a ticket for the rollback in the release channel [d3].",
+    "text": "Open a ticket for the rollback in the release channel.",
+    "cited": [
+     "d3"
+    ],
+    "words": [
+     "channel",
+     "for",
+     "in",
+     "open",
+     "release",
+     "rollback",
+     "ticket"
+    ],
+    "scores": [
+     {
+      "id": "d1",
+      "shared": [
+       "rollback"
+      ],
+      "score": 0.142857
+     },
+     {
+      "id": "d2",
+      "shared": [
+       "release",
+       "rollback"
+      ],
+      "score": 0.285714
+     },
+     {
+      "id": "d3",
+      "shared": [
+       "channel",
+       "in",
+       "open",
+       "release",
+       "rollback",
+       "ticket"
+      ],
+      "score": 0.857143
+     }
+    ],
+    "best": "d3",
+    "score": 0.857143,
+    "verdict": "supported"
+   }
+  ],
+  "summary": {
+   "supported": 3,
+   "flagged": [
+    1
+   ]
+  },
+  "shipped": {
+   "with_citation": 4,
+   "total": 4
+  },
+  "practice": {
+   "verdicts": [
+    "unsupported",
+    "supported",
+    "miscited",
+    "supported"
+   ],
+   "supported": 2,
+   "flagged": [
+    1,
+    3
+   ]
+  }
+ }
+]

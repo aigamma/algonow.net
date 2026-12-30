@@ -132,27 +132,28 @@ class PracticeVariation(unittest.TestCase):
         self.assertEqual(segment(answer, 'if __name__ == "__main__":'), segment(starter, 'if __name__ == "__main__":'))
 
 
-def derive_trace():
+def derive_trace(answer=ANSWER, chunks=CHUNKS, threshold=THRESHOLD):
     """Every score the figure shows, derived from the lesson's own functions.
-    The animation's JavaScript port must reproduce this exactly (six decimals)."""
-    chunk_words = {chunk["id"]: content_words(chunk["text"]) for chunk in CHUNKS}
+    The animation's JavaScript port must reproduce this exactly (six decimals).
+    The defaults are the lesson's own input; the figure's further inputs pass theirs."""
+    chunk_words = {chunk["id"]: content_words(chunk["text"]) for chunk in chunks}
     sentences = []
-    for number, sentence in enumerate(split_sentences(ANSWER), start=1):
+    for number, sentence in enumerate(split_sentences(answer), start=1):
         text, cited = split_citation(sentence)
         words = content_words(text)
         scores = []
-        for chunk in CHUNKS:
+        for chunk in chunks:
             shared = words & chunk_words[chunk["id"]]
             scores.append({"id": chunk["id"], "shared": sorted(shared),
                            "score": round(support_score(words, chunk_words[chunk["id"]]), 6)})
-        row = check_grounding(sentence, CHUNKS, threshold=THRESHOLD)[0]
+        row = check_grounding(sentence, chunks, threshold=threshold)[0]
         sentences.append({"number": number, "sentence": sentence, "text": text, "cited": cited, "words": sorted(words),
                           "scores": scores, "best": row["best"], "score": round(row["score"], 6), "verdict": row["verdict"]})
-    rows = check_grounding(ANSWER, CHUNKS, threshold=THRESHOLD)
-    practice = practice_answer.check_grounding(ANSWER, CHUNKS, threshold=THRESHOLD, require_citation=True)
+    rows = check_grounding(answer, chunks, threshold=threshold)
+    practice = practice_answer.check_grounding(answer, chunks, threshold=threshold, require_citation=True)
     return {
-        "threshold": THRESHOLD,
-        "chunks": [{"id": chunk["id"], "words": sorted(chunk_words[chunk["id"]])} for chunk in CHUNKS],
+        "threshold": threshold,
+        "chunks": [{"id": chunk["id"], "words": sorted(chunk_words[chunk["id"]])} for chunk in chunks],
         "sentences": sentences,
         "summary": {"supported": sum(1 for row in rows if row["verdict"] == "supported"),
                     "flagged": [row["number"] for row in rows if row["verdict"] != "supported"]},
@@ -178,6 +179,45 @@ class AnimationFixtures(unittest.TestCase):
         self.assertEqual([s["score"] for s in trace["sentences"]], [0.875, 0.857143, 0.166667, 1.0])
         self.assertEqual(trace["summary"], {"supported": 3, "flagged": [3]})
         self.assertEqual(trace["practice"]["verdicts"], ["supported", "miscited", "unsupported", "supported"])
+
+    def test_further_inputs_of_the_animation_are_what_the_solution_does(self):
+        """After each rest the figure checks another runbook answer. Each stored
+        trace is what split_sentences, split_citation, content_words,
+        support_score, check_grounding and the practice's require_citation
+        produce, and each input keeps the figure and its captions true: three
+        chunks and four sentences that fit their boxes, every sentence carrying
+        a bracket (so the shipped check passes all four), exactly one invented
+        sentence, which the story phrase names, exactly one supported sentence
+        that cites the wrong chunk, and clear margins at the threshold."""
+        inputs = json.loads((FIXTURES / "alternate-inputs.json").read_text(encoding="utf-8"))
+        traces = json.loads((FIXTURES / "alternate-traces.json").read_text(encoding="utf-8"))
+        self.assertEqual((len(inputs), len(traces)), (2, 2))
+        for data, stored in zip(inputs, traces):
+            threshold = data["threshold"]
+            self.assertEqual(stored, derive_trace(data["answer"], data["chunks"], threshold))
+            self.assertEqual(data["stopwords"], sorted(STOPWORDS), "content_words reads the lesson's own stopwords")
+            ids = [chunk["id"] for chunk in data["chunks"]]
+            self.assertEqual((len(ids), len(stored["sentences"])), (3, 4))
+            self.assertFalse(set(ids) & {chunk["id"] for chunk in CHUNKS})
+            for text in [chunk["text"] for chunk in data["chunks"]] + [entry["text"] for entry in stored["sentences"]]:
+                self.assertNotRegex(text, r"[-'/\[\]]", "every shared word can turn green")
+                self.assertLessEqual(len(text), 126, "three lines of the box at most")
+            self.assertEqual(stored["shipped"], {"with_citation": 4, "total": 4})
+            verdicts = [entry["verdict"] for entry in stored["sentences"]]
+            practice = stored["practice"]["verdicts"]
+            self.assertEqual((verdicts.count("unsupported"), verdicts.count("supported")), (1, 3))
+            changed = [index for index in range(4) if practice[index] != verdicts[index]]
+            self.assertEqual([practice[index] for index in changed], ["miscited"])
+            for entry in stored["sentences"]:
+                if entry["verdict"] == "supported":
+                    self.assertGreaterEqual(entry["score"], threshold + 0.1)
+                else:
+                    self.assertLessEqual(entry["score"], threshold - 0.2)
+            flagged = stored["sentences"][verdicts.index("unsupported")]
+            story = data["story"]["invented"]
+            self.assertTrue(story.startswith("the invented "))
+            for word in story[len("the invented "):].split():
+                self.assertTrue(word.lower() in flagged["words"] or word == "step", f"the story names the invented sentence: {word}")
 
 
 class WhatShipped(unittest.TestCase):

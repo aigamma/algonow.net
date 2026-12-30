@@ -54,6 +54,16 @@
       "path": "python/fixtures/expected-trace.json",
       "description": "Every example's terms, divergence, top routes, and Jensen-Shannon value (six decimals), the mean, both rankings, and the agreement, all derived from the Python files; the animation must replay it exactly.",
       "sha256": "db49d0cd7333787e1434c099432dc42a423b1e3442f241dc18c6ce2643fad1fc"
+    },
+    {
+      "path": "python/fixtures/alternate-inputs.json",
+      "description": "Two further sets of four examples, each with its three routes, threshold, and the teacher's and student's probabilities, which the animation scores after each rest. Their traces are in alternate-traces.json.",
+      "sha256": "a6dab469874b1bb9c62c99235e0bfcf9fa46e5fe4ec42fe632356adb4833e36e"
+    },
+    {
+      "path": "python/fixtures/alternate-traces.json",
+      "description": "The trace that kl_terms, kl_divergence, rank_by_divergence, top_route, agreement and the practice's js_divergence produce for each further set of examples in alternate-inputs.json. A test derives every trace from the real code; only the tests read this file, so the page bundles just the inputs.",
+      "sha256": "ccb61fd182ca644564afe5e002a8289747f0a220c5db161b2a9ef4e2c651787c"
     }
   ],
   "checks": [
@@ -163,6 +173,13 @@
       "function": "test_expected_trace_is_what_the_solution_does"
     },
     {
+      "id": "further-inputs",
+      "kind": "correctness",
+      "description": "alternate-traces.json holds the traces the lesson's functions produce for the two further sets of examples in alternate-inputs.json; in each, the student picks the teacher's route on every example, exactly one example crosses the line, its largest term is on the teacher's route and drives its sum, each example has one largest term, and Jensen-Shannon ranks the examples in the same order with smaller numbers.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_further_inputs_of_the_animation_are_what_the_solution_does"
+    },
+    {
       "id": "top-route-agreement",
       "kind": "evaluation",
       "description": "On the same four examples the top-route agreement that shipped scores 4 of 4, so it cannot separate e2 from e3.",
@@ -182,7 +199,7 @@
       "kind": "canvas",
       "path": "visuals/KlDivergenceViz.jsx",
       "description": "A short animation of the worked example, about three seconds per example and under half a minute in all: four rows showing the teacher's probabilities as filled blue bars and the student's as amber outlines per route; an intro that names what shipped (top-route agreement 4 of 4); one beat per example in which the three signed terms grow from a shared axis and the divergence appears (0.0268, 0.2374, 0.0076, 0.0430) while a panel on the right collects them; a ranking beat that reorders the panel worst first one move at a time with the 0.2 line and the mean 0.0787; an outro naming e2 (access: teacher 0.8, student 0.5); and the practice variation adding the Jensen-Shannon values in green (0.0657, 0.0079, 0.0070, 0.0019). Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
-      "correctness": "The animation is driven by visuals/klDivergenceModel.js, a JavaScript port of check_distribution, kl_terms, kl_divergence, rank_by_divergence, top_route, agreement, and the practice js_divergence that runs on python/fixtures/examples.json; tests/kl-divergence-per-example-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json (six decimals), which the cited Python check derives from the real functions, that every example beat ends with its terms fully drawn and nothing later shown early, that the ranking slots end in the order e2, e4, e1, e3 and stay inside the panel at every sampled moment, that the captions carry the measured terms, divergences, ranking, mean, and Jensen-Shannon values, and that drawScene runs against a bare context. Rendered frames inspected at 900 pixels at several moments.",
+      "correctness": "The animation is driven by visuals/klDivergenceModel.js, a JavaScript port of check_distribution, kl_terms, kl_divergence, rank_by_divergence, top_route, agreement, and the practice js_divergence that runs on python/fixtures/examples.json; tests/kl-divergence-per-example-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json (six decimals), which the cited Python check derives from the real functions, that every example beat ends with its terms fully drawn and nothing later shown early, that the ranking slots end in the order e2, e4, e1, e3 and stay inside the panel at every sampled moment, that the captions carry the measured terms, divergences, ranking, mean, and Jensen-Shannon values, and that drawScene runs against a bare context. Rendered frames inspected at 900 pixels at several moments. After each rest the figure replays the next of two further inputs (python/fixtures/alternate-inputs.json), whose traces (python/fixtures/alternate-traces.json) the further-inputs check derives from the same functions; tests/kl-divergence-per-example-viz.test.mjs replays each exactly, checks that its captions state its own terms, divergences and rankings, that every term bar is its term and stays clear of its probabilities and its readout, that the rings close on its own largest terms, its own part past its own line and its worst example's routes, that the examples move worst first without sitting on each other, that the JS bars grow worst first in the KL order, and that every step ends on its own picture, and the lesson's own examples draw exactly as before.",
       "check": "trace-fixture"
     }
   ]

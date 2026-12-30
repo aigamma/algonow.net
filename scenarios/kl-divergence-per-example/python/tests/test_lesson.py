@@ -154,12 +154,13 @@ class PracticeVariation(unittest.TestCase):
         self.assertEqual(segment(answer, 'if __name__ == "__main__":'), segment(starter, 'if __name__ == "__main__":'))
 
 
-def derive_trace():
+def derive_trace(examples=EXAMPLES, routes=ROUTES, threshold=THRESHOLD):
     """Every example's terms, divergence, top routes, and JS value, the mean, the
     two rankings, and the agreement, all from the lesson's own functions. The
-    animation's JavaScript port must reproduce this exactly (six decimals)."""
+    animation's JavaScript port must reproduce this exactly (six decimals). The
+    defaults are the lesson's own input; the figure's further inputs pass theirs."""
     rows = []
-    for example in EXAMPLES:
+    for example in examples:
         terms = kl_terms(example["teacher"], example["student"])
         rows.append({
             "id": example["id"],
@@ -171,17 +172,17 @@ def derive_trace():
             "teacher_top": top_route(example["teacher"]),
             "student_top": top_route(example["student"]),
         })
-    mean = sum(kl_divergence(example["teacher"], example["student"]) for example in EXAMPLES) / len(EXAMPLES)
-    js_ranked = sorted(((practice_answer.js_divergence(e["teacher"], e["student"]), e["id"]) for e in EXAMPLES),
+    mean = sum(kl_divergence(example["teacher"], example["student"]) for example in examples) / len(examples)
+    js_ranked = sorted(((practice_answer.js_divergence(e["teacher"], e["student"]), e["id"]) for e in examples),
                        key=lambda pair: (-pair[0], pair[1]))
     return {
-        "routes": ROUTES,
+        "routes": routes,
         "rows": rows,
         "mean_kl": round(mean, 6),
-        "ranked": [[round(kl, 6), example_id] for kl, example_id in rank_by_divergence(EXAMPLES)],
+        "ranked": [[round(kl, 6), example_id] for kl, example_id in rank_by_divergence(examples)],
         "ranked_js": [[round(js, 6), example_id] for js, example_id in js_ranked],
-        "agreement": agreement(EXAMPLES),
-        "threshold": THRESHOLD,
+        "agreement": agreement(examples),
+        "threshold": threshold,
     }
 
 
@@ -203,6 +204,40 @@ class AnimationFixtures(unittest.TestCase):
         self.assertEqual(trace["ranked"][0], [0.237373, "e2"])
         self.assertEqual(trace["ranked_js"][0], [0.065651, "e2"])
         self.assertEqual(trace["agreement"], 4)
+
+    def test_further_inputs_of_the_animation_are_what_the_solution_does(self):
+        """After each rest the figure scores another set of examples. Each stored
+        trace is what kl_terms, kl_divergence, rank_by_divergence, top_route,
+        agreement and the practice's js_divergence produce, and each input keeps
+        the captions true: the student picks the teacher's route on every example
+        ("on every example", "Both pick"), exactly one example crosses the line
+        ("Only X crosses"), its largest term is on the teacher's route and
+        outweighs its other positive terms ("that one term drives the sum"), each
+        example has one largest term, and Jensen-Shannon ranks them in the same
+        order with smaller numbers. Four examples of three short routes fill the
+        rows, and no bar passes the end of the panel's scale."""
+        inputs = json.loads((FIXTURES / "alternate-inputs.json").read_text(encoding="utf-8"))
+        traces = json.loads((FIXTURES / "alternate-traces.json").read_text(encoding="utf-8"))
+        self.assertEqual((len(inputs), len(traces)), (2, 2))
+        for data, stored in zip(inputs, traces):
+            self.assertEqual((data["tolerance"], data["floor"]), (TOLERANCE, FLOOR), "the solution's own tolerance and floor")
+            self.assertEqual(stored, derive_trace(data["examples"], data["routes"], data["threshold"]))
+            rows = stored["rows"]
+            self.assertEqual((len(rows), len(data["routes"])), (4, 3))
+            self.assertTrue(all(len(route) <= 7 for route in data["routes"]), "a route name ends before its bars")
+            self.assertEqual(stored["agreement"], 4)
+            self.assertEqual(sum(1 for row in rows if row["kl"] >= data["threshold"]), 1)
+            worst = next(row for row in rows if row["id"] == stored["ranked"][0][1])
+            big = worst["terms"].index(max(worst["terms"]))
+            self.assertEqual(big, worst["teacher_top"])
+            self.assertGreater(worst["terms"][big], sum(term for index, term in enumerate(worst["terms"]) if term > 0 and index != big))
+            self.assertGreaterEqual(worst["kl"], data["threshold"] + 0.02, "a visible part past the line")
+            self.assertLess(max(row["kl"] for row in rows), 0.25, "no bar past the end of the scale")
+            self.assertEqual([example_id for _, example_id in stored["ranked_js"]], [example_id for _, example_id in stored["ranked"]])
+            self.assertTrue(all(row["js"] < row["kl"] for row in rows))
+            for row in rows:
+                self.assertEqual(row["terms"].count(max(row["terms"])), 1, "one largest term")
+                self.assertTrue(all(term <= 0.384 for term in row["terms"]), "a positive bar ends before its readout")
 
 
 class TopRouteAgreementOnTheSameExamples(unittest.TestCase):

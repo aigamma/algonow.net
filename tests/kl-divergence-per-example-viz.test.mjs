@@ -279,3 +279,159 @@ test('every step ends on its own picture: no ring, the line and every bar whole,
     assert.ok(Object.values(scene.slots).every((slot) => (slot.alpha === 0 || slot.grow === 1) && (slot.jsGrow === 0 || slot.jsGrow === 1) && Number.isInteger(slot.position)), `the panel at rest at the end of ${beat.kind}`);
   }
 });
+
+// After each rest the figure scores another set of examples. Each must replay
+// what the Python functions do, its captions must state its own terms,
+// divergences and rankings, its bars must be its terms and stay clear of their
+// texts, its rings must close on its own routes and its own part past the line,
+// and every step must end on its own picture.
+const alternateTraces = read('../scenarios/kl-divergence-per-example/python/fixtures/alternate-traces.json');
+const alternates = read('../scenarios/kl-divergence-per-example/python/fixtures/alternate-inputs.json').map((input, index) => {
+  const own = buildTrace(input);
+  return { data: input, stored: alternateTraces[index], trace: own, timeline: buildTimeline(own, input) };
+});
+const drawnFor = (run, seconds) => frame(W, H, (moment) => sceneAt(run.timeline, run.trace, run.data, moment), drawScene, seconds);
+const framesFor = (run, beat) => {
+  const out = [];
+  for (let t = beat.start; t < beat.start + beat.duration - 1e-6; t += 0.02) out.push([t, drawnFor(run, t)]);
+  out.push([beat.start + beat.duration - 1e-6, drawnFor(run, beat.start + beat.duration - 1e-6)]);
+  return out;
+};
+const FURTHER = [
+  ['on every example: 4 of 4, 100 percent.',
+    'm1: p times the log of p over q per route: allow +0.1068, review -0.0432, block -0.0347; KL 0.0290. Both pick allow; the largest term, allow +0.1068, comes from 0.8 against 0.7.',
+    'm2: p times the log of p over q per route: allow -0.0505, review -0.0186, block +0.2961; KL 0.2269. The teacher puts 0.85 on block and the student only 0.6: that one term drives the sum.',
+    'm3: p times the log of p over q per route: allow -0.0477, review +0.0000, block +0.0575; KL 0.0099. Both pick allow; the largest term, block +0.0575, comes from 0.2 against 0.15.',
+    'm4: p times the log of p over q per route: allow +0.0693, review -0.0483, block +0.0000; KL 0.0210. Both pick review; the largest term, allow +0.0693, comes from 0.1 against 0.05.',
+    'Ranked worst first: m2 0.2269, m1 0.0290, m4 0.0210, m3 0.0099. Only m2 crosses the 0.2 line. Mean KL 0.0717.',
+    'The divergence says m2 is the example to look at: the student gives block 0.6 where the teacher gives 0.85',
+    'JS: m2 0.0691, m1 0.0077, m4 0.0047, m3 0.0024. The same order as KL, smaller numbers'],
+  ['on every example: 4 of 4, 100 percent.',
+    'q1: p times the log of p over q per route: search +0.1094, chat -0.0462, code -0.0405; KL 0.0226. Both pick search; the largest term, search +0.1094, comes from 0.6 against 0.5.',
+    'q2: p times the log of p over q per route: search -0.0432, chat +0.0519, code +0.0000; KL 0.0087. Both pick chat; the largest term, chat +0.0519, comes from 0.7 against 0.65.',
+    'q3: p times the log of p over q per route: search -0.0693, chat -0.0693, code +0.3649; KL 0.2263. The teacher puts 0.9 on code and the student only 0.6: that one term drives the sum.',
+    'q4: p times the log of p over q per route: search +0.0547, chat -0.0446, code +0.0000; KL 0.0101. Both pick code; the largest term, search +0.0547, comes from 0.3 against 0.25.',
+    'Ranked worst first: q3 0.2263, q1 0.0226, q4 0.0101, q2 0.0087. Only q3 crosses the 0.15 line. Mean KL 0.0669.',
+    'The divergence says q3 is the example to look at: the student gives code 0.6 where the teacher gives 0.9',
+    'JS: q3 0.0633, q1 0.0058, q4 0.0025, q2 0.0023. The same order as KL, smaller numbers'],
+];
+
+test('the further inputs replay what the Python solution does, and their captions state their own terms, divergences and rankings', () => {
+  assert.equal(alternates.length, FURTHER.length);
+  alternates.forEach((alt, index) => {
+    assert.deepEqual(alt.trace, alt.stored);
+    const captions = alt.timeline.beats.map((beat) => `${beat.caption} ${beat.captionLate || ''}`).join(' ');
+    for (const phrase of FURTHER[index]) assert.ok(captions.includes(phrase), `input ${index + 2}: ${phrase}`);
+    assert.ok(!/\be[1-4]\b|billing|access|outage/.test(captions), `input ${index + 2} borrows nothing from the lesson's examples`);
+  });
+});
+
+test('each further input: in each example step the term bars grow to the traced terms, clear of the probabilities and the readouts, and a ring closes on the route whose term is largest, amber only past the line', () => {
+  for (const alt of alternates) {
+    for (const beat of alt.timeline.beats.filter((b) => b.kind === 'example')) {
+      const row = alt.trace.rows[beat.index];
+      const frames = framesFor(alt, beat);
+      const past = row.kl >= alt.trace.threshold;
+      closesOn(frames, past ? COLOR.amber : COLOR.ink, routeBox(beat.index, row.terms.indexOf(Math.max(...row.terms))), `${row.id}'s largest term`);
+      const [, end] = frames.at(-1);
+      const top = ROW_Y0 + beat.index * ROW_H;
+      alt.trace.routes.forEach((route, r) => {
+        const y = top + 14 + r * 20;
+        const bar = end.rects.find((rect) => within(rect.y, y - 5) && within(rect.h, 8));
+        assert.ok(within(bar.w, Math.abs(row.terms[r]) * 190, 1e-6) && within(bar.x, row.terms[r] >= 0 ? AXIS_X : AXIS_X + row.terms[r] * 190, 1e-6), `${row.id} ${route}: the bar is the term`);
+        const readout = end.texts.find((item) => item.align === 'right' && within(item.y, y + 3));
+        assert.equal(readout.text, signed(row.terms[r]));
+        const probabilities = end.texts.find((item) => item.text === `${row.teacher[r]} / ${row.student[r]}` && within(item.y, y + 3));
+        assert.ok(bar.x >= probabilities.x + probabilities.text.length * 9.5 * 0.61 + 2, `${row.id} ${route}: the bar clears the probabilities`);
+        assert.ok(bar.x + bar.w <= readout.x - readout.text.length * 10 * 0.61 - 2, `${row.id} ${route}: the bar clears its readout`);
+      });
+      assert.equal(end.texts.find((item) => item.text === `KL ${row.kl.toFixed(4)}`).color, past ? COLOR.amber : COLOR.ink);
+    }
+  }
+});
+
+test('each further input: the ranking moves the examples worst first, no two labels sitting on each other for long; the line at its threshold is drawn down, and a ring closes on the part of the worst bar past it', () => {
+  const moves = [];
+  for (const alt of alternates) {
+    const rank = alt.timeline.beats.find((b) => b.kind === 'rank');
+    const frames = framesFor(alt, rank);
+    const { moveOrder, inputOrder, rankedOrder } = sceneAt(alt.timeline, alt.trace, alt.data, rank.start);
+    moves.push(moveOrder.join(' '));
+    assert.equal(moveOrder[0], alt.trace.ranked[0][1], 'the worst example moves first');
+    const labelY = (drawn, id) => drawn.texts.find((item) => item.text === id && within(item.x, PX + 14)).y;
+    for (let one = 0; one < inputOrder.length; one += 1) {
+      for (let other = one + 1; other < inputOrder.length; other += 1) {
+        let run = 0;
+        let longest = 0;
+        for (const [, drawn] of frames) {
+          run = Math.abs(labelY(drawn, inputOrder[one]) - labelY(drawn, inputOrder[other])) < 11 ? run + 0.02 : 0;
+          longest = Math.max(longest, run);
+        }
+        assert.ok(longest <= 0.4, `${inputOrder[one]} and ${inputOrder[other]} sit on each other for ${longest.toFixed(2)} s`);
+      }
+    }
+    const lineX = KL_BAR_X + klWidth(alt.trace.threshold);
+    const ends = frames.map(([, drawn]) => drawn.paths.find((item) => item.kind === 'stroke' && item.color === COLOR.amber && within(item.box[0], lineX) && within(item.box[2], lineX))).filter(Boolean).map((item) => item.box[3]);
+    oneWay(ends, `the line at ${alt.trace.threshold}`);
+    assert.ok(howMany(ends) >= 5 && within(ends.at(-1), SLOT_Y0 + 4 * SLOT_H), `the line at ${alt.trace.threshold} is seen drawn down through the four slots`);
+    settles(frames, (item) => item.text === String(alt.trace.threshold), SLOT_Y0 - 8, 'the label of the line');
+    const worst = alt.trace.rows.find((row) => row.id === alt.trace.ranked[0][1]);
+    const box = pastLineBox(0, alt.trace.threshold, worst.kl);
+    assert.ok(within(box[0] + 4, lineX) && within(box[0] + box[2] - 4, KL_BAR_X + klWidth(worst.kl)), 'the ring runs from the line to the end of the bar');
+    assert.ok(worst.kl < KL_MAX, 'the bar is not cut at the end of the scale');
+    assert.deepEqual(alt.trace.ranked.filter(([kl]) => kl >= alt.trace.threshold).map(([, id]) => id), [worst.id], 'only that bar crosses the line');
+    const ringed = closesOn(frames, COLOR.amber, box, `the part of ${worst.id} past the line`);
+    const then = sceneAt(alt.timeline, alt.trace, alt.data, ringed);
+    assert.ok(rankedOrder.every((id, position) => then.slots[id].position === position) && then.thresholdReach === 1, 'once every example is in its place and the line is whole');
+  }
+  assert.deepEqual(moves, ['m2 m1 m4 m3', 'q3 q1 q2 q4']);
+});
+
+test('each further input: the verdict names the worst example and its route, rings close where teacher and student agree and then where they part, and the JS bars grow worst first in the KL order', () => {
+  for (const alt of alternates) {
+    const worstIndex = alt.trace.rows.findIndex((row) => row.id === alt.trace.ranked[0][1]);
+    const worst = alt.trace.rows[worstIndex];
+    const route = alt.trace.routes[worst.teacher_top];
+    assert.equal(worst.teacher_top, worst.terms.indexOf(Math.max(...worst.terms)), 'where they part is where the largest term is');
+    const outro = alt.timeline.beats.find((b) => b.kind === 'outro');
+    const frames = framesFor(alt, outro);
+    const agreeAt = closesOn(frames, COLOR.ink, topRouteBox(worstIndex, `top route: ${route} / ${alt.trace.routes[worst.student_top]}`), `${worst.id}'s top route`);
+    const partAt = closesOn(frames, COLOR.amber, routeBox(worstIndex, worst.teacher_top), `${worst.id}'s ${route} route`);
+    assert.ok(partAt > agreeAt);
+    const [, end] = frames.at(-1);
+    assert.ok(end.texts.some((item) => item.text === `${worst.id} crosses ${alt.trace.threshold}: look at it first`));
+    assert.ok(end.texts.some((item) => item.text === `${route}: teacher ${worst.teacher[worst.teacher_top]}, student ${worst.student[worst.teacher_top]}`));
+    const practice = alt.timeline.beats.find((b) => b.kind === 'practice');
+    closesOn(framesFor(alt, practice), COLOR.green, VALUE_COLUMN, 'the column of values');
+    const whole = alt.trace.ranked.map(([, id]) => {
+      for (let t = practice.start; t <= practice.start + practice.duration; t += 0.02) if (sceneAt(alt.timeline, alt.trace, alt.data, t).slots[id].jsGrow === 1) return t;
+      return Infinity;
+    });
+    whole.forEach((t, i) => assert.ok(t < Infinity && (i === 0 || t > whole[i - 1]), 'the JS bars grow worst first'));
+    assert.deepEqual(alt.trace.ranked_js.map(([, id]) => id), alt.trace.ranked.map(([, id]) => id));
+    assert.ok(alt.trace.rows.every((row) => row.js < row.kl), 'smaller numbers');
+  }
+});
+
+test('each further input: every step ends on its own picture: no ring, the line and every bar whole, every text in its place', () => {
+  for (const alt of alternates) {
+    const rests = new Set([36, 54, 88, SLOT_Y0 - 8, SLOT_Y0 + 4 * SLOT_H + 14, 334, 354, 406, 426].map((y) => y.toFixed(6)));
+    alt.trace.rows.forEach((row, index) => {
+      const top = ROW_Y0 + index * ROW_H;
+      for (const y of [top + 20, top + 77, top + 30, top + 50]) rests.add(y.toFixed(6));
+      alt.trace.routes.forEach((route, r) => { rests.add((top + 14 + r * 20 + 4).toFixed(6)); rests.add((top + 14 + r * 20 + 3).toFixed(6)); });
+      rests.add((SLOT_Y0 + index * SLOT_H + 16).toFixed(6));
+      rests.add((SLOT_Y0 + index * SLOT_H + 28).toFixed(6));
+    });
+    for (const beat of alt.timeline.beats) {
+      const moment = beat.start + beat.duration - 1e-6;
+      const drawn = drawnFor(alt, moment);
+      assert.ok(!drawn.paths.some((item) => item.kind === 'stroke' && item.box[2] - item.box[0] > 1 && item.box[3] - item.box[1] > 1), `no ring at the end of ${beat.kind}`);
+      for (const item of drawn.paths.filter((path) => path.kind === 'stroke' && path.color === COLOR.amber)) assert.ok(within(item.box[3], SLOT_Y0 + 4 * SLOT_H), `the line whole at the end of ${beat.kind}`);
+      for (const item of drawn.texts) assert.ok(rests.has(item.y.toFixed(6)), `"${item.text}" in its place at the end of ${beat.kind}`);
+      const scene = sceneAt(alt.timeline, alt.trace, alt.data, moment);
+      assert.ok(scene.rows.every((row) => row.alpha === 0 || row.grow === 1), `the bars whole at the end of ${beat.kind}`);
+      assert.ok(Object.values(scene.slots).every((slot) => (slot.alpha === 0 || slot.grow === 1) && (slot.jsGrow === 0 || slot.jsGrow === 1) && Number.isInteger(slot.position)), `the panel at rest at the end of ${beat.kind}`);
+    }
+  }
+});

@@ -102,6 +102,10 @@ export const content = {
       description: 'Runs the three lesson files alone, checks the distribution guard, the hand-computed term, the clipping policy, the asymmetry, the ranking and its tie-break, the practice symmetry and bounds, and measures the top-route agreement that shipped against the divergence on the same examples.' },
     { path: 'python/fixtures/examples.json', role: 'fixture', language: 'json',
       description: 'The four examples, the routes, the tolerance, the floor, and the threshold exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further sets of examples that the animation scores after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further set of examples, for the tests.' },
   ],
 
   evidence: (

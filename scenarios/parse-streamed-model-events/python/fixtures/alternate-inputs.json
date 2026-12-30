@@ -1,0 +1,21 @@
+[
+ {
+  "chunks": [
+   "data: {\"delta\": \"Rotate \"}\n\n",
+   "data: {\"delta\": \"the ke",
+   "y, \"}\n\n: keepalive\n\n",
+   "data: {\"delta\": \"then redeploy.\"}\n\ndata: {\"usage\": {\"output_tokens\": 7}}\n\n",
+   "data: [DONE]\n\ndata: {\"delta\": \"late\"}\n\n"
+  ]
+ },
+ {
+  "chunks": [
+   "data: {\"delta\": \"Drain \"}\n\n",
+   "data: {\"delta\": \"the \"}\n\ndata: {\"delta\": \"node, \"}\n\n",
+   "data: {\"delta\": \"cord",
+   "on \"}\n\ndata: {\"del",
+   "ta\": \"it, then reboot.\"}\n\n: keepalive\n\n",
+   "data: {\"usage\": {\"output_tokens\": 8}}\n\ndata: [DONE]\n\ndata: {\"delta\": \"x\"}\n\n"
+  ]
+ }
+]

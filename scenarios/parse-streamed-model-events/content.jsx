@@ -96,6 +96,10 @@ export const content = {
       description: 'Runs the three lesson files alone, checks the buffer at every chunk boundary, the same stream cut at every position and one character at a time, comments and the end marker, the rejected streams, the practice usage capture, and what parsing whole chunks delivered; pins the animation fixtures to the solution.' },
     { path: 'python/fixtures/chunks.json', role: 'fixture', language: 'json',
       description: 'The six network chunks exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further streamed replies, cut into network chunks, that the animation reads after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further stream of network chunks; only the tests read it.' },
   ],
 
   evidence: (

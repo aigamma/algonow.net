@@ -4,6 +4,9 @@
 // reading-pace timeline, and turned into a drawable scene for any moment.
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
+// After each rest the figure replays a further stream
+// (python/fixtures/alternate-inputs.json, traced in alternate-traces.json),
+// and every caption is worked out from the trace.
 
 import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
 
@@ -91,10 +94,33 @@ const PRACTICE = 3.0;
 
 const quoted = (value) => `"${value}"`;
 
+// Why a chunk is not one JSON document, where the captions can say so: it holds no line break, so half an event,
+// or exactly two complete data lines and nothing else, so two events.
+const KINDS = { half: 'half an event', two: 'two events' };
+export function kindOf(chunk) {
+  if (!chunk.includes('\n')) return 'half';
+  const lines = chunk.split('\n');
+  const complete = lines.slice(0, -1).filter((line) => line.trim());
+  return lines[lines.length - 1] === '' && complete.length === 2 && complete.every((line) => line.startsWith('data:')) ? 'two' : null;
+}
+
+// What shipped crashed on a chunk of one kind; the first later chunk of the other kind would have failed the same way.
+function crashOf(trace) {
+  const at = trace.shipped.crashed_at;
+  const kind = at ? kindOf(trace.chunks[at - 1].text) : null;
+  if (!kind) throw new Error(`what shipped must crash on a chunk that holds two events or half of one, not on chunk ${at}`);
+  const other = trace.chunks.slice(at).find((chunk) => kindOf(chunk.text) && kindOf(chunk.text) !== kind);
+  if (!other) throw new Error(`no chunk after chunk ${at} holds ${KINDS[kind === 'half' ? 'two' : 'half']}, for "would have failed the same way"`);
+  return { at, kind, other: other.number, otherKind: kindOf(other.text) };
+}
+
 export function buildTimeline(trace) {
   const beats = [];
   let t = 0;
   const n = trace.chunks.length;
+  const crash = crashOf(trace);
+  const usageChunk = trace.steps.findIndex((step) => step.lines.some((line) => line.kind === 'usage')) + 1;
+  if (!usageChunk || !trace.practice.usage) throw new Error('the practice names the chunk that carries the usage event');
   beats.push({ kind: 'intro', start: t, duration: INTRO,
     caption: `${n} network chunks of one streamed reply. A chunk can carry two events or half of one, so a reader needs a buffer: append the chunk, split off every complete line, keep the rest for the next chunk.`,
     captionLate: `What shipped parsed each chunk as one event. Chunk ${trace.shipped.crashed_at} was not one JSON document, so the stream died with ${quoted(trace.shipped.delivered)} delivered.` });
@@ -103,6 +129,12 @@ export function buildTimeline(trace) {
     const chunk = trace.chunks[index];
     const deltas = step.lines.filter((line) => line.kind === 'event').map((line) => quoted(line.delta));
     const notes = [];
+    // Lines are released RELEASE_EACH apart and slide for as long, so a fifth would still be on its way as the beat ends.
+    if (step.lines.length > 4) throw new Error(`chunk ${chunk.number} releases ${step.lines.length} lines; every line must land before its beat ends`);
+    // The captions count waiting characters in the plural.
+    if ((!step.lines.length || step.lines.some((line) => line.kind === 'done')) && step.waiting < 2) {
+      throw new Error(`chunk ${chunk.number} leaves ${step.waiting} waiting; the caption counts the waiting characters in the plural`);
+    }
     if (!step.lines.length) notes.push(`no line break yet, so nothing is released and ${step.waiting} characters wait in the buffer`);
     else {
       const eventCount = deltas.length;
@@ -112,7 +144,8 @@ export function buildTimeline(trace) {
       if (step.lines.some((line) => line.kind === 'done')) notes.push(`the end marker, so reading stops and the ${step.waiting} characters after it are never read`);
       else notes.push(`${step.waiting} waiting`);
     }
-    const prefix = index > 0 && !trace.steps[index - 1].lines.length ? ' completes the split event:' : ':';
+    // A chunk completes a split event when the buffer held the start of one and this chunk releases lines.
+    const prefix = index > 0 && trace.steps[index - 1].remaining && step.lines.length ? ' completes the split event:' : ':';
     beats.push({ kind: 'chunk', start: t, duration: CHUNK_BEAT, index,
       caption: `Chunk ${chunk.number} (${chunk.length} characters)${prefix} ${step.lines.length} line${step.lines.length === 1 ? '' : 's'} released, ${notes.join('; ')}. Text so far: ${quoted(step.text)}.` });
     t += CHUNK_BEAT;
@@ -121,13 +154,13 @@ export function buildTimeline(trace) {
     caption: `One string buffer, one split at the first line break, one loop while a line break is present: a reader independent of how the network cut the stream. ${trace.events} events, ${trace.text.length} characters of reply.` });
   t += OUTRO;
   beats.push({ kind: 'shipped', start: t, duration: SHIPPED,
-    caption: `What shipped, on the same chunks: each chunk parsed as one JSON event. Chunk ${trace.shipped.crashed_at} held two events and was not valid JSON, so the browser received ${quoted(trace.shipped.delivered)} and then an error; chunk 3, half an event, would have failed the same way.` });
+    caption: `What shipped, on the same chunks: each chunk parsed as one JSON event. Chunk ${crash.at} held ${KINDS[crash.kind]} and was not valid JSON, so the browser received ${quoted(trace.shipped.delivered)} and then an error; chunk ${crash.other}, ${KINDS[crash.otherKind]}, would have failed the same way.` });
   t += SHIPPED;
   beats.push({ kind: 'practice-intro', start: t, duration: PRACTICE_INTRO,
     caption: 'Practice variation: capture the usage event the provider sends before the end marker, so the gateway can bill without a second call.' });
   t += PRACTICE_INTRO;
   beats.push({ kind: 'practice', start: t, duration: PRACTICE,
-    caption: `The usage event in chunk ${trace.steps.length} carries ${trace.practice.usage.output_tokens} output tokens. A membership test on the parsed event stores it, and the reader returns it as a fourth value; the text and the ${trace.events} events are unchanged.` });
+    caption: `The usage event in chunk ${usageChunk} carries ${trace.practice.usage.output_tokens} output tokens. A membership test on the parsed event stores it, and the reader returns it as a fourth value; the text and the ${trace.events} events are unchanged.` });
   t += PRACTICE;
   return { beats, duration: t, markers: beats.map((beat) => beat.start) };
 }
@@ -302,7 +335,7 @@ export function drawScene(ctx, scene, trace) {
   rounded(ctx, BUF_X, BUF_Y, BUF_W, BUF_H, 6); ctx.stroke();
   ctx.font = `10px ${MONO}`;
   ctx.fillStyle = DIM;
-  ctx.fillText(`buffer: ${scene.waiting} characters waiting${scene.done ? ' (unread after the end marker)' : ''}`, BUF_X + 12, BUF_Y + 18);
+  ctx.fillText(`buffer: ${scene.waiting} character${scene.waiting === 1 ? '' : 's'} waiting${scene.done ? ' (unread after the end marker)' : ''}`, BUF_X + 12, BUF_Y + 18);
   ctx.font = `11px ${MONO}`;
   ctx.fillStyle = scene.done ? DIM : INK;
   wrap(visible(scene.buffer), 52).slice(0, 7).forEach((line, index) => ctx.fillText(line, BUF_X + 12, BUF_Y + 40 + index * 15));

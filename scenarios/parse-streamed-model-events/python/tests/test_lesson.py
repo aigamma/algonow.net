@@ -142,16 +142,16 @@ class PracticeVariation(unittest.TestCase):
         self.assertEqual(segment(answer, 'if __name__ == "__main__":'), segment(starter, 'if __name__ == "__main__":'))
 
 
-def derive_trace():
+def derive_trace(chunks=CHUNKS):
     """Every chunk, every line the buffer releases, the buffer left after each
     chunk, the text so far, what shipped, and the practice's usage, all from
-    the lesson's own code. The animation's JavaScript port must reproduce this
-    exactly."""
-    text, events, log = read_stream(CHUNKS)
+    the lesson's own code, on the lesson's own chunks unless others are given.
+    The animation's JavaScript port must reproduce this exactly."""
+    text, events, log = read_stream(chunks)
     steps = []
     buffer = ""
     done = False
-    for number, chunk in enumerate(CHUNKS, start=1):
+    for number, chunk in enumerate(chunks, start=1):
         if done:
             break
         buffer += chunk
@@ -174,10 +174,10 @@ def derive_trace():
                     lines.append({"line": line, "kind": "usage" if "usage" in event else "event", "delta": event.get("delta")})
         entry = log[number - 1]
         steps.append({"chunk": number, "appended": appended, "lines": lines, "remaining": buffer, "events_here": entry[2], "waiting": entry[3], "text": entry[4]})
-    crashed_at, delivered = shipped(CHUNKS)
-    usage = practice_answer.read_stream(CHUNKS)[2]
+    crashed_at, delivered = shipped(chunks)
+    usage = practice_answer.read_stream(chunks)[2]
     return {
-        "chunks": [{"number": index + 1, "text": chunk, "length": len(chunk)} for index, chunk in enumerate(CHUNKS)],
+        "chunks": [{"number": index + 1, "text": chunk, "length": len(chunk)} for index, chunk in enumerate(chunks)],
         "steps": steps,
         "text": text,
         "events": events,
@@ -188,7 +188,9 @@ def derive_trace():
 
 class AnimationFixtures(unittest.TestCase):
     """The page's animation runs on chunks.json and replays expected-trace.json;
-    both are pinned to the lesson files here, so the picture cannot drift."""
+    after each rest it replays the further streams in alternate-inputs.json,
+    whose traces are alternate-traces.json. All are pinned to the lesson files
+    here, so the picture cannot drift."""
 
     def test_chunks_fixture_is_the_lesson_input(self):
         fixture = json.loads((FIXTURES / "chunks.json").read_text(encoding="utf-8"))
@@ -204,6 +206,58 @@ class AnimationFixtures(unittest.TestCase):
         self.assertEqual([len(step["lines"]) for step in trace["steps"]], [2, 4, 0, 4, 2, 3])
         self.assertEqual(trace["shipped"], {"crashed_at": 2, "delivered": "Restart "})
         self.assertEqual(trace["practice"]["usage"], {"output_tokens": 9})
+
+    def test_further_inputs_of_the_animation_are_what_the_solution_does(self):
+        """Each further stream is traced by the real functions and stays inside what
+        the captions and the canvas state: every chunk is read, the end marker comes
+        last with characters after it, a chunk releases at most four lines (all slid
+        home before its beat ends) and two text events, a chunk with no line break
+        leaves characters waiting, and what shipped crashes on a chunk that holds two
+        events or half of one, with a later chunk of the other kind."""
+        def kind_of(chunk):
+            if "\n" not in chunk:
+                return "half"
+            lines = chunk.split("\n")
+            complete = [line for line in lines[:-1] if line.strip()]
+            return "two" if lines[-1] == "" and len(complete) == 2 and all(line.startswith("data:") for line in complete) else None
+
+        inputs = json.loads((FIXTURES / "alternate-inputs.json").read_text(encoding="utf-8"))
+        stored = json.loads((FIXTURES / "alternate-traces.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(inputs), 2)
+        self.assertEqual(stored, [derive_trace(data["chunks"]) for data in inputs])
+        for data, trace in zip(inputs, stored):
+            chunks, steps = data["chunks"], trace["steps"]
+            self.assertTrue(5 <= len(chunks) <= 6, "six cards fill the strip")
+            self.assertEqual(len(steps), len(chunks), "every chunk is read")
+            self.assertEqual(steps[-1]["lines"][-1]["kind"], "done")
+            self.assertGreaterEqual(steps[-1]["waiting"], 2, "characters after the end marker are never read")
+            self.assertEqual(trace["text"], read_stream(["".join(chunks)])[0], "the same reply however the network cut it")
+            self.assertLessEqual(len(trace["text"]), 58, "the reply box")
+            self.assertEqual(sum(line["kind"] == "usage" for step in steps for line in step["lines"]), 1)
+            for k, step in enumerate(steps):
+                self.assertLessEqual(len(step["lines"]), 4, "every line slides home before its beat ends")
+                self.assertLessEqual(sum(line["kind"] == "event" for line in step["lines"]), 2)
+                for line in step["lines"]:
+                    if line["kind"] == "comment":
+                        self.assertEqual(line["line"], ": keepalive")
+                    if line["kind"] == "event":
+                        self.assertLessEqual(len(line["delta"]), 20, "the log's detail column")
+                if not step["lines"]:
+                    self.assertGreaterEqual(step["waiting"], 2)
+            kinds = [kind_of(chunk) for chunk in chunks]
+            crash = trace["shipped"]["crashed_at"]
+            self.assertIn(kinds[crash - 1], ("two", "half"))
+            self.assertTrue(trace["shipped"]["delivered"])
+            other = "half" if kinds[crash - 1] == "two" else "two"
+            self.assertIn(other, kinds[crash:], "a later chunk of the other kind would have failed the same way")
+        self.assertEqual([trace["shipped"] for trace in stored], [{"crashed_at": 2, "delivered": "Rotate "}, {"crashed_at": 2, "delivered": "Drain "}])
+        self.assertEqual([[step["waiting"] for step in trace["steps"]] for trace in stored], [[0, 23, 0, 0, 26], [0, 0, 21, 11, 0, 23]])
+        self.assertEqual([[len(step["lines"]) for step in trace["steps"]] for trace in stored], [[2, 0, 4, 4, 1], [2, 4, 0, 2, 4, 3]])
+        # What the further streams show that the lesson's own cannot: a chunk that completes a split event although
+        # the chunk before it released lines, and a usage event in a chunk before the last.
+        self.assertEqual([[k + 1 for k in range(1, len(trace["steps"])) if trace["steps"][k - 1]["remaining"] and trace["steps"][k - 1]["lines"] and trace["steps"][k]["lines"]] for trace in stored], [[], [5]])
+        self.assertEqual([next(k + 1 for k, step in enumerate(trace["steps"]) if any(line["kind"] == "usage" for line in step["lines"])) for trace in stored], [4, 6])
+        self.assertEqual([trace["practice"]["usage"] for trace in stored], [{"output_tokens": 7}, {"output_tokens": 8}])
 
 
 class WhatShippedOnTheSameChunks(unittest.TestCase):

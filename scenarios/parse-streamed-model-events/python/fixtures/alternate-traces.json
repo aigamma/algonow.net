@@ -1,0 +1,329 @@
+[
+ {
+  "chunks": [
+   {
+    "number": 1,
+    "text": "data: {\"delta\": \"Rotate \"}\n\n",
+    "length": 28
+   },
+   {
+    "number": 2,
+    "text": "data: {\"delta\": \"the ke",
+    "length": 23
+   },
+   {
+    "number": 3,
+    "text": "y, \"}\n\n: keepalive\n\n",
+    "length": 20
+   },
+   {
+    "number": 4,
+    "text": "data: {\"delta\": \"then redeploy.\"}\n\ndata: {\"usage\": {\"output_tokens\": 7}}\n\n",
+    "length": 74
+   },
+   {
+    "number": 5,
+    "text": "data: [DONE]\n\ndata: {\"delta\": \"late\"}\n\n",
+    "length": 39
+   }
+  ],
+  "steps": [
+   {
+    "chunk": 1,
+    "appended": "data: {\"delta\": \"Rotate \"}\n\n",
+    "lines": [
+     {
+      "line": "data: {\"delta\": \"Rotate \"}",
+      "kind": "event",
+      "delta": "Rotate "
+     },
+     {
+      "line": "",
+      "kind": "blank",
+      "delta": null
+     }
+    ],
+    "remaining": "",
+    "events_here": 1,
+    "waiting": 0,
+    "text": "Rotate "
+   },
+   {
+    "chunk": 2,
+    "appended": "data: {\"delta\": \"the ke",
+    "lines": [],
+    "remaining": "data: {\"delta\": \"the ke",
+    "events_here": 0,
+    "waiting": 23,
+    "text": "Rotate "
+   },
+   {
+    "chunk": 3,
+    "appended": "data: {\"delta\": \"the key, \"}\n\n: keepalive\n\n",
+    "lines": [
+     {
+      "line": "data: {\"delta\": \"the key, \"}",
+      "kind": "event",
+      "delta": "the key, "
+     },
+     {
+      "line": "",
+      "kind": "blank",
+      "delta": null
+     },
+     {
+      "line": ": keepalive",
+      "kind": "comment",
+      "delta": null
+     },
+     {
+      "line": "",
+      "kind": "blank",
+      "delta": null
+     }
+    ],
+    "remaining": "",
+    "events_here": 1,
+    "waiting": 0,
+    "text": "Rotate the key, "
+   },
+   {
+    "chunk": 4,
+    "appended": "data: {\"delta\": \"then redeploy.\"}\n\ndata: {\"usage\": {\"output_tokens\": 7}}\n\n",
+    "lines": [
+     {
+      "line": "data: {\"delta\": \"then redeploy.\"}",
+      "kind": "event",
+      "delta": "then redeploy."
+     },
+     {
+      "line": "",
+      "kind": "blank",
+      "delta": null
+     },
+     {
+      "line": "data: {\"usage\": {\"output_tokens\": 7}}",
+      "kind": "usage",
+      "delta": null
+     },
+     {
+      "line": "",
+      "kind": "blank",
+      "delta": null
+     }
+    ],
+    "remaining": "",
+    "events_here": 2,
+    "waiting": 0,
+    "text": "Rotate the key, then redeploy."
+   },
+   {
+    "chunk": 5,
+    "appended": "data: [DONE]\n\ndata: {\"delta\": \"late\"}\n\n",
+    "lines": [
+     {
+      "line": "data: [DONE]",
+      "kind": "done",
+      "delta": null
+     }
+    ],
+    "remaining": "\ndata: {\"delta\": \"late\"}\n\n",
+    "events_here": 0,
+    "waiting": 26,
+    "text": "Rotate the key, then redeploy."
+   }
+  ],
+  "text": "Rotate the key, then redeploy.",
+  "events": 4,
+  "shipped": {
+   "crashed_at": 2,
+   "delivered": "Rotate "
+  },
+  "practice": {
+   "usage": {
+    "output_tokens": 7
+   }
+  }
+ },
+ {
+  "chunks": [
+   {
+    "number": 1,
+    "text": "data: {\"delta\": \"Drain \"}\n\n",
+    "length": 27
+   },
+   {
+    "number": 2,
+    "text": "data: {\"delta\": \"the \"}\n\ndata: {\"delta\": \"node, \"}\n\n",
+    "length": 52
+   },
+   {
+    "number": 3,
+    "text": "data: {\"delta\": \"cord",
+    "length": 21
+   },
+   {
+    "number": 4,
+    "text": "on \"}\n\ndata: {\"del",
+    "length": 18
+   },
+   {
+    "number": 5,
+    "text": "ta\": \"it, then reboot.\"}\n\n: keepalive\n\n",
+    "length": 39
+   },
+   {
+    "number": 6,
+    "text": "data: {\"usage\": {\"output_tokens\": 8}}\n\ndata: [DONE]\n\ndata: {\"delta\": \"x\"}\n\n",
+    "length": 75
+   }
+  ],
+  "steps": [
+   {
+    "chunk": 1,
+    "appended": "data: {\"delta\": \"Drain \"}\n\n",
+    "lines": [
+     {
+      "line": "data: {\"delta\": \"Drain \"}",
+      "kind": "event",
+      "delta": "Drain "
+     },
+     {
+      "line": "",
+      "kind": "blank",
+      "delta": null
+     }
+    ],
+    "remaining": "",
+    "events_here": 1,
+    "waiting": 0,
+    "text": "Drain "
+   },
+   {
+    "chunk": 2,
+    "appended": "data: {\"delta\": \"the \"}\n\ndata: {\"delta\": \"node, \"}\n\n",
+    "lines": [
+     {
+      "line": "data: {\"delta\": \"the \"}",
+      "kind": "event",
+      "delta": "the "
+     },
+     {
+      "line": "",
+      "kind": "blank",
+      "delta": null
+     },
+     {
+      "line": "data: {\"delta\": \"node, \"}",
+      "kind": "event",
+      "delta": "node, "
+     },
+     {
+      "line": "",
+      "kind": "blank",
+      "delta": null
+     }
+    ],
+    "remaining": "",
+    "events_here": 2,
+    "waiting": 0,
+    "text": "Drain the node, "
+   },
+   {
+    "chunk": 3,
+    "appended": "data: {\"delta\": \"cord",
+    "lines": [],
+    "remaining": "data: {\"delta\": \"cord",
+    "events_here": 0,
+    "waiting": 21,
+    "text": "Drain the node, "
+   },
+   {
+    "chunk": 4,
+    "appended": "data: {\"delta\": \"cordon \"}\n\ndata: {\"del",
+    "lines": [
+     {
+      "line": "data: {\"delta\": \"cordon \"}",
+      "kind": "event",
+      "delta": "cordon "
+     },
+     {
+      "line": "",
+      "kind": "blank",
+      "delta": null
+     }
+    ],
+    "remaining": "data: {\"del",
+    "events_here": 1,
+    "waiting": 11,
+    "text": "Drain the node, cordon "
+   },
+   {
+    "chunk": 5,
+    "appended": "data: {\"delta\": \"it, then reboot.\"}\n\n: keepalive\n\n",
+    "lines": [
+     {
+      "line": "data: {\"delta\": \"it, then reboot.\"}",
+      "kind": "event",
+      "delta": "it, then reboot."
+     },
+     {
+      "line": "",
+      "kind": "blank",
+      "delta": null
+     },
+     {
+      "line": ": keepalive",
+      "kind": "comment",
+      "delta": null
+     },
+     {
+      "line": "",
+      "kind": "blank",
+      "delta": null
+     }
+    ],
+    "remaining": "",
+    "events_here": 1,
+    "waiting": 0,
+    "text": "Drain the node, cordon it, then reboot."
+   },
+   {
+    "chunk": 6,
+    "appended": "data: {\"usage\": {\"output_tokens\": 8}}\n\ndata: [DONE]\n\ndata: {\"delta\": \"x\"}\n\n",
+    "lines": [
+     {
+      "line": "data: {\"usage\": {\"output_tokens\": 8}}",
+      "kind": "usage",
+      "delta": null
+     },
+     {
+      "line": "",
+      "kind": "blank",
+      "delta": null
+     },
+     {
+      "line": "data: [DONE]",
+      "kind": "done",
+      "delta": null
+     }
+    ],
+    "remaining": "\ndata: {\"delta\": \"x\"}\n\n",
+    "events_here": 1,
+    "waiting": 23,
+    "text": "Drain the node, cordon it, then reboot."
+   }
+  ],
+  "text": "Drain the node, cordon it, then reboot.",
+  "events": 6,
+  "shipped": {
+   "crashed_at": 2,
+   "delivered": "Drain "
+  },
+  "practice": {
+   "usage": {
+    "output_tokens": 8
+   }
+  }
+ }
+]

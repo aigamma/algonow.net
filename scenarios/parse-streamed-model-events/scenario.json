@@ -53,6 +53,16 @@
       "path": "python/fixtures/expected-trace.json",
       "description": "Every chunk, the buffer after each append, every line the buffer releases with its kind and delta, the characters left waiting, the text so far, what parsing whole chunks delivered, and the practice usage, all derived from the Python files; the animation must replay it exactly.",
       "sha256": "54d7b8b541a11ed15d57d3d7b6099eb777b783b8fb0619b05523c6a9a669d131"
+    },
+    {
+      "path": "python/fixtures/alternate-inputs.json",
+      "description": "Two further streamed replies, each cut into network chunks of its own, which the animation reads after each rest.",
+      "sha256": "d7b6a46db62c683590bfd01aef5ec1d124e9de5dbfc8cfb3768c7837e02b0a42"
+    },
+    {
+      "path": "python/fixtures/alternate-traces.json",
+      "description": "The trace that read_stream, the shipped one-event-per-chunk parser and the practice answer's usage capture produce for each further stream in alternate-inputs.json. A test derives every trace from the real code; only the tests read this file.",
+      "sha256": "b5e50fd200609ae2888a3ea4865c404e3e7093b075aaa190480390c637a88af6"
     }
   ],
   "checks": [
@@ -141,6 +151,13 @@
       "function": "test_expected_trace_is_what_the_solution_does"
     },
     {
+      "id": "further-inputs",
+      "kind": "correctness",
+      "description": "alternate-traces.json holds the traces the lesson's functions produce for the two further streams in alternate-inputs.json; each stream has five or six chunks, every one of them read, with the end marker in the last chunk and characters after it that are never read; a chunk releases at most four lines and two text events, a chunk with no line break leaves characters waiting, a delta fits the log in twenty characters and the reply fits its box; the reply is the same however the network cut the stream; one usage event comes before the end marker; and what shipped crashes on a chunk that holds two events or half of one, with a later chunk of the other kind that would have failed the same way. The first stream, five chunks, crashes what shipped on half an event and carries its usage in chunk 4, before the last; the second, six chunks, has a chunk that completes a split event although the chunk before it released lines, which the lesson's own chunks cannot show.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_further_inputs_of_the_animation_are_what_the_solution_does"
+    },
+    {
       "id": "shipped-crashes-at-two",
       "kind": "evaluation",
       "description": "Parsing each chunk as one event crashes at chunk 2, which holds two events, after delivering 'Restart '.",
@@ -167,7 +184,7 @@
       "kind": "canvas",
       "path": "visuals/StreamViz.jsx",
       "description": "A short animation of the worked example, under two and a half seconds per chunk and under half a minute in all: the six chunks in an arrival strip, a buffer panel showing its waiting characters with visible line breaks, a log of the lines released with their kind and delta, and the reply assembling below. Each beat lifts a chunk into the buffer, releases its complete lines one at a time into the log, and grows the reply; chunk 3 leaves eleven characters waiting, chunk 6 stops at the end marker with forty characters never read. A beat shows what shipped as a red bubble cut off at 'Restart ', and the practice variation adds the captured usage. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
-      "correctness": "The animation is driven by visuals/streamModel.js, a JavaScript port of read_stream with the practice's usage capture and of the whole-chunk parser that shipped, run on python/fixtures/chunks.json; tests/parse-streamed-model-events-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that the port assembles the same reply under other cuts of the stream, that each chunk beat shows the appended buffer before any release and ends with the fixture's remaining buffer and text, that lines release one at a time, that released lines only accumulate and the text is always a prefix of the reply at every sampled moment, that captions carry the measured lengths, deltas, and waits, and that drawScene runs against a bare context at sampled moments.",
+      "correctness": "The animation is driven by visuals/streamModel.js, a JavaScript port of read_stream with the practice's usage capture and of the whole-chunk parser that shipped, run on python/fixtures/chunks.json; tests/parse-streamed-model-events-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that the port assembles the same reply under other cuts of the stream, that each chunk beat shows the appended buffer before any release and ends with the fixture's remaining buffer and text, that lines release one at a time, that released lines only accumulate and the text is always a prefix of the reply at every sampled moment, that captions carry the measured lengths, deltas, and waits, and that drawScene runs against a bare context at sampled moments. After each rest the figure replays the next of two further inputs (python/fixtures/alternate-inputs.json), whose traces (python/fixtures/alternate-traces.json) the further-inputs check derives from the same functions; tests/parse-streamed-model-events-viz.test.mjs replays each exactly, pins every caption in order and the lesson's own published captions word for word, works every claim out again from the chunks alone (the lines each chunk releases, the text events and their deltas, the keepalive comments, the characters waiting and never read, which chunks complete a split event, the events and the reply, what shipped and the chunk that would have failed the same way, and the usage), checks that the captions refuse what they cannot state truthfully, and checks that each input's chunks drop into the strip one by one, each chunk's card glides down into the buffer and lands as its characters appear, each released line slides one at a time into its row of the log on a backing chip while the newest delta drops into the reply, the log scrolls only once it is full while its top line fades out, what shipped drops in as a red ring closes in on the chunk where it crashed, and the usage tag flies from its row in the log to the captured usage; the buffer's heading counts the characters waiting, in the singular when one waits, on every input; every text stays on the canvas and apart from the others, in motion by the site's audit rule and strictly on every frame a step starts or ends on; and the lesson's own frames draw as before, except that its buffer heading now reads 1 character waiting, not 1 characters, on the four moments when one character waits.",
       "check": "trace-fixture"
     }
   ]

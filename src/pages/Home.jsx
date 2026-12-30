@@ -1,8 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import SiteShell from '../components/SiteShell.jsx';
 import ScenarioThumbnail from '../components/ScenarioThumbnail.jsx';
 import HeroDemo from '../viz/HeroDemo.jsx';
-import { ENGINEERING_TRACKS, LIVE_SCENARIOS } from '../data/engineering.js';
+import { ENGINEERING_TRACKS } from '../data/engineering-meta.js';
+import { CATALOG } from '../data/catalog.js';
+import { catalogView } from '../data/catalog-view.js';
 import './engineering.css';
 
 const PRACTICE_STEPS = [
@@ -13,33 +15,51 @@ const PRACTICE_STEPS = [
 ];
 
 // A card carries the short description of a scenario, not its summary: the
-// summary is the lead of the scenario's own page, and the catalog here ships
-// in the homepage's HTML and again in its data chunk (see
-// scripts/published-scenarios.mjs and the budgets in scripts/check.mjs).
-export function ScenarioCatalog({ scenarios = LIVE_SCENARIOS }) {
+// summary is the lead of the scenario's own page. The homepage carries the
+// first cards only; the others load one practice area at a time when a reader
+// picks an area, searches, or asks for every card (src/data/catalog.js and
+// catalog-view.js, scripts/published-scenarios.mjs, and the oracles in
+// scripts/check.mjs), so that neither the homepage nor its catalog chunk grows
+// with every published scenario.
+export function ScenarioCatalog({ catalog = CATALOG }) {
   const [track, setTrack] = useState('all');
   const [query, setQuery] = useState('');
-  const populatedTracks = ENGINEERING_TRACKS.filter((area) => scenarios.some((s) => s.track === area.id));
-  const visible = scenarios.filter((s) => (track === 'all' || s.track === track)
-    && `${s.title} ${s.description} ${s.skills.join(' ')}`.toLowerCase().includes(query.trim().toLowerCase()));
+  const [everything, setEverything] = useState(false);
+  const [loaded, setLoaded] = useState({});
+  const [failed, setFailed] = useState(false);
+  const asked = useRef(new Set());
+  const { cards, missing, complete, populated } = catalogView(catalog, loaded, { track, query, everything }, ENGINEERING_TRACKS);
+  const populatedTracks = ENGINEERING_TRACKS.filter((area) => populated.includes(area.id));
+  const waiting = missing.join(' ');
+  useEffect(() => {
+    for (const id of missing) {
+      if (asked.current.has(id)) continue;
+      asked.current.add(id);
+      catalog.load(id).then((records) => setLoaded((was) => ({ ...was, [id]: records })), () => { asked.current.delete(id); setFailed(true); });
+    }
+  }, [catalog, waiting]);
+  const visible = cards;
+  const status = missing.length > 0
+    ? (failed ? 'The other scenarios did not load. Reload the page to try again.' : 'Loading the other scenarios')
+    : (complete ? `${visible.length} scenario${visible.length === 1 ? '' : 's'}` : `${visible.length} of ${catalog.total} scenarios`);
   return (
     <section id="scenarios" className="engineering-section" aria-labelledby="scenario-heading">
       <div className="section-heading">
         <div><p className="section-kicker">pick a problem. write the fix.</p><h2 id="scenario-heading">Engineering scenarios</h2></div>
-        <span className="collection-count">{scenarios.length} published · Python</span>
+        <span className="collection-count">{catalog.total} published · Python</span>
       </div>
-      {scenarios.length > 0 ? (
+      {catalog.total > 0 ? (
         <>
           <div id="tracks" className="scenario-toolbar">
             <div className="track-filters" role="group" aria-label="Practice area">
-              {populatedTracks.length > 1 && <button type="button" aria-pressed={track === 'all'} onClick={() => setTrack('all')}>All areas <span>{scenarios.length}</span></button>}
+              {populatedTracks.length > 1 && <button type="button" aria-pressed={track === 'all'} onClick={() => setTrack('all')}>All areas <span>{catalog.total}</span></button>}
               {populatedTracks.map((area) => populatedTracks.length > 1
-                ? <button type="button" key={area.id} aria-pressed={track === area.id} onClick={() => setTrack(area.id)}>{area.title} <span>{scenarios.filter((s) => s.track === area.id).length}</span></button>
+                ? <button type="button" key={area.id} aria-pressed={track === area.id} onClick={() => setTrack(area.id)}>{area.title} <span>{catalog.byTrack[area.id]}</span></button>
                 : <span className="track-label" key={area.id}>{area.title}</span>)}
             </div>
-            {scenarios.length > 3 && <label className="scenario-search">Find a scenario<input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search tasks or skills" /></label>}
+            {catalog.total > 3 && <label className="scenario-search">Find a scenario<input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search tasks or skills" /></label>}
           </div>
-          <p className="result-count" role="status">{visible.length} scenario{visible.length === 1 ? '' : 's'}</p>
+          <p className="result-count" role="status">{status}</p>
           <div className="scenario-grid" data-count={visible.length}>{visible.map((s) => {
             const area = ENGINEERING_TRACKS.find((item) => item.id === s.track);
             return <a className="scenario-card" key={s.slug} href={s.href}>
@@ -55,7 +75,8 @@ export function ScenarioCatalog({ scenarios = LIVE_SCENARIOS }) {
               </div>
             </a>;
           })}</div>
-          {visible.length === 0 && <div className="scenario-no-results"><p>No scenarios match those filters. Try another area or search term.</p><button type="button" className="btn" onClick={() => { setTrack('all'); setQuery(''); }}>Clear filters</button></div>}
+          {!complete && missing.length === 0 && <div className="scenario-more"><button type="button" className="btn" onClick={() => setEverything(true)}>Show all {catalog.total} scenarios</button></div>}
+          {visible.length === 0 && complete && <div className="scenario-no-results"><p>No scenarios match those filters. Try another area or search term.</p><button type="button" className="btn" onClick={() => { setTrack('all'); setQuery(''); }}>Clear filters</button></div>}
         </>
       ) : (
         <>

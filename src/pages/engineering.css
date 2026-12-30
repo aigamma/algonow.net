@@ -59,6 +59,7 @@
 .scenario-grid[data-count="1"] .scenario-card-body { padding: 1.4rem; }
 .scenario-grid[data-count="1"] h3 { font-size: 1.25rem; }
 .scenario-no-results { padding: .4rem 0; color: var(--ink-dim); }
+.scenario-more { margin: 1rem 0 .4rem; text-align: center; }
 .practice-section { padding: 1.1rem 0; }
 .practice-section details > summary { cursor: pointer; color: var(--ink); font: 600 .83rem/1.7 var(--font-mono); }
 .practice-section details > summary > span { display: inline-block; font-weight: 400; color: var(--ink-dim); margin-left: .5rem; }

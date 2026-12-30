@@ -3,9 +3,9 @@
 // The practice areas, the allowed difficulties and sections, and the paths of
 // a scenario live in engineering-meta.js, apart from the records below, so that
 // a scenario page can use them without downloading the whole catalog.
-import { scenarioHref, scenarioPaths } from './engineering-meta.js';
+import { publishedScenarios } from './engineering-meta.js';
 
-export { ENGINEERING_TRACKS, ENGINEERING_DIFFICULTIES, ENGINEERING_SECTIONS, scenarioHref, scenarioPaths } from './engineering-meta.js';
+export { ENGINEERING_TRACKS, ENGINEERING_DIFFICULTIES, ENGINEERING_SECTIONS, scenarioHref, scenarioPaths, publishedScenarios } from './engineering-meta.js';
 
 // Follow the worked-example contract in docs/FABLE_AI_ENGINEERING.md
 // before adding an entry; a draft stays off Home until its package, visual,
@@ -3064,14 +3064,5 @@ export const SCENARIOS = Object.freeze([
     authoringModel: 'Claude Fable 5.2',
   },
 ].map(Object.freeze));
-
-export function publishedScenarios(scenarios) {
-  return Object.freeze(scenarios.filter(scenario => scenario.status === 'published').map(scenario => Object.freeze({
-    ...scenario,
-    href: scenarioHref(scenario.slug),
-    html: scenarioPaths(scenario.slug).html,
-    vite: `scenario-${scenario.slug}`,
-  })));
-}
 
 export const LIVE_SCENARIOS = publishedScenarios(SCENARIOS);

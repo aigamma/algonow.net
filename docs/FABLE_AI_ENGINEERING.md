@@ -150,10 +150,13 @@ contains only published records and derives `href`, `html`, and `vite`.
 Home, build entries, and discovery consume this published projection.
 
 In the built site the registry reaches the browser in two forms
-(`scripts/published-scenarios.mjs`). Home downloads the catalog: the published
-records without `summary` and `pageTitle`. A scenario page downloads no
-catalog: its entry gets its own complete record. The entry files, the dev
-server, and the tests read the registry as it is written.
+(`scripts/published-scenarios.mjs`). Home downloads its catalog: the published
+records without `summary` and `pageTitle`, the first 24 of them in the
+homepage and its catalog chunk, and the records of each practice area in a
+chunk of their own that loads when a reader picks the area, searches, or asks
+for every card (`src/data/catalog.js`, `src/data/catalog-view.js`). A scenario
+page downloads no catalog: its entry gets its own complete record. The entry
+files, the dev server, and the tests read the registry as it is written.
 
 Home leads with scenario cards, not empty category panels. Each card renders
 the registry title, description, first three skills, difficulty, and task duration,
@@ -173,6 +176,16 @@ pages stopped downloading the catalog. At about 0.2 KB a scenario, the catalog
 chunk and the homepage HTML both meet their limits near 110 published
 scenarios. What Home does then (pages, shorter cards, or a larger budget) is
 the owner's decision; see the notes beside the budgets in `scripts/check.mjs`.
+
+On December 29, 2026, at 104 published scenarios (the catalog chunk at 19.7 KB
+and the homepage at 23.4 KB, with 114 drafts waiting), the owner asked for
+every open concern to be fixed, and Home stopped carrying every card. The
+homepage shows the first 24 cards in registry order with the count of every
+published scenario in all and in each area, and a button shows the rest.
+Neither the homepage (8.1 KB) nor its catalog chunk (5.2 KB) grows with the
+catalog. Each area's chunk grows by about 0.23 KB a scenario of its area, so
+the six of them meet 20 KB near 500 published scenarios. `npm run check`
+reads the emitted files to confirm what each carries.
 
 Each authored registry record has these fields:
 

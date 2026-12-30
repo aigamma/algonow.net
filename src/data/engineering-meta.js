@@ -33,3 +33,16 @@ export function scenarioPaths(slug) {
     receipt: `infra/narration/receipts/${slug}.json`,
   });
 }
+
+// The published rows, each with its path and the name of its Vite entry. It
+// lives here, apart from the records, so that the modules the build writes for
+// Home's catalog (scripts/published-scenarios.mjs) can use it without the
+// registry; engineering.js applies it to the registry and re-exports it.
+export function publishedScenarios(scenarios) {
+  return Object.freeze(scenarios.filter(scenario => scenario.status === 'published').map(scenario => Object.freeze({
+    ...scenario,
+    href: scenarioHref(scenario.slug),
+    html: scenarioPaths(scenario.slug).html,
+    vite: `scenario-${scenario.slug}`,
+  })));
+}

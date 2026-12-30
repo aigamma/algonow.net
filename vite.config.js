@@ -161,6 +161,12 @@ export default defineConfig({
           if (id.includes('node_modules/react-dom/')) return 'vendor';
           if (id.includes('node_modules/react/')) return 'vendor';
           if (id.includes('node_modules/scheduler/')) return 'vendor';
+          // Vite's helper for a dynamic import goes with the code that every
+          // page loads. Rollup adds a manual chunk's dependencies to that chunk,
+          // so with no rule of its own the helper went into Home's catalog
+          // once the catalog loaded its practice areas (2026-12-29), and every
+          // page of the site then downloaded the catalog for the helper alone.
+          if (id === '\0vite/preload-helper.js') return 'vendor';
           // Keep each dependency-free recorded-narration manifest independently
           // cacheable, outside the lesson's code and authored text chunk.
           const manifest = id.replace(/\\/g, '/').match(/\/src\/data\/narration\/([a-z0-9-]+)\.json$/);
@@ -172,6 +178,11 @@ export default defineConfig({
           // Home gets a name of its own for the same reason.
           const file = id.replace(/\\/g, '/').split('?')[0];
           if (file.endsWith('/src/data/engineering.js')) return 'catalog-engineering';
+          // Since 2026-12-29 Home's catalog is the module the build writes in
+          // place of src/data/catalog.js, with the first cards only, and the
+          // records of each practice area load from a chunk of their own.
+          if (id === '\0scenario-catalog') return 'catalog-engineering';
+          if (id.startsWith('\0scenario-catalog-area:')) return `catalog-area-${id.slice('\0scenario-catalog-area:'.length)}`;
           if (file.endsWith('/src/data/engineering-meta.js')) return 'engineering-meta';
           return undefined;
         },

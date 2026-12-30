@@ -3,7 +3,8 @@
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { PUZZLES, SOCIAL_CARD } from '../src/data/puzzles.js';
-import { LIVE_SCENARIOS } from '../src/data/engineering.js';
+import { LIVE_SCENARIOS, SCENARIOS, ENGINEERING_TRACKS } from '../src/data/engineering.js';
+import { FIRST_CARDS } from '../src/data/catalog.js';
 import { CATEGORIES, CATEGORY_OF_TOPIC } from '../src/data/atlas-categories.js';
 import { REGISTRY_KEYS } from '../src/data/atlas-registry.js';
 import { CREATOR_LINK, HEADER_LINKS } from '../src/data/site-chrome.js';
@@ -301,7 +302,16 @@ if (!existsSync('dist/assets')) {
     // published scenarios. What happens then (paginate Home, trim the cards
     // again, or accept a larger homepage) is the owner's decision, flagged in
     // that session's report; raising a number here is not the remedy.
-    else if (a.startsWith('catalog-engineering-')) budget(`scenario catalog chunk ${a}`, size, 20 * 1024);
+    //
+    // 2026-12-29: at 104 published scenarios this chunk stood at 19.7KB and
+    // the homepage at 23.4KB, with 114 drafts waiting, and the owner asked for
+    // every open concern to be fixed. Home now carries its first cards only
+    // and loads the others one practice area at a time (src/data/catalog.js,
+    // scripts/published-scenarios.mjs): this chunk holds the first cards and
+    // stays near 5KB, and each catalog-area chunk grows by about 0.23KB a
+    // scenario of its area, so the six of them meet 20KB near 500 published
+    // scenarios. The oracle for what each one carries follows the budgets.
+    else if (a.startsWith('catalog-engineering-') || a.startsWith('catalog-area-')) budget(`scenario catalog chunk ${a}`, size, 20 * 1024);
     else if (a.endsWith('.js')) budget(`chunk ${a}`, size, 20 * 1024);
   }
   // A scenario's summary is the lead of its own page, and ships in that page's
@@ -340,6 +350,49 @@ if (!existsSync('dist/assets')) {
     }
     if (summariesChecked === LIVE_SCENARIOS.length) ok(`scenario summaries: each of ${summariesChecked} ships with its own page only`);
     if (pagesChecked === LIVE_SCENARIOS.length) ok(`scenario pages: none of ${pagesChecked} downloads the catalog`);
+
+    // Home's catalog, from the emitted bytes (2026-12-29). The homepage and the
+    // catalog chunk it loads carry the first FIRST_CARDS published scenarios
+    // in the order of the registry and no other record; each practice area's
+    // published records ship in a catalog-area chunk of their own, which only
+    // the catalog chunk loads and no page references; and no draft is in any
+    // of them. A record's slug stands in a bundle as a string of its own.
+    const holds = (code, slug) => code.includes(`"${slug}"`) || code.includes(`'${slug}'`);
+    const sameList = (a, b) => a.length === b.length && a.every((slug, i) => slug === b[i]);
+    const first = LIVE_SCENARIOS.slice(0, FIRST_CARDS).map((s) => s.slug);
+    const catalogFiles = Object.keys(scripts).filter((a) => a.startsWith('catalog-engineering-'));
+    const areaFiles = Object.keys(scripts).filter((a) => a.startsWith('catalog-area-'));
+    const home = readFileSync('dist/index.html', 'utf8');
+    const homeScripts = [...home.matchAll(/\/assets\/([A-Za-z0-9_.-]+\.js)/g)].map((match) => match[1]);
+    const cards = [...home.matchAll(/<a class="scenario-card" href="\/scenarios\/([a-z0-9-]+)\/"/g)].map((match) => match[1]);
+    const catalogProblems = [];
+    if (!sameList(cards, first)) catalogProblems.push(`the homepage shows ${cards.length} cards, not the first ${first.length} published in the order of the registry`);
+    if (catalogFiles.length !== 1) catalogProblems.push(`${catalogFiles.length} catalog chunks, expected one`);
+    else {
+      const [catalogFile] = catalogFiles;
+      const carried = LIVE_SCENARIOS.map((s) => s.slug).filter((slug) => holds(scripts[catalogFile], slug));
+      if (!homeScripts.includes(catalogFile)) catalogProblems.push(`the homepage does not load ${catalogFile}`);
+      if (!sameList(carried, first)) catalogProblems.push(`${catalogFile} carries ${carried.length} published records, not the first ${first.length}`);
+    }
+    const populated = ENGINEERING_TRACKS.filter((area) => LIVE_SCENARIOS.some((s) => s.track === area.id));
+    if (areaFiles.length !== populated.length) catalogProblems.push(`${areaFiles.length} catalog-area chunks for ${populated.length} practice areas with a published scenario`);
+    for (const area of populated) {
+      const files = areaFiles.filter((a) => a.startsWith(`catalog-area-${area.id}-`));
+      const own = LIVE_SCENARIOS.filter((s) => s.track === area.id).map((s) => s.slug);
+      if (files.length !== 1) { catalogProblems.push(`${files.length} chunks for the practice area ${area.id}`); continue; }
+      const carried = LIVE_SCENARIOS.map((s) => s.slug).filter((slug) => holds(scripts[files[0]], slug));
+      if (!sameList(carried, own)) catalogProblems.push(`${files[0]} carries ${carried.length} published records, not the ${own.length} of ${area.id}`);
+      const loaders = Object.keys(scripts).filter((a) => scripts[a].includes(files[0]));
+      if (!sameList(loaders, catalogFiles)) catalogProblems.push(`${files[0]} is named by ${loaders.join(', ') || 'no script'}, not by the catalog chunk alone`);
+      if (homeScripts.includes(files[0])) catalogProblems.push(`the homepage loads ${files[0]} before a reader asks for it`);
+    }
+    const drafts = SCENARIOS.filter((s) => s.status !== 'published').map((s) => s.slug);
+    for (const a of [...catalogFiles, ...areaFiles]) {
+      const exposed = drafts.filter((slug) => holds(scripts[a], slug));
+      if (exposed.length) catalogProblems.push(`${a} carries the drafts ${exposed.join(', ')}`);
+    }
+    if (catalogProblems.length) for (const problem of catalogProblems) fail(`Home's catalog: ${problem}`);
+    else ok(`Home's catalog: the homepage and its catalog chunk carry the first ${first.length} of ${LIVE_SCENARIOS.length} published scenarios, and ${areaFiles.length} area chunks carry the rest, no draft in any`);
   }
   // The homepage carries its own prerendered markup, so it is not a 2KB shell
   // any more: it trades ~10KB gz of HTML for not waiting on ~80KB gz of
@@ -365,8 +418,14 @@ if (!existsSync('dist/assets')) {
   // daily pick and the "new this week" cards keep their chips. This buys room
   // for several hundred more pairs at the trimmed rate; the pagination
   // decision is still the owner's and is flagged in that session's report.
+  //
+  // 2026-12-29: the homepage crossed 23KB at 104 published scenarios, and
+  // since then it carries its first cards only (see the catalog chunks
+  // above): 8.3KB gz, no longer growing with the catalog. The ceiling comes
+  // down to 12KB, so that a change that puts every card back on the homepage
+  // fails here at once.
   const homeHtml = readFileSync('dist/index.html', 'utf8');
-  budget('html index.html', gz('dist/index.html'), 24 * 1024);
+  budget('html index.html', gz('dist/index.html'), 12 * 1024);
   if (!/<div id="root">\s*<header/.test(homeHtml)) {
     fail('html index.html: homepage is not prerendered');
   } else if (!homeHtml.includes('<h1>')) {

@@ -6,7 +6,8 @@ import { pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { LIVE_SCENARIOS, SCENARIOS, publishedScenarios } from '../src/data/engineering.js';
+import { ENGINEERING_TRACKS, LIVE_SCENARIOS, SCENARIOS, publishedScenarios } from '../src/data/engineering.js';
+import { FIRST_CARDS, catalogOf } from '../src/data/catalog.js';
 
 const cacheFiles = [];
 async function loadUiModule(source, name) {
@@ -100,8 +101,42 @@ test('Home reports the published catalog honestly and links classics through the
   }
 });
 
+test('Home shows the first published cards in the order of the registry and counts the rest', () => {
+  const html = render(Home);
+  const shown = [...html.matchAll(/<a class="scenario-card" href="\/scenarios\/([a-z0-9-]+)\/"/g)].map((match) => match[1]);
+  assert.deepEqual(shown, LIVE_SCENARIOS.slice(0, FIRST_CARDS).map((scenario) => scenario.slug));
+  if (LIVE_SCENARIOS.length > FIRST_CARDS) {
+    assert.match(html, new RegExp(`role="status">${FIRST_CARDS} of ${LIVE_SCENARIOS.length} scenarios<`));
+    assert.match(html, new RegExp(`>Show all ${LIVE_SCENARIOS.length} scenarios</button>`));
+  }
+  assert.match(html, new RegExp(`aria-pressed="true">All areas <span>${LIVE_SCENARIOS.length}</span>`));
+  // An area's count is every published scenario of it, not the cards on the homepage.
+  for (const track of new Set(LIVE_SCENARIOS.map((scenario) => scenario.track))) {
+    const count = LIVE_SCENARIOS.filter((scenario) => scenario.track === track).length;
+    assert.match(html, new RegExp(`aria-pressed="false">[^<]+ <span>${count}</span>`), track);
+  }
+});
+
+test('a catalog larger than its first cards offers the rest without loading anything to render', () => {
+  const rows = Array.from({ length: FIRST_CARDS + 6 }, (_, index) => ({
+    ...metadata, slug: `unit-test-${index}`, title: `Unit test card ${index}`, track: index % 3 === 0 ? 'serving' : 'rag',
+  }));
+  const asked = [];
+  const catalog = { ...catalogOf(publishedScenarios(rows)), load: (track) => { asked.push(track); return new Promise(() => {}); } };
+  const html = render(ScenarioCatalog, { catalog });
+  assert.equal((html.match(/class="scenario-card"/g) || []).length, FIRST_CARDS);
+  assert.ok(html.includes(`href="/scenarios/unit-test-${FIRST_CARDS - 1}/"`) && !html.includes(`href="/scenarios/unit-test-${FIRST_CARDS}/"`));
+  assert.match(html, new RegExp(`role="status">${FIRST_CARDS} of ${rows.length} scenarios<`));
+  assert.match(html, new RegExp(`>Show all ${rows.length} scenarios</button>`));
+  const title = (id) => ENGINEERING_TRACKS.find((area) => area.id === id).title;
+  assert.ok(html.includes(`aria-pressed="false">${title('serving')} <span>10</span>`), 'an area counts all of its scenarios');
+  assert.ok(html.includes(`aria-pressed="false">${title('rag')} <span>20</span>`));
+  assert.doesNotMatch(html, /No scenarios match|Loading/);
+  assert.deepEqual(asked, [], 'the first view loads nothing');
+});
+
 test('an empty scenario catalog shows no fake cards or unusable filters', () => {
-  const html = render(ScenarioCatalog, { scenarios: [] });
+  const html = render(ScenarioCatalog, { catalog: catalogOf([]) });
   assert.match(html, /0 published · Python/);
   assert.match(html, /class="collection-empty"/);
   assert.match(html, /href="#tracks"/);
@@ -114,7 +149,7 @@ test('published scenario metadata produces canonical cards while draft fixtures 
     { ...metadata, slug: 'unit-test-second', title: 'Unit test second card', track: 'distillation' },
     { ...metadata, slug: 'unit-test-draft', title: 'DRAFT_CARD_FIXTURE', status: 'draft' },
   ]);
-  const html = render(ScenarioCatalog, { scenarios });
+  const html = render(ScenarioCatalog, { catalog: catalogOf(scenarios) });
   assert.equal((html.match(/class="scenario-card"/g) || []).length, 2);
   assert.match(html, /2 published · Python/);
   assert.match(html, /role="status">2 scenarios/);
@@ -135,7 +170,7 @@ test('published scenario metadata produces canonical cards while draft fixtures 
 });
 
 test('a single published scenario gets the wide card without unnecessary filter controls', () => {
-  const html = render(ScenarioCatalog, { scenarios: publishedScenarios([metadata]) });
+  const html = render(ScenarioCatalog, { catalog: catalogOf(publishedScenarios([metadata])) });
   assert.match(html, /class="scenario-grid" data-count="1"/);
   assert.match(html, /id="tracks"/);
   assert.match(html, /Open scenario/);
@@ -144,7 +179,7 @@ test('a single published scenario gets the wide card without unnecessary filter 
 
 test('search appears as the published collection grows', () => {
   const scenarios = publishedScenarios(Array.from({ length: 4 }, (_, index) => ({ ...metadata, slug: `unit-test-${index}` })));
-  const html = render(ScenarioCatalog, { scenarios });
+  const html = render(ScenarioCatalog, { catalog: catalogOf(scenarios) });
   assert.match(html, /Find a scenario<input type="search"/);
   assert.match(html, /4 published · Python/);
 });

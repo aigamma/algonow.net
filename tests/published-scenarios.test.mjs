@@ -2,8 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { PAGE_ONLY_FIELDS, publishedSource, publishedScenariosPlugin, recordSource, scenarioRecordModule } from '../scripts/published-scenarios.mjs';
-import { SCENARIOS, LIVE_SCENARIOS, scenarioPaths } from '../src/data/engineering.js';
+import { AREA_MODULE, CATALOG_MODULE, PAGE_ONLY_FIELDS, areaModule, catalogModule, publishedSource, publishedScenariosPlugin, recordSource, scenarioRecordModule } from '../scripts/published-scenarios.mjs';
+import { SCENARIOS, LIVE_SCENARIOS, ENGINEERING_TRACKS, scenarioPaths } from '../src/data/engineering.js';
+import { CATALOG, FIRST_CARDS } from '../src/data/catalog.js';
 
 const path = fileURLToPath(new URL('../src/data/engineering.js', import.meta.url));
 const metaUrl = new URL('../src/data/engineering-meta.js', import.meta.url).href;
@@ -88,6 +89,67 @@ test('the build answers a scenario entry, and only a scenario entry, with that m
   assert.deepEqual(watched, [registry]);
   assert.ok(code.includes(`slug: '${slug}'`) && code.startsWith('export { scenarioPaths } from "'));
   assert.equal(plugin.load.call({ addWatchFile() {} }, registry), null);
+});
+
+test("Home's catalog as the build writes it: the counts and the first records, in the order of the registry", async () => {
+  const code = catalogModule(original, metaUrl);
+  const built = await load(code);
+  assert.deepEqual(Object.keys(built).sort(), ['CATALOG', 'FIRST_CARDS']);
+  assert.equal(built.FIRST_CARDS, FIRST_CARDS);
+  assert.equal(built.CATALOG.total, CATALOG.total);
+  assert.deepEqual(built.CATALOG.byTrack, CATALOG.byTrack);
+  // The records the source gives, less the fields only a scenario's own page reads.
+  assert.deepEqual(built.CATALOG.first, CATALOG.first.map(withoutPageFields));
+  assert.ok(Object.isFrozen(built.CATALOG) && Object.isFrozen(built.CATALOG.first) && built.CATALOG.first.every(Object.isFrozen));
+  const later = LIVE_SCENARIOS.slice(FIRST_CARDS);
+  for (const row of later) assert.equal(code.includes(`'${row.slug}'`), false, `${row.slug} loads with its area`);
+  for (const row of SCENARIOS.filter(r => r.status === 'draft')) assert.equal(code.includes(row.slug), false, `draft ${row.slug}`);
+  for (const row of LIVE_SCENARIOS.filter(r => plain(r.summary))) assert.equal(code.includes(row.summary), false, `${row.slug}: no summary`);
+  for (const area of ENGINEERING_TRACKS) assert.equal(code.includes(`"virtual:scenario-catalog-area/${area.id}"`), CATALOG.byTrack[area.id] > 0, area.id);
+  assert.deepEqual(await built.CATALOG.load('no-such-area'), []);
+});
+
+test("each practice area's records as the build writes them: all of that area and nothing else", async () => {
+  let seen = 0;
+  for (const area of ENGINEERING_TRACKS) {
+    const code = areaModule(original, area.id, metaUrl);
+    const built = await load(code);
+    assert.deepEqual(built.SCENARIOS, (await CATALOG.load(area.id)).map(withoutPageFields), area.id);
+    assert.ok(Object.isFrozen(built.SCENARIOS) && built.SCENARIOS.every(Object.isFrozen));
+    for (const row of SCENARIOS) if (row.track !== area.id || row.status !== 'published') assert.equal(code.includes(`'${row.slug}'`), false, `${area.id}: no ${row.slug}`);
+    seen += built.SCENARIOS.length;
+  }
+  assert.equal(seen, LIVE_SCENARIOS.length);
+  assert.throws(() => areaModule(original, 'no-such-area'), /No practice area no-such-area/);
+});
+
+test("the build answers Home's import of the catalog, and an area's import, with those modules", async () => {
+  const plugin = publishedScenariosPlugin();
+  const catalogPath = fileURLToPath(new URL('../src/data/catalog.js', import.meta.url)).replaceAll('\\', '/');
+  const resolving = (target) => ({ resolve: async () => (target ? { id: target } : null) });
+  const home = 'D:/site/src/pages/Home.jsx';
+  assert.equal(await plugin.resolveId.call(resolving(catalogPath), '../data/catalog.js', home), CATALOG_MODULE);
+  assert.equal(await plugin.resolveId.call(resolving(catalogPath + '?v=3'), '../data/catalog.js', home.replaceAll('/', '\\')), CATALOG_MODULE);
+  assert.equal(await plugin.resolveId.call(resolving('D:/elsewhere/src/data/catalog.js'), './catalog.js', home), null, 'another file of that name');
+  assert.equal(await plugin.resolveId.call(resolving(null), '../data/catalog.js', home), null);
+  assert.equal(await plugin.resolveId.call(resolving(catalogPath), 'virtual:scenario-catalog-area/rag', CATALOG_MODULE), AREA_MODULE + 'rag');
+  const watched = [];
+  const context = { addWatchFile: (file) => watched.push(file) };
+  assert.ok(plugin.load.call(context, CATALOG_MODULE).startsWith('import { publishedScenarios } from "'));
+  assert.ok(plugin.load.call(context, AREA_MODULE + 'rag').includes(`slug: '${LIVE_SCENARIOS.find(s => s.track === 'rag').slug}'`));
+  assert.deepEqual(watched, [path.replaceAll('\\', '/'), path.replaceAll('\\', '/')]);
+  assert.throws(() => plugin.load.call(context, AREA_MODULE + 'no-such-area'), /No practice area/);
+});
+
+test('a published card without one literal practice area of its own, or with a place, is refused', () => {
+  const row = (fields) => fixture(`{ slug: 'a', status: 'published', title: 'T', ${fields} }`);
+  for (const fields of ["track: 'nowhere'", 'track: TRACK', "track: 'rag', track: 'serving'", "skills: ['x']"]) {
+    assert.throws(() => catalogModule(row(fields)), /one literal practice area/, fields);
+    assert.throws(() => areaModule(row(fields), 'rag'), /one literal practice area/, fields);
+  }
+  assert.throws(() => catalogModule(row("track: 'rag', place: 3")), /may not set place/);
+  // A draft may lack an area: it never reaches a card.
+  assert.doesNotThrow(() => catalogModule(fixture("{ slug: 'a', status: 'published', track: 'rag' }, { slug: 'b', status: 'draft' }")));
 });
 
 test('every scenario entry imports exactly the two names that module provides', () => {

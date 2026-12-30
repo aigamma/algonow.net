@@ -107,6 +107,10 @@ export const content = {
       description: 'Runs the three lesson files alone, checks the hash against the published test vector, the plan at its edges (empty manifest, identical runs, duplicate ids, a near-copy that is not a move), pins the animation fixtures to the real functions, and measures the full nightly re-ingest against the plan on the same documents.' },
     { path: 'python/fixtures/documents.json', role: 'fixture', language: 'json',
       description: 'The previous and current documents with the real SHA-256 of each text, exactly as the lesson files define them; the animation runs on this copy (the browser model does not hash) and a test pins every hash to content_hash. The trace fixture it replays ships in the project download.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further nightly exports that the animation plays after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further export, for the tests.' },
   ],
 
   evidence: (

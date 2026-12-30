@@ -54,6 +54,16 @@
       "path": "python/fixtures/expected-trace.json",
       "description": "The worked plan (every row with full hashes, the plan lists, the counts, the new manifest) and the practice plan with the move, all derived from the Python functions; the animation must replay it exactly.",
       "sha256": "239a5efc542eccd6ba267bc8fac45c0fa601c61502e9d3dc1d88d6f0327ed8cb"
+    },
+    {
+      "path": "python/fixtures/alternate-inputs.json",
+      "description": "Two further nights' exports, each a previous run's documents and tonight's with the SHA-256 hash of every text, which the animation plays after each rest. Their traces are in alternate-traces.json.",
+      "sha256": "02ff4b67d7bb035530970e399c289bfeaac775389f6c3d0f977e019ec5645dfa"
+    },
+    {
+      "path": "python/fixtures/alternate-traces.json",
+      "description": "The trace that build_manifest, plan_ingest and the practice plan_ingest produce for each further export in alternate-inputs.json. A test derives every trace from the real code; only the tests read this file, so the page bundles just the inputs.",
+      "sha256": "1a98ce7606c7aa17754e776ff6e080d89b239125ea2d5571d0bc17d097f2bddc"
     }
   ],
   "checks": [
@@ -170,6 +180,13 @@
       "function": "test_expected_trace_is_what_the_solution_does"
     },
     {
+      "id": "further-inputs",
+      "kind": "correctness",
+      "description": "alternate-traces.json holds the traces the lesson's functions produce for the two further exports in alternate-inputs.json, every recorded hash is content_hash of its text, and each export keeps five rows a column with every kept document in the same row on both sides, a changed text that reads differently, and at most one move, which ends in the last row and leaves nothing else deleted.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_further_inputs_of_the_animation_are_what_the_solution_does"
+    },
+    {
       "id": "full-reingest-overspends",
       "kind": "evaluation",
       "description": "On the same five documents the nightly job that shipped embedded all five, while the plan embeds two (60 percent saved) and never skips a changed document.",
@@ -189,7 +206,7 @@
       "kind": "canvas",
       "path": "visuals/IngestDiffViz.jsx",
       "description": "A short animation of the worked example, just under three seconds per document and about half a minute in all: the previous manifest on the left with each document's hash prefix, tonight's export on the right; each document is hashed, its hash glides to the manifest row with the same id, and the decision appears (green unchanged, blue changed, amber new with a dashed line that finds no entry); the unmatched manifest row d4 turns red as deleted; the plan panel totals embed 2, delete 1, skip 3, 60 percent saved; the practice variation links the two equal hashes and reports d6 moved from d4 with embed 1, moved 1, delete 0, skip 3, 80 percent saved. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
-      "correctness": "The animation is driven by visuals/ingestDiffModel.js, a JavaScript port of build_manifest and plan_ingest (with and without move detection) that runs on python/fixtures/documents.json, whose SHA-256 digests a Python test pins to content_hash because the browser model does not hash; tests/incremental-ingest-by-content-hash-viz.test.mjs asserts that the trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that each document beat shows the hash before the connector reaches the manifest row and ends with that document's real decision, that captions carry the measured hash prefixes, counts, and percentages, that decisions only accumulate, and that the final scene holds the move and the practice counts. Rendered frames inspected at 900 pixels at several moments.",
+      "correctness": "The animation is driven by visuals/ingestDiffModel.js, a JavaScript port of build_manifest and plan_ingest (with and without move detection) that runs on python/fixtures/documents.json, whose SHA-256 digests a Python test pins to content_hash because the browser model does not hash; tests/incremental-ingest-by-content-hash-viz.test.mjs asserts that the trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that each document beat shows the hash before the connector reaches the manifest row and ends with that document's real decision, that captions carry the measured hash prefixes, counts, and percentages, that decisions only accumulate, and that the final scene holds the move and the practice counts. Rendered frames inspected at 900 pixels at several moments. After each rest the figure replays the next of two further exports (python/fixtures/alternate-inputs.json), whose traces (python/fixtures/alternate-traces.json) the further-inputs check derives from the same functions; tests/incremental-ingest-by-content-hash-viz.test.mjs replays each exactly, checks that its captions state its own hashes, decisions and plans, that it decides its rows in order and ends with the practice plan (a move only where a new id carries a deleted hash), that no drawn line runs through any words, and that every step ends with no ring left, and the lesson's own documents draw exactly as before.",
       "check": "trace-fixture"
     }
   ]

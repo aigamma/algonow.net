@@ -1,0 +1,114 @@
+[
+ {
+  "previous": [
+   {
+    "id": "d1",
+    "text": "Roll back from the deploys page.",
+    "sha256": "fa7abaca67f07667ee0fc7d130036b121dbdb8db32a2b1b9c14051c351dc8768"
+   },
+   {
+    "id": "d2",
+    "text": "Builds time out after twenty minutes.",
+    "sha256": "f5a352f012dd427c9c560d1de024563ba5b5f9903fa0b72f3853a7efccb9c9c0"
+   },
+   {
+    "id": "d3",
+    "text": "Preview deploys expire after a week.",
+    "sha256": "1307db758b2f66bc3ad52be8c839b1b5ae90b6c7821cad434813220aa8f9a6c3"
+   },
+   {
+    "id": "d4",
+    "text": "Pin a release to stop auto deploys.",
+    "sha256": "5e8f01f013fb1d9f5d0cac7fb2b795f7aef6be342977ce896fdd21b056d97f4b"
+   },
+   {
+    "id": "d5",
+    "text": "Deploy logs are kept for thirty days.",
+    "sha256": "be9f3f0d0234bd7f71fddfe03954f35239a9a0929a82cc10f14c65f5337f4557"
+   }
+  ],
+  "current": [
+   {
+    "id": "d1",
+    "text": "Roll back from the deploys page.",
+    "sha256": "fa7abaca67f07667ee0fc7d130036b121dbdb8db32a2b1b9c14051c351dc8768"
+   },
+   {
+    "id": "d2",
+    "text": "Builds time out after forty minutes.",
+    "sha256": "92ca6d4cd1d5fa5f6e0bc4286bed391bac0072aa30c40842e3b98738db7a4ff3"
+   },
+   {
+    "id": "d3",
+    "text": "Preview deploys expire after a week.",
+    "sha256": "1307db758b2f66bc3ad52be8c839b1b5ae90b6c7821cad434813220aa8f9a6c3"
+   },
+   {
+    "id": "d4",
+    "text": "Pin a release to pause auto deploys.",
+    "sha256": "6de89afed8ac85d5fa237e35f2a6b35dce7ea5671d66e32797d5b3ba6545adae"
+   },
+   {
+    "id": "d6",
+    "text": "Deploy logs are kept for thirty days.",
+    "sha256": "be9f3f0d0234bd7f71fddfe03954f35239a9a0929a82cc10f14c65f5337f4557"
+   }
+  ]
+ },
+ {
+  "previous": [
+   {
+    "id": "d1",
+    "text": "Invoices are emailed on the first.",
+    "sha256": "f29ed6623e7fe9fab3d10246dfb2b6e47209f3a906ab4fee146d46155229943f"
+   },
+   {
+    "id": "d2",
+    "text": "Refunds take five business days.",
+    "sha256": "60c4d597fbedb2028ff7be1588269d670ccb8e6b0c46e580c70ccc0da821607f"
+   },
+   {
+    "id": "d3",
+    "text": "Update the card under Payment methods.",
+    "sha256": "36d8c138f180bcf109a631838302e068256b52f4cb5f53b1528a03d8333075a7"
+   },
+   {
+    "id": "d4",
+    "text": "Seats are billed per month.",
+    "sha256": "f1f2ced55b93fdd96860885a2812bd1260886577bab45555cfcd4984e893cb86"
+   },
+   {
+    "id": "d5",
+    "text": "Annual plans renew each January.",
+    "sha256": "1244d546d8caaa383cdd01eb9e1ab7de2fcfa74d179133d34cd6da4b5189e0c8"
+   }
+  ],
+  "current": [
+   {
+    "id": "d1",
+    "text": "Invoices are emailed on the first.",
+    "sha256": "f29ed6623e7fe9fab3d10246dfb2b6e47209f3a906ab4fee146d46155229943f"
+   },
+   {
+    "id": "d2",
+    "text": "Refunds take five business days.",
+    "sha256": "60c4d597fbedb2028ff7be1588269d670ccb8e6b0c46e580c70ccc0da821607f"
+   },
+   {
+    "id": "d3",
+    "text": "Update the card under Billing settings.",
+    "sha256": "3574aa6995c0146b898169f764a5519670194e6d40c87dd41829d07b7a1f0a8f"
+   },
+   {
+    "id": "d4",
+    "text": "Seats are billed per month.",
+    "sha256": "f1f2ced55b93fdd96860885a2812bd1260886577bab45555cfcd4984e893cb86"
+   },
+   {
+    "id": "d6",
+    "text": "Annual plans renew on the signup date.",
+    "sha256": "6d468f9fa211fa0c6543c5cb741a105c685f98c43c869004baccdeed4b92f5ec"
+   }
+  ]
+ }
+]

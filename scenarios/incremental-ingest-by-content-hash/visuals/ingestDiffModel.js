@@ -134,7 +134,7 @@ export function buildTimeline(trace, data) {
   const p = trace.practice;
   const moves = p.rows.filter((row) => row.decision === 'moved').map((row) => `${row.from} -> ${row.id}`);
   beats.push({ kind: 'practice', start: t, duration: PRACTICE,
-    caption: `With moves detected: ${moves.length ? `${moves.join(', ')}, so nothing is deleted and nothing is embedded for it` : 'no move found'}. embed ${p.counts.embed} (${list(p.plan.embed)}), moved ${p.counts.moved} (${list(moves)}), delete ${p.counts.delete} (${list(p.plan.delete)}), skip ${p.counts.skip} (${list(p.plan.skip)}): ${p.counts.saved_percent} percent saved.` });
+    caption: `With moves detected: ${moves.length ? `${moves.join(', ')}, so nothing is deleted and nothing is embedded for it` : 'no move found, since no new id carries a deleted document\'s hash'}. embed ${p.counts.embed} (${list(p.plan.embed)}), moved ${p.counts.moved} (${list(moves)}), delete ${p.counts.delete} (${list(p.plan.delete)}), skip ${p.counts.skip} (${list(p.plan.skip)}): ${p.counts.saved_percent} percent saved.` });
   t += PRACTICE;
   return { beats, duration: t, markers: beats.map((beat) => beat.start) };
 }

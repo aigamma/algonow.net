@@ -109,7 +109,7 @@ test('drawScene runs against a bare 2D context at sampled moments', () => {
 // The recorder, with the canvas state that save and restore keep, rounded rectangles recorded as rectangles, every
 // straight segment recorded with its two ends, and every cubic curve with its control points.
 const measureCtx = { measureText: (text) => ({ width: String(text).length * 6 }) };      // as the recorder measures
-const drawnAt = (seconds) => {
+const drawnAt = (seconds, run = { timeline, trace, data }) => {      // the lesson's own input unless another is given
   const out = motionRecorder(W, H);
   const state = { globalAlpha: 1, fillStyle: '#000', strokeStyle: '#000', lineWidth: 1, font: '', textAlign: 'start' };
   const stack = [];
@@ -129,7 +129,7 @@ const drawnAt = (seconds) => {
     },
     set: (target, key, value) => { state[key] = value; target[key] = value; return true; },
   });
-  const scene = sceneAt(timeline, trace, data, seconds);
+  const scene = sceneAt(run.timeline, run.trace, run.data, seconds);
   drawScene(ctx, scene);
   return { ...out, segments, curves, scene };
 };
@@ -327,4 +327,110 @@ test('every step ends on its own picture: no ring, every row, hash, badge, label
       assert.deepEqual([curve.from, curve.c1, curve.c2, curve.to], moveCurve(move), 'the practice link is whole');
     }
   }
+});
+
+// After each rest the figure plays another night's export. Each must replay
+// what the Python functions do, its captions must state its own hashes,
+// decisions and plans, its practice must turn only a real move into one, and
+// none of its lines may run through words.
+const alternateTraces = read('../scenarios/incremental-ingest-by-content-hash/python/fixtures/alternate-traces.json');
+const alternates = read('../scenarios/incremental-ingest-by-content-hash/python/fixtures/alternate-inputs.json').map((input, index) => {
+  const own = buildTrace(input);
+  return { data: input, stored: alternateTraces[index], trace: own, timeline: buildTimeline(own, input) };
+});
+const FURTHER = [
+  { says: ['d4: hash 6de89afed8ac differs from the manifest\'s 5e8f01f013fb: changed, re-embed. Running plan: embed 2, skip 2.',
+    'd6: hash be9f3f0d0234, and the manifest has no d6: new, embed. Running plan: embed 3, skip 2.',
+    'plan: embed 3 (d2, d4, d6), delete 1 (d5), skip 2 (d1, d3): 2 of 5 embeddings saved, 40 percent. Look at d6 and d5: the same hash.',
+    'With moves detected: d5 -> d6, so nothing is deleted and nothing is embedded for it. embed 2 (d2, d4), moved 1 (d5 -> d6), delete 0 (none), skip 2 (d1, d3): 60 percent saved.'],
+  never: ['no move found'], d6: 'moved', d5: 'moved', plan: { embed: 2, moved: 1, delete: 0, skip: 2, saved_percent: 60 } },
+  { says: ['d3: hash 3574aa6995c0 differs from the manifest\'s 36d8c138f180: changed, re-embed. Running plan: embed 1, skip 2.',
+    'd5 is in the manifest but not in tonight\'s export: deleted; its vectors leave the index. Running plan: embed 2, delete 1, skip 3.',
+    'plan: embed 2 (d3, d6), delete 1 (d5), skip 3 (d1, d2, d4): 3 of 5 embeddings saved, 60 percent.',
+    'With moves detected: no move found, since no new id carries a deleted document\'s hash. embed 2 (d3, d6), moved 0 (none), delete 1 (d5), skip 3 (d1, d2, d4): 60 percent saved.'],
+  never: ['the same hash', 'so nothing is deleted'], d6: 'new', d5: 'deleted', plan: { embed: 2, moved: 0, delete: 1, skip: 3, saved_percent: 60 } },
+];
+
+test('the further inputs replay what the Python functions do, and their captions state their own hashes, decisions and plans', () => {
+  assert.equal(alternates.length, FURTHER.length);
+  alternates.forEach((alt, index) => {
+    assert.deepEqual(alt.trace, alt.stored);
+    const captions = alt.timeline.beats.map((beat) => `${beat.caption} ${beat.captionLate || ''}`).join(' ');
+    for (const phrase of FURTHER[index].says) assert.ok(captions.includes(phrase), `input ${index + 2}: ${phrase}`);
+    for (const phrase of [...FURTHER[index].never, '37182e256ecf', 'd4 -> d6']) assert.ok(!captions.includes(phrase), `input ${index + 2} never says ${phrase}`);
+  });
+});
+
+test('the no-move caption gives its reason, and only where the practice finds no move', () => {
+  const none = { ...data, current: data.current.filter((doc) => doc.id !== 'd6') };
+  const noMove = buildTimeline(buildTrace(none), none).beats.find((beat) => beat.kind === 'practice').caption;
+  assert.ok(noMove.startsWith('With moves detected: no move found, since no new id carries a deleted document\'s hash. embed 1 (d2), moved 0 (none), delete 1 (d4)'), noMove);
+  assert.ok(timeline.beats.find((beat) => beat.kind === 'practice').caption.startsWith('With moves detected: d4 -> d6, so nothing is deleted'));
+});
+
+test('each further input decides its rows in order and ends with the practice plan: a move only where a new id carries a deleted hash', () => {
+  alternates.forEach((alt, number) => {
+    const decidedBeats = alt.timeline.beats.filter((beat) => beat.kind === 'doc' || beat.kind === 'deleted');
+    assert.deepEqual(decidedBeats.map((beat) => [beat.row.id, beat.row.decision]), alt.trace.rows.map((row) => [row.id, row.decision]));
+    decidedBeats.forEach((beat, k) => {
+      const scene = sceneAt(alt.timeline, alt.trace, alt.data, beat.start + beat.duration - 1e-6);
+      const decided = scene.currentRows.filter((row) => row.decision).map((row) => [row.id, row.decision]);
+      assert.deepEqual(decided, alt.trace.rows.slice(0, k + 1).filter((row) => row.decision !== 'deleted').map((row) => [row.id, row.decision]), `input ${number + 2}, ${beat.row.id}`);
+    });
+    const end = sceneAt(alt.timeline, alt.trace, alt.data, alt.timeline.duration);
+    const want = FURTHER[number];
+    assert.equal(end.currentRows.find((row) => row.id === 'd6').decision, want.d6);
+    assert.equal(end.previousRows.find((row) => row.id === 'd5').state, want.d5);
+    for (const [key, value] of Object.entries(want.plan)) assert.equal(end.plan[key], value, `input ${number + 2}: ${key}`);
+    assert.equal(end.moveLinks.length, want.plan.moved);
+    for (const move of end.moveLinks) assert.equal(Math.max(move.from, move.to), alt.data.current.length - 1, '"same hash" sits under the last row, clear of every badge');
+    assert.equal(drawnAt(alt.timeline.duration, alt).texts.some((item) => item.text === 'same hash'), want.plan.moved > 0);
+  });
+});
+
+test('no line in a further input runs through words: each kept document keeps its row, so its line runs level to its own hash, the new line points at "no such id", and the move link stays in the gap', () => {
+  const sizeOf = (font) => Number(/(\d+(?:\.\d+)?)px/.exec(font)[1]);
+  const textBox = (item) => {      // 0.6 em a character, as wide as the text audit measures
+    const size = sizeOf(item.font); const w = item.text.length * size * 0.6;
+    const left = item.align === 'center' ? item.x - w / 2 : item.x;
+    return [left, item.y - 0.8 * size, left + w, item.y + 0.2 * size];
+  };
+  const at = (p, q, s) => [p[0] + (q[0] - p[0]) * s, p[1] + (q[1] - p[1]) * s];
+  const bezier = ({ from, c1, c2, to }, s) => { const a = at(from, c1, s), b = at(c1, c2, s), c = at(c2, to, s), d = at(a, b, s), e = at(b, c, s); return at(d, e, s); };
+  alternates.forEach((alt, number) => {
+    let lines = 0;
+    for (let t = 0; t <= alt.timeline.duration; t += 0.05) {
+      const drawn = drawnAt(t, alt);
+      const texts = drawn.texts.filter((item) => item.alpha > 0 && item.text.trim());
+      const drawnLines = [...drawn.segments.filter((s) => s.alpha > 0).map((s) => ({ ends: [s.from, s.to], points: Array.from({ length: 201 }, (_, k) => at(s.from, s.to, k / 200)) })),
+        ...drawn.curves.filter((c) => c.alpha > 0).map((c) => ({ ends: [c.from, c.to], points: Array.from({ length: 201 }, (_, k) => bezier(c, k / 200)) }))];
+      lines += drawnLines.length;
+      for (const line of drawnLines) for (const item of texts) {
+        const [x0, y0, x1, y1] = textBox(item);
+        if (!line.points.some(([x, y]) => x > x0 + 0.5 && x < x1 - 0.5 && y > y0 + 0.5 && y < y1 - 0.5)) continue;
+        const ownHash = item.text.startsWith('sha256 ') && line.ends.some(([, y]) => near(item.y, y + 4, 1e-6));
+        assert.ok(ownHash || item.text === 'no such id', `input ${number + 2} at ${t.toFixed(2)} s: a line runs through "${item.text}"`);
+      }
+    }
+    assert.ok(lines > 100, `input ${number + 2} draws its lines`);
+  });
+});
+
+test('each further input: every step ends on its own picture, with no ring left and every line arrived', () => {
+  alternates.forEach((alt, number) => {
+    for (const beat of alt.timeline.beats) {
+      const drawn = drawnAt(beat.start + beat.duration - 1e-6, alt);
+      assert.equal(drawn.paths.filter((item) => isRing(item, drawn.scene)).length, 0, `input ${number + 2}: no ring at the end of ${beat.kind}`);
+      if (drawn.scene.link) assert.equal(drawn.scene.link.progress, 1);
+      for (const move of drawn.scene.moveLinks) assert.equal(move.grow, 1);
+    }
+    let decided = 0;
+    for (let t = 0; t <= alt.timeline.duration; t += 0.25) {
+      const scene = sceneAt(alt.timeline, alt.trace, alt.data, t);
+      const now = scene.currentRows.filter((row) => row.decision).length + scene.previousRows.filter((row) => row.state === 'deleted' || row.state === 'moved').length;
+      assert.ok(now >= decided, `input ${number + 2}: decisions only accumulate (${t} s)`);
+      decided = now;
+      assert.ok(scene.caption.length > 20);
+    }
+  });
 });

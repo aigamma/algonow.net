@@ -138,20 +138,22 @@ class PracticeVariation(unittest.TestCase):
         self.assertEqual(segment(answer, "def ids_with"), segment(starter, "def ids_with"))
 
 
-def derive_trace():
+def derive_trace(previous_docs=PREVIOUS_DOCS, current_docs=CURRENT_DOCS):
     """The worked plan and the practice plan from the lesson's own functions,
-    with every hash in full. The animation's JavaScript port must reproduce it."""
-    previous = build_manifest(PREVIOUS_DOCS)
-    rows, manifest = plan_ingest(previous, CURRENT_DOCS)
+    with every hash in full. The animation's JavaScript port must reproduce it.
+    The defaults are the lesson's own documents; the figure's further inputs
+    pass theirs."""
+    previous = build_manifest(previous_docs)
+    rows, manifest = plan_ingest(previous, current_docs)
     embed = ids_with(rows, "changed") + ids_with(rows, "new")
     delete = ids_with(rows, "deleted")
     skip = ids_with(rows, "unchanged")
-    practice_rows, _ = practice_answer.plan_ingest(previous, CURRENT_DOCS, detect_moves=True)
+    practice_rows, _ = practice_answer.plan_ingest(previous, current_docs, detect_moves=True)
     moved = ids_with(practice_rows, "moved")
     p_embed = ids_with(practice_rows, "changed") + ids_with(practice_rows, "new")
     p_delete = ids_with(practice_rows, "deleted")
     p_skip = ids_with(practice_rows, "unchanged")
-    total = len(CURRENT_DOCS)
+    total = len(current_docs)
     return {
         "previous": previous,
         "rows": rows,
@@ -183,6 +185,48 @@ class AnimationFixtures(unittest.TestCase):
         self.assertEqual(trace["counts"], {"embed": 2, "delete": 1, "skip": 3, "total": 5, "saved_percent": 60})
         self.assertEqual(trace["practice"]["counts"], {"embed": 1, "moved": 1, "delete": 0, "skip": 3, "saved_percent": 80})
         self.assertEqual(trace["rows"][4]["current"], trace["rows"][5]["previous"], "d6 carries d4's hash")
+
+    def test_further_inputs_of_the_animation_are_what_the_solution_does(self):
+        """After each rest the figure plays another night's export. Each stored
+        trace is what build_manifest, plan_ingest and the practice plan_ingest do
+        with it, every recorded hash is content_hash of its text, and each input
+        keeps the picture true: five rows a column with two-character ids and
+        texts that show whole, every kept document in the same row in both
+        columns (so its line runs level and crosses no words), a changed text
+        that reads differently, and at most one move, which ends in the last row
+        (where "same hash" clears the badges) and leaves nothing else deleted
+        (the caption says so)."""
+        inputs = json.loads((FIXTURES / "alternate-inputs.json").read_text(encoding="utf-8"))
+        traces = json.loads((FIXTURES / "alternate-traces.json").read_text(encoding="utf-8"))
+        self.assertEqual((len(inputs), len(traces)), (2, 2))
+        for data, stored in zip(inputs, traces):
+            for entry in data["previous"] + data["current"]:
+                self.assertEqual(entry["sha256"], content_hash(entry["text"]))
+            previous_docs = [{"id": entry["id"], "text": entry["text"]} for entry in data["previous"]]
+            current_docs = [{"id": entry["id"], "text": entry["text"]} for entry in data["current"]]
+            self.assertEqual(stored, derive_trace(previous_docs, current_docs))
+            before = [doc["id"] for doc in previous_docs]
+            after = [doc["id"] for doc in current_docs]
+            self.assertEqual((len(before), len(after)), (5, 5))
+            for doc in previous_docs + current_docs:
+                self.assertRegex(doc["id"], r"^d\d$")
+                self.assertLessEqual(len(doc["text"]), 44, "the row shows the whole text")
+            for doc_id in after:
+                if doc_id in before:
+                    self.assertEqual(before.index(doc_id), after.index(doc_id), f"{doc_id} keeps its row")
+            texts = {(side, doc["id"]): doc["text"] for side, docs in (("before", previous_docs), ("after", current_docs)) for doc in docs}
+            for row in stored["rows"]:
+                if row["decision"] == "changed":
+                    self.assertNotEqual(texts[("before", row["id"])], texts[("after", row["id"])])
+            moved = [row for row in stored["practice"]["rows"] if row["decision"] == "moved"]
+            self.assertLessEqual(len(moved), 1, "'nothing is embedded for it' names one move")
+            for row in moved:
+                self.assertEqual(row["previous"], row["current"])
+                self.assertEqual(stored["practice"]["counts"]["delete"], 0, "'so nothing is deleted'")
+                self.assertEqual(max(before.index(row["from"]), after.index(row["id"])), 4, "'same hash' sits under the last row")
+            if not moved:   # no new id carries a deleted document's hash, as the caption says
+                deleted = {row["previous"] for row in stored["rows"] if row["decision"] == "deleted"}
+                self.assertFalse(any(row["current"] in deleted for row in stored["rows"] if row["decision"] == "new"))
 
 
 class FullReingestOnTheSameDocuments(unittest.TestCase):

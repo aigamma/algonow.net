@@ -1,0 +1,164 @@
+[
+ {
+  "requests": [
+   {
+    "id": "a1",
+    "confidence": 0.84,
+    "student_right": false,
+    "teacher_right": true
+   },
+   {
+    "id": "a2",
+    "confidence": 0.62,
+    "student_right": true,
+    "teacher_right": true
+   },
+   {
+    "id": "a3",
+    "confidence": 0.97,
+    "student_right": true,
+    "teacher_right": true
+   },
+   {
+    "id": "a4",
+    "confidence": 0.71,
+    "student_right": false,
+    "teacher_right": true
+   },
+   {
+    "id": "a5",
+    "confidence": 0.56,
+    "student_right": true,
+    "teacher_right": true
+   },
+   {
+    "id": "a6",
+    "confidence": 0.89,
+    "student_right": true,
+    "teacher_right": true
+   },
+   {
+    "id": "a7",
+    "confidence": 0.76,
+    "student_right": true,
+    "teacher_right": true
+   },
+   {
+    "id": "a8",
+    "confidence": 0.93,
+    "student_right": false,
+    "teacher_right": false
+   },
+   {
+    "id": "a9",
+    "confidence": 0.67,
+    "student_right": true,
+    "teacher_right": true
+   },
+   {
+    "id": "a10",
+    "confidence": 0.8,
+    "student_right": true,
+    "teacher_right": true
+   }
+  ],
+  "studentCost": 1.0,
+  "teacherCost": 10.0,
+  "shipped": 0.5,
+  "targets": [
+   0.8,
+   0.99
+  ],
+  "budgets": [
+   4.0,
+   11.0
+  ]
+ },
+ {
+  "requests": [
+   {
+    "id": "b7",
+    "confidence": 0.77,
+    "student_right": false,
+    "teacher_right": true
+   },
+   {
+    "id": "b1",
+    "confidence": 0.42,
+    "student_right": false,
+    "teacher_right": true
+   },
+   {
+    "id": "b12",
+    "confidence": 0.97,
+    "student_right": true,
+    "teacher_right": true
+   },
+   {
+    "id": "b4",
+    "confidence": 0.63,
+    "student_right": false,
+    "teacher_right": true
+   },
+   {
+    "id": "b10",
+    "confidence": 0.9,
+    "student_right": true,
+    "teacher_right": false
+   },
+   {
+    "id": "b2",
+    "confidence": 0.49,
+    "student_right": true,
+    "teacher_right": false
+   },
+   {
+    "id": "b8",
+    "confidence": 0.81,
+    "student_right": true,
+    "teacher_right": true
+   },
+   {
+    "id": "b5",
+    "confidence": 0.67,
+    "student_right": true,
+    "teacher_right": true
+   },
+   {
+    "id": "b11",
+    "confidence": 0.94,
+    "student_right": true,
+    "teacher_right": true
+   },
+   {
+    "id": "b3",
+    "confidence": 0.58,
+    "student_right": false,
+    "teacher_right": true
+   },
+   {
+    "id": "b9",
+    "confidence": 0.86,
+    "student_right": true,
+    "teacher_right": true
+   },
+   {
+    "id": "b6",
+    "confidence": 0.72,
+    "student_right": true,
+    "teacher_right": true
+   }
+  ],
+  "studentCost": 1.0,
+  "teacherCost": 10.0,
+  "shipped": 0.55,
+  "targets": [
+   0.8,
+   0.9
+  ],
+  "budgets": [
+   3.0,
+   7.0
+  ]
+ }
+]

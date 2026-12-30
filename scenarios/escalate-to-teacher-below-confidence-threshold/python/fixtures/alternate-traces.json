@@ -1,0 +1,393 @@
+[
+ {
+  "requests": [
+   {
+    "id": "a5",
+    "confidence": 0.56,
+    "studentRight": true,
+    "teacherRight": true
+   },
+   {
+    "id": "a2",
+    "confidence": 0.62,
+    "studentRight": true,
+    "teacherRight": true
+   },
+   {
+    "id": "a9",
+    "confidence": 0.67,
+    "studentRight": true,
+    "teacherRight": true
+   },
+   {
+    "id": "a4",
+    "confidence": 0.71,
+    "studentRight": false,
+    "teacherRight": true
+   },
+   {
+    "id": "a7",
+    "confidence": 0.76,
+    "studentRight": true,
+    "teacherRight": true
+   },
+   {
+    "id": "a10",
+    "confidence": 0.8,
+    "studentRight": true,
+    "teacherRight": true
+   },
+   {
+    "id": "a1",
+    "confidence": 0.84,
+    "studentRight": false,
+    "teacherRight": true
+   },
+   {
+    "id": "a6",
+    "confidence": 0.89,
+    "studentRight": true,
+    "teacherRight": true
+   },
+   {
+    "id": "a8",
+    "confidence": 0.93,
+    "studentRight": false,
+    "teacherRight": false
+   },
+   {
+    "id": "a3",
+    "confidence": 0.97,
+    "studentRight": true,
+    "teacherRight": true
+   }
+  ],
+  "student": {
+   "accuracy": 0.7,
+   "cost": 1.0
+  },
+  "teacher": {
+   "accuracy": 0.9,
+   "cost": 10.0
+  },
+  "rows": [
+   {
+    "threshold": 0.0,
+    "escalated": 0,
+    "accuracy": 0.7,
+    "cost": 1.0
+   },
+   {
+    "threshold": 0.56,
+    "escalated": 1,
+    "accuracy": 0.7,
+    "cost": 2.0
+   },
+   {
+    "threshold": 0.62,
+    "escalated": 2,
+    "accuracy": 0.7,
+    "cost": 3.0
+   },
+   {
+    "threshold": 0.67,
+    "escalated": 3,
+    "accuracy": 0.7,
+    "cost": 4.0
+   },
+   {
+    "threshold": 0.71,
+    "escalated": 4,
+    "accuracy": 0.8,
+    "cost": 5.0
+   },
+   {
+    "threshold": 0.76,
+    "escalated": 5,
+    "accuracy": 0.8,
+    "cost": 6.0
+   },
+   {
+    "threshold": 0.8,
+    "escalated": 6,
+    "accuracy": 0.8,
+    "cost": 7.0
+   },
+   {
+    "threshold": 0.84,
+    "escalated": 7,
+    "accuracy": 0.9,
+    "cost": 8.0
+   },
+   {
+    "threshold": 0.89,
+    "escalated": 8,
+    "accuracy": 0.9,
+    "cost": 9.0
+   },
+   {
+    "threshold": 0.93,
+    "escalated": 9,
+    "accuracy": 0.9,
+    "cost": 10.0
+   },
+   {
+    "threshold": 0.97,
+    "escalated": 10,
+    "accuracy": 0.9,
+    "cost": 11.0
+   }
+  ],
+  "shipped": {
+   "threshold": 0.5,
+   "escalated": 0,
+   "accuracy": 0.7,
+   "cost": 1.0
+  },
+  "chosen": [
+   {
+    "target": 0.8,
+    "result": {
+     "threshold": 0.71,
+     "escalated": 4,
+     "accuracy": 0.8,
+     "cost": 5.0
+    }
+   },
+   {
+    "target": 0.99,
+    "result": null
+   }
+  ],
+  "practice": [
+   {
+    "budget": 4.0,
+    "result": {
+     "threshold": 0.0,
+     "escalated": 0,
+     "accuracy": 0.7,
+     "cost": 1.0
+    }
+   },
+   {
+    "budget": 11.0,
+    "result": {
+     "threshold": 0.84,
+     "escalated": 7,
+     "accuracy": 0.9,
+     "cost": 8.0
+    }
+   }
+  ]
+ },
+ {
+  "requests": [
+   {
+    "id": "b1",
+    "confidence": 0.42,
+    "studentRight": false,
+    "teacherRight": true
+   },
+   {
+    "id": "b2",
+    "confidence": 0.49,
+    "studentRight": true,
+    "teacherRight": false
+   },
+   {
+    "id": "b3",
+    "confidence": 0.58,
+    "studentRight": false,
+    "teacherRight": true
+   },
+   {
+    "id": "b4",
+    "confidence": 0.63,
+    "studentRight": false,
+    "teacherRight": true
+   },
+   {
+    "id": "b5",
+    "confidence": 0.67,
+    "studentRight": true,
+    "teacherRight": true
+   },
+   {
+    "id": "b6",
+    "confidence": 0.72,
+    "studentRight": true,
+    "teacherRight": true
+   },
+   {
+    "id": "b7",
+    "confidence": 0.77,
+    "studentRight": false,
+    "teacherRight": true
+   },
+   {
+    "id": "b8",
+    "confidence": 0.81,
+    "studentRight": true,
+    "teacherRight": true
+   },
+   {
+    "id": "b9",
+    "confidence": 0.86,
+    "studentRight": true,
+    "teacherRight": true
+   },
+   {
+    "id": "b10",
+    "confidence": 0.9,
+    "studentRight": true,
+    "teacherRight": false
+   },
+   {
+    "id": "b11",
+    "confidence": 0.94,
+    "studentRight": true,
+    "teacherRight": true
+   },
+   {
+    "id": "b12",
+    "confidence": 0.97,
+    "studentRight": true,
+    "teacherRight": true
+   }
+  ],
+  "student": {
+   "accuracy": 0.6666666666666666,
+   "cost": 1.0
+  },
+  "teacher": {
+   "accuracy": 0.8333333333333334,
+   "cost": 10.0
+  },
+  "rows": [
+   {
+    "threshold": 0.0,
+    "escalated": 0,
+    "accuracy": 0.6666666666666666,
+    "cost": 1.0
+   },
+   {
+    "threshold": 0.42,
+    "escalated": 1,
+    "accuracy": 0.75,
+    "cost": 1.8333333333333335
+   },
+   {
+    "threshold": 0.49,
+    "escalated": 2,
+    "accuracy": 0.6666666666666666,
+    "cost": 2.666666666666667
+   },
+   {
+    "threshold": 0.58,
+    "escalated": 3,
+    "accuracy": 0.75,
+    "cost": 3.5
+   },
+   {
+    "threshold": 0.63,
+    "escalated": 4,
+    "accuracy": 0.8333333333333334,
+    "cost": 4.333333333333334
+   },
+   {
+    "threshold": 0.67,
+    "escalated": 5,
+    "accuracy": 0.8333333333333334,
+    "cost": 5.166666666666667
+   },
+   {
+    "threshold": 0.72,
+    "escalated": 6,
+    "accuracy": 0.8333333333333334,
+    "cost": 6.0
+   },
+   {
+    "threshold": 0.77,
+    "escalated": 7,
+    "accuracy": 0.9166666666666666,
+    "cost": 6.833333333333333
+   },
+   {
+    "threshold": 0.81,
+    "escalated": 8,
+    "accuracy": 0.9166666666666666,
+    "cost": 7.666666666666667
+   },
+   {
+    "threshold": 0.86,
+    "escalated": 9,
+    "accuracy": 0.9166666666666666,
+    "cost": 8.5
+   },
+   {
+    "threshold": 0.9,
+    "escalated": 10,
+    "accuracy": 0.8333333333333334,
+    "cost": 9.333333333333334
+   },
+   {
+    "threshold": 0.94,
+    "escalated": 11,
+    "accuracy": 0.8333333333333334,
+    "cost": 10.166666666666666
+   },
+   {
+    "threshold": 0.97,
+    "escalated": 12,
+    "accuracy": 0.8333333333333334,
+    "cost": 11.0
+   }
+  ],
+  "shipped": {
+   "threshold": 0.55,
+   "escalated": 2,
+   "accuracy": 0.6666666666666666,
+   "cost": 2.666666666666667
+  },
+  "chosen": [
+   {
+    "target": 0.8,
+    "result": {
+     "threshold": 0.63,
+     "escalated": 4,
+     "accuracy": 0.8333333333333334,
+     "cost": 4.333333333333334
+    }
+   },
+   {
+    "target": 0.9,
+    "result": {
+     "threshold": 0.77,
+     "escalated": 7,
+     "accuracy": 0.9166666666666666,
+     "cost": 6.833333333333333
+    }
+   }
+  ],
+  "practice": [
+   {
+    "budget": 3.0,
+    "result": {
+     "threshold": 0.42,
+     "escalated": 1,
+     "accuracy": 0.75,
+     "cost": 1.8333333333333335
+    }
+   },
+   {
+    "budget": 7.0,
+    "result": {
+     "threshold": 0.77,
+     "escalated": 7,
+     "accuracy": 0.9166666666666666,
+     "cost": 6.833333333333333
+    }
+   }
+  ]
+ }
+]

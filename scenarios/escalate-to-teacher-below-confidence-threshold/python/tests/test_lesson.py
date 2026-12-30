@@ -9,7 +9,9 @@ comparison with the threshold that shipped live beside this file in
 test_measurements.py."""
 import copy
 import json
+import math
 import unittest
+from fractions import Fraction
 
 from lesson_support import (FIXTURES, PACKAGE, best_within, candidates, cheapest_reaching, expected, oracle_cascade,
                             run_alone, run_source_alone)
@@ -159,28 +161,139 @@ class PracticeVariation(unittest.TestCase):
                          "the practice runs on the same requests with the same run_cascade, thresholds_to_try, and choose_threshold")
 
 
-def derive_trace():
+def derive_trace(requests=REQUESTS, shipped=0.50, targets=(0.90, 0.99), budgets=(6.0, 8.0)):
     """Everything the animation needs, from the real functions: the requests
     in order of confidence, the student and the teacher alone, one record per
     threshold, the cascade at the threshold that shipped, the thresholds chosen
     for the two targets, and the practice answer's choices for two budgets.
-    The animation's JavaScript port must reproduce this exactly."""
-    total = len(REQUESTS)
-    ordered = sorted(REQUESTS, key=lambda request: request["confidence"])
+    The animation's JavaScript port must reproduce this exactly. The defaults
+    are the lesson's own; a further input passes its requests, the threshold
+    that shipped, its targets and its budgets."""
+    total = len(requests)
+    ordered = sorted(requests, key=lambda request: request["confidence"])
     return {
         "requests": [{"id": r["id"], "confidence": r["confidence"], "studentRight": r["student_right"], "teacherRight": r["teacher_right"]} for r in ordered],
-        "student": {"accuracy": sum(1 for r in REQUESTS if r["student_right"]) / total, "cost": 1.0},
-        "teacher": {"accuracy": sum(1 for r in REQUESTS if r["teacher_right"]) / total, "cost": 10.0},
-        "rows": [run_cascade(REQUESTS, threshold) for threshold in thresholds_to_try(REQUESTS)],
-        "shipped": run_cascade(REQUESTS, 0.50),
-        "chosen": [{"target": target, "result": choose_threshold(REQUESTS, target)} for target in (0.90, 0.99)],
-        "practice": [{"budget": budget, "result": practice_answer.choose_within_budget(REQUESTS, budget)} for budget in (6.0, 8.0)],
+        "student": {"accuracy": sum(1 for r in requests if r["student_right"]) / total, "cost": 1.0},
+        "teacher": {"accuracy": sum(1 for r in requests if r["teacher_right"]) / total, "cost": 10.0},
+        "rows": [run_cascade(requests, threshold) for threshold in thresholds_to_try(requests)],
+        "shipped": run_cascade(requests, shipped),
+        "chosen": [{"target": target, "result": choose_threshold(requests, target)} for target in targets],
+        "practice": [{"budget": budget, "result": practice_answer.choose_within_budget(requests, budget)} for budget in budgets],
     }
+
+
+# The canvas the animation draws on (visuals/cascadeModel.js): the confidence axis, the chart, and one character of
+# its 10.5 px labels with room for a monospace wider than the layout's 0.6 em.
+ZERO_X, X0, X1, C0, C1, MARK, LINE_OFFSET = 96, 150, 846, 0.35, 1.0, 18, 14
+CHART_TOP, CHART_BOTTOM, CLOSE_IN, LEFT, WIDTH, EM = 262, 372, 10, 28, 900, 0.62 * 10.5
+
+
+def x_of(confidence):
+    return ZERO_X if confidence <= 0 else X0 + (confidence - C0) / (C1 - C0) * (X1 - X0)
+
+
+def y_of(accuracy):
+    return CHART_BOTTOM - (accuracy - 0.5) / 0.5 * (CHART_BOTTOM - CHART_TOP)
+
+
+def cost_label(cost):
+    """String(Math.round(cost * 100) / 100), the cost the chart writes under a dot."""
+    value = math.floor(cost * 100 + 0.5) / 100
+    return str(int(value)) if value.is_integer() else repr(value)
+
+
+def hundredths(value):
+    return abs(value * 100 - round(value * 100)) < 1e-9
+
+
+def on_a_tie(value):
+    """A value whose two-decimal rounding is a tie on the exact double, where JavaScript and Python can part."""
+    return Fraction(value) * 100 % 1 == Fraction(1, 2)
+
+
+def stretches(trace):
+    """The sweep's steps as the animation cuts them: up to the first row that reaches the target, the rows at that
+    accuracy, the rows at the best accuracy, and the rows after it."""
+    rows, target = trace["rows"], trace["chosen"][0]["target"]
+    first = next(i for i, r in enumerate(rows) if r["accuracy"] >= target)
+    best = max(r["accuracy"] for r in rows)
+    peak_start = next(i for i, r in enumerate(rows) if r["accuracy"] == best)
+    peak_end = peak_start
+    while peak_end + 1 < len(rows) and rows[peak_end + 1]["accuracy"] == best:
+        peak_end += 1
+    cuts = sorted({0, first, peak_start, peak_end + 1, len(rows)})
+    return list(zip(cuts, cuts[1:]))
+
+
+def bottom_lines(trace):
+    def say(result):
+        return f"{result['threshold']:.2f} (accuracy {result['accuracy']:.2f}, cost {result['cost']:.2f})" if result else "none reaches it"
+    return ("cheapest threshold for a target of " + "; of ".join(f"{e['target']:.2f}: {say(e['result'])}" for e in trace["chosen"]),
+            "practice, most accurate within a budget of " + "; of ".join(f"{e['budget']:.2f}: {say(e['result'])}" for e in trace["practice"]))
+
+
+def limits_broken(trace, data):
+    """What refuse() in the animation turns away, as a list of what this input breaks (empty when it keeps them all)."""
+    out = []
+    reqs, rows, teacher = trace["requests"], trace["rows"], trace["teacher"]
+    if (data["studentCost"], data["teacherCost"]) != run_cascade.__defaults__:
+        out.append("costs other than run_cascade's")
+    if len(data["targets"]) != 2 or len(data["budgets"]) != 2:
+        out.append("not two targets and two budgets")
+    for r in reqs:
+        if not hundredths(r["confidence"]) or x_of(r["confidence"]) - MARK / 2 <= ZERO_X + LINE_OFFSET or r["confidence"] > 0.99:
+            out.append(f"the confidence {r['confidence']} is off the axis or its label")
+    for a, b in zip(reqs, reqs[1:]):
+        if a["confidence"] == b["confidence"] or x_of(b["confidence"]) - x_of(a["confidence"]) < 3 * EM + 1:
+            out.append(f"the labels of {a['confidence']} and {b['confidence']} meet")
+    for a, b in zip(rows, rows[1:]):
+        if x_of(b["threshold"]) - x_of(a["threshold"]) < (len(cost_label(a["cost"])) + len(cost_label(b["cost"]))) / 2 * EM + 1:
+            out.append(f"the costs under {a['threshold']} and {b['threshold']} meet")
+    if not hundredths(data["shipped"]) or not 0 < data["shipped"] < 1 or not all(hundredths(v) for v in data["targets"] + data["budgets"]):
+        out.append("a threshold, target or budget the captions cannot write")
+    chosen = trace["chosen"][0]["result"]
+    if not 0.5 < data["targets"][0] <= 1 or chosen is None:
+        out.append("the first target is off the chart or never reached")
+    if any(r["accuracy"] <= 0.5 for r in rows):
+        out.append("a dot on the bottom edge of the chart")
+    if chosen and y_of(chosen["accuracy"]) - 9 - CLOSE_IN < CHART_TOP - 16 + 0.22 * 10.5 + 1:
+        out.append("the ring would run into the chart's heading")
+    if not any(r["confidence"] > trace["shipped"]["threshold"] and not r["studentRight"] for r in reqs):
+        out.append("no wrong answer goes out with what shipped")
+    if chosen is None:
+        return out
+    first = next(i for i, r in enumerate(rows) if r["accuracy"] >= data["targets"][0])
+    best = max(r["accuracy"] for r in rows)
+    peak_start = next(i for i, r in enumerate(rows) if r["accuracy"] == best)
+    if first == 0 or first >= peak_start:
+        out.append("the target is reached by the student alone or only at the best")
+        return out
+    if any(not 2 <= b - a <= 4 for a, b in stretches(trace)):
+        out.append("a step of the sweep with fewer than two or more than four candidates")
+    if len({r["accuracy"] for r in rows[first:peak_start]}) > 1:
+        out.append("the accuracy changes between the target and the best")
+    opening = rows[:first]
+    if len({r["accuracy"] for r in opening}) == 1 and any(not next(q for q in reqs if q["confidence"] == r["threshold"])["studentRight"] for r in opening[1:]):
+        out.append("a flat start with a request both models get wrong")
+    mine = [q for q in reqs if q["studentRight"] and not q["teacherRight"]]
+    if best > teacher["accuracy"]:
+        kept = [q for q in reqs if q["confidence"] > rows[peak_start]["threshold"]]
+        if sum(1 for q in kept if q in mine) != 1:
+            out.append(f"at {rows[peak_start]['threshold']} the student does not keep exactly one request it alone gets right")
+    elif mine:
+        out.append("the best is the teacher's own though the student is right where the teacher is not")
+    if any(e["result"] is None for e in trace["practice"]):
+        out.append("a budget that buys nothing")
+    if any(len(line) * EM > WIDTH - LEFT - 8 for line in bottom_lines(trace)):
+        out.append("a line at the bottom too long for the canvas")
+    return out
 
 
 class AnimationFixtures(unittest.TestCase):
     """The page's animation runs on requests.json and replays expected-trace.json;
-    both are pinned to the lesson files here, so the picture cannot drift."""
+    both are pinned to the lesson files here, so the picture cannot drift. After
+    each rest it replays two further audits (alternate-inputs.json), whose
+    traces (alternate-traces.json) are derived here from the same functions."""
 
     def test_requests_fixture_is_the_lesson_input(self):
         fixture = json.loads((FIXTURES / "requests.json").read_text(encoding="utf-8"))
@@ -197,6 +310,55 @@ class AnimationFixtures(unittest.TestCase):
         self.assertEqual([entry["result"]["threshold"] for entry in trace["chosen"]], [0.70, 0.80])
         self.assertEqual([entry["result"]["threshold"] for entry in trace["practice"]], [0.70, 0.80])
         self.assertEqual((trace["student"], trace["teacher"]), ({"accuracy": 0.6, "cost": 1.0}, {"accuracy": 0.9, "cost": 10.0}))
+
+    def test_further_inputs_of_the_animation_are_what_the_solution_does(self):
+        inputs = json.loads((FIXTURES / "alternate-inputs.json").read_text(encoding="utf-8"))
+        traces = json.loads((FIXTURES / "alternate-traces.json").read_text(encoding="utf-8"))
+        self.assertEqual((len(inputs), len(traces)), (2, 2))
+        own = json.loads((FIXTURES / "requests.json").read_text(encoding="utf-8"))
+        self.assertEqual(limits_broken(derive_trace(), own), [], "the lesson's own audit keeps every limit")
+        for data, stored in zip(inputs, traces):
+            requests = data["requests"]
+            trace = derive_trace(requests, data["shipped"], tuple(data["targets"]), tuple(data["budgets"]))
+            self.assertEqual(stored, trace)
+            for result in trace["rows"]:
+                self.assertEqual(result, oracle_cascade(requests, result["threshold"]))
+            self.assertEqual([entry["result"] for entry in trace["chosen"]], [cheapest_reaching(requests, target) for target in data["targets"]])
+            self.assertEqual([entry["result"] for entry in trace["practice"]], [best_within(requests, budget) for budget in data["budgets"]])
+            self.assertEqual(limits_broken(trace, data), [])
+            printed = [trace["student"]["accuracy"], trace["teacher"]["accuracy"], data["shipped"], *data["targets"], *data["budgets"],
+                       *[r["confidence"] for r in requests],
+                       *[value for entry in [*trace["rows"], trace["shipped"], *[e["result"] for e in trace["chosen"] + trace["practice"] if e["result"]]]
+                         for value in (entry["threshold"], entry["accuracy"], entry["cost"])]]
+            self.assertFalse([value for value in printed if on_a_tie(value)], "no printed value sits on a rounding tie")
+        second, third = traces
+        # What the lesson's own audit cannot show. The second: nothing below the 0.50 that shipped, three escalations
+        # that buy nothing because both models are right on them, the teacher right wherever the student is, so the
+        # best is the teacher's own 0.90, a request both get wrong at 0.93, so 0.99 is out of reach, and a budget whose
+        # best is to escalate nothing.
+        self.assertEqual(second["shipped"]["escalated"], 0)
+        self.assertEqual([r["accuracy"] for r in second["rows"]], [0.7] * 4 + [0.8] * 3 + [0.9] * 4)
+        self.assertEqual(max(r["accuracy"] for r in second["rows"]), second["teacher"]["accuracy"])
+        self.assertFalse([r for r in second["requests"] if r["studentRight"] and not r["teacherRight"]])
+        self.assertEqual([r["confidence"] for r in second["requests"] if not r["studentRight"] and not r["teacherRight"]], [0.93])
+        self.assertEqual([e["result"] and e["result"]["threshold"] for e in second["chosen"]], [0.71, None])
+        self.assertEqual([e["result"]["threshold"] for e in second["practice"]], [0.0, 0.84])
+        # The third: what shipped hands the teacher two, one it gets wrong, for no gain over the student alone; the
+        # accuracy falls at 0.49; the cascade reaches 0.92 against the teacher's 0.83 while the student still answers
+        # 0.90, right where the teacher is wrong; the first target is reached past its value.
+        shipped = third["shipped"]
+        self.assertEqual((shipped["escalated"], shipped["accuracy"]), (2, third["student"]["accuracy"]))
+        accuracies = [r["accuracy"] for r in third["rows"]]
+        self.assertEqual([third["rows"][i]["threshold"] for i in range(1, len(accuracies)) if accuracies[i] < accuracies[i - 1]], [0.49, 0.9])
+        self.assertEqual((max(accuracies), third["teacher"]["accuracy"]), (11 / 12, 10 / 12))
+        self.assertEqual([r["confidence"] for r in third["requests"] if r["studentRight"] and not r["teacherRight"]], [0.49, 0.9])
+        self.assertGreater(third["chosen"][0]["result"]["accuracy"], third["chosen"][0]["target"])
+        self.assertEqual([e["result"]["threshold"] for e in third["chosen"]], [0.63, 0.77])
+        self.assertEqual([e["result"]["threshold"] for e in third["practice"]], [0.42, 0.77])
+        # Three audits of different sizes, cut into steps of different lengths.
+        self.assertEqual([len(t["requests"]) for t in (derive_trace(), second, third)], [10, 10, 12])
+        self.assertEqual([stretches(t) for t in (derive_trace(), second, third)],
+                         [[(0, 4), (4, 6), (6, 9), (9, 11)], [(0, 4), (4, 7), (7, 11)], [(0, 4), (4, 7), (7, 10), (10, 13)]])
 
 
 if __name__ == "__main__":

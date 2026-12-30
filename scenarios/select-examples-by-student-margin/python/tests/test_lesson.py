@@ -138,32 +138,36 @@ class PracticeVariation(unittest.TestCase):
         self.assertEqual(segment(answer, "def most_uncertain_first"), segment(starter, "def most_uncertain_first"))
 
 
-def derive_trace():
-    """Every score, the ranking, the picks, what the first three cost, and the
+def derive_trace(candidates=CANDIDATES, routes=ROUTES, budget=BUDGET):
+    """Every score, the ranking, the picks, what the first ones cost, and the
     practice entropies, all from the lesson's own code. The animation's
-    JavaScript port must reproduce this exactly (six decimals)."""
-    scored, picked = select(CANDIDATES, ROUTES, BUDGET)
+    JavaScript port must reproduce this exactly (six decimals). The lesson's
+    prompts, routes and budget by default; the figure's further inputs pass
+    their own."""
+    scored, picked = select(candidates, routes, budget)
     ranked = sorted(scored, key=by_margin)
     margins = {row["id"]: row["margin"] for row in scored}
-    first = [c["id"] for c in CANDIDATES[:BUDGET]]
-    entropy_scored, entropy_picked = practice_answer.select(CANDIDATES, ROUTES, BUDGET)
+    first = [c["id"] for c in candidates[:budget]]
+    entropy_scored, entropy_picked = practice_answer.select(candidates, routes, budget)
     return {
-        "routes": ROUTES,
-        "budget": BUDGET,
+        "routes": routes,
+        "budget": budget,
         "rows": [{"id": row["id"], "probs": candidate["probs"], "top": row["top"], "second": row["second"], "margin": round(row["margin"], 6)}
-                 for candidate, row in zip(CANDIDATES, scored)],
+                 for candidate, row in zip(candidates, scored)],
         "ranking": [row["id"] for row in ranked],
         "picked": picked,
-        "picked_mean_margin": round(sum(margins[i] for i in picked) / BUDGET, 6),
-        "shipped": {"picked": first, "mean_margin": round(sum(margins[i] for i in first) / BUDGET, 6)},
+        "picked_mean_margin": round(sum(margins[i] for i in picked) / budget, 6),
+        "shipped": {"picked": first, "mean_margin": round(sum(margins[i] for i in first) / budget, 6)},
         "practice": {"rows": [{"id": row["id"], "top": row["top"], "entropy": round(row["uncertainty"], 6)} for row in entropy_scored],
-                     "picked": entropy_picked, "even_split": round(math.log(len(ROUTES)), 6)},
+                     "picked": entropy_picked, "even_split": round(math.log(len(routes)), 6)},
     }
 
 
 class AnimationFixtures(unittest.TestCase):
     """The page's animation runs on candidates.json and replays expected-trace.json;
-    both are pinned to the lesson files here, so the picture cannot drift."""
+    both are pinned to the lesson files here, so the picture cannot drift. After
+    each rest it plays two further batches (alternate-inputs.json), whose traces
+    (alternate-traces.json) are pinned the same way."""
 
     def test_candidates_fixture_is_the_lesson_input(self):
         fixture = json.loads((FIXTURES / "candidates.json").read_text(encoding="utf-8"))
@@ -179,6 +183,65 @@ class AnimationFixtures(unittest.TestCase):
         self.assertEqual(trace["ranking"], ["u4", "u6", "u2", "u7", "u3", "u8", "u5", "u1"])
         self.assertEqual((trace["picked_mean_margin"], trace["shipped"]["mean_margin"]), (0.016667, 0.416667))
         self.assertEqual(trace["practice"]["picked"], ["u4", "u6", "u3"])
+
+    def test_further_inputs_of_the_animation_are_what_the_solution_does(self):
+        """Nine prompts for a budget of two, where u4 and u7 tie exactly at 0.10
+        on the budget line and id order gives u4 the last call, then eight
+        prompts for a budget of three, where no two margins tie. Each stored
+        trace is what the lesson's functions give, every claim the captions make
+        on it holds, and so do the limits of the layout."""
+        inputs = json.loads((FIXTURES / "alternate-inputs.json").read_text(encoding="utf-8"))
+        traces = json.loads((FIXTURES / "alternate-traces.json").read_text(encoding="utf-8"))
+        self.assertEqual((len(inputs), len(traces)), (2, 2))
+        sures, ties = [], []
+        for data, stored in zip(inputs, traces):
+            routes, budget, candidates = data["routes"], data["budget"], data["candidates"]
+            trace = derive_trace(candidates, routes, budget)
+            self.assertEqual(stored, trace)
+            self.assertEqual(len(routes), 3, "three route colours")
+            self.assertTrue(all(len(route) <= 8 for route in routes), "the top / second column ends before the teacher's tag")
+            self.assertIn(len(candidates), (8, 9), "eight keep the motion floor, nine still leave the footer on the canvas")
+            self.assertEqual([c["id"] for c in candidates], [f"u{k + 1}" for k in range(len(candidates))])
+            raw = {c["id"]: score(c["probs"], routes)[2] for c in candidates}
+            for c in candidates:
+                self.assertEqual(len(set(c["probs"])), 3, "distinct probabilities")
+                self.assertTrue(all(round(p, 2) == p for p in c["probs"]), "two decimals, as the captions print them")
+                self.assertGreater(abs(raw[c["id"]] - 0.05), 0.005, "the printed margin and its reading agree")
+                self.assertGreater(abs(raw[c["id"]] - 0.6), 0.005, "the printed margin and its reading agree")
+            # Equal printed margins are exact float ties, which only the ids can order.
+            printed = {}
+            for c in candidates:
+                printed.setdefault(f"{raw[c['id']]:.2f}", []).append(c["id"])
+            tied = [ids for ids in printed.values() if len(ids) > 1]
+            for ids in tied:
+                self.assertEqual(len(ids), 2)
+                self.assertEqual(raw[ids[0]], raw[ids[1]], f"{ids} print alike, so they must tie exactly")
+                at = trace["ranking"].index(ids[0])
+                self.assertEqual(trace["ranking"][at:at + 2], ids, "id order")
+            ties.append([(ids, trace["ranking"].index(ids[0])) for ids in tied])
+            sures.append([i for i in trace["shipped"]["picked"] if raw[i] > 0.6])
+            entropies = {row["id"]: row["entropy"] for row in trace["practice"]["rows"]}
+            values = sorted(entropies.values())
+            self.assertTrue(all(b - a > 1e-4 for a, b in zip(values, values[1:])), "no entropy near-ties: the figure re-sorts on six decimals")
+            by_entropy = sorted(entropies, key=lambda i: (-entropies[i], i))
+            self.assertEqual(by_entropy[:budget], trace["practice"]["picked"])
+            same = 0
+            while by_entropy[same] == trace["ranking"][same]:
+                same += 1
+            self.assertTrue(1 <= same < budget, "both rankings start alike, and the picks change")
+            up, passed = by_entropy[same], trace["ranking"][same]
+            probs = {c["id"]: c["probs"] for c in candidates}
+            self.assertGreaterEqual(min(probs[up]), min(probs[passed]) + 0.05 - 1e-9, f"{up} spreads its doubt over three routes more than {passed}")
+            printed_values = [(m, 2) for m in raw.values()] + [(trace["picked_mean_margin"], 2), (trace["shipped"]["mean_margin"], 2)] + [(v, 3) for v in values]
+            for value, places in printed_values:
+                scaled = value * 10 ** places
+                self.assertGreater(abs(scaled - math.floor(scaled) - 0.5), 1e-6, f"{value} is not on a rounding tie at {places} places")
+        # What makes them further inputs: other sizes and budgets, a tie on the budget line, then none, other sure prompts.
+        self.assertEqual([(len(t["rows"]), t["budget"]) for t in traces], [(9, 2), (8, 3)])
+        self.assertEqual(ties, [[(["u4", "u7"], 1)], []], "u4 and u7 straddle the budget line; the second batch has no tie")
+        self.assertEqual(sures, [["u2"], ["u3"]])
+        self.assertEqual([t["picked"] for t in traces], [["u6", "u4"], ["u5", "u4", "u2"]])
+        self.assertEqual([t["practice"]["picked"] for t in traces], [["u6", "u5"], ["u5", "u4", "u8"]])
 
 
 class WhatShippedOnTheSameCandidates(unittest.TestCase):

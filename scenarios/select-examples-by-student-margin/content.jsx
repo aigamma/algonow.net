@@ -103,6 +103,10 @@ export const content = {
       description: 'Runs the three lesson files alone, checks every margin against a search without sorting, the ranking and its tie-break, the rejected inputs, the edges of the margin, the practice entropies against an independent computation, and what the first three prompts cost; pins the animation fixtures to the solution.' },
     { path: 'python/fixtures/candidates.json', role: 'fixture', language: 'json',
       description: 'The eight prompts with their probabilities, the routes, and the budget exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further batches of unlabeled prompts that the animation ranks after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further batch of unlabeled prompts; only the tests read it.' },
   ],
 
   evidence: (

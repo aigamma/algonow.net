@@ -4,7 +4,9 @@
 // laid out on a reading-pace timeline, and turned into a drawable scene for
 // any moment. Tests compare the trace with python/fixtures/expected-trace.json,
 // which the Python suite derives from the real functions, so the picture
-// cannot drift.
+// cannot drift. After each rest the figure plays two further batches
+// (python/fixtures/alternate-inputs.json), so which prompt the student is sure
+// of, where margins tie, and what entropy changes come from the input.
 
 export const W = 900;
 export const H = 486;
@@ -79,6 +81,38 @@ export function buildTrace(data) {
 
 // ---------------------------------------------------------------- timeline
 
+const TORN = 0.05, SURE = 0.6;        // the row readings: under 0.05 torn, over 0.60 sure
+const NUMBER = ['No', 'One', 'Two', 'Three'];
+const listOf = (items) => (items.length < 3 ? items.join(' and ') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`);
+
+// The prompts by entropy, largest first, ties by id: the practice's order.
+const entropyOrderOf = (trace) => [...trace.practice.rows].sort((a, b) => (b.entropy - a.entropy) || (a.id < b.id ? -1 : 1)).map((row) => row.id);
+
+// Among the first prompts in arrival order, the ones the student is already sure of: what shipped spends calls on them.
+function confidentOf(trace) {
+  const sure = trace.rows.filter((row) => trace.shipped.picked.includes(row.id) && row.margin > SURE);
+  if (!sure.length) throw new Error('the captions need a prompt among the first ones that the student is sure of');
+  return sure;
+}
+
+// What the ranking's one tie, if any, says: the ids order prompts whose margins are equal.
+function tieSentence(trace) {
+  const margin = Object.fromEntries(trace.rows.map((row) => [row.id, row.margin]));
+  const runs = [];
+  trace.ranking.forEach((id, k) => {
+    if (k === 0 || margin[id] !== margin[trace.ranking[k - 1]]) runs.push({ start: k, ids: [id] });
+    else runs[runs.length - 1].ids.push(id);
+  });
+  const ties = runs.filter((run) => run.ids.length > 1);
+  if (!ties.length) return 'No two margins tie here, so the ids never decide.';
+  if (ties.length > 1 || ties[0].ids.length > 2) throw new Error('the caption tells one tie of two prompts');
+  const [{ start, ids: [first, next] }] = ties;
+  const at = f2(margin[first]);
+  if (start === 0) return `The two ties at ${at} come first in id order.`;
+  if (start === trace.budget - 1) return `${first} and ${next} tie at ${at} on the budget line, and id order gives ${first} the last teacher call.`;
+  return `${first} and ${next} tie at ${at} and keep id order.`;
+}
+
 const INTRO = 2.5;
 const INTRO_LATE_AT = 1.3;
 const ROW_BEAT = 1.6;
@@ -93,25 +127,26 @@ export function buildTimeline(trace) {
   const beats = [];
   let t = 0;
   const n = trace.rows.length;
+  const sure = confidentOf(trace);
   beats.push({ kind: 'intro', start: t, duration: INTRO,
     caption: `${n} unlabeled prompts, each with the student's probabilities over ${trace.routes.join(', ')}. The teacher budget covers ${trace.budget}. A dot marks each route's probability; the margin is the gap between the two rightmost dots.`,
-    captionLate: `What shipped: the first ${trace.budget} prompts in arrival order, ${trace.shipped.picked.join(', ')}, mean margin ${f2(trace.shipped.mean_margin)}. One of them, u1 at ${f2(trace.rows[0].margin)}, the student already answers with confidence.` });
+    captionLate: `What shipped: the first ${trace.budget} prompts in arrival order, ${trace.shipped.picked.join(', ')}, mean margin ${f2(trace.shipped.mean_margin)}. ${NUMBER[sure.length]} of them, ${listOf(sure.map((row) => `${row.id} at ${f2(row.margin)}`))}, the student already answers with confidence.` });
   t += INTRO;
   trace.rows.forEach((row, index) => {
     const probs = row.probs.map((p, i) => `${trace.routes[i]} ${f2(p)}`).join(', ');
-    const reading = row.margin < 0.05 ? 'the student is torn' : (row.margin > 0.6 ? 'the student is sure' : 'some doubt');
+    const reading = row.margin < TORN ? 'the student is torn' : (row.margin > SURE ? 'the student is sure' : 'some doubt');
     beats.push({ kind: 'row', start: t, duration: ROW_BEAT, index,
       caption: `${row.id}: ${probs}. Top ${row.top}, second ${row.second}: margin ${f2(row.margin)}, ${reading}.` });
     t += ROW_BEAT;
   });
   beats.push({ kind: 'rank', start: t, duration: RANK,
-    caption: `Sorted by margin with ties broken by id: ${trace.ranking.join(', ')}. The two ties at ${f2(trace.rows[3].margin)} come first in id order.` });
+    caption: `Sorted by margin with ties broken by id: ${trace.ranking.join(', ')}. ${tieSentence(trace)}` });
   t += RANK;
   beats.push({ kind: 'pick', start: t, duration: PICK,
     caption: `The ${trace.budget} smallest margins go to the teacher: ${trace.picked.join(', ')}, mean margin ${f2(trace.picked_mean_margin)}. The other ${n - trace.budget} wait for a later round.` });
   t += PICK;
   beats.push({ kind: 'shipped', start: t, duration: SHIPPED,
-    caption: `What shipped, on the same prompts: ${trace.shipped.picked.join(', ')}, mean margin ${f2(trace.shipped.mean_margin)} against ${f2(trace.picked_mean_margin)}. A teacher call on u1 confirms what the student already knows.` });
+    caption: `What shipped, on the same prompts: ${trace.shipped.picked.join(', ')}, mean margin ${f2(trace.shipped.mean_margin)} against ${f2(trace.picked_mean_margin)}. ${sure.length === 1 ? `A teacher call on ${sure[0].id} confirms` : `Teacher calls on ${listOf(sure.map((row) => row.id))} confirm`} what the student already knows.` });
   t += SHIPPED;
   beats.push({ kind: 'outro', start: t, duration: OUTRO,
     caption: `Sort a copy of the probabilities, take the top two, subtract: one number per prompt that says how much a teacher label would teach. Rank by it and spend the budget from the top.` });
@@ -119,9 +154,15 @@ export function buildTimeline(trace) {
   beats.push({ kind: 'practice-intro', start: t, duration: PRACTICE_INTRO,
     caption: `Practice variation: rank by the entropy of the whole distribution instead of the margin between the top two.` });
   t += PRACTICE_INTRO;
-  const e = Object.fromEntries(trace.practice.rows.map((row) => [row.id, row.entropy]));
+  // Both rankings start alike; the first prompt entropy moves up, above the one the margin put there, changes the picks.
+  const e = Object.fromEntries(trace.practice.rows.map((row) => [row.id, row.entropy.toFixed(3)]));
+  const byEntropy = entropyOrderOf(trace);
+  let same = 0;
+  while (same < n && byEntropy[same] === trace.ranking[same]) same += 1;
+  if (same < 1 || same >= trace.budget) throw new Error('the practice caption tells a start both rankings share, then a change in the picks');
+  const [up, passed] = [byEntropy[same], trace.ranking[same]];
   beats.push({ kind: 'practice', start: t, duration: PRACTICE,
-    caption: `Entropy ranks u4 (${e.u4.toFixed(3)}) and u6 (${e.u6.toFixed(3)}) first as before, then u3 (${e.u3.toFixed(3)}) above u2 (${e.u2.toFixed(3)}): u3 spreads its doubt over three routes, which the two-way margin did not see. The picks become ${trace.practice.picked.join(', ')}.` });
+    caption: `Entropy ranks ${listOf(byEntropy.slice(0, same).map((id) => `${id} (${e[id]})`))} first as before, then ${up} (${e[up]}) above ${passed} (${e[passed]}): ${up} spreads its doubt over three routes, which the two-way margin did not see. The picks become ${trace.practice.picked.join(', ')}.` });
   t += PRACTICE;
   return { beats, duration: t, markers: beats.map((beat) => beat.start) };
 }
@@ -142,7 +183,7 @@ export function sceneAt(timeline, trace, elapsed) {
   const stage = STAGES.indexOf(beat.kind);
   const arrival = trace.rows.map((row) => row.id);
   const byMargin = trace.ranking;
-  const entropyOrder = [...trace.practice.rows].sort((a, b) => (b.entropy - a.entropy) || (a.id < b.id ? -1 : 1)).map((row) => row.id);
+  const entropyOrder = entropyOrderOf(trace);
   // The row order: arrival until the rank beat, then by margin, then by entropy in the practice.
   let fromOrder = arrival;
   let toOrder = arrival;
@@ -181,10 +222,11 @@ export function sceneAt(timeline, trace, elapsed) {
 
 const INK = '#e9edf6', DIM = '#9aa5bd', PANEL = '#1e2740', LINE = '#232c40', BG = '#0d1119';
 const BLUE = '#5da2ff', GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e06767';
-const ROUTE_COLOURS = ['#5da2ff', '#9fc4ff', '#2f5f9e'];
+export const COLOR = { ink: INK, dim: DIM, panel: PANEL, blue: BLUE, green: GREEN, amber: AMBER, red: RED };
+export const ROUTE_COLOURS = ['#5da2ff', '#9fc4ff', '#2f5f9e'];
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
-const AX0 = 150, AX1 = 560, ROW0 = 118, ROW_H = 38;      // the probability axis per row
-const VX = 600;                                           // the value column
+export const AX0 = 150, AX1 = 560, ROW0 = 118, ROW_H = 38;      // the probability axis per row
+export const VX = 600;                                           // the value column
 
 export function drawScene(ctx, scene, trace) {
   const xOf = (p) => AX0 + p * (AX1 - AX0);

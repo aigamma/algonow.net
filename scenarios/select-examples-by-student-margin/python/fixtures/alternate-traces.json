@@ -1,0 +1,360 @@
+[
+ {
+  "routes": [
+   "refund",
+   "password",
+   "crash"
+  ],
+  "budget": 2,
+  "rows": [
+   {
+    "id": "u1",
+    "probs": [
+     0.55,
+     0.25,
+     0.2
+    ],
+    "top": "refund",
+    "second": "password",
+    "margin": 0.3
+   },
+   {
+    "id": "u2",
+    "probs": [
+     0.04,
+     0.88,
+     0.08
+    ],
+    "top": "password",
+    "second": "crash",
+    "margin": 0.8
+   },
+   {
+    "id": "u3",
+    "probs": [
+     0.2,
+     0.15,
+     0.65
+    ],
+    "top": "crash",
+    "second": "refund",
+    "margin": 0.45
+   },
+   {
+    "id": "u4",
+    "probs": [
+     0.37,
+     0.47,
+     0.16
+    ],
+    "top": "password",
+    "second": "refund",
+    "margin": 0.1
+   },
+   {
+    "id": "u5",
+    "probs": [
+     0.3,
+     0.28,
+     0.42
+    ],
+    "top": "crash",
+    "second": "refund",
+    "margin": 0.12
+   },
+   {
+    "id": "u6",
+    "probs": [
+     0.35,
+     0.33,
+     0.32
+    ],
+    "top": "refund",
+    "second": "password",
+    "margin": 0.02
+   },
+   {
+    "id": "u7",
+    "probs": [
+     0.4,
+     0.1,
+     0.5
+    ],
+    "top": "crash",
+    "second": "refund",
+    "margin": 0.1
+   },
+   {
+    "id": "u8",
+    "probs": [
+     0.07,
+     0.25,
+     0.68
+    ],
+    "top": "crash",
+    "second": "password",
+    "margin": 0.43
+   },
+   {
+    "id": "u9",
+    "probs": [
+     0.7,
+     0.1,
+     0.2
+    ],
+    "top": "refund",
+    "second": "crash",
+    "margin": 0.5
+   }
+  ],
+  "ranking": [
+   "u6",
+   "u4",
+   "u7",
+   "u5",
+   "u1",
+   "u8",
+   "u3",
+   "u9",
+   "u2"
+  ],
+  "picked": [
+   "u6",
+   "u4"
+  ],
+  "picked_mean_margin": 0.06,
+  "shipped": {
+   "picked": [
+    "u1",
+    "u2"
+   ],
+   "mean_margin": 0.55
+  },
+  "practice": {
+   "rows": [
+    {
+     "id": "u1",
+     "top": "refund",
+     "entropy": 0.997272
+    },
+    {
+     "id": "u2",
+     "top": "password",
+     "entropy": 0.443307
+    },
+    {
+     "id": "u3",
+     "top": "crash",
+     "entropy": 0.886464
+    },
+    {
+     "id": "u4",
+     "top": "password",
+     "entropy": 1.015947
+    },
+    {
+     "id": "u5",
+     "top": "crash",
+     "entropy": 1.081972
+    },
+    {
+     "id": "u6",
+     "top": "refund",
+     "entropy": 1.097915
+    },
+    {
+     "id": "u7",
+     "top": "crash",
+     "entropy": 0.943348
+    },
+    {
+     "id": "u8",
+     "top": "crash",
+     "entropy": 0.794972
+    },
+    {
+     "id": "u9",
+     "top": "refund",
+     "entropy": 0.801819
+    }
+   ],
+   "picked": [
+    "u6",
+    "u5"
+   ],
+   "even_split": 1.098612
+  }
+ },
+ {
+  "routes": [
+   "invoice",
+   "delivery",
+   "app"
+  ],
+  "budget": 3,
+  "rows": [
+   {
+    "id": "u1",
+    "probs": [
+     0.3,
+     0.52,
+     0.18
+    ],
+    "top": "delivery",
+    "second": "invoice",
+    "margin": 0.22
+   },
+   {
+    "id": "u2",
+    "probs": [
+     0.46,
+     0.4,
+     0.14
+    ],
+    "top": "invoice",
+    "second": "delivery",
+    "margin": 0.06
+   },
+   {
+    "id": "u3",
+    "probs": [
+     0.06,
+     0.11,
+     0.83
+    ],
+    "top": "app",
+    "second": "delivery",
+    "margin": 0.72
+   },
+   {
+    "id": "u4",
+    "probs": [
+     0.41,
+     0.38,
+     0.21
+    ],
+    "top": "invoice",
+    "second": "delivery",
+    "margin": 0.03
+   },
+   {
+    "id": "u5",
+    "probs": [
+     0.37,
+     0.27,
+     0.36
+    ],
+    "top": "invoice",
+    "second": "app",
+    "margin": 0.01
+   },
+   {
+    "id": "u6",
+    "probs": [
+     0.12,
+     0.8,
+     0.08
+    ],
+    "top": "delivery",
+    "second": "invoice",
+    "margin": 0.68
+   },
+   {
+    "id": "u7",
+    "probs": [
+     0.5,
+     0.12,
+     0.38
+    ],
+    "top": "invoice",
+    "second": "app",
+    "margin": 0.12
+   },
+   {
+    "id": "u8",
+    "probs": [
+     0.33,
+     0.2,
+     0.47
+    ],
+    "top": "app",
+    "second": "invoice",
+    "margin": 0.14
+   }
+  ],
+  "ranking": [
+   "u5",
+   "u4",
+   "u2",
+   "u7",
+   "u8",
+   "u1",
+   "u6",
+   "u3"
+  ],
+  "picked": [
+   "u5",
+   "u4",
+   "u2"
+  ],
+  "picked_mean_margin": 0.033333,
+  "shipped": {
+   "picked": [
+    "u1",
+    "u2",
+    "u3"
+   ],
+   "mean_margin": 0.333333
+  },
+  "practice": {
+   "rows": [
+    {
+     "id": "u1",
+     "top": "delivery",
+     "entropy": 1.009897
+    },
+    {
+     "id": "u2",
+     "top": "invoice",
+     "entropy": 0.998975
+    },
+    {
+     "id": "u3",
+     "top": "app",
+     "entropy": 0.566258
+    },
+    {
+     "id": "u4",
+     "top": "invoice",
+     "entropy": 1.060973
+    },
+    {
+     "id": "u5",
+     "top": "invoice",
+     "entropy": 1.089188
+    },
+    {
+     "id": "u6",
+     "top": "delivery",
+     "entropy": 0.635005
+    },
+    {
+     "id": "u7",
+     "top": "invoice",
+     "entropy": 0.968687
+    },
+    {
+     "id": "u8",
+     "top": "app",
+     "entropy": 1.042607
+    }
+   ],
+   "picked": [
+    "u5",
+    "u4",
+    "u8"
+   ],
+   "even_split": 1.098612
+  }
+ }
+]

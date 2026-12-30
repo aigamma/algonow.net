@@ -53,6 +53,16 @@
       "path": "python/fixtures/expected-trace.json",
       "description": "Every prompt's top two routes and margin to six decimals, the ranking, the picks and their mean margin, what the first three cost, and the practice entropies and picks, all derived from the Python files; the animation must replay it exactly.",
       "sha256": "e597c4566cd28531301f877dc7d0e89e5b09bf149513a93549c635ebbccd5b78"
+    },
+    {
+      "path": "python/fixtures/alternate-inputs.json",
+      "description": "Two further batches of unlabeled prompts, each with routes and a teacher budget of its own, which the animation ranks after each rest.",
+      "sha256": "16986cee48b29299dd329089b620dfa708c74e533acfd30017c7a1cca049ab95"
+    },
+    {
+      "path": "python/fixtures/alternate-traces.json",
+      "description": "The trace that score, select and the practice answer's entropy selection produce for each further batch in alternate-inputs.json. A test derives every trace from the real code; only the tests read this file.",
+      "sha256": "4986bfad8486d8c0bad3722b7c685dc1679f5d16ee29b5efdf8ec7567893525b"
     }
   ],
   "checks": [
@@ -134,6 +144,13 @@
       "function": "test_expected_trace_is_what_the_solution_does"
     },
     {
+      "id": "further-inputs",
+      "kind": "correctness",
+      "description": "alternate-traces.json holds the traces the lesson's functions produce for the two further batches in alternate-inputs.json; each batch has three routes of at most eight letters and eight or nine prompts with distinct two-decimal probabilities; no margin sits within half a hundredth of 0.05 or 0.60, so each printed margin agrees with its reading; margins that print alike are exact float ties, ordered by id; exactly one of the first prompts is one the student is sure of; no two entropies come within 1e-4; both rankings start alike for fewer prompts than the budget, so the picks change, and the prompt entropy moves up spreads its doubt over three routes more than the one it passes; and no printed margin, mean or entropy sits on a rounding tie. The first batch, nine prompts for a budget of two, has u4 and u7 tied exactly at 0.10 on the budget line; the second, eight prompts for a budget of three, has no tie.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_further_inputs_of_the_animation_are_what_the_solution_does"
+    },
+    {
       "id": "shipped-first-three",
       "kind": "evaluation",
       "description": "The first three prompts in arrival order spend a teacher call on u1 at margin 0.87 and average 0.42 against 0.02 for the margin picks.",
@@ -160,7 +177,7 @@
       "kind": "canvas",
       "path": "visuals/MarginViz.jsx",
       "description": "A short animation of the worked example, under two seconds per prompt and about thirty seconds in all: eight rows, each a probability line with one dot per route, an amber bracket drawn between the two rightmost dots as each margin is scored, the rows gliding into margin order, the three smallest tinted green and tagged for the teacher while the rest wait, the first three in arrival order outlined red with their mean margin, and the practice variation swapping the column to entropy and re-sorting so u3 rises above u2. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
-      "correctness": "The animation is driven by visuals/marginModel.js, a JavaScript port of score, select, and the practice's entropy that runs on python/fixtures/candidates.json; tests/select-examples-by-student-margin-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that each prompt beat ends with its bracket complete and the rows still in arrival order, that the rank beat ends in the fixture's ranking, that the pick beat tags exactly u4, u6, u2 and the shipped beat outlines exactly u1, u2, u3, that the final scene is in entropy order, that scored rows only accumulate and slots stay inside the list at every sampled moment, that captions carry the measured probabilities, margins, means, and entropies, and that drawScene runs against a bare context at sampled moments.",
+      "correctness": "The animation is driven by visuals/marginModel.js, a JavaScript port of score, select, and the practice's entropy that runs on python/fixtures/candidates.json; tests/select-examples-by-student-margin-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that each prompt beat ends with its bracket complete and the rows still in arrival order, that the rank beat ends in the fixture's ranking, that the pick beat tags exactly u4, u6, u2 and the shipped beat outlines exactly u1, u2, u3, that the final scene is in entropy order, that scored rows only accumulate and slots stay inside the list at every sampled moment, that captions carry the measured probabilities, margins, means, and entropies, and that drawScene runs against a bare context at sampled moments. After each rest the figure replays the next of two further inputs (python/fixtures/alternate-inputs.json), whose traces (python/fixtures/alternate-traces.json) the further-inputs check derives from the same functions; tests/select-examples-by-student-margin-viz.test.mjs replays each exactly, pins every caption in order and the lesson's own published captions word for word, works every claim out again from the candidates alone (margins and readings, the ranking with ties by id, picks and means, the prompt the student is sure of, the tie or its absence, and the change entropy makes), and checks that each input's rows fade in one after another, that each prompt's bracket grows from its second dot to its top dot before its margin appears, that the rows slide from arrival to their places by margin and later by entropy, each only one way, that the picks light green with their tags while the others wait, that what shipped outlines the first prompts in red, and that the practice shows entropies and moves the teacher's tags to the entropy picks; every text stays on the canvas and apart from the others, in motion by the site's audit rule and strictly on every frame a step starts or ends on, and the lesson's own frames draw exactly as before.",
       "check": "trace-fixture"
     }
   ]

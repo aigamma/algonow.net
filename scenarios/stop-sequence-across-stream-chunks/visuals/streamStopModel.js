@@ -5,6 +5,10 @@
 // reading-pace timeline, and turned into a drawable scene for any moment.
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
+// After each rest the figure replays two further inputs
+// (alternate-inputs.json, traced in alternate-traces.json); refuse() turns
+// away any input the captions cannot state truthfully or the canvas has no
+// room for, with the reason.
 
 import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
 
@@ -97,7 +101,7 @@ export function buildTrace(data) {
     return { chunk: chunks[index], sent: pieces, held: stopped ? '' : consumed.slice(sent.length), stopped };
   });
   const shipped = [...streamChunkByChunk(chunks, stop)];
-  return {
+  const trace = {
     stop,
     chunks,
     worked: { steps, text: sent, read },
@@ -105,6 +109,68 @@ export function buildTrace(data) {
     practice: { stops: data.practice.stops, chunks: data.practice.chunks, pieces: [...streamUntilAnyStop(data.practice.chunks, data.practice.stops)],
       onlyFirst: [...streamUntilStop(data.practice.chunks, stop)].join('') },
   };
+  refuse(trace);
+  return trace;
+}
+
+export const EM = 0.62;                 // a character of the 10.5px labels, with room for Apple's monospace
+export const PACE = 60;                 // characters a second: no caption reads faster
+const TURN = /\n[A-Z][A-Za-z]*:/g;      // a turn of a conversation: a line break, a name and a colon
+const COMPLETE = 'the stop sequence is complete: none of this is sent';
+export const wide = (text, size = 10.5) => text.length * EM * size;
+
+// Every input the figure draws: the captions, the row, the worked stream's line and the practice lines must stay true.
+export function refuse(trace) {
+  const fail = (why) => { throw new Error(`this input cannot be drawn truthfully: ${why}`); };
+  const { chunks, stop, practice } = trace;
+  const { steps } = trace.worked;
+  const text = chunks.join('');
+  if (chunks.length > 7) fail(`${chunks.length} chunks; what shipped sends one every 0.55 s, and an eighth would still be on its way when its step ends`);
+  chunks.forEach((chunk, index) => { if (!chunk) fail(`chunk ${index + 1} is empty; each chunk is drawn as a box around its text`); });
+  for (const value of [...chunks, stop, ...practice.stops, ...practice.chunks]) {
+    if (!/^[ -[\]-~\n]*$/.test(value)) fail(`${JSON.stringify(value)} holds a backslash or a character that is neither printable ASCII nor a line break; the figure writes each character in a cell of 7.2 px, and a line break as \\n`);
+  }
+  if (!new RegExp(`^${TURN.source}$`).test(stop)) fail(`the stop sequence ${visible(stop)} does not start a turn, a line break, a name and a colon; the captions say what shipped sent on turns that the model made up`);
+  const whole = chunks.findIndex((chunk) => chunk.includes(stop));
+  if (whole >= 0) fail(`chunk ${whole + 1} holds the whole stop sequence; the captions say no chunk does`);
+  const holds = steps.flatMap((step, index) => (step.held ? [index] : []));
+  const [hold] = holds;
+  const last = steps.findIndex((step) => step.stopped);
+  // Held at the end of one chunk and completed by the next, the stop sequence starts in the held text: a turn has its
+  // only line break first, so one that started later would lie whole in the next chunk, which the check above refuses.
+  if (holds.length !== 1 || last !== hold + 1) {
+    fail('the stop sequence does not arrive in two halves, held at the end of one chunk and completed at the start of the next; the captions say it does');
+  }
+  if ((text.slice(text.indexOf(stop)).match(TURN) || []).length < 2) fail('what shipped sends no turn after the one the stop sequence starts; the captions say turns that the model made up');
+  if (hold < 1) fail('the stop sequence starts in chunk 1; the captions send whole chunks before it');
+  if (hold > 3) fail(`${hold} chunks come whole before the stop sequence; the step that sends them sends one every 1.2 s and has room for 3`);
+  if (!steps[hold].sent.join('')) fail(`chunk ${hold + 1} is all held; the caption says the rest of it is sent`);
+  if (trace.worked.read >= chunks.length) fail('the stop sequence is completed in the last chunk; the captions name the chunks that are never read');
+  const second = practice.chunks.join('');
+  const result = practice.pieces.join('');
+  if (practice.stops[0] !== stop) fail(`the practice's first stop sequence is ${visible(practice.stops[0])}; its second line says what the lesson's stop sequence alone does`);
+  if (new Set(practice.stops).size !== practice.stops.length) fail('the practice lists a stop sequence twice; its line names each once');
+  if (!result) fail('the practice reply ends before its first character; its line says where it ends');
+  if (practice.onlyFirst.length <= result.length) fail(`the lesson's stop sequence alone also ends the practice reply at ${visible(result)}; its second line says it runs on`);
+  // The stop sequence that ends the practice reply: the shortest that starts where the reply ends completes first.
+  const [ending] = practice.stops.filter((value) => second.startsWith(value, result.length)).sort((one, other) => one.length - other.length);
+  let edge = 0;
+  const edges = practice.chunks.map((chunk) => (edge += chunk.length));
+  if (ending && !edges.some((at) => at > result.length && at < result.length + ending.length)) {
+    fail(`the practice reply ends at ${visible(ending)}, which arrives whole in one chunk; the caption says it also arrives split`);
+  }
+  const lefts = boxLefts(chunks);
+  if (lefts[chunks.length - 1] + boxWidth(chunks[chunks.length - 1]) + 12 + wide('never read') + 4 > W) fail('the row of chunks and its never read label would run off the canvas');
+  // What shipped sends is the row's text without the boxes' padding, and the box of held text holds chunks up to the
+  // one that stops the stream, after the worked line, with less padding than the row's boxes: neither can leave the
+  // canvas while the row stays on it.
+  if (LEFT + widthOf(trace.worked.text) + 14 + wide(COMPLETE) + 4 > W) fail('the label of the complete stop sequence, after what the worked stream sends, would run off the canvas');
+  if (practiceLines(practice).some((line) => LEFT + wide(line) + 4 > W)) fail('a practice line would run off the canvas');
+  // The key needs no check: at sixty characters a second the first caption holds a stop sequence of at most 46
+  // characters as the figure writes it, and the key has room for 58.
+  for (const beat of buildTimeline(trace).beats) {
+    if (beat.caption.length / beat.duration > PACE) fail(`the ${beat.kind} caption reads at ${(beat.caption.length / beat.duration).toFixed(1)} characters a second; every step holds its caption to ${PACE}`);
+  }
 }
 
 // ---------------------------------------------------------------- timeline
@@ -123,8 +189,13 @@ const HANDLE_AT = 0.6;                          // hold and stop: the moment the
 const ARRIVE_FOR = 0.35, CURSOR_FOR = 0.3, FLY_FOR = 0.45;
 export const SLIDE = 24, DROP = 8;
 
-const visible = (text) => text.replaceAll('\n', '\\n');           // a line break shown as the two characters \n
+export const visible = (text) => text.replaceAll('\n', '\\n');    // a line break shown as the two characters \n
 const listed = (values) => (values.length === 1 ? String(values[0]) : `${values.slice(0, -1).join(', ')} and ${values[values.length - 1]}`);
+// The practice's two lines: its stop sequences and where the second reply ends, and where the lesson's alone ends it.
+export const practiceLines = (practice) => [
+  `practice: with the stop sequences ${listed(practice.stops.map(visible))}, a second reply ends at ${visible(practice.pieces.join(''))}`,
+  `with only the first one it runs on: ${visible(practice.onlyFirst)}`,
+];
 
 export function buildTimeline(trace) {
   const beats = [];
@@ -137,9 +208,12 @@ export function buildTimeline(trace) {
   const whole = steps.slice(0, holdIndex).map((step, index) => index + 1);
   push('intro', `The reply arrives in ${trace.chunks.length} chunks. The stop sequence is ${visible(trace.stop)} and it marks where the reply has to end. It arrives in two halves: at the end of chunk ${holdIndex + 1} and at the start of chunk ${stopIndex + 1}.`);
   push('shipped', `What shipped looked inside each chunk on its own. No chunk holds the whole stop sequence, so all ${trace.shipped.read} were sent on: ${trace.shipped.text.length} characters, with turns of a conversation that the model made up.`);
-  push('emit', `Now hold back what could be the start of the stop sequence. Chunks ${listed(whole)} end in nothing of the kind, so they are sent on at once.`);
-  push('hold', `Chunk ${holdIndex + 1} ends in ${visible(steps[holdIndex].held)}, which is how the stop sequence starts. The rest of the chunk is sent, and those ${steps[holdIndex].held.length} characters wait.`);
-  push('stop', `Chunk ${stopIndex + 1} completes it: the held text and the new chunk read ${visible(steps[holdIndex].held + steps[stopIndex].chunk)}. The stream ends there. Nothing held is sent, and chunks ${listed(unread)} are never read.`);
+  const sendsWhole = whole.length === 1 ? 'Chunk 1 ends in nothing of the kind, so it is sent on at once.' : `Chunks ${listed(whole)} end in nothing of the kind, so they are sent on at once.`;
+  push('emit', `Now hold back what could be the start of the stop sequence. ${sendsWhole}`);
+  const { held } = steps[holdIndex];
+  push('hold', `Chunk ${holdIndex + 1} ends in ${visible(held)}, which is how the stop sequence starts. The rest of the chunk is sent, and ${held.length === 1 ? 'that 1 character waits' : `those ${held.length} characters wait`}.`);
+  const neverRead = unread.length === 1 ? `chunk ${unread[0]} is never read` : `chunks ${listed(unread)} are never read`;
+  push('stop', `Chunk ${stopIndex + 1} completes it: the held text and the new chunk read ${visible(held + steps[stopIndex].chunk)}. The stream ends there. Nothing held is sent, and ${neverRead}.`);
   push('compare', `The customer sees ${visible(trace.worked.text)} and nothing else: ${trace.worked.text.length} characters, where what shipped sent ${trace.shipped.text.length}.`);
   push('practice', `Practice variation: watch for several stop sequences at once. With ${listed(trace.practice.stops.map(visible))}, a second reply ends at ${visible(trace.practice.pieces.join(''))} although its stop sequence also arrives split.`);
   return { beats, duration: t, markers: beats.map((beat) => beat.start) };
@@ -327,7 +401,7 @@ export function drawScene(ctx, scene) {
       ctx.strokeRect(at + 0.5, WORKED_Y - 19.5, width - 1, BOX_H - 1);
       typed(ctx, landing ? before : waiting, at + BOX_PAD, WORKED_Y, red ? colorOf(0) : () => AMBER);
       if (landing && !before) ctx.globalAlpha = ease(fly.p);
-      label(ctx, red ? 'the stop sequence is complete: none of this is sent' : 'held: it could be the start', at, WORKED_Y + 28, red ? RED : AMBER);
+      label(ctx, red ? COMPLETE : 'held: it could be the start', at, WORKED_Y + 28, red ? RED : AMBER);
       ctx.globalAlpha = 1;
     }
     if (fly && fly.p > 0) {
@@ -348,9 +422,9 @@ export function drawScene(ctx, scene) {
   const fall = (alpha) => DROP * (1 - ease(alpha));
   say(scene.compare, `${shipped.total} characters, ${shipped.read} chunks read, and turns that the model made up`, LEFT, SHIPPED_Y + 22 - fall(scene.compare), AMBER);
   say(scene.compare, `${worked.total} characters, ${worked.read} chunks read, and the stream closed`, LEFT, WORKED_Y + 52 - fall(scene.compare), GREEN);
-  const practice = scene.practiceTrace;
-  say(scene.practice, `practice: with the stop sequences ${practice.stops.map(visible).join(' and ')}, a second reply ends at ${visible(practice.pieces.join(''))}`, LEFT, 370 - fall(scene.practice), AMBER);
-  say(scene.practice, `with only the first one it runs on: ${visible(practice.onlyFirst)}`, LEFT, 390 - fall(scene.practice), AMBER);
+  const [stopsLine, onlyFirstLine] = practiceLines(scene.practiceTrace);
+  say(scene.practice, stopsLine, LEFT, 370 - fall(scene.practice), AMBER);
+  say(scene.practice, onlyFirstLine, LEFT, 390 - fall(scene.practice), AMBER);
 
   // The key.
   const keyEnd = typed(ctx, scene.stop, LEFT, 441, () => RED);

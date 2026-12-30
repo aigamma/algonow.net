@@ -1,0 +1,155 @@
+[
+ {
+  "stop": "\nClient:",
+  "chunks": [
+   "Clear the cache",
+   ", then reload.\nCli",
+   "ent: it works",
+   "\nAgent: Great",
+   ", glad to help."
+  ],
+  "worked": {
+   "steps": [
+    {
+     "chunk": "Clear the cache",
+     "sent": [
+      "Clear the cache"
+     ],
+     "held": "",
+     "stopped": false
+    },
+    {
+     "chunk": ", then reload.\nCli",
+     "sent": [
+      ", then reload."
+     ],
+     "held": "\nCli",
+     "stopped": false
+    },
+    {
+     "chunk": "ent: it works",
+     "sent": [],
+     "held": "",
+     "stopped": true
+    }
+   ],
+   "text": "Clear the cache, then reload.",
+   "read": 3
+  },
+  "shipped": {
+   "pieces": [
+    "Clear the cache",
+    ", then reload.\nCli",
+    "ent: it works",
+    "\nAgent: Great",
+    ", glad to help."
+   ],
+   "text": "Clear the cache, then reload.\nClient: it works\nAgent: Great, glad to help.",
+   "read": 5
+  },
+  "practice": {
+   "stops": [
+    "\nClient:",
+    "\nAgent:"
+   ],
+   "chunks": [
+    "Try a reboot",
+    " first",
+    ".\nAge",
+    "nt: Did that help",
+    "?\nClient: yes"
+   ],
+   "pieces": [
+    "Try a reboot",
+    " first",
+    "."
+   ],
+   "onlyFirst": "Try a reboot first.\nAgent: Did that help?"
+  }
+ },
+ {
+  "stop": "\nQ:",
+  "chunks": [
+   "Unplug it",
+   ", wait ten",
+   " seconds",
+   ", then plug it in.\n",
+   "Q: what now",
+   "\nA: It boots."
+  ],
+  "worked": {
+   "steps": [
+    {
+     "chunk": "Unplug it",
+     "sent": [
+      "Unplug it"
+     ],
+     "held": "",
+     "stopped": false
+    },
+    {
+     "chunk": ", wait ten",
+     "sent": [
+      ", wait ten"
+     ],
+     "held": "",
+     "stopped": false
+    },
+    {
+     "chunk": " seconds",
+     "sent": [
+      " seconds"
+     ],
+     "held": "",
+     "stopped": false
+    },
+    {
+     "chunk": ", then plug it in.\n",
+     "sent": [
+      ", then plug it in."
+     ],
+     "held": "\n",
+     "stopped": false
+    },
+    {
+     "chunk": "Q: what now",
+     "sent": [],
+     "held": "",
+     "stopped": true
+    }
+   ],
+   "text": "Unplug it, wait ten seconds, then plug it in.",
+   "read": 5
+  },
+  "shipped": {
+   "pieces": [
+    "Unplug it",
+    ", wait ten",
+    " seconds",
+    ", then plug it in.\n",
+    "Q: what now",
+    "\nA: It boots."
+   ],
+   "text": "Unplug it, wait ten seconds, then plug it in.\nQ: what now\nA: It boots.",
+   "read": 6
+  },
+  "practice": {
+   "stops": [
+    "\nQ:",
+    "\nA:",
+    "\nNote:"
+   ],
+   "chunks": [
+    "Hold it",
+    " down.\nNo",
+    "te: the red one",
+    "\nA: ok"
+   ],
+   "pieces": [
+    "Hold it",
+    " down."
+   ],
+   "onlyFirst": "Hold it down.\nNote: the red one\nA: ok"
+  }
+ }
+]

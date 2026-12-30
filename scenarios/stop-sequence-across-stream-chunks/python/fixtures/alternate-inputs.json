@@ -1,0 +1,49 @@
+[
+ {
+  "chunks": [
+   "Clear the cache",
+   ", then reload.\nCli",
+   "ent: it works",
+   "\nAgent: Great",
+   ", glad to help."
+  ],
+  "stop": "\nClient:",
+  "practice": {
+   "stops": [
+    "\nClient:",
+    "\nAgent:"
+   ],
+   "chunks": [
+    "Try a reboot",
+    " first",
+    ".\nAge",
+    "nt: Did that help",
+    "?\nClient: yes"
+   ]
+  }
+ },
+ {
+  "chunks": [
+   "Unplug it",
+   ", wait ten",
+   " seconds",
+   ", then plug it in.\n",
+   "Q: what now",
+   "\nA: It boots."
+  ],
+  "stop": "\nQ:",
+  "practice": {
+   "stops": [
+    "\nQ:",
+    "\nA:",
+    "\nNote:"
+   ],
+   "chunks": [
+    "Hold it",
+    " down.\nNo",
+    "te: the red one",
+    "\nA: ok"
+   ]
+  }
+ }
+]

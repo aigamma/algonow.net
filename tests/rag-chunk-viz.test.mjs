@@ -11,9 +11,41 @@ const data = read('../scenarios/rag-chunk-boundary-recall/python/fixtures/blocks
 const expected = read('../scenarios/rag-chunk-boundary-recall/python/fixtures/expected-trace.json');
 const trace = buildTrace(data);
 const timeline = buildTimeline(trace, data);
+const alternates = read('../scenarios/rag-chunk-boundary-recall/python/fixtures/alternate-inputs.json');
 
 test('the animation replays exactly the trace the Python solution produces', () => {
   assert.deepEqual(trace, expected);
+});
+
+test('after each rest it replays two further inputs, each exactly as the Python solution traces it, with captions true to that input', () => {
+  assert.equal(alternates.length, 2);
+  for (const { input, trace: traced } of alternates) {
+    const replayed = buildTrace(input);
+    assert.deepEqual(replayed, traced);
+    const plan = buildTimeline(replayed, input);
+    const captions = plan.beats.map((beat) => `${beat.caption} ${beat.captionLate || ''}`).join(' ');
+    assert.ok(captions.includes(`The cuts land inside ${input.figure.cuts.join(' and inside ')}.`));
+    const steps = [...replayed.packing, ...replayed.split.steps];
+    for (const step of steps) {
+      if (step.action === 'join') assert.ok(captions.includes(`${step.before} + 2 + `) && captions.includes(`= ${step.candidate}, within ${input.max_chars}`), JSON.stringify(step));
+      if (step.reason === 'budget') assert.ok(captions.includes(`= ${step.candidate}, over ${input.max_chars}`), JSON.stringify(step));
+      if (step.reason === 'heading') {
+        assert.ok(captions.includes(step.by_size <= input.max_chars ? `although ${step.by_size} would have fit by size` : `it would have been ${step.by_size}, over ${input.max_chars} anyway`), JSON.stringify(step));
+      }
+    }
+    const opened = steps.filter((step) => step.action === 'open').length;
+    assert.ok(captions.includes(`${['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'][opened]} chunks, every one within the budget`));
+    const end = sceneAt(plan, replayed, input, plan.duration);
+    assert.equal(end.bars.length, opened);
+    assert.ok(end.bars.length <= 6 && end.bars.every((bar) => bar.size <= input.max_chars));
+    assert.equal(end.name, input.figure.name);
+    assert.ok(plan.duration >= 25 && plan.duration <= 45);
+  }
+});
+
+test("the lesson's own input keeps the names its page and narration use", () => {
+  assert.equal(sceneAt(timeline, trace, data, 0).name, 'the five-block example');
+  assert.ok(timeline.beats[0].captionLate.endsWith('The cuts land inside step one of the procedure and inside the scopes paragraph.'));
 });
 
 test('the timeline is a reading pace and complete: no beat under a second, about half a minute in all', () => {

@@ -101,6 +101,8 @@ export const content = {
       description: 'The five blocks, the budget, and the oversized block, exactly as solution.py defines them; the animation runs on this copy and a test pins it to the file.' },
     { path: 'python/fixtures/expected-trace.json', role: 'fixture', language: 'json',
       description: 'Every decision the loop makes on the example, derived from the Python solution; the animation must replay it exactly.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further sets of blocks that the animation replays after each rest, each with the trace the Python solution produces for it.' },
   ],
 
   evidence: (

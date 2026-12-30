@@ -201,6 +201,31 @@ class AnimationFixtures(unittest.TestCase):
         self.assertEqual([step["action"] for step in packing], ["open", "open", "join", "open", "open", "reject"])
         self.assertEqual([step["after"] for step in split_steps], [43, 104, 136, 108, 161])
 
+    def test_further_inputs_of_the_animation_are_what_the_solution_does(self):
+        """After each rest the animation plays another set of five blocks; each trace
+        in alternate-inputs.json must be what the same code does with its blocks."""
+        alternates = json.loads((FIXTURES / "alternate-inputs.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(alternates), 2)
+        for alternate in alternates:
+            data = alternate["input"]
+            blocks, too_long, max_chars = data["blocks"], data["too_long"], data["max_chars"]
+            packing = derive_trace(blocks + [too_long], pack_blocks, max_chars)
+            expanded = practice_answer.split_long_blocks(blocks + [too_long], max_chars)
+            split_steps = derive_trace(expanded, practice_answer.pack_blocks, max_chars)[len(blocks):]
+            joined = "\n\n".join(block["text"] for block in blocks)
+            cuts = []
+            for boundary in range(max_chars, len(joined), max_chars):
+                for index, block in enumerate(blocks):
+                    start = joined.index(block["text"])
+                    if start < boundary < start + len(block["text"]):
+                        cuts.append({"boundary": boundary, "block": index, "offset": boundary - start})
+            self.assertEqual(alternate["trace"], {"max_chars": max_chars, "packing": packing, "fixed_window_cuts": cuts,
+                                                  "split": {"lines": [block["text"] for block in expanded[len(blocks):]], "steps": split_steps}})
+            # The same lesson on a new input: every rule is exercised and the oversized block is rejected.
+            self.assertEqual(packing[-1]["action"], "reject")
+            self.assertEqual(len(data["figure"]["cuts"]), len(cuts), "one name for each place a fixed window cuts")
+            self.assertEqual(len({cut["block"] for cut in cuts}), len(cuts), "each cut inside a different block")
+
 
 def fixed_windows(text, size, overlap=0):
     """The approach that shipped: slide a window over the joined text, blind to blocks."""

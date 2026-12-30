@@ -103,12 +103,22 @@ const LINE_BEAT = 2.2;     // the same glide and fill as a block, with a shorter
 const OUTRO = 2;
 
 const ordinal = (n) => ['first', 'second', 'third', 'fourth', 'fifth', 'sixth'][n] || `${n + 1}th`;
+const word = (n) => ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][n] ?? String(n);
+const Word = (n) => word(n).charAt(0).toUpperCase() + word(n).slice(1);
+
+// What cannot be computed from an input: how the figure names it, and what the
+// text is where each fixed-window cut lands. The figure replays two further
+// inputs (python/fixtures/alternate-inputs.json), which carry these in their
+// own figure field; the lesson's own input is blocks.json, pinned to
+// solution.py by the Python tests, so its names live here.
+const OWN = { name: 'the five-block example', cuts: ['step one of the procedure', 'the scopes paragraph'] };
+export const figureOf = (data) => data.figure || OWN;
 
 function captionFor(step, block, label, maxChars) {
   const len = block.text.length;
   const name = `${label}, ${block.heading}, ${len} characters.`;
   if (step.action === 'reject') {
-    return `${label}, ${block.heading}, five steps, ${len} characters, ${step.size} with its heading. Over the budget of ${maxChars} on its own: ValueError, rejected.`;
+    return `${label}, ${block.heading}, ${word(block.text.split('\n').length)} steps, ${len} characters, ${step.size} with its heading. Over the budget of ${maxChars} on its own: ValueError, rejected.`;
   }
   const chunk = step.chunk + 1;
   if (step.action === 'join') {
@@ -116,6 +126,7 @@ function captionFor(step, block, label, maxChars) {
   }
   if (step.reason === 'first') return `${name} No chunk is open yet, so chunk ${chunk} opens: ${step.after} with its heading.`;
   if (step.reason === 'budget') return `${name} Same heading, but ${step.candidate - len - 2} + 2 + ${len} = ${step.candidate}, over ${maxChars}, so chunk ${chunk} opens: ${step.after}.`;
+  if (step.by_size > maxChars) return `${name} The heading changed, so chunk ${chunk} opens: ${step.after}. Joined, it would have been ${step.by_size}, over ${maxChars} anyway.`;
   return `${name} The heading changed, so chunk ${chunk} opens: ${step.after}, although ${step.by_size} would have fit by size.`;
 }
 
@@ -125,8 +136,8 @@ export function buildTimeline(trace, data) {
   const beats = [];
   let t = 0;
   beats.push({ kind: 'intro', start: t, duration: INTRO,
-    caption: `Five blocks in document order, each a heading and a text. Budget: ${maxChars} characters per chunk text.`,
-    captionLate: `What shipped: fixed ${maxChars}-character windows over the joined text. The cuts land inside step one of the procedure and inside the scopes paragraph.` });
+    caption: `${Word(data.blocks.length)} blocks in document order, each a heading and a text. Budget: ${maxChars} characters per chunk text.`,
+    captionLate: `What shipped: fixed ${maxChars}-character windows over the joined text. The cuts land inside ${figureOf(data).cuts.join(' and inside ')}.` });
   t += INTRO;
   trace.packing.forEach((step) => {
     const block = blocks[step.block];
@@ -135,7 +146,7 @@ export function buildTimeline(trace, data) {
     t += BEAT;
   });
   beats.push({ kind: 'split-intro', start: t, duration: SPLIT_INTRO,
-    caption: 'Practice variation: the oversized block is split at its line breaks into five blocks under the same heading, then packed the same way.' });
+    caption: `Practice variation: the oversized block is split at its line breaks into ${word(trace.split.lines.length)} blocks under the same heading, then packed the same way.` });
   t += SPLIT_INTRO;
   trace.split.steps.forEach((step, index) => {
     const block = { heading: data.too_long.heading, text: trace.split.lines[index] };
@@ -143,8 +154,9 @@ export function buildTimeline(trace, data) {
       caption: captionFor(step, block, `Line ${index + 1}`, maxChars) });
     t += LINE_BEAT;
   });
+  const chunks = [...trace.packing, ...trace.split.steps].filter((step) => step.action === 'open').length;
   beats.push({ kind: 'outro', start: t, duration: OUTRO,
-    caption: 'Six chunks, every one within the budget, and nothing cut inside a block. The loop then rests before it plays again.' });
+    caption: `${Word(chunks)} chunks, every one within the budget, and nothing cut inside a block. The loop then rests before it plays again.` });
   t += OUTRO;
   return { beats, duration: t, markers: beats.map((beat) => beat.start) };
 }
@@ -242,7 +254,7 @@ export function sceneAt(timeline, trace, data, elapsed) {
   }
 
   const caption = beat.kind === 'intro' && local >= INTRO_CUTS_AT ? beat.captionLate : beat.caption;
-  return { t, beatIndex, beat: beat.kind, caption, cards, cuts, lines, bars, rejected, ghost, splitProgress, maxChars, finished: t >= timeline.duration };
+  return { t, beatIndex, beat: beat.kind, caption, cards, cuts, lines, bars, rejected, ghost, splitProgress, maxChars, name: figureOf(data).name, finished: t >= timeline.duration };
 }
 
 // ------------------------------------------------------------------ drawing
@@ -276,7 +288,7 @@ export function drawScene(ctx, scene) {
   ctx.font = `13px ${MONO}`;
   ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = INK;
-  ctx.fillText(`pack_blocks on the five-block example: budget ${maxChars} characters per chunk text`, LX, 36);
+  ctx.fillText(`pack_blocks on ${scene.name}: budget ${maxChars} characters per chunk text`, LX, 36);
   ctx.font = `11px ${MONO}`;
   ctx.fillStyle = DIM;
   ctx.fillText('input blocks (one unit per character)', LX, 62);

@@ -1,0 +1,302 @@
+[
+  {
+    "input": {
+      "max_chars": 200,
+      "blocks": [
+        {
+          "heading": "Webhooks",
+          "text": "Webhooks POST to your endpoint when an event happens."
+        },
+        {
+          "heading": "Webhooks",
+          "text": "Answer with any 2xx status within ten seconds, or the delivery counts as failed."
+        },
+        {
+          "heading": "Retries",
+          "text": "Failed deliveries are retried for up to a day."
+        },
+        {
+          "heading": "Retries",
+          "text": "Each retry waits longer than the one before: one minute, then five, then thirty, then hourly. After a day of failures the endpoint is disabled and its owner is emailed."
+        },
+        {
+          "heading": "Signatures",
+          "text": "Every delivery carries a signature header made with the endpoint's secret."
+        }
+      ],
+      "too_long": {
+        "heading": "Verify a signature",
+        "text": "1. Read the raw request body before any parsing.\n2. Compute an HMAC with SHA-256 using the endpoint secret.\n3. Compare it with the signature header in constant time.\n4. Reject the delivery if its timestamp is over five minutes old.\n5. Return 401 on any mismatch."
+      },
+      "figure": {
+        "name": "another five-block input",
+        "cuts": [
+          "the retry schedule",
+          "the signatures paragraph"
+        ]
+      }
+    },
+    "trace": {
+      "max_chars": 200,
+      "packing": [
+        {
+          "block": 0,
+          "chunk": 0,
+          "after": 62,
+          "action": "open",
+          "reason": "first"
+        },
+        {
+          "block": 1,
+          "chunk": 0,
+          "after": 144,
+          "action": "join",
+          "before": 62,
+          "candidate": 144
+        },
+        {
+          "block": 2,
+          "chunk": 1,
+          "after": 54,
+          "action": "open",
+          "reason": "heading",
+          "by_size": 192
+        },
+        {
+          "block": 3,
+          "chunk": 2,
+          "after": 176,
+          "action": "open",
+          "reason": "budget",
+          "candidate": 224
+        },
+        {
+          "block": 4,
+          "chunk": 3,
+          "after": 85,
+          "action": "open",
+          "reason": "heading",
+          "by_size": 252
+        },
+        {
+          "block": 5,
+          "action": "reject",
+          "size": 281
+        }
+      ],
+      "fixed_window_cuts": [
+        {
+          "boundary": 200,
+          "block": 3,
+          "offset": 15
+        },
+        {
+          "boundary": 400,
+          "block": 4,
+          "offset": 45
+        }
+      ],
+      "split": {
+        "lines": [
+          "1. Read the raw request body before any parsing.",
+          "2. Compute an HMAC with SHA-256 using the endpoint secret.",
+          "3. Compare it with the signature header in constant time.",
+          "4. Reject the delivery if its timestamp is over five minutes old.",
+          "5. Return 401 on any mismatch."
+        ],
+        "steps": [
+          {
+            "block": 5,
+            "chunk": 4,
+            "after": 67,
+            "action": "open",
+            "reason": "heading",
+            "by_size": 135
+          },
+          {
+            "block": 6,
+            "chunk": 4,
+            "after": 127,
+            "action": "join",
+            "before": 67,
+            "candidate": 127
+          },
+          {
+            "block": 7,
+            "chunk": 4,
+            "after": 186,
+            "action": "join",
+            "before": 127,
+            "candidate": 186
+          },
+          {
+            "block": 8,
+            "chunk": 5,
+            "after": 84,
+            "action": "open",
+            "reason": "budget",
+            "candidate": 253
+          },
+          {
+            "block": 9,
+            "chunk": 5,
+            "after": 116,
+            "action": "join",
+            "before": 84,
+            "candidate": 116
+          }
+        ]
+      }
+    }
+  },
+  {
+    "input": {
+      "max_chars": 200,
+      "blocks": [
+        {
+          "heading": "Rate limits",
+          "text": "Each key may send sixty requests a minute. The limit counts per key, not per caller, and resets every minute."
+        },
+        {
+          "heading": "Rate limits",
+          "text": "Every response carries the remaining count in a header."
+        },
+        {
+          "heading": "Rate limits",
+          "text": "Batch endpoints count each item in a batch as one request against the limit, so one large batch can use up a whole minute."
+        },
+        {
+          "heading": "Errors",
+          "text": "A request over the limit gets 429 with a Retry-After header."
+        },
+        {
+          "heading": "Errors",
+          "text": "A 503 means the service is shedding load. It is safe to retry after a pause."
+        }
+      ],
+      "too_long": {
+        "heading": "Handle a 429",
+        "text": "1. Stop sending on that key at once.\n2. Read Retry-After and wait at least that many seconds.\n3. Add random jitter so that clients do not retry together.\n4. Resume at half the previous rate.\n5. Raise the rate back step by step while responses succeed."
+      },
+      "figure": {
+        "name": "a third five-block input",
+        "cuts": [
+          "the batch paragraph",
+          "the 503 paragraph"
+        ]
+      }
+    },
+    "trace": {
+      "max_chars": 200,
+      "packing": [
+        {
+          "block": 0,
+          "chunk": 0,
+          "after": 121,
+          "action": "open",
+          "reason": "first"
+        },
+        {
+          "block": 1,
+          "chunk": 0,
+          "after": 178,
+          "action": "join",
+          "before": 121,
+          "candidate": 178
+        },
+        {
+          "block": 2,
+          "chunk": 1,
+          "after": 134,
+          "action": "open",
+          "reason": "budget",
+          "candidate": 302
+        },
+        {
+          "block": 3,
+          "chunk": 2,
+          "after": 67,
+          "action": "open",
+          "reason": "heading",
+          "by_size": 196
+        },
+        {
+          "block": 4,
+          "chunk": 2,
+          "after": 145,
+          "action": "join",
+          "before": 67,
+          "candidate": 145
+        },
+        {
+          "block": 5,
+          "action": "reject",
+          "size": 264
+        }
+      ],
+      "fixed_window_cuts": [
+        {
+          "boundary": 200,
+          "block": 2,
+          "offset": 32
+        },
+        {
+          "boundary": 400,
+          "block": 4,
+          "offset": 46
+        }
+      ],
+      "split": {
+        "lines": [
+          "1. Stop sending on that key at once.",
+          "2. Read Retry-After and wait at least that many seconds.",
+          "3. Add random jitter so that clients do not retry together.",
+          "4. Resume at half the previous rate.",
+          "5. Raise the rate back step by step while responses succeed."
+        ],
+        "steps": [
+          {
+            "block": 5,
+            "chunk": 3,
+            "after": 49,
+            "action": "open",
+            "reason": "heading",
+            "by_size": 183
+          },
+          {
+            "block": 6,
+            "chunk": 3,
+            "after": 107,
+            "action": "join",
+            "before": 49,
+            "candidate": 107
+          },
+          {
+            "block": 7,
+            "chunk": 3,
+            "after": 168,
+            "action": "join",
+            "before": 107,
+            "candidate": 168
+          },
+          {
+            "block": 8,
+            "chunk": 4,
+            "after": 49,
+            "action": "open",
+            "reason": "budget",
+            "candidate": 206
+          },
+          {
+            "block": 9,
+            "chunk": 4,
+            "after": 111,
+            "action": "join",
+            "before": 49,
+            "candidate": 111
+          }
+        ]
+      }
+    }
+  }
+]

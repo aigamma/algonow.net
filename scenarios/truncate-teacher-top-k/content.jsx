@@ -97,6 +97,10 @@ export const content = {
       description: 'Runs the three lesson files alone, checks the sort order and its tie-break, the renormalized sums, the dropped mass, the rejected k, the top-p counts, pins the animation fixtures to the solution, and measures how far the stored targets sit from the teacher.' },
     { path: 'python/fixtures/positions.json', role: 'fixture', language: 'json',
       description: 'The vocabulary, the three positions, k, and p exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further teachers that the animation truncates after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further teacher, for the tests.' },
   ],
 
   evidence: (

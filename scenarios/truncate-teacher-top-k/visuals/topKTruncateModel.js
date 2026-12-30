@@ -125,8 +125,10 @@ export function buildTimeline(trace, data) {
     t += RENORM;
   });
   const kls = trace.positions.map((position) => f4(position.kl_from_stored)).join(', ');
+  // The position that loses the most is the one with the least kept mass: the flattest.
+  const most = trace.positions.reduce((best, position) => (position.kl_from_stored > best.kl_from_stored ? position : best));
   beats.push({ kind: 'outro', start: t, duration: OUTRO,
-    caption: `Stored: ${trace.storage.kept} (index, probability) pairs per position instead of ${trace.storage.vocab} probabilities; mean dropped mass ${f3(trace.mean_dropped)}. Distance of the stored targets from the teacher (KL, minus the log of the kept mass): ${kls}; the flat ${trace.positions[1].id} loses the most.` });
+    caption: `Stored: ${trace.storage.kept} (index, probability) pairs per position instead of ${trace.storage.vocab} probabilities; mean dropped mass ${f3(trace.mean_dropped)}. Distance of the stored targets from the teacher (KL, minus the log of the kept mass): ${kls}; the flat ${most.id} loses the most.` });
   t += OUTRO;
   beats.push({ kind: 'practice-intro', start: t, duration: PRACTICE_INTRO,
     caption: `Practice variation: top-p keeps the smallest set of largest probabilities whose running mass reaches ${trace.p}, so a confident position stores fewer tokens and a flat one stores more.` });

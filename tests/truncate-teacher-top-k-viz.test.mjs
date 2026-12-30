@@ -308,3 +308,166 @@ test('every step ends on its own picture: no ring, every bar at its full height,
     }
   }
 });
+
+// ---------------------------------------------------------------- further inputs
+
+// After each rest the figure truncates another teacher. Each must replay what the Python functions do, its captions
+// must state its own positions, tokens, masses and counts, each pick must ring exactly its kept bars in rank order and
+// grow them to their renormalized values, each practice step must draw its own threshold and stop the running mass
+// where it reaches p, and every text must stay inside its panel, clear of the header.
+const alternateTraces = read('../scenarios/truncate-teacher-top-k/python/fixtures/alternate-traces.json');
+const alternates = read('../scenarios/truncate-teacher-top-k/python/fixtures/alternate-inputs.json').map((input, index) => {
+  const own = buildTrace(input);
+  return { data: input, stored: alternateTraces[index], trace: own, timeline: buildTimeline(own, input) };
+});
+const drawnFor = (run, seconds) => {
+  const out = motionRecorder(W, H);
+  const state = { globalAlpha: 1, fillStyle: '#000', strokeStyle: '#000', lineWidth: 1, font: '', textAlign: 'start' };
+  const stack = [];
+  const ctx = new Proxy(out.ctx, {
+    get: (target, key) => {
+      if (key === 'roundRect') return (x, y, w, h) => target.rect(x, y, w, h);
+      if (key === 'save') return () => stack.push({ ...state });
+      if (key === 'restore') return () => { const saved = stack.pop(); if (saved) for (const [name, value] of Object.entries(saved)) { state[name] = value; target[name] = value; } };
+      return target[key];
+    },
+    set: (target, key, value) => { state[key] = value; target[key] = value; return true; },
+  });
+  drawScene(ctx, sceneAt(run.timeline, run.trace, run.data, seconds));
+  return out;
+};
+const framesFor = (run, beat) => momentsIn(beat).map((t) => [t, drawnFor(run, t)]);
+const LESSON_WORDS = /\b(key|scope|secret|api|old) 0\.\d{3}|revoke the old|calls need the read|rotate the API|\bp[1-3]\b/;
+const FURTHER = [
+  ["What shipped: the whole distribution stored at every position, 6 floats here and thirty two thousand in production. The top 2 per position are enough to keep.",
+    "o1 (after \"cancel the\"): the 2 largest are order 0.340, refund 0.260. The other 4, 0.400 of the mass, are dropped.",
+    "Renormalized by the kept mass 0.600: order 0.567, refund 0.433. They sum to one again; the ratios between them are unchanged.",
+    "o2 (after \"track my\"): the 2 largest are order 0.550, refund 0.200. The other 4, 0.250 of the mass, are dropped.",
+    "Renormalized by the kept mass 0.750: order 0.733, refund 0.267. They sum to one again; the ratios between them are unchanged.",
+    "o3 (after \"where is my\"): the 2 largest are order 0.820, refund 0.070. The other 4, 0.110 of the mass, are dropped.",
+    "Renormalized by the kept mass 0.890: order 0.921, refund 0.079. They sum to one again; the ratios between them are unchanged.",
+    "Stored: 2 (index, probability) pairs per position instead of 6 probabilities; mean dropped mass 0.253. Distance of the stored targets from the teacher (KL, minus the log of the kept mass): 0.5108, 0.2877, 0.1165; the flat o1 loses the most.",
+    "Practice variation: top-p keeps the smallest set of largest probabilities whose running mass reaches 0.8, so a confident position stores fewer tokens and a flat one stores more.",
+    "o1: the running mass reaches 0.8 at the fourth token (cart, total 0.900), so 4 are kept and 0.100 is dropped; top-k kept 2.",
+    "o2: the running mass reaches 0.8 at the third token (item, total 0.850), so 3 are kept and 0.150 is dropped; top-k kept 2.",
+    "o3: the running mass reaches 0.8 at the first token (order, total 0.820), so 1 is kept and 0.180 is dropped; top-k kept 2."],
+  ["What shipped: the whole distribution stored at every position, 6 floats here and thirty two thousand in production. The top 4 per position are enough to keep.",
+    "e1 (after \"on a timeout,\"): the 4 largest are retry 0.420, wait 0.250, fail 0.140, skip 0.100. The other 2, 0.090 of the mass, are dropped.",
+    "Renormalized by the kept mass 0.910: retry 0.462, wait 0.275, fail 0.154, skip 0.110. They sum to one again; the ratios between them are unchanged.",
+    "e2 (after \"if the call errors,\"): the 4 largest are retry 0.720, wait 0.120, fail 0.080, skip 0.040. The other 2, 0.040 of the mass, are dropped.",
+    "Renormalized by the kept mass 0.960: retry 0.750, wait 0.125, fail 0.083, skip 0.042. They sum to one again; the ratios between them are unchanged.",
+    "e3 (after \"when rate limited,\"): the 4 largest are retry 0.300, wait 0.300, fail 0.160, skip 0.120. retry and wait tie at 0.300; the lower index wins. The other 2, 0.120 of the mass, are dropped.",
+    "Renormalized by the kept mass 0.880: retry 0.341, wait 0.341, fail 0.182, skip 0.136. They sum to one again; the ratios between them are unchanged.",
+    "Stored: 4 (index, probability) pairs per position instead of 6 probabilities; mean dropped mass 0.083. Distance of the stored targets from the teacher (KL, minus the log of the kept mass): 0.0943, 0.0408, 0.1278; the flat e3 loses the most.",
+    "Practice variation: top-p keeps the smallest set of largest probabilities whose running mass reaches 0.9, so a confident position stores fewer tokens and a flat one stores more.",
+    "e1: the running mass reaches 0.9 at the fourth token (skip, total 0.910), so 4 are kept and 0.090 is dropped; top-k kept 4.",
+    "e2: the running mass reaches 0.9 at the third token (fail, total 0.920), so 3 are kept and 0.080 is dropped; top-k kept 4.",
+    "e3: the running mass reaches 0.9 at the fifth token (log, total 0.960), so 5 are kept and 0.040 is dropped; top-k kept 4."],
+];
+
+test('the further inputs replay what the Python solution does, and their captions state their own positions, tokens, masses and counts', () => {
+  assert.equal(alternates.length, FURTHER.length);
+  alternates.forEach((alt, index) => {
+    assert.deepEqual(alt.trace, alt.stored);
+    assert.deepEqual(alt.timeline.beats.map((beat) => beat.kind), kinds);
+    const captions = alt.timeline.beats.flatMap((beat) => [beat.caption, beat.captionLate].filter(Boolean));
+    for (const caption of FURTHER[index]) assert.ok(captions.includes(caption), `input ${index + 2}: ${caption}`);
+    assert.ok(!LESSON_WORDS.test(captions.join(' ')), `input ${index + 2} borrows nothing from the lesson's positions`);
+    for (const beat of alt.timeline.beats) {
+      for (const item of drawnFor(alt, beat.start + beat.duration - 1e-6).texts) {
+        assert.ok(!data.vocab.includes(item.text) && !LESSON_WORDS.test(item.text) && !data.positions.some((position) => item.text.includes(position.context)), `input ${index + 2}: "${item.text}" at the end of ${beat.kind}`);
+      }
+    }
+    const end = sceneAt(alt.timeline, alt.trace, alt.data, alt.timeline.duration);
+    assert.deepEqual(end.panels.map((panel) => panel.bars.filter((bar) => bar.state === 'kept').length), alt.stored.positions.map((position) => position.top_p.count));
+    assert.deepEqual(end.panels.map((panel) => panel.cumulative.crossing), alt.stored.positions.map((position) => position.top_p.count - 1));
+  });
+});
+
+test('each further input: each pick rings exactly its kept bars in rank order as their ranks drop in, and each renormalize grows them to their new values', () => {
+  for (const alt of alternates) {
+    for (const beat of alt.timeline.beats.filter((item) => item.kind === 'pick')) {
+      const panel = beat.position;
+      const position = alt.trace.positions[panel];
+      const frames = framesFor(alt, beat);
+      const firsts = position.kept.map(([index, prob], rank) => {
+        const box = ringBox(panel, { index, height: position.probs[index] });
+        const widths = frames.map(([, drawn]) => drawn.paths.find((item) => item.kind === 'stroke' && item.color === COLOR.green && item.alpha > 0 && centred(item, box))).filter(Boolean).map((item) => item.box[2] - item.box[0]);
+        assert.ok(distinct(widths) >= 5 && near(widths[0], box[2] + 2 * CLOSE_IN, 0.6) && near(widths.at(-1), box[2], 1e-9), `the ring on ${alt.data.vocab[index]} in ${position.id} is seen closing in`);
+        const ys = frames.map(([, drawn]) => drawn.texts.find((item) => item.text === `#${rank + 1}` && near(item.x, barX(panel, index) + BAR_W / 2) && item.alpha > 0)).filter(Boolean).map((item) => item.y);
+        comesIn(ys, yOf(prob) - 18, `the rank #${rank + 1} in ${position.id}`);
+        return frames.find(([, drawn]) => drawn.paths.some((item) => item.kind === 'stroke' && item.color === COLOR.green && centred(item, box)))[0];
+      });
+      rising(firsts, `the ranks of ${position.id} come in order`);
+      const kept = new Set(position.kept.map(([index]) => index));
+      position.probs.forEach((prob, index) => {
+        if (kept.has(index)) return;
+        const box = ringBox(panel, { index, height: prob });
+        assert.ok(frames.every(([, drawn]) => !drawn.paths.some((item) => item.kind === 'stroke' && item.color === COLOR.green && centred(item, box))), `${alt.data.vocab[index]} in ${position.id} is dropped, not ringed`);
+        assert.ok(near(barOf(frames.at(-1)[1], panel, index, COLOR.red).alpha, 0.3, 1e-9), `${alt.data.vocab[index]} in ${position.id} ends faded`);
+      });
+      const status = frames.at(-1)[1].texts;
+      assert.ok(status.some((item) => item.text === `kept ${alt.trace.k} of 6, mass ${position.kept_mass.toFixed(3)}`) && status.some((item) => item.text === `dropped mass ${position.dropped.toFixed(3)}`), `the status of ${position.id}`);
+    }
+    for (const beat of alt.timeline.beats.filter((item) => item.kind === 'renorm')) {
+      const panel = beat.position;
+      const position = alt.trace.positions[panel];
+      const frames = framesFor(alt, beat);
+      for (const [index, value] of position.renormalized) {
+        const tops = frames.map(([, drawn]) => barOf(drawn, panel, index, COLOR.green)).filter(Boolean).map((bar) => bar.y);
+        rising(tops.map((y) => -y), `the bar of ${alt.data.vocab[index]} in ${position.id}`);
+        assert.ok(distinct(tops) >= 5 && near(tops[0], yOf(position.probs[index]), 1e-9) && near(tops.at(-1), yOf(value), 1e-6), `the bar of ${alt.data.vocab[index]} grows to ${value}`);
+      }
+      const end = drawnFor(alt, beat.start + beat.duration - 1e-6);
+      assert.ok(end.texts.some((item) => item.text === 'renormalized: sums to 1.000' && near(item.x, PANEL_X[panel] + 12)));
+    }
+  }
+});
+
+test('each further input: each practice step draws its own threshold, the running mass stops at the bar where it reaches p, and each top-p rank drops in', () => {
+  for (const alt of alternates) {
+    for (const beat of alt.timeline.beats.filter((item) => item.kind === 'practice')) {
+      const panel = beat.position;
+      const position = alt.trace.positions[panel];
+      const tp = position.top_p;
+      const frames = framesFor(alt, beat);
+      const x0 = PANEL_X[panel];
+      const lines = frames.map(([, drawn]) => drawn.paths.find((item) => item.kind === 'stroke' && item.color === COLOR.amber && item.alpha > 0 && near(item.box[0], x0 + 14) && near(item.box[1], yOf(alt.trace.p)) && near(item.box[3], yOf(alt.trace.p)))).filter(Boolean);
+      assert.ok(distinct(lines.map((line) => line.box[2])) >= 5 && near(lines.at(-1).box[2], x0 + PANEL_W - 14, 1e-9), `the threshold of ${position.id} draws across at ${alt.trace.p}`);
+      assert.ok(frames.at(-1)[1].texts.some((item) => item.text === `p ${alt.trace.p}`));
+      const points = [];
+      let mass = 0;
+      position.probs.forEach((prob, index) => { mass += prob; points.push([barX(panel, index) + BAR_W / 2, yOf(mass)]); });
+      const reach = frames.map(([, drawn]) => drawn.paths.find((item) => item.kind === 'stroke' && item.color === COLOR.blue && item.alpha > 0 && near(item.box[0], points[0][0], 1e-9))).filter(Boolean).map((item) => item.box[2]);
+      if (tp.count > 1) {
+        rising(reach, `the running mass of ${position.id}`);
+        assert.ok(near(reach.at(-1), points[tp.count - 1][0], 1e-6), `the running mass of ${position.id} stops at the bar where it reaches ${alt.trace.p}`);
+      } else assert.ok(reach.every((x) => near(x, points[0][0], 1e-9)), `the running mass of ${position.id} reaches ${alt.trace.p} at its first bar`);
+      const crossing = frames.at(-1)[1].paths.filter((item) => item.kind === 'fill' && item.color === COLOR.amber && near((item.box[0] + item.box[2]) / 2, points[tp.count - 1][0], 1e-6) && near((item.box[1] + item.box[3]) / 2, points[tp.count - 1][1], 1e-6));
+      assert.equal(crossing.length, 1, `the crossing dot of ${position.id} sits on its ${tp.count === 1 ? 'first' : 'last kept'} bar`);
+      tp.kept.forEach(([index, prob]) => {
+        const ys = frames.map(([, drawn]) => drawn.texts.find((item) => item.text === `#${index + 1}` && near(item.x, barX(panel, index) + BAR_W / 2) && item.alpha > 0)).filter(Boolean).map((item) => item.y);
+        comesIn(ys, yOf(prob) - 18 - 8, `the rank #${index + 1} in the practice of ${position.id}`);
+      });
+    }
+  }
+});
+
+test('each further input: every text stays inside its panel or the canvas, and every label above a bar stays below the panel header', () => {
+  const width = (item) => item.text.length * 0.6 * Number(/([\d.]+)px/.exec(item.font)[1]);
+  for (const alt of alternates) {
+    for (let t = 0; t <= alt.timeline.duration + 1e-9; t += 0.25) {
+      for (const item of drawnFor(alt, Math.min(t, alt.timeline.duration)).texts) {
+        if (item.alpha <= 0) continue;
+        const x0 = item.align === 'center' ? item.x - width(item) / 2 : item.x;
+        const x1 = x0 + width(item);
+        assert.ok(x0 >= 0 && x1 <= W - 8, `"${item.text}" on the canvas at ${t}`);
+        const panel = PANEL_X.findIndex((left) => item.x > left && item.x < left + PANEL_W);
+        if (item.y > 60 && item.y < 410 && panel >= 0) {
+          assert.ok(x0 >= PANEL_X[panel] + 4 && x1 <= PANEL_X[panel] + PANEL_W - 4, `"${item.text}" inside panel ${panel + 1} at ${t}`);
+          if (item.y > 80) assert.ok(item.y >= 92, `"${item.text}" clear of the header of panel ${panel + 1} at ${t}`);
+        }
+      }
+    }
+  }
+});

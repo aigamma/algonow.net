@@ -132,17 +132,18 @@ class PracticeVariation(unittest.TestCase):
         self.assertEqual(segment(answer, 'if __name__ == "__main__":'), segment(starter, 'if __name__ == "__main__":'))
 
 
-def derive_trace():
+def derive_trace(positions_in=POSITIONS, vocab=VOCAB, k=K, p=P):
     """Every number the animation shows, from the lesson's own functions. The
-    JavaScript port must reproduce this exactly (six decimals)."""
+    JavaScript port must reproduce this exactly (six decimals). The defaults are
+    the lesson's own input; the figure's further inputs pass theirs."""
     rounded = lambda value: round(value, 6)
     positions = []
     total_dropped = 0.0
-    for position in POSITIONS:
-        sparse = top_k_sparse(position["probs"], K)
+    for position in positions_in:
+        sparse = top_k_sparse(position["probs"], k)
         dropped = dropped_mass(position["probs"], sparse)
         total_dropped += dropped
-        top_p = practice_answer.top_p_sparse(position["probs"], P)
+        top_p = practice_answer.top_p_sparse(position["probs"], p)
         positions.append({
             "id": position["id"], "context": position["context"], "probs": position["probs"],
             "kept": [[index, rounded(prob)] for index, prob in sparse],
@@ -154,8 +155,8 @@ def derive_trace():
                       "count": len(top_p), "kept_mass": rounded(sum(prob for index, prob in top_p)),
                       "dropped": rounded(dropped_mass(position["probs"], top_p))},
         })
-    return {"k": K, "p": P, "vocab": VOCAB, "positions": positions,
-            "mean_dropped": rounded(total_dropped / len(POSITIONS)), "storage": {"kept": K, "vocab": len(VOCAB)}}
+    return {"k": k, "p": p, "vocab": vocab, "positions": positions,
+            "mean_dropped": rounded(total_dropped / len(positions_in)), "storage": {"kept": k, "vocab": len(vocab)}}
 
 
 class AnimationFixtures(unittest.TestCase):
@@ -173,6 +174,43 @@ class AnimationFixtures(unittest.TestCase):
         self.assertEqual(trace["positions"][0]["renormalized"], [[0, 0.588235], [1, 0.235294], [2, 0.176471]])
         self.assertEqual([position["top_p"]["count"] for position in trace["positions"]], [4, 4, 1])
         self.assertEqual(trace["mean_dropped"], 0.126667)
+
+    def test_further_inputs_of_the_animation_are_what_the_solution_does(self):
+        """After each rest the figure truncates another teacher. Each stored
+        trace is what top_k_sparse, renormalize, dropped_mass and the practice's
+        top_p_sparse produce, and each input keeps the figure and its captions
+        true: three positions over six tokens whose probabilities fall in index
+        order (so the running mass reads left to right), no tie at the cut, a
+        running mass that never lands exactly on p, the flattest position
+        losing the most, and a confident position storing fewer tokens under
+        top-p than a flat one."""
+        inputs = json.loads((FIXTURES / "alternate-inputs.json").read_text(encoding="utf-8"))
+        traces = json.loads((FIXTURES / "alternate-traces.json").read_text(encoding="utf-8"))
+        self.assertEqual((len(inputs), len(traces)), (2, 2))
+        entropy = lambda probs: -sum(q * math.log(q) for q in probs if q > 0)
+        for data, stored in zip(inputs, traces):
+            positions, k, p = data["positions"], data["k"], data["p"]
+            self.assertEqual(stored, derive_trace(positions, data["vocab"], k, p))
+            self.assertEqual((len(data["vocab"]), len(positions)), (6, 3))
+            self.assertTrue(all(len(token) <= 6 for token in data["vocab"]) and not set(data["vocab"]) & set(VOCAB), "its own tokens, each fitting under its bar")
+            self.assertTrue(all(len(position["context"]) <= 25 for position in positions))
+            self.assertTrue(2 <= k <= 4 and 0.5 < p < 1)
+            for position in positions:
+                probs = position["probs"]
+                self.assertAlmostEqual(sum(probs), 1.0, places=9)
+                self.assertTrue(all(probs[i] >= probs[i + 1] for i in range(5)), "the running mass reads left to right")
+                self.assertGreater(probs[k - 1], probs[k], "no tie at the cut")
+                running = 0.0
+                for q in probs:
+                    running += q
+                    self.assertGreater(abs(running - p), 1e-6, "the running mass never lands on p")
+            records = stored["positions"]
+            flattest = max(range(3), key=lambda i: entropy(positions[i]["probs"]))
+            confident = min(range(3), key=lambda i: entropy(positions[i]["probs"]))
+            self.assertEqual(max(range(3), key=lambda i: records[i]["kl_from_stored"]), flattest, "the flat position loses the most")
+            self.assertGreater(records[flattest]["top_p"]["count"], records[confident]["top_p"]["count"])
+            for record in records:
+                self.assertAlmostEqual(record["kl_from_stored"], -math.log(record["kept_mass"]), places=5)
 
 
 class StoredTargetsAgainstTheTeacher(unittest.TestCase):

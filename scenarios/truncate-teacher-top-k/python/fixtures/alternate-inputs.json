@@ -1,0 +1,102 @@
+[
+ {
+  "vocab": [
+   "order",
+   "refund",
+   "item",
+   "cart",
+   "box",
+   "fee"
+  ],
+  "positions": [
+   {
+    "id": "o1",
+    "context": "cancel the",
+    "probs": [
+     0.34,
+     0.26,
+     0.18,
+     0.12,
+     0.06,
+     0.04
+    ]
+   },
+   {
+    "id": "o2",
+    "context": "track my",
+    "probs": [
+     0.55,
+     0.2,
+     0.1,
+     0.08,
+     0.05,
+     0.02
+    ]
+   },
+   {
+    "id": "o3",
+    "context": "where is my",
+    "probs": [
+     0.82,
+     0.07,
+     0.05,
+     0.03,
+     0.02,
+     0.01
+    ]
+   }
+  ],
+  "k": 2,
+  "p": 0.8
+ },
+ {
+  "vocab": [
+   "retry",
+   "wait",
+   "fail",
+   "skip",
+   "log",
+   "stop"
+  ],
+  "positions": [
+   {
+    "id": "e1",
+    "context": "on a timeout,",
+    "probs": [
+     0.42,
+     0.25,
+     0.14,
+     0.1,
+     0.05,
+     0.04
+    ]
+   },
+   {
+    "id": "e2",
+    "context": "if the call errors,",
+    "probs": [
+     0.72,
+     0.12,
+     0.08,
+     0.04,
+     0.03,
+     0.01
+    ]
+   },
+   {
+    "id": "e3",
+    "context": "when rate limited,",
+    "probs": [
+     0.3,
+     0.3,
+     0.16,
+     0.12,
+     0.08,
+     0.04
+    ]
+   }
+  ],
+  "k": 4,
+  "p": 0.9
+ }
+]

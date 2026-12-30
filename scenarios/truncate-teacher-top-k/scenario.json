@@ -54,6 +54,16 @@
       "path": "python/fixtures/expected-trace.json",
       "description": "Per position the kept pairs, the renormalized pairs, the kept and dropped mass, the KL from the stored targets, and the top-p result (six decimals), plus the mean dropped mass and the storage ratio, all derived from the Python files; the animation must replay it exactly.",
       "sha256": "e84b3d8ad2a0b0eb14a38f1c75bb6fff9ebf0223cf6363894062859c7e272f7b"
+    },
+    {
+      "path": "python/fixtures/alternate-inputs.json",
+      "description": "Two further teachers, each with three positions over its own six tokens, k and the top-p threshold, which the animation truncates after each rest. Their traces are in alternate-traces.json.",
+      "sha256": "e78bfa80c3786610b02110c58dac3da7ff3ba16cc6d794576ef7d28e80b0836c"
+    },
+    {
+      "path": "python/fixtures/alternate-traces.json",
+      "description": "The trace that top_k_sparse, renormalize, dropped_mass and the practice's top_p_sparse produce for each further teacher in alternate-inputs.json. A test derives every trace from the real code; only the tests read this file, so the page bundles just the inputs.",
+      "sha256": "f68f1e4f87631bcd2ff203a62f0c51d76022e13af2a3e3852e1ccf5d5726021e"
     }
   ],
   "checks": [
@@ -149,6 +159,13 @@
       "function": "test_expected_trace_is_what_the_solution_does"
     },
     {
+      "id": "further-inputs",
+      "kind": "correctness",
+      "description": "alternate-traces.json holds the traces the lesson's functions produce for the two further teachers in alternate-inputs.json; in each, the probabilities fall in index order, no tie sits at the cut, the running mass never lands exactly on p, the flattest position loses the most, and a confident position keeps fewer tokens under top-p than a flat one.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_further_inputs_of_the_animation_are_what_the_solution_does"
+    },
+    {
       "id": "kl-from-stored",
       "kind": "evaluation",
       "description": "The KL divergence from the stored targets to the teacher, summed term by term, equals minus the log of the kept mass at every position: 0.1625, 0.2231, 0.0305, smallest at the confident p3 and largest at the flat p2.",
@@ -168,7 +185,7 @@
       "kind": "canvas",
       "path": "visuals/TopKTruncateViz.jsx",
       "description": "A short animation of the worked example, about three seconds per step and about half a minute in all: one panel per position with a bar per token at the teacher's probability; the three largest turn green in rank order while the rest fade to red and the dropped mass is counted (0.150, 0.200, 0.030), then the kept bars grow to their renormalized values (0.588/0.235/0.176, 0.375/0.375/0.250, 0.928/0.041/0.031) with the teacher's value marked inside each bar; the outro states the storage (3 pairs instead of 6 probabilities), the mean dropped mass 0.127, and the KL from the stored targets (0.1625, 0.2231, 0.0305); the practice variation replays the three positions with a running mass line crossing the 0.9 threshold at the fourth, fourth, and first token. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
-      "correctness": "The animation is driven by visuals/topKTruncateModel.js, a JavaScript port of sort_key, top_k_sparse, renormalize, dropped_mass, and top_p_sparse that runs on python/fixtures/positions.json; tests/truncate-teacher-top-k-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json (six decimals), which the cited Python check derives from the real functions, that the sorted order equals the index order at these positions (so the running mass reads left to right), that at the end of each renormalize beat the kept bars sit at that position's renormalized values with the rest faded, that the final scene holds the top-p counts 4, 4, 1, that captions carry the measured numbers, that every sampled moment keeps heights and alphas bounded with at most k kept bars in the worked part, and that drawScene runs against a bare context. Nine moments were rendered with headless Edge from the inlined model and inspected at 900 pixels; bar labels were lifted clear of the running-mass dots after the first render.",
+      "correctness": "The animation is driven by visuals/topKTruncateModel.js, a JavaScript port of sort_key, top_k_sparse, renormalize, dropped_mass, and top_p_sparse that runs on python/fixtures/positions.json; tests/truncate-teacher-top-k-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json (six decimals), which the cited Python check derives from the real functions, that the sorted order equals the index order at these positions (so the running mass reads left to right), that at the end of each renormalize beat the kept bars sit at that position's renormalized values with the rest faded, that the final scene holds the top-p counts 4, 4, 1, that captions carry the measured numbers, that every sampled moment keeps heights and alphas bounded with at most k kept bars in the worked part, and that drawScene runs against a bare context. Nine moments were rendered with headless Edge from the inlined model and inspected at 900 pixels; bar labels were lifted clear of the running-mass dots after the first render. After each rest the figure replays the next of two further inputs (python/fixtures/alternate-inputs.json), whose traces (python/fixtures/alternate-traces.json) the further-inputs check derives from the same functions; tests/truncate-teacher-top-k-viz.test.mjs replays each exactly, pins its captions, checks that it borrows no words from the lesson's positions, that each pick rings exactly its kept bars in rank order as their ranks drop in and fades the rest, that each renormalize grows the kept bars to their new values, that each practice step draws its own threshold and stops the running mass where it reaches p, and that every text stays inside its panel, clear of the header, and the lesson's own positions draw exactly as before.",
       "check": "trace-fixture"
     }
   ]

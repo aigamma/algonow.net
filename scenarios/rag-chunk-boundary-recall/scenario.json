@@ -194,6 +194,13 @@
       "description": "expected-trace.json equals the trace derived by packing growing prefixes with the real pack_blocks and practice answer: open first (106), open on heading (74), join (195), open on budget (294 then 110), open on heading (193 would fit, 88), reject (281), then the five lines (43, 104, 136, 108, 161), plus the fixed-window cuts at 200 and 400.",
       "file": "python/tests/test_lesson.py",
       "function": "test_expected_trace_is_what_the_solution_does"
+    },
+    {
+      "id": "further-inputs",
+      "kind": "correctness",
+      "description": "alternate-inputs.json holds two further inputs with the traces pack_blocks, split_long_blocks and the fixed-window cut rule produce for them; each oversized block is rejected, and each cut lands in its own block.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_further_inputs_of_the_animation_are_what_the_solution_does"
     }
   ],
   "visuals": [
@@ -201,7 +208,7 @@
       "kind": "canvas",
       "path": "visuals/PackBlocksViz.jsx",
       "description": "A short animation of the worked example, about three seconds per decision and about half a minute in all: the five input blocks drawn to scale on the left, the chunks filling against the 200-character budget on the right, a copy of each block carried to the chunk it lands in while the caption states the decision (open first 106, heading changed 74, 74 + 2 + 119 = 195 join, 195 + 2 + 97 = 294 open 110, heading changed although 193 would fit 88), the oversized incident block rejected at 281, then the practice variation splitting it into five lines that pack into two chunks of 136 and 161. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
-      "correctness": "The animation is driven by visuals/packBlocksModel.js, a JavaScript port of pack_blocks and split_long_blocks that runs on python/fixtures/blocks.json and records a trace; tests/rag-chunk-viz.test.mjs asserts that trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real solution, that every beat lasts at least a second and each decision about three seconds, and that every sampled scene keeps bars at or below their traced sizes, ends with 106, 195, 110, 88, 136, 161, and shows the rejection reaching 281. Rendered frames inspected at 390 and 1280 pixels at several moments via the #viz-t deep link. After each rest the figure replays the next of two further inputs (python/fixtures/alternate-inputs.json), whose traces the cited Python check derives from the same solution; tests/rag-chunk-viz.test.mjs replays each exactly and checks that its captions state that input's own arithmetic, and the lesson's own input draws exactly as before.",
+      "correctness": "The animation is driven by visuals/packBlocksModel.js, a JavaScript port of pack_blocks and split_long_blocks that runs on python/fixtures/blocks.json and records a trace; tests/rag-chunk-viz.test.mjs asserts that trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real solution, that every beat lasts at least a second and each decision about three seconds, and that every sampled scene keeps bars at or below their traced sizes, ends with 106, 195, 110, 88, 136, 161, and shows the rejection reaching 281. Rendered frames inspected at 390 and 1280 pixels at several moments via the #viz-t deep link. After each rest the figure replays the next of two further inputs (python/fixtures/alternate-inputs.json), whose traces the further-inputs check derives from the same solution; tests/rag-chunk-viz.test.mjs replays each exactly and checks that its captions state that input's own arithmetic, and the lesson's own input draws exactly as before.",
       "check": "trace-fixture"
     }
   ]

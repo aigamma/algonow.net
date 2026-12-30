@@ -96,6 +96,10 @@ export const content = {
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks the stopping rule on the lesson losses against the same rule written as a list of record epochs, the epochs that are never read, the rejected inputs, and the practice variation, and pins the animation fixtures to the solution. The seeded property checks and the measurement of what shipped are in test_measurements.py, in the project download.' },
     { path: 'python/fixtures/losses.json', role: 'fixture', language: 'json',
       description: 'The ten losses and the patience exactly as the lesson files define them, the three patiences of the table, and the plateau of the practice variation; the animation runs on this copy and a test pins it to the files.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further runs that the animation replays after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further run; only the tests read it.' },
   ],
 
   evidence: (

@@ -16,7 +16,7 @@ import {
   SITE_NAME,
   SOCIAL_CARD,
 } from '../src/data/puzzles.js';
-import { CREATOR_LINK, HEADER_LINKS } from '../src/data/site-chrome.js';
+import { CONNECTED_SITES, CREATOR_LINK, HEADER_LINKS } from '../src/data/site-chrome.js';
 
 const ATLAS = 'src/data/atlas';
 const OUT = 'dist';
@@ -107,6 +107,10 @@ function loadAtlas() {
 // ---------------------------------------------------------------- templates
 
 const STYLE = '/data.css';
+const menuStyles = readFileSync('src/connected-sites.css', 'utf8');
+const menu = '<details data-connected-sites><summary>Connected sites</summary><nav aria-label="Connected sites">'
+  + CONNECTED_SITES.map(host => `<a href="https://${host}/">${host}</a>`).join('')
+  + '</nav></details>';
 
 function page({ title, description, canonical, crumbs, body, head = '' }) {
   title = `${title.replace(/ · algonow$/, '')} · Legacy atlas · algonow`;
@@ -148,7 +152,7 @@ ${og}${head}${counter}</head><body>
 <nav class="crumbs">${crumbs.map((c) => (c.href ? `<a href="${c.href}">${esc(c.label)}</a>` : `<span>${esc(c.label)}</span>`)).join('<i aria-hidden="true">/</i>')}</nav>
 ${body}
 </main>
-<footer class="df"><p>Preserved classic algorithm reference. <a href="/legacy/">Legacy lessons ▸</a> · <a href="/">AI engineering in Python ▸</a> · <a href="/stats/">Stats</a></p><a class="fa" href="${CREATOR_LINK.href}">${CREATOR_LINK.label}</a></footer>
+<footer class="df"><p>Preserved classic algorithm reference. <a href="/legacy/">Legacy lessons ▸</a> · <a href="/">AI engineering in Python ▸</a> · <a href="/stats/">Stats</a></p><a class="fa" href="${CREATOR_LINK.href}">${CREATOR_LINK.label}</a>${counter ? menu : ''}</footer>
 </body></html>`;
 }
 
@@ -385,7 +389,9 @@ ${es.map((e) => entryLine(e)).join('\n')}
     // The base URL below makes these compact relative links resolve to the
     // same canonical paths. An li end tag is optional in HTML and omitting it
     // gives this 648-row static index room for the shared site chrome.
-    return `<li id=az-${l === '#' ? 'num' : l.toLowerCase()}><h2>${l}</h2>${rows.map((p) => `<li><a href=${p.slug}/>${esc(p.label)}</a><b>${p.n}</b>`).join('')}`;
+    // Flex layout gives each rival count its own column as a text node.
+    // Keep the count in the document for readers without styles.
+    return `<li id=az-${l === '#' ? 'num' : l.toLowerCase()}><h2>${l}</h2>${rows.map((p) => `<li><a href=${p.slug}/>${esc(p.label)}</a>${p.n}`).join('')}`;
   }).join('\n');
   const statsLede = `${problemList.length} problems. Rivals: ${meanRivals.toFixed(1)} mean · ` +
     `${medianRivals} median · ${counts[counts.length - 1]} maximum. ` +
@@ -475,7 +481,14 @@ ${probRows.length ? `<section><h2>Problems attacked from this category</h2><ul c
   }));
   count += 1;
 
-  writeFileSync(`${OUT}/data.css`, DATA_CSS);
+  writeFileSync(`${OUT}/data.css`, DATA_CSS + '\n' + menuStyles);
+
+  // Stats is a standalone page copied by Vite. Use its source on every build
+  // so rerunning the renderer cannot append a second disclosure.
+  const stats = readFileSync('public/stats/index.html', 'utf8');
+  if (!stats.includes('</footer>')) throw new Error('Missing Stats footer');
+  writeFileSync(`${OUT}/stats/index.html`, stats.replace('</footer>', menu + '</footer>'));
+  writeFileSync(`${OUT}/stats/stats.css`, readFileSync('public/stats/stats.css', 'utf8') + '\n' + menuStyles);
   // Keep the old helper URL available for cached pages, but retire their
   // classic-puzzle new badges now that the collection is a legacy archive.
   writeFileSync(
@@ -560,7 +573,7 @@ ul{list-style:none;margin:0;padding:0}
 .t1{color:var(--path);border-color:rgba(98,217,138,.4)}.t2{color:var(--algo);border-color:rgba(93,162,255,.35)}
 .phrases span{display:inline-block;max-width:100%;background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:.2rem .6rem;margin:0 .35rem .35rem 0;font-size:.82rem;color:var(--dim)}
 .rivals{display:flex;flex-wrap:wrap;gap:.4rem}.rivals li{min-width:0;max-width:100%;background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:.25rem .7rem;font-size:.88rem}
-.index li{display:flex;justify-content:space-between;gap:1rem;padding:.5rem .1rem;border-bottom:1px solid var(--line)}
+.index li{font-variant-numeric:tabular-nums;display:flex;justify-content:space-between;gap:1rem;padding:.5rem .1rem;border-bottom:1px solid var(--line)}
 .index li>a{min-width:0}
 .index li[id]{display:block;padding:0;border:0;scroll-margin-top:1rem}
 .index b{color:var(--dim);font:12px/1.6 ui-monospace,monospace;background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:.1rem .55rem;flex:none}

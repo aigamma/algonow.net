@@ -1,0 +1,35 @@
+[data-connected-sites] {
+  flex: 1 0 100%;
+  min-width: 0;
+  max-width: 72rem;
+  margin: 1rem auto 0;
+  padding-block: .25rem;
+  border-top: 1px solid var(--line-soft, #303947);
+  color: var(--ink, #e3e9f4);
+  text-align: left;
+  font: .875rem/1.5 var(--font-mono, ui-monospace, monospace);
+}
+[data-connected-sites] summary {
+  cursor: pointer;
+  padding-block: .75rem;
+  min-height: 44px;
+  box-sizing: border-box;
+  font-weight: 600;
+}
+[data-connected-sites] nav {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: .125rem 1rem;
+}
+[data-connected-sites] nav a {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--ink-dim, #b6c3d3);
+  overflow-wrap: anywhere;
+}
+[data-connected-sites] :is(a, summary):hover { text-decoration: underline; }
+[data-connected-sites] :focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+@media print {
+  [data-connected-sites] { display: none; }
+}

@@ -1,5 +1,5 @@
 import MotionControl from './MotionControl.jsx';
-import { CREATOR_LINK, HEADER_LINKS, RELATED_LINKS } from '../data/site-chrome.js';
+import { CREATOR_LINK, HEADER_LINKS, CONNECTED_SITES } from '../data/site-chrome.js';
 
 export function Wordmark() {
   return (
@@ -40,13 +40,16 @@ export default function SiteShell({ children }) {
             Build, troubleshoot, and evaluate AI systems with{' '}
             <a href="https://www.python.org" rel="noopener">Python</a>
           </span>
-          <nav className="related-links" aria-label="Related sites">
-            {RELATED_LINKS.map((link) => <a key={link.href} href={link.href}>{link.label}</a>)}
-          </nav>
           <a href="/stats/">Stats</a>
           <a className="site-footer-author" href={CREATOR_LINK.href}>
             {CREATOR_LINK.label}
           </a>
+          <details data-connected-sites="">
+            <summary>Connected sites</summary>
+            <nav aria-label="Connected sites">
+              {CONNECTED_SITES.map(host => <a key={host} href={`https://${host}/`}>{host}</a>)}
+            </nav>
+          </details>
         </div>
       </footer>
     </>

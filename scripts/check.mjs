@@ -986,7 +986,11 @@ if (existsSync(atlasDir)) {
     // category page must carry its problems-in-this-category filter section.
     if (existsSync('dist/problem/index.html')) {
       const idxHtml = readFileSync('dist/problem/index.html', 'utf8');
-      const idxSlugs = [...idxHtml.matchAll(/<a href="?(?:\/problem\/)?([a-z0-9-]+)\/"?>[^<]+<\/a><b>\d+<\/b>/g)].map((m) => m[1]);
+      const rows = [...idxHtml.matchAll(/<li><a href="?(?:\/problem\/)?([a-z0-9-]+)\/"?>[^<]+<\/a>(\d+)(?=\s*<(?:li\b|\/ul>))/g)];
+      const idxSlugs = rows.map((m) => m[1]);
+      for (const [, slug, count] of rows) {
+        if (Number(count) !== clusters.get(slug)?.n) fail(`problem index: inaccurate rival count for ${slug}`);
+      }
       const expected = Object.entries(problems)
         .filter(([k]) => !k.startsWith('_'))
         .sort((a, b) => a[1].label.localeCompare(b[1].label, 'en'))

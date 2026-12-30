@@ -7,10 +7,21 @@ export const HEADER_LINKS = [
   { href: '/legacy/', label: 'algo puzzles', tone: 'white' },
 ];
 
-export const RELATED_LINKS = [
-  { href: 'https://aigamma.com/', label: 'Quant' },
-  { href: 'https://ai-firehose.com/', label: 'AI news' },
-  { href: 'https://worldthought.com/', label: 'Philosophy' },
+export const CONNECTED_SITES = [
+  'about.aigamma.com',
+  'ai-firehose.com',
+  'aigamma.com',
+  'alohacarbon.org',
+  'codexproof.com',
+  'leaderlogic.org',
+  'learnrust.ai',
+  'lucidflow.io',
+  'mathlimit.com',
+  'pinledger.net',
+  'researchshop.org',
+  'selectsectors.com',
+  'spokenhistory.org',
+  'worldthought.com',
 ];
 
 export const CREATOR_LINK = {

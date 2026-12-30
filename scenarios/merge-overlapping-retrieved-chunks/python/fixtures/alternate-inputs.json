@@ -1,0 +1,98 @@
+[
+ {
+  "docs": {
+   "manual": "Before you install the backup agent, close every open program and sign in as an administrator. Run the installer and choose a folder for the archive. The first backup copies every file, so it can take hours. Later backups copy only the files that changed.",
+   "memo": "The backup agent now needs version 4 of the desktop client."
+  },
+  "hits": [
+   [
+    "manual",
+    15,
+    21,
+    0.88
+   ],
+   [
+    "manual",
+    9,
+    15,
+    0.81
+   ],
+   [
+    "manual",
+    36,
+    42,
+    0.76
+   ],
+   [
+    "manual",
+    18,
+    24,
+    0.7
+   ],
+   [
+    "manual",
+    12,
+    18,
+    0.64
+   ],
+   [
+    "memo",
+    0,
+    6,
+    0.52
+   ]
+  ],
+  "budget": 34,
+  "practice": {
+   "extra": [
+    "manual",
+    27,
+    33,
+    0.58
+   ],
+   "maxGap": 3
+  }
+ },
+ {
+  "docs": {
+   "policy": "Refunds are paid to the card used for the purchase. A refund for a yearly plan is prorated by the number of months left. Monthly plans are not prorated. To ask for a refund, open a ticket within thirty days and include the order number.",
+   "notice": "Refunds for orders placed before March are handled by the billing team."
+  },
+  "hits": [
+   [
+    "policy",
+    35,
+    45,
+    0.93
+   ],
+   [
+    "notice",
+    0,
+    10,
+    0.79
+   ],
+   [
+    "policy",
+    30,
+    40,
+    0.71
+   ],
+   [
+    "policy",
+    0,
+    10,
+    0.6
+   ]
+  ],
+  "budget": 35,
+  "practice": {
+   "extra": [
+    "policy",
+    15,
+    25,
+    0.66
+   ],
+   "maxGap": 5
+  }
+ }
+]

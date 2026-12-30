@@ -5,6 +5,10 @@
 // reading-pace timeline, and turned into a drawable scene for any moment.
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
+// After each rest the figure replays two further sets of hits
+// (python/fixtures/alternate-inputs.json), traced the same way in
+// alternate-traces.json; refuse() turns away any set of hits the captions
+// cannot state truthfully or the canvas has no room for.
 
 import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
 
@@ -59,7 +63,7 @@ export function buildTrace(data) {
   const plain = mergeSpans(more);
   const bridged = mergeSpansBridging(more, data.practice.maxGap);
   const counted = countWords(hits);
-  return {
+  const trace = {
     docs: Object.fromEntries(Object.entries(docs).map(([name, body]) => [name, body.trim().split(/\s+/).length])),
     hits: hits.map((hit) => ({ doc: hit[0], start: hit[1], end: hit[2], score: hit[3], text: passage(docs, hit), span: home(hit) })),
     merged: merged.map((span) => ({ doc: span[0], start: span[1], end: span[2], score: span[3], text: passage(docs, span) })),
@@ -67,6 +71,8 @@ export function buildTrace(data) {
     budget: { words: budget, fits },
     practice: { extra: data.practice.extra, maxGap: data.practice.maxGap, plain, bridged, plainWords: countWords(plain).total, bridgedWords: countWords(bridged).total },
   };
+  refuse(trace);
+  return trace;
 }
 
 // ---------------------------------------------------------------- timeline
@@ -91,14 +97,15 @@ export function buildTimeline(trace) {
   const size = hits[0].end - hits[0].start;
   const family = hits.filter((hit) => hit.span === 0).sort((a, b) => a.start - b.start);
   const overlap = family[0].end - family[1].start;
-  const dropped = hits.slice(budget.fits).map((hit) => hit.doc);
+  const dropped = hits[budget.fits];                        // the one window that does not fit, the last
+  const lone = hits.filter((hit) => hit.doc === dropped.doc).length === 1;
   const twice = [family[1].start, family[family.length - 1].start + overlap - 1];
   push('intro', `${names.length} documents, drawn as strips of words: the ${names[0]} has ${trace.docs[names[0]]} words and the ${names[1]} has ${trace.docs[names[1]]}. They were cut into windows of ${size} words that overlap by ${overlap}.`);
   push('hits', `A query retrieved ${hits.length} windows. ${family.length} of them are neighbours in the ${family[0].doc}: words ${listed(family.map((hit) => `${hit.start} to ${hit.end}`))}.`);
   push('shipped', `What shipped pasted all ${hits.length} windows into the prompt: ${words.sent} words. But words ${twice[0]} to ${twice[1]} of the ${family[0].doc} are in two windows each, so ${words.sent - words.different} of the ${words.sent} were sent for the second time.`);
   push('merge', `Sort the windows by document and start. One that starts at or before the end of the span being built extends it. The ${family.length} neighbours become words ${merged[0].start} to ${merged[0].end}, with their best score, ${f2(merged[0].score)}.`);
   push('result', `${merged.length} passages are cut from the documents, each once: ${words.merged} words, and none repeated.`);
-  push('budget', `With room for ${budget.words} words, what shipped fits ${budget.fits} of its ${hits.length} windows and drops the one from the ${dropped[0]}. The merged passages fit, all ${words.merged} words of them.`);
+  push('budget', `With room for ${budget.words} words, what shipped fits ${budget.fits} of its ${hits.length} windows and drops ${lone ? `the one from the ${dropped.doc}` : `its last, words ${dropped.start} to ${dropped.end} of the ${dropped.doc}`}. The merged passages fit, all ${words.merged} words of them.`);
   push('practice', `Practice variation: with one more hit, words ${practice.extra[1]} to ${practice.extra[2]}, three ${practice.extra[0]} spans lie only ${practice.maxGap} words apart. Bridging gaps of up to ${practice.maxGap} words makes them one passage from ${practice.bridged[0][1]} to ${practice.bridged[0][2]}.`);
   return { beats, duration: t, markers: beats.map((beat) => beat.start) };
 }
@@ -364,4 +371,87 @@ export function drawScene(ctx, scene) {
   label(ctx, 'a word that is sent twice', LEFT + 26, 467);
   label(ctx, 'a merged span: cut from the document once', 356, 467);
   ctx.globalAlpha = 1;
+}
+
+// ------------------------------------------------------------------ limits
+
+// The captions state what the lesson's hits show, and the canvas has room for so much: refuse() turns away, with the
+// reason, any set of hits the figure cannot draw truthfully. The hits must be windows of one size on one grid, listed
+// best first; the best passage must hold neighbours in the first document whose shared words are exactly the run the
+// shipped step names, each in two windows; every other passage holds one window; what shipped must drop exactly one
+// window, with room for the merged passages that ends where they do or clear of their count; and the practice's hit
+// must add a span of its own between two
+// others of the first document, all three the maximum gap apart. Then the steps' timings, the lanes and the captions'
+// pace need no check of their own: at most 6 hits make at most 5 passages, whose windows have all fallen into the
+// merged row 4.7 s into the 4.8 s merge; windows of one size with no word in three of them need at most three lanes
+// (first fit, at most twice the most that overlap, less one), the third clear of the title, and the second
+// document's windows overlap nothing, so they keep to the one lane under the bridged row; and no caption reads faster
+// than 50 characters a second with names of six letters and every number two digits long.
+const hundredth = (value) => value > 0 && value <= 1 && Math.abs(value * 100 - Math.round(value * 100)) < 1e-9;
+export const EM = 0.62;                      // a character of the monospace fonts the figure names is at most this wide
+const many = (n, one, more) => `${n} ${n === 1 ? one : more}`;
+
+function refuse(trace) {
+  const fail = (why) => { throw new Error(`these hits cannot be drawn truthfully: ${why}`); };
+  const { docs, hits, merged, words, budget, practice } = trace;
+  const where = (hit) => `${hit.doc} ${hit.start} to ${hit.end}`;
+  const names = Object.keys(docs);
+  if (names.length !== 2) fail(`${many(names.length, 'document', 'documents')}: the figure has a strip for each of 2`);
+  const odd = names.find((name) => !/^[a-z]{1,6}$/.test(name));
+  if (odd !== undefined) fail(`the name ${JSON.stringify(odd)} is not one to six small letters: a longer one runs into its strip`);
+  const [first, second] = names;
+  if (docs[first] > 45) fail(`the ${first} has ${docs[first]} words: its strip has room for 45`);
+  if (docs[second] > 14) fail(`the ${second} has ${docs[second]} words: its strip has room for 14, left of the prompts`);
+  if (hits.length > 6) fail(`${hits.length} hits: the hits step draws one every ${HIT_STEP} s and has room for 6`);
+  const size = hits[0].end - hits[0].start;
+  const uneven = hits.find((hit) => hit.end - hit.start !== size);
+  if (uneven) fail(`the hit ${where(uneven)} is not ${size} words long like the first: the captions say the documents were cut into windows of ${size}`);
+  const outside = hits.find((hit) => !(Number.isInteger(hit.start) && Number.isInteger(hit.end) && hit.start >= 0 && hit.end <= docs[hit.doc]));
+  if (outside) fail(`the hit ${where(outside)} is not inside the ${outside.doc}, which has ${docs[outside.doc]} words`);
+  const scored = hits.find((hit) => !hundredth(hit.score));
+  if (scored) fail(`the score ${scored.score} of ${where(scored)} is not a whole hundredth from 0.01 to 1: the figure writes two decimals`);
+  const unsorted = hits.find((hit, k) => k > 0 && hit.score >= hits[k - 1].score);
+  if (unsorted) fail(`${where(unsorted)} scores no less than the hit before it: a retriever lists its hits best first, and what shipped pastes them in that order`);
+  const twin = hits.find((hit, k) => hits.findIndex((other) => other.doc === hit.doc && other.start === hit.start) < k);
+  if (twin) fail(`the window ${where(twin)} is retrieved twice`);
+  const family = hits.filter((hit) => hit.span === 0).sort((a, b) => a.start - b.start);
+  if (family.length < 2) fail(`the best passage, ${where(merged[0])}, holds one window: the captions speak of its neighbours`);
+  const crowd = merged.find((span, k) => k > 0 && hits.filter((hit) => hit.span === k).length > 1);
+  if (crowd) fail(`the passage ${where(crowd)} holds more than one window too: the captions call only the best passage's windows neighbours`);
+  if (family[0].doc !== first) fail(`the neighbours are in the ${family[0].doc}: only the first document has room above its strip for a second lane`);
+  const overlap = family[0].end - family[1].start;
+  if (overlap < 1) fail(`the neighbours ${where(family[0])} and ${where(family[1])} share no word: the captions say the windows overlap`);
+  const stride = size - overlap;
+  const astray = hits.find((hit) => hit.start % stride !== 0);
+  if (astray) fail(`the window ${where(astray)} does not start on a multiple of ${stride}: the captions say the documents were cut into windows of ${size} that overlap by ${overlap}`);
+  const count = new Map();
+  for (const hit of hits) for (let index = hit.start; index < hit.end; index += 1) count.set(`${hit.doc} ${index}`, (count.get(`${hit.doc} ${index}`) || 0) + 1);
+  const most = Math.max(...count.values());
+  if (most > 2) fail(`a word is in ${most} windows: the captions say each word sent twice is in two`);
+  const from = family[1].start;
+  const to = family[family.length - 1].start + overlap - 1;
+  const twice = [...count.values()].filter((n) => n === 2).length;
+  let run = true;
+  for (let index = from; index <= to; index += 1) run = run && count.get(`${first} ${index}`) === 2;
+  if (!run || twice !== to - from + 1) fail(`the words sent twice are not exactly words ${from} to ${to} of the ${first}: the captions say they are`);
+  if (!Number.isInteger(budget.words)) fail(`room for ${budget.words} words is not a whole number of words`);
+  if (budget.fits !== hits.length - 1) fail(`what shipped fits ${budget.fits} of its ${hits.length} windows: the captions say it drops one`);
+  if (words.merged > budget.words) fail(`the merged passages need ${words.merged} words, more than the room for ${budget.words}: the captions say they fit`);
+  const line = PROMPT.x + budget.words * PROMPT.word + 0.5;
+  const tally = `${words.merged} words`;
+  const at = PROMPT.x + words.merged * PROMPT.word + 8;
+  if (line > at - 2 && line < at + tally.length * 10.5 * EM + 2) fail(`the budget line at ${budget.words} words runs through "${tally}", the merged passages' count: the room must be what they need or clear the count`);
+  if (words.sent > 42) fail(`what shipped sends ${words.sent} words: its row in the prompt has room for 42 and their count`);
+  const [doc, start, end, score] = practice.extra;
+  if (doc !== first) fail(`the practice's hit is in the ${doc}: the bridged row is drawn under the first document`);
+  if (!(Number.isInteger(start) && Number.isInteger(end) && start >= 0 && end <= docs[first])) fail(`the practice's hit ${start} to ${end} is not inside the ${first}, which has ${docs[first]} words`);
+  if (!hundredth(score)) fail(`the practice's score ${score} is not a whole hundredth from 0.01 to 1: the figure writes two decimals`);
+  const gap = practice.maxGap;
+  if (!(Number.isInteger(gap) && gap >= 1)) fail(`a gap of ${gap} words is not a whole number from 1 up: the caption says the spans lie that many words apart`);
+  const outer = practice.bridged[0];
+  const inner = practice.plain.filter((span) => span[0] === outer[0] && span[1] >= outer[1] && span[2] <= outer[2]).sort((a, b) => a[1] - b[1]);
+  if (inner.length !== 3) fail(`the best bridged passage holds ${many(inner.length, 'span', 'spans')}: the practice's caption says three`);
+  if (!inner.some((span) => span[1] === start && span[2] === end)) fail(`the practice's hit ${start} to ${end} joins another span: the caption counts it as a span of its own`);
+  const apart = inner.slice(1).map((span, k) => span[1] - inner[k][2]);
+  if (apart.some((n) => n !== gap)) fail(`the three spans lie ${apart.join(' and ')} words apart: the caption says ${gap}`);
 }

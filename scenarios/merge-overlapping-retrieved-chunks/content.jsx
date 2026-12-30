@@ -99,6 +99,10 @@ export const content = {
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks the merged spans of the lesson against an independent merge that marks every word position, the text of the passages, the word counts, the rejected input, and the practice variation, and pins the animation fixtures to the solution. The seeded property checks and the measurement of what shipped are in test_measurements.py, in the project download.' },
     { path: 'python/fixtures/hits.json', role: 'fixture', language: 'json',
       description: 'The two documents, the five hits, and the budget exactly as the lesson files define them, and the extra hit and gap of the practice variation; the animation runs on this copy and a test pins it to the files.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further sets of documents and hits that the animation replays after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further set of hits; only the tests read it.' },
   ],
 
   evidence: (

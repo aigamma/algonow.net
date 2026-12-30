@@ -1,0 +1,264 @@
+[
+ {
+  "docs": {
+   "manual": 45,
+   "memo": 11
+  },
+  "hits": [
+   {
+    "doc": "manual",
+    "start": 15,
+    "end": 21,
+    "score": 0.88,
+    "text": "administrator. Run the installer and choose",
+    "span": 0
+   },
+   {
+    "doc": "manual",
+    "start": 9,
+    "end": 15,
+    "score": 0.81,
+    "text": "program and sign in as an",
+    "span": 0
+   },
+   {
+    "doc": "manual",
+    "start": 36,
+    "end": 42,
+    "score": 0.76,
+    "text": "hours. Later backups copy only the",
+    "span": 1
+   },
+   {
+    "doc": "manual",
+    "start": 18,
+    "end": 24,
+    "score": 0.7,
+    "text": "installer and choose a folder for",
+    "span": 0
+   },
+   {
+    "doc": "manual",
+    "start": 12,
+    "end": 18,
+    "score": 0.64,
+    "text": "in as an administrator. Run the",
+    "span": 0
+   },
+   {
+    "doc": "memo",
+    "start": 0,
+    "end": 6,
+    "score": 0.52,
+    "text": "The backup agent now needs version",
+    "span": 2
+   }
+  ],
+  "merged": [
+   {
+    "doc": "manual",
+    "start": 9,
+    "end": 24,
+    "score": 0.88,
+    "text": "program and sign in as an administrator. Run the installer and choose a folder for"
+   },
+   {
+    "doc": "manual",
+    "start": 36,
+    "end": 42,
+    "score": 0.76,
+    "text": "hours. Later backups copy only the"
+   },
+   {
+    "doc": "memo",
+    "start": 0,
+    "end": 6,
+    "score": 0.52,
+    "text": "The backup agent now needs version"
+   }
+  ],
+  "words": {
+   "sent": 36,
+   "different": 27,
+   "merged": 27
+  },
+  "budget": {
+   "words": 34,
+   "fits": 5
+  },
+  "practice": {
+   "extra": [
+    "manual",
+    27,
+    33,
+    0.58
+   ],
+   "maxGap": 3,
+   "plain": [
+    [
+     "manual",
+     9,
+     24,
+     0.88
+    ],
+    [
+     "manual",
+     36,
+     42,
+     0.76
+    ],
+    [
+     "manual",
+     27,
+     33,
+     0.58
+    ],
+    [
+     "memo",
+     0,
+     6,
+     0.52
+    ]
+   ],
+   "bridged": [
+    [
+     "manual",
+     9,
+     42,
+     0.88
+    ],
+    [
+     "memo",
+     0,
+     6,
+     0.52
+    ]
+   ],
+   "plainWords": 33,
+   "bridgedWords": 39
+  }
+ },
+ {
+  "docs": {
+   "policy": 45,
+   "notice": 12
+  },
+  "hits": [
+   {
+    "doc": "policy",
+    "start": 35,
+    "end": 45,
+    "score": 0.93,
+    "text": "a ticket within thirty days and include the order number.",
+    "span": 0
+   },
+   {
+    "doc": "notice",
+    "start": 0,
+    "end": 10,
+    "score": 0.79,
+    "text": "Refunds for orders placed before March are handled by the",
+    "span": 1
+   },
+   {
+    "doc": "policy",
+    "start": 30,
+    "end": 40,
+    "score": 0.71,
+    "text": "ask for a refund, open a ticket within thirty days",
+    "span": 0
+   },
+   {
+    "doc": "policy",
+    "start": 0,
+    "end": 10,
+    "score": 0.6,
+    "text": "Refunds are paid to the card used for the purchase.",
+    "span": 2
+   }
+  ],
+  "merged": [
+   {
+    "doc": "policy",
+    "start": 30,
+    "end": 45,
+    "score": 0.93,
+    "text": "ask for a refund, open a ticket within thirty days and include the order number."
+   },
+   {
+    "doc": "notice",
+    "start": 0,
+    "end": 10,
+    "score": 0.79,
+    "text": "Refunds for orders placed before March are handled by the"
+   },
+   {
+    "doc": "policy",
+    "start": 0,
+    "end": 10,
+    "score": 0.6,
+    "text": "Refunds are paid to the card used for the purchase."
+   }
+  ],
+  "words": {
+   "sent": 40,
+   "different": 35,
+   "merged": 35
+  },
+  "budget": {
+   "words": 35,
+   "fits": 3
+  },
+  "practice": {
+   "extra": [
+    "policy",
+    15,
+    25,
+    0.66
+   ],
+   "maxGap": 5,
+   "plain": [
+    [
+     "policy",
+     30,
+     45,
+     0.93
+    ],
+    [
+     "notice",
+     0,
+     10,
+     0.79
+    ],
+    [
+     "policy",
+     15,
+     25,
+     0.66
+    ],
+    [
+     "policy",
+     0,
+     10,
+     0.6
+    ]
+   ],
+   "bridged": [
+    [
+     "policy",
+     0,
+     45,
+     0.93
+    ],
+    [
+     "notice",
+     0,
+     10,
+     0.79
+    ]
+   ],
+   "plainWords": 45,
+   "bridgedWords": 55
+  }
+ }
+]

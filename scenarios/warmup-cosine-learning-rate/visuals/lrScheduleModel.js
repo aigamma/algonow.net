@@ -4,6 +4,10 @@
 // reading-pace timeline, and turned into a drawable scene for any moment. Tests
 // compare the trace with python/fixtures/expected-trace.json, which the Python
 // suite derives from the real functions, so the picture cannot drift from the code.
+// The figure's further inputs (python/fixtures/alternate-inputs.json) bring their
+// own steps, warmup, hold and peak; every number in a caption comes from the input.
+// Only the lesson's own run shipped at a constant rate, so a further input names that
+// comparison (input.figure.constant, "without warmup") and what it did (incident).
 
 export const W = 900;
 export const H = 486;
@@ -82,6 +86,21 @@ export const sci = (x) => {
   return `${mantissa.toFixed(2)}e${sign}${String(Math.abs(e)).padStart(2, '0')}`;
 };
 const pct = (rate, peak) => `${Math.round((rate / peak) * 100)}%`;
+// Step 1's share of the peak is 1 / warmup, said as a fraction.
+const FRACTION = { 4: 'one quarter', 5: 'one fifth', 6: 'one sixth', 8: 'one eighth', 10: 'one tenth', 12: 'one twelfth',
+  15: 'one fifteenth', 16: 'one sixteenth', 20: 'one twentieth', 25: 'one twenty-fifth' };
+export const fractionOf = (warmup) => FRACTION[warmup] || `1/${warmup}`;
+const INCIDENT = 'and the loss spiked within twenty steps';   // what happened to the lesson's own run
+const constantName = (data) => (data.figure && data.figure.constant) || 'what shipped';
+const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+// The decay is told in four spans: up to a round step halfway to the midpoint, to the midpoint, to a round
+// step halfway to the end, and to the end (for the lesson's 100 steps: 30, 55, 80, 100).
+export function decaySpans(warmup, midpoint, total) {
+  const near = (step) => Math.round(step / 10) * 10;
+  const first = near((warmup + midpoint) / 2);
+  const second = near((midpoint + total) / 2);
+  return [[warmup, first], [first, midpoint], [midpoint, second], [second, total]];
+}
 
 export function buildTimeline(trace, data) {
   const { total_steps: total, warmup_steps: warmup, peak } = trace;
@@ -90,12 +109,12 @@ export function buildTimeline(trace, data) {
   let t = 0;
   beats.push({ kind: 'intro', start: t, duration: INTRO,
     caption: `One schedule for ${total} steps: a peak of ${sci(peak)}, ${warmup} warmup steps, then a cosine decay to zero.`,
-    captionLate: `What shipped: the full rate ${sci(peak)} from step 1 on fresh adapter weights, and the loss spiked within twenty steps.` });
+    captionLate: `${capitalize(constantName(data))}: the full rate ${sci(peak)} from step 1 on fresh adapter weights, ${(data.figure && data.figure.incident) || INCIDENT}.` });
   t += INTRO;
   beats.push({ kind: 'warmup', start: t, duration: WARMUP, from: 0, to: warmup,
-    caption: `Warmup, steps 0 to ${warmup}: the rate climbs in a straight line, peak × step / ${warmup}. Step 5 is ${sci(trace.rates[5])}, half the peak.` });
+    caption: `Warmup, steps 0 to ${warmup}: the rate climbs in a straight line, peak × step / ${warmup}. Step ${warmup / 2} is ${sci(trace.rates[warmup / 2])}, half the peak.` });
   t += WARMUP;
-  const spans = [[warmup, 30], [30, trace.midpoint.step], [trace.midpoint.step, 80], [80, total]];
+  const spans = decaySpans(warmup, trace.midpoint.step, total);
   spans.forEach(([from, to]) => {
     const progress = (to - warmup) / (total - warmup);
     let caption;
@@ -110,7 +129,7 @@ export function buildTimeline(trace, data) {
     t += SPAN;
   });
   beats.push({ kind: 'outro', start: t, duration: OUTRO,
-    caption: `Step 1 gets ${sci(trace.step_one.schedule)}, one tenth of what shipped (${sci(trace.step_one.constant)}). Over ${total + 1} steps the schedule sums to ${(trace.sums.schedule / peak).toFixed(1)} × peak against ${(trace.sums.constant / peak).toFixed(0)} × peak for the constant rate.` });
+    caption: `Step 1 gets ${sci(trace.step_one.schedule)}, ${fractionOf(warmup)} of ${data.figure ? 'the full rate' : 'what shipped'} (${sci(trace.step_one.constant)}). Over ${total + 1} steps the schedule sums to ${(trace.sums.schedule / peak).toFixed(1)} × peak against ${(trace.sums.constant / peak).toFixed(0)} × peak for the constant rate.` });
   t += OUTRO;
   beats.push({ kind: 'practice-intro', start: t, duration: PRACTICE_INTRO,
     caption: `Practice variation: hold the peak for ${hold} steps after warmup, then decay over the remaining ${total - warmup - hold}.` });
@@ -207,7 +226,7 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const showMidpoint = beatIndex > timeline.beats.findIndex((b) => b.kind === 'decay' && b.to === trace.midpoint.step) || holdProgress > 0;
   const caption = beat.kind === 'intro' && local >= INTRO_SHIPPED_AT ? beat.captionLate : beat.caption;
   return { t, beatIndex, beat: beat.kind, caption, bars, cursor, readout, shipped, holdProgress, midpoint, showMidpoint,
-    total, warmup, hold, peak, finished: t >= timeline.duration };
+    shippedLabel: `${constantName(data)}: the full rate from step 1`, total, warmup, hold, peak, finished: t >= timeline.duration };
 }
 
 // ------------------------------------------------------------------ drawing
@@ -277,7 +296,7 @@ export function drawScene(ctx, scene) {
     ctx.globalAlpha = scene.shipped;
     ctx.fillStyle = RED;
     ctx.font = `10.5px ${MONO}`;
-    ctx.fillText('what shipped: the full rate from step 1', AX0 + 190, PEAK_Y - 8);
+    ctx.fillText(scene.shippedLabel, AX0 + 190, PEAK_Y - 8);
     ctx.globalAlpha = 1;
   }
 

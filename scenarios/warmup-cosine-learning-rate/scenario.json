@@ -54,6 +54,16 @@
       "path": "python/fixtures/expected-trace.json",
       "description": "The rate at every step of the worked schedule and of the hold variation (rounded to twelve decimals), the printed rows, the phases, the midpoints, the step-1 comparison, and the sums, derived from the real functions; the animation must replay it exactly.",
       "sha256": "a4bb201f6b23b5b2ee1f48699bcfacb3d14b83269c6db5ba25e6a3c500618488"
+    },
+    {
+      "path": "python/fixtures/alternate-inputs.json",
+      "description": "Two further schedules, each with its own total steps, warmup, hold and peak, which the animation plays after each rest. Their traces are in alternate-traces.json.",
+      "sha256": "5e4f3f6258e6596481d0dfd61147770abc35e35b7c510a1fbf71a0bb7414abe6"
+    },
+    {
+      "path": "python/fixtures/alternate-traces.json",
+      "description": "The trace that learning_rate and the practice hold produce for each further schedule in alternate-inputs.json, every step's rate included. A test derives every trace from the real code; only the tests read this file, so the page bundles just the inputs.",
+      "sha256": "f7e49acba45d652517ef830a11cb14a8275f0e6c8fc9fd1a0d75feb9c55627bb"
     }
   ],
   "checks": [
@@ -161,6 +171,13 @@
       "description": "expected-trace.json equals the rates the real functions produce at every step (rounded to twelve decimals), the printed rows, the phases, the midpoints at 55 and 65, the step-1 comparison, and the sums 0.01 and 0.0202.",
       "file": "python/tests/test_lesson.py",
       "function": "test_expected_trace_is_what_the_solution_does"
+    },
+    {
+      "id": "further-inputs",
+      "kind": "correctness",
+      "description": "alternate-traces.json holds the traces learning_rate and the practice hold produce for the two further schedules in alternate-inputs.json; in each, the warmup's middle step and both decay midpoints are exactly half the peak, the last step lands on zero, the steps end on a tick, and step 1's share is a named fraction.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_further_inputs_of_the_animation_are_what_the_solution_does"
     }
   ],
   "visuals": [
@@ -168,7 +185,7 @@
       "kind": "canvas",
       "path": "visuals/LrScheduleViz.jsx",
       "description": "A short animation of the worked schedule, about three seconds per phase and under half a minute in all: one thin bar per step on a step axis, the peak as a dashed line, and a readout with the current step, phase, rate, and the formula fragment that applies. The intro shows the constant rate that shipped as faint flat bars; the warmup bars rise in order; the decay fills in four spans with the real rates in the captions (1.77e-04 at step 30, the half-peak midpoint at step 55, 2.34e-05 at step 80, the landing at zero); the outro states the step-1 ratio and the sums; then the practice hold flattens steps 10 to 30 at the peak and re-shapes the decay with its midpoint at step 65. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
-      "correctness": "The animation is driven by visuals/lrScheduleModel.js, a JavaScript port of learning_rate and the practice answer's hold variant evaluated on python/fixtures/schedule.json; tests/warmup-cosine-learning-rate-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions (rates rounded to twelve decimals on both sides), that every phase beat lasts about three seconds and the run under half a minute, that the worked schedule is complete at the outro and the hold schedule at the end, and that every sampled scene keeps bars within the band and never grows a bar ahead of the cursor. Rendered frames inspected through the model bundle in a headless browser.",
+      "correctness": "The animation is driven by visuals/lrScheduleModel.js, a JavaScript port of learning_rate and the practice answer's hold variant evaluated on python/fixtures/schedule.json; tests/warmup-cosine-learning-rate-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions (rates rounded to twelve decimals on both sides), that every phase beat lasts about three seconds and the run under half a minute, that the worked schedule is complete at the outro and the hold schedule at the end, and that every sampled scene keeps bars within the band and never grows a bar ahead of the cursor. Rendered frames inspected through the model bundle in a headless browser. After each rest the figure replays the next of two further inputs (python/fixtures/alternate-inputs.json), whose traces (python/fixtures/alternate-traces.json) the further-inputs check derives from the same functions; tests/warmup-cosine-learning-rate-viz.test.mjs replays each exactly, checks that its captions state that schedule's own steps, rates, spans and fraction without borrowing the lesson's incident, that its hold and midpoint stand where its numbers put them, and that no bar grows ahead of the cursor, and the lesson's own input draws exactly as before.",
       "check": "trace-fixture"
     }
   ]

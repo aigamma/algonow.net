@@ -157,11 +157,11 @@ class ConstantRateThatShipped(unittest.TestCase):
         self.assertEqual(max(rates[:WARMUP_STEPS]), 0.9 * PEAK, "nothing above nine tenths of the peak before warmup ends")
 
 
-def derive_trace():
+def derive_trace(total=TOTAL_STEPS, warmup=WARMUP_STEPS, hold=HOLD_STEPS, peak=PEAK):
     """The schedule for every step, the printed rows, the phases, and the hold
     variation, from the real functions. The animation's JavaScript port must
-    reproduce this exactly; rates are rounded to twelve decimals on both sides."""
-    total, warmup, hold, peak = TOTAL_STEPS, WARMUP_STEPS, HOLD_STEPS, PEAK
+    reproduce this exactly; rates are rounded to twelve decimals on both sides.
+    The defaults are the lesson's own input; the figure's further inputs pass theirs."""
     raw = [learning_rate(step, total, warmup, peak) for step in range(0, total + 1)]
     rates = [round(rate, 12) for rate in raw]
     printed = [{"step": step, "rate": rates[step]} for step in range(0, total + 1) if step % 10 == 0 or step == 5]
@@ -200,6 +200,28 @@ class AnimationFixtures(unittest.TestCase):
         self.assertEqual(trace["midpoint"], {"step": 55, "rate": 0.0001})
         self.assertEqual(trace["hold"]["midpoint"], {"step": 65, "rate": 0.0001})
         self.assertEqual(trace["sums"], {"schedule": 0.01, "constant": 0.0202})
+
+    def test_further_inputs_of_the_animation_are_what_the_solution_does(self):
+        """After each rest the figure plays another schedule with its own steps, warmup,
+        hold and peak. Each stored trace is what learning_rate and the practice hold do
+        with them, and each keeps the captions' arithmetic exact."""
+        inputs = json.loads((FIXTURES / "alternate-inputs.json").read_text(encoding="utf-8"))
+        traces = json.loads((FIXTURES / "alternate-traces.json").read_text(encoding="utf-8"))
+        self.assertEqual((len(inputs), len(traces)), (2, 2))
+        for data, stored in zip(inputs, traces):
+            total, warmup, hold, peak = data["total_steps"], data["warmup_steps"], data["hold_steps"], data["peak"]
+            self.assertEqual(stored, derive_trace(total, warmup, hold, peak))
+            half = round(peak / 2, 12)
+            self.assertEqual(stored["rates"][warmup // 2], half, "step warmup / 2 is half the peak, as the warmup caption says")
+            self.assertEqual(warmup % 2, 0)
+            self.assertEqual((stored["midpoint"]["rate"], stored["hold"]["midpoint"]["rate"]), (half, half),
+                             "both midpoints are exactly half the peak, where the marker is drawn")
+            self.assertEqual(stored["rates"][total], 0.0)
+            self.assertEqual(total % 10, 0, "a tick at the last step")
+            self.assertLessEqual(total, 150, "bars one step apart do not touch")
+            self.assertIn(warmup, (4, 5, 6, 8, 10, 12, 15, 16, 20, 25), "step 1's share is a named fraction")
+            self.assertEqual(data["figure"]["constant"], "without warmup", "only the lesson's own run shipped at a constant rate")
+            self.assertTrue(data["figure"]["incident"])
 
 
 if __name__ == "__main__":

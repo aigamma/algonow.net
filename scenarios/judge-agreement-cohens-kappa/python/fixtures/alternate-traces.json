@@ -1,0 +1,260 @@
+[
+ {
+  "items": [
+   {
+    "id": "s01",
+    "human": "pass",
+    "judge": "pass",
+    "agree": true
+   },
+   {
+    "id": "s02",
+    "human": "fail",
+    "judge": "fail",
+    "agree": true
+   },
+   {
+    "id": "s03",
+    "human": "pass",
+    "judge": "pass",
+    "agree": true
+   },
+   {
+    "id": "s04",
+    "human": "pass",
+    "judge": "pass",
+    "agree": true
+   },
+   {
+    "id": "s05",
+    "human": "fail",
+    "judge": "pass",
+    "agree": false
+   },
+   {
+    "id": "s06",
+    "human": "pass",
+    "judge": "pass",
+    "agree": true
+   },
+   {
+    "id": "s07",
+    "human": "fail",
+    "judge": "fail",
+    "agree": true
+   },
+   {
+    "id": "s08",
+    "human": "pass",
+    "judge": "pass",
+    "agree": true
+   },
+   {
+    "id": "s09",
+    "human": "pass",
+    "judge": "pass",
+    "agree": true
+   },
+   {
+    "id": "s10",
+    "human": "pass",
+    "judge": "pass",
+    "agree": true
+   }
+  ],
+  "counts": {
+   "fail|fail": 2,
+   "fail|pass": 1,
+   "pass|pass": 7
+  },
+  "human_totals": {
+   "fail": 3,
+   "pass": 7
+  },
+  "judge_totals": {
+   "fail": 2,
+   "pass": 8
+  },
+  "labels": [
+   "fail",
+   "pass"
+  ],
+  "agreed": 9,
+  "n": 10,
+  "observed": 0.9,
+  "chance": 0.62,
+  "kappa": 0.736842,
+  "band": "substantial",
+  "always_pass": {
+   "labels": [
+    "fail",
+    "pass"
+   ],
+   "agreed": 7,
+   "n": 10,
+   "observed": 0.7,
+   "chance": 0.7,
+   "kappa": 0.0,
+   "band": "no better than chance"
+  },
+  "practice": {
+   "mapping": {
+    "partial": "fail"
+   },
+   "three_labels": {
+    "labels": [
+     "fail",
+     "partial",
+     "pass"
+    ],
+    "agreed": 6,
+    "n": 10,
+    "observed": 0.6,
+    "chance": 0.35,
+    "kappa": 0.384615,
+    "band": "fair"
+   },
+   "collapsed": {
+    "labels": [
+     "fail",
+     "pass"
+    ],
+    "agreed": 7,
+    "n": 10,
+    "observed": 0.7,
+    "chance": 0.5,
+    "kappa": 0.4,
+    "band": "fair"
+   }
+  }
+ },
+ {
+  "items": [
+   {
+    "id": "c01",
+    "human": "pass",
+    "judge": "pass",
+    "agree": true
+   },
+   {
+    "id": "c02",
+    "human": "pass",
+    "judge": "pass",
+    "agree": true
+   },
+   {
+    "id": "c03",
+    "human": "pass",
+    "judge": "fail",
+    "agree": false
+   },
+   {
+    "id": "c04",
+    "human": "pass",
+    "judge": "pass",
+    "agree": true
+   },
+   {
+    "id": "c05",
+    "human": "fail",
+    "judge": "fail",
+    "agree": true
+   },
+   {
+    "id": "c06",
+    "human": "pass",
+    "judge": "pass",
+    "agree": true
+   },
+   {
+    "id": "c07",
+    "human": "pass",
+    "judge": "pass",
+    "agree": true
+   },
+   {
+    "id": "c08",
+    "human": "pass",
+    "judge": "fail",
+    "agree": false
+   },
+   {
+    "id": "c09",
+    "human": "pass",
+    "judge": "pass",
+    "agree": true
+   },
+   {
+    "id": "c10",
+    "human": "pass",
+    "judge": "pass",
+    "agree": true
+   }
+  ],
+  "counts": {
+   "fail|fail": 1,
+   "pass|fail": 2,
+   "pass|pass": 7
+  },
+  "human_totals": {
+   "fail": 1,
+   "pass": 9
+  },
+  "judge_totals": {
+   "fail": 3,
+   "pass": 7
+  },
+  "labels": [
+   "fail",
+   "pass"
+  ],
+  "agreed": 8,
+  "n": 10,
+  "observed": 0.8,
+  "chance": 0.66,
+  "kappa": 0.411765,
+  "band": "moderate",
+  "always_pass": {
+   "labels": [
+    "fail",
+    "pass"
+   ],
+   "agreed": 9,
+   "n": 10,
+   "observed": 0.9,
+   "chance": 0.9,
+   "kappa": 0.0,
+   "band": "no better than chance"
+  },
+  "practice": {
+   "mapping": {
+    "partial": "fail"
+   },
+   "three_labels": {
+    "labels": [
+     "fail",
+     "partial",
+     "pass"
+    ],
+    "agreed": 7,
+    "n": 12,
+    "observed": 0.583333,
+    "chance": 0.319444,
+    "kappa": 0.387755,
+    "band": "fair"
+   },
+   "collapsed": {
+    "labels": [
+     "fail",
+     "pass"
+    ],
+    "agreed": 10,
+    "n": 12,
+    "observed": 0.833333,
+    "chance": 0.722222,
+    "kappa": 0.4,
+    "band": "fair"
+   }
+  }
+ }
+]

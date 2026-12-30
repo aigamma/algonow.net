@@ -16,6 +16,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from decimal import ROUND_HALF_UP, Decimal
 from fractions import Fraction
 from pathlib import Path
 
@@ -153,23 +154,24 @@ def summary(result):
             "chance": round(result["chance"], 6), "kappa": round(result["kappa"], 6), "band": band(result["kappa"])}
 
 
-def derive_trace():
+def derive_trace(grades=GRADES, practice_grades=practice_answer.GRADES, mapping=practice_answer.COLLAPSE):
     """Every pair, count, total, and statistic of the real functions, plus the
     lazy judge and the practice replay, all from the lesson's own code. The
-    animation's JavaScript port must reproduce this exactly (six decimals)."""
-    result = kappa(GRADES)
-    items = [{"id": r["id"], "human": r["human"], "judge": r["judge"], "agree": r["human"] == r["judge"]} for r in GRADES]
+    animation's JavaScript port must reproduce this exactly (six decimals).
+    The lesson's grades by default; the figure's further inputs pass their own."""
+    result = kappa(grades)
+    items = [{"id": r["id"], "human": r["human"], "judge": r["judge"], "agree": r["human"] == r["judge"]} for r in grades]
     counts = {f"{human}|{judge}": count for (human, judge), count in sorted(result["counts"].items())}
-    three = kappa(practice_answer.GRADES)
-    collapsed = kappa(practice_answer.collapse(practice_answer.GRADES, practice_answer.COLLAPSE))
+    three = kappa(practice_grades)
+    collapsed = kappa(practice_answer.collapse(practice_grades, mapping))
     return {
         "items": items,
         "counts": counts,
         "human_totals": dict(sorted(result["human_totals"].items())),
         "judge_totals": dict(sorted(result["judge_totals"].items())),
         **summary(result),
-        "always_pass": summary(kappa(always_pass(GRADES))),
-        "practice": {"mapping": practice_answer.COLLAPSE, "three_labels": summary(three), "collapsed": summary(collapsed)},
+        "always_pass": summary(kappa(always_pass(grades))),
+        "practice": {"mapping": mapping, "three_labels": summary(three), "collapsed": summary(collapsed)},
     }
 
 
@@ -192,6 +194,79 @@ class AnimationFixtures(unittest.TestCase):
         self.assertEqual(trace["always_pass"]["kappa"], 0.0)
         self.assertEqual((trace["practice"]["three_labels"]["kappa"], trace["practice"]["collapsed"]["kappa"]), (0.448276, 0.5))
 
+    def test_further_inputs_of_the_animation_are_what_the_solution_does(self):
+        """After each rest the figure plays two further batches of graded answers. Each
+        stored trace is what these functions derive, and each batch keeps every caption
+        true: ten answers with ids of their own, two graders who each pass some and fail
+        some and mostly pass, raw agreement of 0.80 or more that kappa brings below almost
+        perfect, a kappa within 0.04 of the simple fraction the kappa caption names, and a
+        practice batch where both graders use all three labels and counting partial as fail
+        raises raw agreement and chance agreement, and kappa by less than raw agreement.
+        Every statistic the figure prints (two decimals of the stored six) is the exact
+        value from the counts rounded half up, and none sits on a rounding tie."""
+        inputs = json.loads((FIXTURES / "alternate-inputs.json").read_text(encoding="utf-8"))
+        traces = json.loads((FIXTURES / "alternate-traces.json").read_text(encoding="utf-8"))
+        self.assertEqual((len(inputs), len(traces)), (2, 2))
+        shares = [Fraction(1, 5), Fraction(1, 4), Fraction(1, 3), Fraction(2, 5), Fraction(1, 2),
+                  Fraction(3, 5), Fraction(2, 3), Fraction(3, 4), Fraction(4, 5)]
+        lesson_ids = {record["id"] for record in GRADES + practice_answer.GRADES}
+
+        def exact(records):
+            n = len(records)
+            agreed = sum(r["human"] == r["judge"] for r in records)
+            labels = {r["human"] for r in records} | {r["judge"] for r in records}
+            chance = sum(Fraction(sum(r["human"] == label for r in records) * sum(r["judge"] == label for r in records), n * n) for label in labels)
+            observed = Fraction(agreed, n)
+            return observed, chance, (observed - chance) / (1 - chance)
+
+        def prints(stored, value):
+            """toFixed(2) of the stored value, as the figure prints it, against the exact value rounded half up."""
+            twice = value * 200
+            self.assertFalse(twice.denominator == 1 and twice.numerator % 2 == 1, f"{float(value)} sits on a two-decimal rounding tie")
+            self.assertEqual(Decimal(stored).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP),
+                             (Decimal(value.numerator) / Decimal(value.denominator)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
+
+        for data, stored in zip(inputs, traces):
+            grades, practice, mapping = data["grades"], data["practice_grades"], data["collapse"]
+            self.assertEqual(mapping, practice_answer.COLLAPSE)
+            self.assertEqual(len(grades), 10, "ten rows fill the list; shares of ten print exactly with two decimals")
+            ids = [record["id"] for record in grades + practice]
+            self.assertEqual(len(set(ids)), len(ids))
+            self.assertFalse(set(ids) & lesson_ids, "the further inputs borrow no ids from the lesson")
+            self.assertEqual(stored, derive_trace(grades, practice, mapping))
+            result = kappa(grades)
+            for totals in (result["human_totals"], result["judge_totals"]):
+                self.assertEqual(set(totals), {"pass", "fail"})
+                self.assertGreater(totals["pass"], 5, "two graders who mostly pass")
+            self.assertTrue(0.8 <= result["observed"] < 1)
+            self.assertTrue(0.2 <= result["kappa"] < 0.8, "not the near-perfect judge the percentage suggested")
+            self.assertGreater(abs(result["kappa"] - kappa(GRADES)["kappa"]), 0.1)
+            self.assertLessEqual(min(abs(result["kappa"] - float(share)) for share in shares), 0.04, "about a simple fraction")
+            for key, value in zip(("observed", "chance", "kappa"), exact(grades)):
+                prints(stored[key], value)
+            lazy = stored["always_pass"]
+            self.assertEqual((lazy["observed"], lazy["kappa"]), (lazy["chance"], 0.0))
+            three = kappa(practice)
+            two = kappa(practice_answer.collapse(practice, mapping))
+            for totals in (three["human_totals"], three["judge_totals"]):
+                self.assertEqual(set(totals), {"pass", "partial", "fail"})
+            self.assertGreater(two["observed"], three["observed"])
+            self.assertGreater(two["chance"], three["chance"], "because chance agreement rose too")
+            self.assertTrue(0 < two["kappa"] - three["kappa"] < two["observed"] - three["observed"])
+            e3, e2 = exact(practice), exact(practice_answer.collapse(practice, mapping))
+            s3, s2 = stored["practice"]["three_labels"], stored["practice"]["collapsed"]
+            for index, key in enumerate(("observed", "chance", "kappa")):
+                prints(s3[key], e3[index])
+                prints(s2[key], e2[index])
+            for key, index in (("observed", 0), ("kappa", 2)):
+                prints(s2[key] - s3[key], e2[index] - e3[index])
+                low, high = (Decimal(x[key]).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP) for x in (s3, s2))
+                self.assertEqual(high - low, Decimal(s2[key] - s3[key]).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP), "the printed rise is the rise of the printed values")
+        lenient, base = traces
+        self.assertEqual((lenient["counts"].get("fail|pass"), lenient["counts"].get("pass|fail")), (1, None), "the judge passed one answer the human failed")
+        self.assertEqual(base["observed"], kappa(GRADES)["observed"])
+        self.assertLess(base["kappa"], kappa(GRADES)["kappa"], "the lesson's agreement, and a lower kappa")
+        self.assertGreater(base["always_pass"]["observed"], base["observed"], "a judge that passes everything agrees more often")
 
 class WhatShippedOnTheSameGrades(unittest.TestCase):
     """The evaluation that separates the repair from the bug, on the ten answers."""

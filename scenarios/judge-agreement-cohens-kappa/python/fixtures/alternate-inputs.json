@@ -1,0 +1,230 @@
+[
+ {
+  "grades": [
+   {
+    "id": "s01",
+    "human": "pass",
+    "judge": "pass"
+   },
+   {
+    "id": "s02",
+    "human": "fail",
+    "judge": "fail"
+   },
+   {
+    "id": "s03",
+    "human": "pass",
+    "judge": "pass"
+   },
+   {
+    "id": "s04",
+    "human": "pass",
+    "judge": "pass"
+   },
+   {
+    "id": "s05",
+    "human": "fail",
+    "judge": "pass"
+   },
+   {
+    "id": "s06",
+    "human": "pass",
+    "judge": "pass"
+   },
+   {
+    "id": "s07",
+    "human": "fail",
+    "judge": "fail"
+   },
+   {
+    "id": "s08",
+    "human": "pass",
+    "judge": "pass"
+   },
+   {
+    "id": "s09",
+    "human": "pass",
+    "judge": "pass"
+   },
+   {
+    "id": "s10",
+    "human": "pass",
+    "judge": "pass"
+   }
+  ],
+  "practice_grades": [
+   {
+    "id": "p01",
+    "human": "pass",
+    "judge": "pass"
+   },
+   {
+    "id": "p02",
+    "human": "partial",
+    "judge": "partial"
+   },
+   {
+    "id": "p03",
+    "human": "pass",
+    "judge": "partial"
+   },
+   {
+    "id": "p04",
+    "human": "fail",
+    "judge": "fail"
+   },
+   {
+    "id": "p05",
+    "human": "pass",
+    "judge": "pass"
+   },
+   {
+    "id": "p06",
+    "human": "partial",
+    "judge": "fail"
+   },
+   {
+    "id": "p07",
+    "human": "fail",
+    "judge": "pass"
+   },
+   {
+    "id": "p08",
+    "human": "pass",
+    "judge": "fail"
+   },
+   {
+    "id": "p09",
+    "human": "partial",
+    "judge": "partial"
+   },
+   {
+    "id": "p10",
+    "human": "pass",
+    "judge": "pass"
+   }
+  ],
+  "collapse": {
+   "partial": "fail"
+  }
+ },
+ {
+  "grades": [
+   {
+    "id": "c01",
+    "human": "pass",
+    "judge": "pass"
+   },
+   {
+    "id": "c02",
+    "human": "pass",
+    "judge": "pass"
+   },
+   {
+    "id": "c03",
+    "human": "pass",
+    "judge": "fail"
+   },
+   {
+    "id": "c04",
+    "human": "pass",
+    "judge": "pass"
+   },
+   {
+    "id": "c05",
+    "human": "fail",
+    "judge": "fail"
+   },
+   {
+    "id": "c06",
+    "human": "pass",
+    "judge": "pass"
+   },
+   {
+    "id": "c07",
+    "human": "pass",
+    "judge": "pass"
+   },
+   {
+    "id": "c08",
+    "human": "pass",
+    "judge": "fail"
+   },
+   {
+    "id": "c09",
+    "human": "pass",
+    "judge": "pass"
+   },
+   {
+    "id": "c10",
+    "human": "pass",
+    "judge": "pass"
+   }
+  ],
+  "practice_grades": [
+   {
+    "id": "q01",
+    "human": "partial",
+    "judge": "fail"
+   },
+   {
+    "id": "q02",
+    "human": "fail",
+    "judge": "fail"
+   },
+   {
+    "id": "q03",
+    "human": "partial",
+    "judge": "partial"
+   },
+   {
+    "id": "q04",
+    "human": "pass",
+    "judge": "pass"
+   },
+   {
+    "id": "q05",
+    "human": "partial",
+    "judge": "fail"
+   },
+   {
+    "id": "q06",
+    "human": "fail",
+    "judge": "fail"
+   },
+   {
+    "id": "q07",
+    "human": "partial",
+    "judge": "pass"
+   },
+   {
+    "id": "q08",
+    "human": "partial",
+    "judge": "partial"
+   },
+   {
+    "id": "q09",
+    "human": "pass",
+    "judge": "fail"
+   },
+   {
+    "id": "q10",
+    "human": "partial",
+    "judge": "fail"
+   },
+   {
+    "id": "q11",
+    "human": "fail",
+    "judge": "fail"
+   },
+   {
+    "id": "q12",
+    "human": "partial",
+    "judge": "partial"
+   }
+  ],
+  "collapse": {
+   "partial": "fail"
+  }
+ }
+]

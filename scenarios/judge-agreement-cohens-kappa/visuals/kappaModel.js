@@ -4,6 +4,9 @@
 // reading-pace timeline, and turned into a drawable scene for any moment.
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
+// After each rest the figure plays two further batches of graded answers
+// (python/fixtures/alternate-inputs.json), so the captions word kappa's share
+// of the possible agreement from the value itself.
 
 export const W = 900;
 export const H = 486;
@@ -42,6 +45,12 @@ export function kappa(records) {
   if (chance === 1.0) throw new Error(`every grade is ${labels[0]}, so chance agreement is certain and kappa is undefined`);
   return { counts, humanTotals, judgeTotals, labels, n, agreed, observed, chance, kappa: (observed - chance) / (1 - chance) };
 }
+
+// Kappa as a share of the agreement beyond chance a judge could possibly reach,
+// in words: the nearest simple fraction.
+const SHARES = [[1 / 5, 'a fifth'], [1 / 4, 'a quarter'], [1 / 3, 'a third'], [2 / 5, 'two fifths'], [1 / 2, 'half'],
+  [3 / 5, 'three fifths'], [2 / 3, 'two thirds'], [3 / 4, 'three quarters'], [4 / 5, 'four fifths']];
+export const shareOf = (value) => SHARES.reduce((best, entry) => (Math.abs(entry[0] - value) < Math.abs(best[0] - value) ? entry : best))[1];
 
 export function band(value) {
   if (value <= 0) return 'no better than chance';
@@ -135,7 +144,7 @@ export function buildTimeline(trace) {
     caption: `Chance agreement: for each label, the share the human gives it times the share the judge gives it, summed: ${terms} = ${f2(trace.chance)}.` });
   t += CHANCE;
   beats.push({ kind: 'kappa', start: t, duration: KAPPA,
-    caption: `Kappa: (${f2(trace.observed)} - ${f2(trace.chance)}) / (1 - ${f2(trace.chance)}) = ${f2(trace.kappa)}, ${trace.band}: the judge agrees beyond chance about half as much as it possibly could.` });
+    caption: `Kappa: (${f2(trace.observed)} - ${f2(trace.chance)}) / (1 - ${f2(trace.chance)}) = ${f2(trace.kappa)}, ${trace.band}: the judge agrees beyond chance about ${shareOf(trace.kappa)} as much as it possibly could.` });
   t += KAPPA;
   const lazy = trace.always_pass;
   beats.push({ kind: 'lazy', start: t, duration: LAZY,
@@ -228,11 +237,12 @@ export function sceneAt(timeline, trace, elapsed) {
 
 const INK = '#e9edf6', DIM = '#9aa5bd', PANEL = '#1e2740', LINE = '#232c40', BG = '#0d1119';
 const BLUE = '#5da2ff', GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e06767';
+export const COLOR = { ink: INK, dim: DIM, panel: PANEL, line: LINE, blue: BLUE, green: GREEN, amber: AMBER, red: RED };
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
-const LX = 28, LY = 104, ROW_H = 24;                     // the list of graded answers
-const TX = 318, TY = 128, CELL_W = 92, CELL_H = 62;      // the agreement table
-const PX = 624, PW = 252;                                // the statistics panel
-const GY = 392, GX0 = PX + 12, GX1 = PX + PW - 12;       // the kappa gauge
+export const LX = 28, LY = 104, ROW_H = 24;              // the list of graded answers
+export const TX = 318, TY = 128, CELL_W = 92, CELL_H = 62;   // the agreement table
+export const PX = 624, PW = 252;                         // the statistics panel
+export const GY = 392, GX0 = PX + 12, GX1 = PX + PW - 12;    // the kappa gauge
 
 const chipColor = (label) => (label === 'pass' ? GREEN : label === 'fail' ? RED : AMBER);
 

@@ -97,6 +97,10 @@ export const content = {
       description: 'Runs the three lesson files alone, checks the pair counts, totals, and the exact fractions behind the three statistics, the three-label case, the band thresholds, the rejected inputs, the practice collapse, and the chance formula against every arrangement of the judge grades; pins the animation fixtures to the solution.' },
     { path: 'python/fixtures/grades.json', role: 'fixture', language: 'json',
       description: 'The ten graded answers, the twelve practice records, and the collapse mapping exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further batches of graded answers that the animation scores after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further batch of graded answers; only the tests read it.' },
   ],
 
   evidence: (

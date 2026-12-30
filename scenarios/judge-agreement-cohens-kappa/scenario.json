@@ -53,6 +53,16 @@
       "path": "python/fixtures/expected-trace.json",
       "description": "Every pair, the cell counts, the totals, the three statistics to six decimals with their band, the lazy judge, and the practice replay with three labels and after the collapse, all derived from the Python files; the animation must replay it exactly.",
       "sha256": "dfaac4e485e35663708f92208a55bc976e104a243616982f29d94edaad466d36"
+    },
+    {
+      "path": "python/fixtures/alternate-inputs.json",
+      "description": "Two further batches of ten graded answers, each with its own ids and its own practice batch of three-label grades, which the animation scores after each rest.",
+      "sha256": "4ebf1ac5e4509961083488ea0c723b9100e1fc89e1514008e219f8767f98f6ca"
+    },
+    {
+      "path": "python/fixtures/alternate-traces.json",
+      "description": "The trace that kappa and the practice answer produce for each further batch in alternate-inputs.json. A test derives every trace from the real code; only the tests read this file.",
+      "sha256": "0c8a4e43d184806044e49d41acab33ae8672c60e77cd4a87aea6d416fc912c2e"
     }
   ],
   "checks": [
@@ -148,6 +158,13 @@
       "function": "test_expected_trace_is_what_the_solution_does"
     },
     {
+      "id": "further-inputs",
+      "kind": "correctness",
+      "description": "alternate-traces.json holds the traces the lesson's functions produce for the two further batches in alternate-inputs.json; each batch has ten answers with ids of its own, two graders who each pass some and fail some and mostly pass, raw agreement of 0.80 or more that kappa brings below almost perfect, a kappa within 0.04 of the simple fraction the caption names, and a practice batch where both graders use all three labels and counting partial as fail raises raw agreement and chance agreement, and kappa by less; every statistic the figure prints is the exact value from the counts rounded half up, none on a rounding tie. In the first batch a lenient judge passes one answer the human failed; in the second the human passes nine in ten, so the lesson's eighty percent agreement gives a lower kappa and a judge that passes everything would agree more often.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_further_inputs_of_the_animation_are_what_the_solution_does"
+    },
+    {
       "id": "shipped-raw-agreement",
       "kind": "evaluation",
       "description": "The percentage that shipped is 0.80 while kappa is below 0.60: the raw number overstates the judge by more than a quarter.",
@@ -174,7 +191,7 @@
       "kind": "canvas",
       "path": "visuals/KappaViz.jsx",
       "description": "A short animation of the worked example, under two seconds per answer and about forty seconds in all: the ten graded answers listed with their pass and fail chips, each gliding in turn into its cell of a two-by-two agreement table (diagonal cells green, off-diagonal red) while the cell count and the agreed count update; then the totals appear beside the rows and under the columns, a panel builds observed 0.80, chance 0.58 with its two products, and kappa 0.52 moderate, a marker rises on a kappa gauge with its bands, the judge that passes everything drops it to 0.00, and the practice variation plays its three-label value 0.45 and its collapsed value 0.50. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
-      "correctness": "The animation is driven by visuals/kappaModel.js, a JavaScript port of kappa, band, and collapse that runs on python/fixtures/grades.json; tests/judge-agreement-cohens-kappa-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that each answer beat ends with its chip landed and the cell and agreed counts including it, that a chip is in flight early in each beat, that the gauge marker reaches kappa and then zero for the lazy judge and ends on the collapsed practice value, that cell counts only accumulate and every alpha stays in range at every sampled moment, that captions carry the measured pairs and statistics, and that drawScene runs against a bare context at sampled moments.",
+      "correctness": "The animation is driven by visuals/kappaModel.js, a JavaScript port of kappa, band, and collapse that runs on python/fixtures/grades.json; tests/judge-agreement-cohens-kappa-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that each answer beat ends with its chip landed and the cell and agreed counts including it, that a chip is in flight early in each beat, that the gauge marker reaches kappa and then zero for the lazy judge and ends on the collapsed practice value, that cell counts only accumulate and every alpha stays in range at every sampled moment, that captions carry the measured pairs and statistics, and that drawScene runs against a bare context at sampled moments. After each rest the figure replays the next of two further inputs (python/fixtures/alternate-inputs.json), whose traces (python/fixtures/alternate-traces.json) the further-inputs check derives from the same functions; tests/judge-agreement-cohens-kappa-viz.test.mjs replays each exactly, pins every caption in order, checks that it borrows no ids from the lesson and that the kappa caption names the nearest simple fraction, that each chip flies on the line from its row to its own cell, which counts it once it lands, with the agreed dot in its colour and both running counts, that the panel prints every statistic as the exact value from the counts by integer arithmetic, that the gauge points at kappa, at the lazy judge, and at the collapsed kappa, and that every text stays on the canvas and apart from the others, with every panel line inside the panel or no longer than the lesson's own on that row, and the lesson's own grades draw exactly as before.",
       "check": "trace-fixture"
     }
   ]

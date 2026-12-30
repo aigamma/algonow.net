@@ -138,28 +138,29 @@ class PracticeVariation(unittest.TestCase):
         self.assertEqual(segment(answer, 'if __name__ == "__main__":'), segment(starter, 'if __name__ == "__main__":'))
 
 
-def derive_trace():
+def derive_trace(records=RECORDS, cap=CAP, seed=SEED, floor=FLOOR):
     """Every decision of the real functions on the lesson's records: the seeded
     sample per label, the kept and dropped ids, the counts, the majority
     baseline, and the practice repeat. The animation's JavaScript port cannot
     reproduce random.Random, so it takes the sampled ids and the repeats from
-    this fixture and must derive everything else to match it exactly."""
-    groups = group_by_label(RECORDS)
-    rng = random.Random(SEED)
+    this fixture and must derive everything else to match it exactly. The
+    defaults are the lesson's own input; the figure's further inputs pass theirs."""
+    groups = group_by_label(records)
+    rng = random.Random(seed)
     sampled = {}
     for label in sorted(groups):
         group = groups[label]
-        sampled[label] = ids_of(group) if len(group) <= CAP else ids_of(rng.sample(group, CAP))
-    kept, dropped = downsample(RECORDS, CAP, SEED)
-    before, after = count_labels(RECORDS), count_labels(kept)
-    p_kept, _, repeats = practice_answer.balance(RECORDS, CAP, FLOOR, SEED)
+        sampled[label] = ids_of(group) if len(group) <= cap else ids_of(rng.sample(group, cap))
+    kept, dropped = downsample(records, cap, seed)
+    before, after = count_labels(records), count_labels(kept)
+    p_kept, _, repeats = practice_answer.balance(records, cap, floor, seed)
     p_after = count_labels(p_kept)
     return {
-        "cap": CAP, "seed": SEED, "floor": FLOOR, "labels": sorted(groups),
+        "cap": cap, "seed": seed, "floor": floor, "labels": sorted(groups),
         "before": {label: before[label] for label in sorted(before)},
         "sampled": sampled, "kept": ids_of(kept), "dropped": dropped,
         "after": {label: after[label] for label in sorted(after)},
-        "majority": {"before": [max(before.values()), len(RECORDS)], "after": [max(after.values()), len(kept)]},
+        "majority": {"before": [max(before.values()), len(records)], "after": [max(after.values()), len(kept)]},
         "practice": {"repeats": repeats, "kept": ids_of(p_kept),
                      "after": {label: p_after[label] for label in sorted(p_after)},
                      "majority": [max(p_after.values()), len(p_kept)]},
@@ -185,6 +186,42 @@ class AnimationFixtures(unittest.TestCase):
         self.assertEqual(trace["majority"], {"before": [7, 12], "after": [3, 8]})
         self.assertEqual(trace["practice"]["repeats"], ["r10"])
         self.assertEqual(trace["practice"]["majority"], [3, 9])
+
+    def test_further_inputs_of_the_animation_are_what_the_solution_does(self):
+        """After each rest the figure caps another support export. Each stored
+        trace is what downsample, count_labels and the practice's balance
+        produce with the input's own seed (the page reads its sampled ids and
+        repeats from it, as it reads expected-trace.json), and each input keeps
+        the figure and its captions true: three labels, exactly one over the
+        cap (so its sample is the first draw of random.Random(seed), as the
+        caption says) and alone at the top (the label a skewed model answers),
+        a floor equal to the cap (every label ends at the floor), a last
+        column short of the cap (the cap label stands in its next row, so only
+        an opaque repeat may cover it, as in the lesson), and columns, bars and
+        a strip that stay clear of the panel."""
+        inputs = json.loads((FIXTURES / "alternate-inputs.json").read_text(encoding="utf-8"))
+        traces = json.loads((FIXTURES / "alternate-traces.json").read_text(encoding="utf-8"))
+        self.assertEqual((len(inputs), len(traces)), (2, 2))
+        for data, stored in zip(inputs, traces):
+            cap, floor = data["cap"], data["floor"]
+            self.assertEqual(stored, derive_trace(data["records"], cap, data["seed"], floor))
+            groups = group_by_label(data["records"])
+            labels = sorted(groups)
+            self.assertEqual(len(labels), 3)
+            self.assertFalse(set(labels) & {record["label"] for record in RECORDS})
+            over = [label for label in labels if len(groups[label]) > cap]
+            self.assertEqual(len(over), 1)
+            sizes = sorted(len(group) for group in groups.values())
+            self.assertTrue(len(groups[over[0]]) == sizes[-1] > sizes[-2], "the label over the cap is alone at the top")
+            self.assertEqual(floor, cap)
+            self.assertLessEqual(len(groups[labels[-1]]), cap - 1, "the cap label's row of the last column stays empty until an opaque repeat covers it")
+            self.assertTrue(all(len(group) <= 7 for group in groups.values()))
+            repeats = stored["practice"]["repeats"]
+            self.assertLessEqual(len(stored["kept"]) + len(repeats), 10, "the strip stays clear of the panel")
+            label_of = {record["id"]: record["label"] for record in data["records"]}
+            for column, label in enumerate(labels):
+                self.assertLessEqual(len(groups[label]) + sum(1 for ident in repeats if label_of[ident] == label), 8 if column == 0 else 7)
+            self.assertEqual(stored["practice"]["after"], {label: floor for label in labels})
 
 
 class MajorityBaseline(unittest.TestCase):

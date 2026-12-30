@@ -116,6 +116,7 @@ const PRACTICE = 4.0;
 
 const pct = (count, total) => Math.round((100 * count) / total);
 const list = (ids) => ids.join(', ');
+const COUNT_WORDS = ['no', 'one', 'two', 'three', 'four'];
 
 export function buildTimeline(trace, data) {
   const beats = [];
@@ -124,9 +125,11 @@ export function buildTimeline(trace, data) {
   const [topBefore, totalBefore] = trace.majority.before;
   const [topAfter, totalAfter] = trace.majority.after;
   const counts = trace.labels.map((label) => `${label} ${trace.before[label]}`).join(', ');
+  // The label a model trained on the skew answers every time: the one with the most records.
+  const top = trace.labels.reduce((best, label) => (trace.before[label] > trace.before[best] ? label : best));
   beats.push({ kind: 'intro', start: t, duration: INTRO,
     caption: `${n} records from the support export, each an id, a label, and the customer's text, shown by label. The cap is ${trace.cap} per label.`,
-    captionLate: `What shipped: trained on the skew. Always answering billing is right ${topBefore} of ${totalBefore} times (${pct(topBefore, totalBefore)} percent), so that is what the model learned to do.` });
+    captionLate: `What shipped: trained on the skew. Always answering ${top} is right ${topBefore} of ${totalBefore} times (${pct(topBefore, totalBefore)} percent), so that is what the model learned to do.` });
   t += INTRO;
   beats.push({ kind: 'count', start: t, duration: COUNT,
     caption: `count_labels, a Counter that adds one per record: ${counts}. The labels are then visited in sorted order against the cap of ${trace.cap}.` });
@@ -145,15 +148,21 @@ export function buildTimeline(trace, data) {
     caption: `The kept records were gathered label by label, so they are sorted back into input order by position: ${list(trace.kept)}.` });
   t += ORDER;
   beats.push({ kind: 'outro', start: t, duration: OUTRO,
-    caption: `${trace.kept.length} kept, ${trace.dropped.length} dropped, every label at ${trace.cap} or fewer. Always answering billing is right ${topAfter} of ${totalAfter} times (${pct(topAfter, totalAfter)} percent) after, down from ${pct(topBefore, totalBefore)}.` });
+    caption: `${trace.kept.length} kept, ${trace.dropped.length} dropped, every label at ${trace.cap} or fewer. Always answering ${top} is right ${topAfter} of ${totalAfter} times (${pct(topAfter, totalAfter)} percent) after, down from ${pct(topBefore, totalBefore)}.` });
   t += OUTRO;
   beats.push({ kind: 'practice-intro', start: t, duration: PRACTICE_INTRO,
     caption: `Practice variation: lift every label below a floor of ${trace.floor} by repeating a seeded random pick of its own records.` });
   t += PRACTICE_INTRO;
   const p = trace.practice;
-  const repeatLabel = data.records.find((record) => record.id === p.repeats[0]).label;
+  // Each label that is lifted, with its repeats, in the order they were drawn.
+  const gains = new Map();
+  for (const id of p.repeats) {
+    const label = data.records.find((record) => record.id === id).label;
+    gains.set(label, [...(gains.get(label) || []), id]);
+  }
+  const gained = [...gains].map(([label, ids]) => `${label} gains ${COUNT_WORDS[ids.length]} repeat${ids.length === 1 ? '' : 's'}, ${list(ids)}`).join('; ');
   beats.push({ kind: 'practice', start: t, duration: PRACTICE,
-    caption: `${repeatLabel} gains one repeat, ${list(p.repeats)}: ${p.kept.length} records, every label at ${trace.floor}. The best constant answer is right ${p.majority[0]} of ${p.majority[1]} times (${pct(p.majority[0], p.majority[1])} percent).` });
+    caption: `${gained}: ${p.kept.length} records, every label at ${trace.floor}. The best constant answer is right ${p.majority[0]} of ${p.majority[1]} times (${pct(p.majority[0], p.majority[1])} percent).` });
   t += PRACTICE;
   return { beats, duration: t, markers: beats.map((beat) => beat.start) };
 }
@@ -251,7 +260,8 @@ export function sceneAt(timeline, trace, data, elapsed) {
     trace.practice.repeats.forEach((id, extra) => {
       const original = data.records.find((record) => record.id === id);
       const column = trace.labels.indexOf(original.label);
-      const row = groups.get(original.label).length + extra;
+      // Below its own label's cards and that label's earlier repeats.
+      const row = groups.get(original.label).length + trace.practice.repeats.slice(0, extra).filter((other) => data.records.find((record) => record.id === other).label === original.label).length;
       const y = CARD_Y0 + row * CARD_PITCH;
       // The repeat slides down out of the card it repeats.
       const fromY = CARD_Y0 + groups.get(original.label).indexOf(original) * CARD_PITCH;

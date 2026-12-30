@@ -54,6 +54,16 @@
       "path": "python/fixtures/expected-trace.json",
       "description": "Every decision of the real functions: the counts before, the seeded sample per label in the order it was drawn, the kept and dropped ids, the counts after, the constant-answer baselines, and the practice repeat; derived by the Python suite and replayed by the animation, which takes the sampled ids and the repeat from here because the browser cannot reproduce random.Random.",
       "sha256": "89dff3a30525a4c2fdb2d8259fcd4a4c8a5eb1a23ab7017a08b64ebbc0415441"
+    },
+    {
+      "path": "python/fixtures/alternate-inputs.json",
+      "description": "Two further support exports, each with its records, cap, seed and floor, which the animation caps after each rest. Their traces, with the ids each seeded sample and repeat chose, are in alternate-traces.json.",
+      "sha256": "e93cd13f891ee306e01cb96bcdb8283751a795bcc08ee9677a249ca9df5391a8"
+    },
+    {
+      "path": "python/fixtures/alternate-traces.json",
+      "description": "The trace that downsample, count_labels and the practice's balance produce for each further export in alternate-inputs.json, with its own seed. A test derives every trace from the real code; the page reads the sampled ids and the repeats from it, as it reads expected-trace.json for the lesson's own records, since the browser cannot reproduce random.Random.",
+      "sha256": "c350872cbfec60e8dcfe29abfe9bdb39b620e07326641a41b64cb4f500ce2356"
     }
   ],
   "checks": [
@@ -163,6 +173,13 @@
       "function": "test_expected_trace_is_what_the_solution_does"
     },
     {
+      "id": "further-inputs",
+      "kind": "correctness",
+      "description": "alternate-traces.json holds the traces the lesson's functions produce for the two further exports in alternate-inputs.json; each has three labels, exactly one over the cap and alone at the top, a floor equal to the cap, and columns, bars and a strip of chips that stay clear of the panel.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_further_inputs_of_the_animation_are_what_the_solution_does"
+    },
+    {
       "id": "shipped-rewards-the-constant-answer",
       "kind": "evaluation",
       "description": "On the twelve records as exported, billing is the most common label with 7, so a constant billing answer is right 58.3 percent of the time.",
@@ -182,7 +199,7 @@
       "kind": "canvas",
       "path": "visuals/ClassBalanceViz.jsx",
       "description": "A short animation of the worked example, about three seconds per label and twenty seven seconds in all: the twelve records as cards in one column per label (access, billing, outage, the sorted order the loop uses), the Counter filling each column's header, the cap line at three, then each label's decision in turn: access kept whole in green, the billing sample r6, r8, r12 kept in blue with r1, r3, r4, r9 faded in red as dropped, outage kept whole. The kept ids glide into a strip in input order, the panel shows the counts before and after with the constant-answer baseline (7 of 12 before, 3 of 8 after), and the practice variation adds the r10 repeat card and chip and the floor baseline of 3 of 9. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
-      "correctness": "The animation is driven by visuals/classBalanceModel.js, a JavaScript port of count_labels, group_by_label, downsample, and balance that runs on python/fixtures/records.json; because the browser cannot reproduce random.Random, the ids the seeded sample and the seeded repeat chose are read from python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, and every other quantity (groups, counts, the kept order, the dropped ids, the baselines) is recomputed. tests/balance-classes-by-downsampling-viz.test.mjs asserts that the recomputed trace equals the fixture, that the timeline is a reading pace, that captions carry the measured ids and percentages, that the outro holds the worked result and the final scene the practice result, that every sampled moment keeps cards and chips inside the canvas with bounded alphas and counts that only grow, and that drawScene runs against a bare context. Rendered frames inspected at 900 pixels at several moments.",
+      "correctness": "The animation is driven by visuals/classBalanceModel.js, a JavaScript port of count_labels, group_by_label, downsample, and balance that runs on python/fixtures/records.json; because the browser cannot reproduce random.Random, the ids the seeded sample and the seeded repeat chose are read from python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, and every other quantity (groups, counts, the kept order, the dropped ids, the baselines) is recomputed. tests/balance-classes-by-downsampling-viz.test.mjs asserts that the recomputed trace equals the fixture, that the timeline is a reading pace, that captions carry the measured ids and percentages, that the outro holds the worked result and the final scene the practice result, that every sampled moment keeps cards and chips inside the canvas with bounded alphas and counts that only grow, and that drawScene runs against a bare context. Rendered frames inspected at 900 pixels at several moments. After each rest the figure replays the next of two further inputs (python/fixtures/alternate-inputs.json), whose traces (python/fixtures/alternate-traces.json) the further-inputs check derives from the same functions; tests/balance-classes-by-downsampling-viz.test.mjs replays each exactly, pins every caption in order, checks that it borrows nothing from the lesson's records, that each label's step rings its count and closes each card's border in its own order and colour, that the kept ids glide into input order on straight lines, that every label below the floor is ringed, that each repeat slides into its own label's next row with no gap and its chip lands in its slot, and that no card, chip or text runs into the panel, and the lesson's own records draw exactly as before.",
       "check": "trace-fixture"
     }
   ]

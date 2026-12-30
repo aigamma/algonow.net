@@ -109,6 +109,10 @@ export const content = {
       description: 'Runs the three lesson files alone, checks the counts and groups, the cap, the seeded sample and its repeatability, the restored order, the rejected inputs, the practice floor, the animation fixtures, and measures the constant-answer baseline before and after on the same records.' },
     { path: 'python/fixtures/records.json', role: 'fixture', language: 'json',
       description: 'The twelve records, the cap, the seed, and the floor exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files. The trace fixture it replays ships in the project download.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further support exports that the animation caps after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further export; the page reads its sampled ids and repeats.' },
   ],
 
   evidence: (

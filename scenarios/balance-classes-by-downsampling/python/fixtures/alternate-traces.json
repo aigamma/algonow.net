@@ -1,0 +1,162 @@
+[
+ {
+  "cap": 2,
+  "seed": 7,
+  "floor": 2,
+  "labels": [
+   "account",
+   "returns",
+   "shipping"
+  ],
+  "before": {
+   "account": 5,
+   "returns": 1,
+   "shipping": 1
+  },
+  "sampled": {
+   "account": [
+    "m4",
+    "m2"
+   ],
+   "returns": [
+    "m6"
+   ],
+   "shipping": [
+    "m3"
+   ]
+  },
+  "kept": [
+   "m2",
+   "m3",
+   "m4",
+   "m6"
+  ],
+  "dropped": [
+   "m1",
+   "m5",
+   "m7"
+  ],
+  "after": {
+   "account": 2,
+   "returns": 1,
+   "shipping": 1
+  },
+  "majority": {
+   "before": [
+    5,
+    7
+   ],
+   "after": [
+    2,
+    4
+   ]
+  },
+  "practice": {
+   "repeats": [
+    "m6",
+    "m3"
+   ],
+   "kept": [
+    "m2",
+    "m3",
+    "m4",
+    "m6",
+    "m6",
+    "m3"
+   ],
+   "after": {
+    "account": 2,
+    "returns": 2,
+    "shipping": 2
+   },
+   "majority": [
+    2,
+    6
+   ]
+  }
+ },
+ {
+  "cap": 3,
+  "seed": 42,
+  "floor": 3,
+  "labels": [
+   "bug",
+   "howto",
+   "request"
+  ],
+  "before": {
+   "bug": 1,
+   "howto": 6,
+   "request": 2
+  },
+  "sampled": {
+   "bug": [
+    "q2"
+   ],
+   "howto": [
+    "q9",
+    "q1",
+    "q8"
+   ],
+   "request": [
+    "q4",
+    "q7"
+   ]
+  },
+  "kept": [
+   "q1",
+   "q2",
+   "q4",
+   "q7",
+   "q8",
+   "q9"
+  ],
+  "dropped": [
+   "q3",
+   "q5",
+   "q6"
+  ],
+  "after": {
+   "bug": 1,
+   "howto": 3,
+   "request": 2
+  },
+  "majority": {
+   "before": [
+    6,
+    9
+   ],
+   "after": [
+    3,
+    6
+   ]
+  },
+  "practice": {
+   "repeats": [
+    "q2",
+    "q2",
+    "q7"
+   ],
+   "kept": [
+    "q1",
+    "q2",
+    "q4",
+    "q7",
+    "q8",
+    "q9",
+    "q2",
+    "q2",
+    "q7"
+   ],
+   "after": {
+    "bug": 3,
+    "howto": 3,
+    "request": 3
+   },
+   "majority": [
+    3,
+    9
+   ]
+  }
+ }
+]

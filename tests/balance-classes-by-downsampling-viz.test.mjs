@@ -286,3 +286,189 @@ test('every step ends on its own picture: no ring, every border on its card, eve
   const slots = end.paths.filter((item) => item.kind === 'stroke' && (item.color === COLOR.green || item.color === COLOR.amber) && near(item.box[2] - item.box[0], CHIP_W));
   assert.deepEqual(slots.map((item) => [item.box[0], item.box[1]]), trace.practice.kept.map((id, slot) => [STRIP_X0 + slot * CHIP_PITCH, STRIP_Y]));
 });
+
+// ---------------------------------------------------------------- further inputs
+
+// After each rest the figure caps another support export. Each must replay what the Python functions do (its sampled
+// ids and repeats come from its stored trace, as the lesson's come from expected-trace.json), its captions must state
+// its own labels, counts and ids, each card must be decided in its own order and colour, the kept ids must glide into
+// input order, every label below the floor must be ringed and lifted, each repeat must slide into its own label's next
+// row and its chip glide to its slot, and nothing may run into the panel.
+const alternateTraces = read('../scenarios/balance-classes-by-downsampling/python/fixtures/alternate-traces.json');
+const alternates = read('../scenarios/balance-classes-by-downsampling/python/fixtures/alternate-inputs.json').map((input, index) => {
+  const stored = alternateTraces[index];
+  const own = buildTrace(input, { sampled: stored.sampled, repeats: stored.practice.repeats });
+  return { data: input, stored, trace: own, timeline: buildTimeline(own, input), groups: groupByLabel(input.records) };
+});
+const drawnFor = (run, seconds) => {
+  const out = motionRecorder(W, H);
+  const state = { globalAlpha: 1, fillStyle: '#000', strokeStyle: '#000', lineWidth: 1, font: '', textAlign: 'start' };
+  const stack = [];
+  const ctx = new Proxy(out.ctx, {
+    get: (target, key) => {
+      if (key === 'roundRect') return (x, y, w, h) => target.rect(x, y, w, h);
+      if (key === 'save') return () => stack.push({ ...state });
+      if (key === 'restore') return () => { const saved = stack.pop(); if (saved) for (const [name, value] of Object.entries(saved)) { state[name] = value; target[name] = value; } };
+      return target[key];
+    },
+    set: (target, key, value) => { state[key] = value; target[key] = value; return true; },
+  });
+  drawScene(ctx, sceneAt(run.timeline, run.trace, run.data, seconds));
+  return out;
+};
+const framesFor = (run, beat) => momentsIn(beat).map((t) => [t, drawnFor(run, t)]);
+const beatFor = (run, kind) => run.timeline.beats.find((beat) => beat.kind === kind);
+const ringFor = (run, column) => ringBox({}, { x: COL_X[column], before: run.trace.before[run.trace.labels[column]] });
+const LESSON_WORDS = /\b(billing|access|outage|r(1[0-2]|[1-9]))\b/;
+const FURTHER = [
+  ["7 records from the support export, each an id, a label, and the customer's text, shown by label. The cap is 2 per label.",
+    "What shipped: trained on the skew. Always answering account is right 5 of 7 times (71 percent), so that is what the model learned to do.",
+    "count_labels, a Counter that adds one per record: account 5, returns 1, shipping 1. The labels are then visited in sorted order against the cap of 2.",
+    "account has 5 records, over the cap: random.Random(7).sample keeps m4, m2 and drops m1, m5, m7.",
+    "returns has 1 record, within the cap of 2: every record is kept (m6).",
+    "shipping has 1 record, within the cap of 2: every record is kept (m3).",
+    "The kept records were gathered label by label, so they are sorted back into input order by position: m2, m3, m4, m6.",
+    "4 kept, 3 dropped, every label at 2 or fewer. Always answering account is right 2 of 4 times (50 percent) after, down from 71.",
+    "Practice variation: lift every label below a floor of 2 by repeating a seeded random pick of its own records.",
+    "returns gains one repeat, m6; shipping gains one repeat, m3: 6 records, every label at 2. The best constant answer is right 2 of 6 times (33 percent)."],
+  ["9 records from the support export, each an id, a label, and the customer's text, shown by label. The cap is 3 per label.",
+    "What shipped: trained on the skew. Always answering howto is right 6 of 9 times (67 percent), so that is what the model learned to do.",
+    "count_labels, a Counter that adds one per record: bug 1, howto 6, request 2. The labels are then visited in sorted order against the cap of 3.",
+    "bug has 1 record, within the cap of 3: every record is kept (q2).",
+    "howto has 6 records, over the cap: random.Random(42).sample keeps q9, q1, q8 and drops q3, q5, q6.",
+    "request has 2 records, within the cap of 3: every record is kept (q4, q7).",
+    "The kept records were gathered label by label, so they are sorted back into input order by position: q1, q2, q4, q7, q8, q9.",
+    "6 kept, 3 dropped, every label at 3 or fewer. Always answering howto is right 3 of 6 times (50 percent) after, down from 67.",
+    "Practice variation: lift every label below a floor of 3 by repeating a seeded random pick of its own records.",
+    "bug gains two repeats, q2, q2; request gains one repeat, q7: 9 records, every label at 3. The best constant answer is right 3 of 9 times (33 percent)."],
+];
+
+test('the further inputs replay what the Python solution does, and their captions state their own labels, counts and ids', () => {
+  assert.equal(alternates.length, FURTHER.length);
+  alternates.forEach((alt, index) => {
+    assert.deepEqual(alt.trace, alt.stored);
+    assert.deepEqual(alt.timeline.beats.map((beat) => beat.kind), kinds);
+    const captions = alt.timeline.beats.flatMap((beat) => [beat.caption, beat.captionLate].filter(Boolean));
+    assert.deepEqual(captions, FURTHER[index], `input ${index + 2}: every caption, in order`);
+    assert.ok(!LESSON_WORDS.test(captions.join(' ')), `input ${index + 2} borrows nothing from the lesson's records`);
+    for (const beat of alt.timeline.beats) {
+      for (const item of drawnFor(alt, beat.start + beat.duration - 1e-6).texts) assert.ok(!LESSON_WORDS.test(item.text), `input ${index + 2}: "${item.text}" at the end of ${beat.kind}`);
+    }
+    const end = sceneAt(alt.timeline, alt.trace, alt.data, alt.timeline.duration);
+    assert.deepEqual(end.chips.map((chip) => chip.id), alt.stored.practice.kept);
+    assert.deepEqual(end.chips.map((chip) => chip.kind), [...alt.stored.kept.map(() => 'kept'), ...alt.stored.practice.repeats.map(() => 'repeat')]);
+    assert.deepEqual(end.cards.filter((card) => card.border === 'red').map((card) => card.id), alt.stored.dropped);
+    assert.deepEqual(end.counts, { kept: alt.stored.kept.length, dropped: alt.stored.dropped.length, repeats: alt.stored.practice.repeats.length });
+    const [top, total] = alt.stored.practice.majority;
+    assert.equal(end.panel.majorityText, `at most ${top} of ${total} (${Math.round((100 * top) / total)}%)`);
+  });
+});
+
+test("each further input: in each label's step a ring checks its count, then each card's border closes in, in its own order and colour", () => {
+  for (const alt of alternates) {
+    const colorOf = (record) => (!alt.trace.sampled[record.label].includes(record.id) ? COLOR.red : (alt.trace.before[record.label] > alt.trace.cap ? COLOR.blue : COLOR.green));
+    for (const beat of alt.timeline.beats.filter((item) => item.kind === 'label')) {
+      const column = alt.trace.labels.indexOf(beat.label);
+      const frames = framesFor(alt, beat);
+      const box = ringFor(alt, column);
+      const widths = frames.map(([, drawn]) => drawn.paths.find((item) => item.kind === 'stroke' && item.color === COLOR.amber && item.alpha > 0 && centred(item, box))).filter(Boolean).map((item) => item.box[2] - item.box[0]);
+      assert.ok(distinct(widths) >= 5 && near(widths[0], box[2] + 2 * CLOSE_IN, 0.6) && near(widths.at(-1), box[2]), `the ring on the count of ${beat.label} closes in`);
+      const group = alt.groups.get(beat.label);
+      const sampled = alt.trace.sampled[beat.label];
+      const order = [...sampled, ...group.filter((record) => !sampled.includes(record.id)).map((record) => record.id)];
+      const firsts = {};
+      for (const record of group) {
+        const card = [COL_X[column], CARD_Y0 + group.indexOf(record) * CARD_PITCH, COL_W, CARD_H];
+        const seen = frames.map(([t, drawn]) => [t, drawn.paths.find((item) => item.kind === 'stroke' && item.color === colorOf(record) && item.alpha > 0 && centred(item, card))]).filter(([, item]) => item);
+        firsts[record.id] = seen[0][0];
+        const sizes = seen.map(([, item]) => item.box[2] - item.box[0]);
+        rising(sizes.map((w) => -w), `the border of ${record.id}`);
+        assert.ok(distinct(sizes) >= 5 && near(sizes[0], COL_W + 2 * BORDER_IN, 0.3) && near(sizes.at(-1), COL_W), `the border of ${record.id} closes in on its card`);
+      }
+      assert.deepEqual(Object.keys(firsts).sort((a, b) => firsts[a] - firsts[b]), order, `the order ${beat.label} is decided in`);
+      const end = frames.at(-1)[1];
+      for (const record of group.filter((item) => !sampled.includes(item.id))) assert.ok(end.texts.some((item) => item.text === 'dropped' && near(item.y, CARD_Y0 + group.indexOf(record) * CARD_PITCH + 18)), `${record.id} is tagged dropped`);
+    }
+  }
+});
+
+test('each further input: the kept ids glide into the strip in input order, each on a straight line from its card', () => {
+  for (const alt of alternates) {
+    const beat = beatFor(alt, 'order');
+    const frames = framesFor(alt, beat);
+    alt.trace.kept.forEach((id, slot) => {
+      const record = alt.data.records.find((item) => item.id === id);
+      const start = [COL_X[alt.trace.labels.indexOf(record.label)] + 4, CARD_Y0 + alt.groups.get(record.label).indexOf(record) * CARD_PITCH + 2];
+      const end = [STRIP_X0 + slot * CHIP_PITCH, STRIP_Y];
+      const seen = frames.map(([, drawn]) => drawn.texts.find((item) => item.text === id && item.align === 'center' && item.alpha > 0)).filter(Boolean).map((item) => [item.x - CHIP_W / 2, item.y - 16]);
+      assert.ok(distinct(seen.map(([x]) => x)) >= 5, `the chip ${id} is seen gliding`);
+      for (const [x, y] of seen) assert.ok(Math.abs((x - start[0]) * (end[1] - start[1]) - (y - start[1]) * (end[0] - start[0])) < 1e-6, `the chip ${id} keeps to the straight way`);
+      assert.ok(near(seen.at(-1)[0], end[0]) && near(seen.at(-1)[1], end[1]), `the chip ${id} lands in slot ${slot + 1}`);
+    });
+  }
+});
+
+test("each further input: the practice rings every label below the floor, each repeat slides into its own label's next row, and each repeat chip glides to its slot", () => {
+  for (const alt of alternates) {
+    const below = alt.trace.labels.filter((label) => alt.trace.after[label] < alt.trace.floor);
+    assert.ok(below.length >= 1);
+    const intro = framesFor(alt, beatFor(alt, 'practice-intro'));
+    alt.trace.labels.forEach((label, column) => {
+      const ringed = intro.some(([, drawn]) => drawn.paths.some((item) => item.kind === 'stroke' && item.color === COLOR.amber && item.alpha > 0 && centred(item, ringFor(alt, column))));
+      assert.equal(ringed, below.includes(label), `${label} is ${below.includes(label) ? '' : 'not '}ringed below the floor`);
+    });
+    const frames = framesFor(alt, beatFor(alt, 'practice'));
+    const end = frames.at(-1)[1];
+    const repeats = alt.trace.practice.repeats;
+    const rows = {};
+    repeats.forEach((id, extra) => {
+      const original = alt.data.records.find((record) => record.id === id);
+      const column = alt.trace.labels.indexOf(original.label);
+      const row = alt.groups.get(original.label).length + (rows[original.label] || 0);
+      rows[original.label] = (rows[original.label] || 0) + 1;
+      const toY = CARD_Y0 + row * CARD_PITCH;
+      const fromY = CARD_Y0 + alt.groups.get(original.label).indexOf(original) * CARD_PITCH;
+      const tops = frames.map(([, drawn]) => drawn.paths.filter((item) => item.kind === 'stroke' && item.color === COLOR.amber && item.alpha > 0 && near(item.box[0], COL_X[column]) && near(item.box[2] - item.box[0], COL_W)).map((item) => item.box[1]).find((y) => Math.abs(y - (fromY + (toY - fromY) * 0.5)) <= Math.abs(toY - fromY) / 2 + 1e-6)).filter((y) => y !== undefined);
+      assert.ok(tops.some((y) => near(y, fromY, 0.5)) && end.paths.some((item) => item.kind === 'stroke' && item.color === COLOR.amber && near(item.box[0], COL_X[column]) && near(item.box[1], toY)), `the repeat ${id} slides from its record down to row ${row + 1} of ${original.label}`);
+      assert.ok(end.texts.some((item) => item.text === 'repeat' && near(item.y, toY + 18)), `the repeat ${id} is tagged`);
+      const slot = alt.trace.kept.length + extra;
+      assert.ok(end.paths.some((item) => item.kind === 'stroke' && item.color === COLOR.amber && near(item.box[0], STRIP_X0 + slot * CHIP_PITCH) && near(item.box[1], STRIP_Y) && near(item.box[2] - item.box[0], CHIP_W)), `the chip of the repeat ${id} lands in slot ${slot + 1}`);
+    });
+    for (const label of alt.trace.labels) {
+      const cards = end.paths.filter((item) => item.kind === 'stroke' && item.alpha > 0 && near(item.box[0], COL_X[alt.trace.labels.indexOf(label)]) && near(item.box[2] - item.box[0], COL_W));
+      const tops = cards.map((item) => item.box[1]).sort((a, b) => a - b);
+      assert.deepEqual(tops, tops.map((_, row) => CARD_Y0 + row * CARD_PITCH), `the cards of ${label} fill their rows with no gap`);
+    }
+  }
+});
+
+test('each further input: every text stays on the canvas, and no card, chip or text runs into the panel', () => {
+  const width = (item) => item.text.length * 0.6 * Number(/([\d.]+)px/.exec(item.font)[1]);
+  const inPanel = (x0, y0, x1, y1) => x1 > PANEL.x && x0 < PANEL.x + PANEL.w && y1 > PANEL.y - DROP && y0 < PANEL.y + PANEL.h;
+  for (const alt of alternates) {
+    const outro = beatFor(alt, 'outro');
+    for (let t = 0; t <= alt.timeline.duration + 1e-9; t += 0.25) {
+      const drawn = drawnFor(alt, Math.min(t, alt.timeline.duration));
+      const panelShown = t >= outro.start;
+      for (const item of drawn.texts.filter((text) => text.alpha > 0)) {
+        const left = item.align === 'center' ? item.x - width(item) / 2 : item.align === 'right' ? item.x - width(item) : item.x;
+        assert.ok(left >= 0 && left + width(item) <= W, `"${item.text}" on the canvas at ${t}`);
+        const ownPanel = item.x >= PANEL.x + 12 - 1e-9 && item.y > PANEL.y - DROP;
+        if (panelShown && !ownPanel) assert.ok(!inPanel(left, item.y - 9, left + width(item), item.y + 2), `"${item.text}" clear of the panel at ${t}`);
+      }
+      // The cap label stands at the right end of the last column, over the row the cap allows last: it may be hidden
+      // by an opaque card drawn over it, but never seen through a faded (dropped) card.
+      const capLabel = drawn.texts.find((item) => item.text === `cap ${alt.trace.cap}` && item.alpha > 0);
+      if (capLabel) {
+        const box = [capLabel.x - width(capLabel), capLabel.y - 9, capLabel.x, capLabel.y + 2];
+        for (const card of drawn.paths.filter((path) => path.kind === 'stroke' && path.color === COLOR.red && near(path.box[2] - path.box[0], COL_W))) {
+          assert.ok(!(box[2] > card.box[0] && box[0] < card.box[2] && box[3] > card.box[1] && box[1] < card.box[3]), `the cap label is seen through a dropped card at ${t}`);
+        }
+      }
+      if (!panelShown) continue;
+      for (const item of drawn.paths.filter((path) => path.kind === 'stroke' && path.alpha > 0 && (near(path.box[2] - path.box[0], COL_W) || near(path.box[2] - path.box[0], CHIP_W)))) {
+        assert.ok(!inPanel(...item.box), `a card or chip at ${item.box.map((v) => v.toFixed(0))} clear of the panel at ${t}`);
+      }
+    }
+  }
+});

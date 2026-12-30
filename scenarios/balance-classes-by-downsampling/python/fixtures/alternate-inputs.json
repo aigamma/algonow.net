@@ -1,0 +1,96 @@
+[
+ {
+  "records": [
+   {
+    "id": "m1",
+    "label": "account",
+    "text": "I need to change the email on my account."
+   },
+   {
+    "id": "m2",
+    "label": "account",
+    "text": "How do I delete my account for good?"
+   },
+   {
+    "id": "m3",
+    "label": "shipping",
+    "text": "My parcel has shown in transit for a week."
+   },
+   {
+    "id": "m4",
+    "label": "account",
+    "text": "Sign-in codes stopped reaching my phone."
+   },
+   {
+    "id": "m5",
+    "label": "account",
+    "text": "Can I merge two accounts into one?"
+   },
+   {
+    "id": "m6",
+    "label": "returns",
+    "text": "The jacket arrived torn; how do I send it back?"
+   },
+   {
+    "id": "m7",
+    "label": "account",
+    "text": "My account was locked after three tries."
+   }
+  ],
+  "cap": 2,
+  "seed": 7,
+  "floor": 2
+ },
+ {
+  "records": [
+   {
+    "id": "q1",
+    "label": "howto",
+    "text": "How do I invite a guest to one project?"
+   },
+   {
+    "id": "q2",
+    "label": "bug",
+    "text": "Export to CSV drops the last row."
+   },
+   {
+    "id": "q3",
+    "label": "howto",
+    "text": "Where do I set my working hours?"
+   },
+   {
+    "id": "q4",
+    "label": "request",
+    "text": "Please add a calendar view for tasks."
+   },
+   {
+    "id": "q5",
+    "label": "howto",
+    "text": "How can I move a task to another board?"
+   },
+   {
+    "id": "q6",
+    "label": "howto",
+    "text": "How do I turn off the email digests?"
+   },
+   {
+    "id": "q7",
+    "label": "request",
+    "text": "Could boards have their own colours?"
+   },
+   {
+    "id": "q8",
+    "label": "howto",
+    "text": "Can I print a whole board as a PDF?"
+   },
+   {
+    "id": "q9",
+    "label": "howto",
+    "text": "How do I archive a finished project?"
+   }
+  ],
+  "cap": 3,
+  "seed": 42,
+  "floor": 3
+ }
+]

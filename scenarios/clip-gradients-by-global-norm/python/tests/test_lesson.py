@@ -139,28 +139,29 @@ class PracticeVariation(unittest.TestCase):
         self.assertEqual(segment(answer, "def apply_update"), segment(starter, "def apply_update"))
 
 
-def derive_trace():
+def derive_trace(grads=GRADS, small_grads=SMALL_GRADS, params=PARAMS, max_norm=MAX_NORM, learning_rate=LEARNING_RATE):
     """Both batches through the real functions, the parameter steps, and the
     per-group variation, all from the lesson's own code. The animation's
-    JavaScript port must reproduce this exactly (six decimals)."""
+    JavaScript port must reproduce this exactly (six decimals). The defaults
+    are the lesson's own batches; the figure's further inputs pass theirs."""
     r6 = lambda value: round(value, 6)
     batches = []
-    for name, grads in (("bad", GRADS), ("ordinary", SMALL_GRADS)):
-        clipped, norm, scale = clip_by_global_norm(grads, MAX_NORM)
-        squares = [[r6(v * v) for v in g] for g in grads]
+    for name, batch in (("bad", grads), ("ordinary", small_grads)):
+        clipped, norm, scale = clip_by_global_norm(batch, max_norm)
+        squares = [[r6(v * v) for v in g] for g in batch]
         batches.append({
-            "name": name, "grads": grads, "squares": squares, "group_sums": [r6(sum(g)) for g in squares],
+            "name": name, "grads": batch, "squares": squares, "group_sums": [r6(sum(g)) for g in squares],
             "total": r6(sum(sum(g) for g in squares)), "norm": r6(norm), "scale": r6(scale),
             "clipped": [[r6(v) for v in g] for g in clipped], "norm_after": r6(global_norm(clipped)),
-            "step_without": r6(distance(PARAMS, apply_update(PARAMS, grads, LEARNING_RATE))),
-            "step_with": r6(distance(PARAMS, apply_update(PARAMS, clipped, LEARNING_RATE))),
+            "step_without": r6(distance(params, apply_update(params, batch, learning_rate))),
+            "step_with": r6(distance(params, apply_update(params, clipped, learning_rate))),
         })
-    by_group, norms, scales = practice_answer.clip_by_group_norm(GRADS, MAX_NORM)
+    by_group, norms, scales = practice_answer.clip_by_group_norm(grads, max_norm)
     return {
-        "max_norm": MAX_NORM, "learning_rate": LEARNING_RATE, "batches": batches,
+        "max_norm": max_norm, "learning_rate": learning_rate, "batches": batches,
         "per_group": {"norms": [r6(n) for n in norms], "scales": [r6(s) for s in scales],
                       "clipped": [[r6(v) for v in g] for g in by_group], "global_norm_after": r6(global_norm(by_group)),
-                      "step": r6(distance(PARAMS, apply_update(PARAMS, by_group, LEARNING_RATE)))},
+                      "step": r6(distance(params, apply_update(params, by_group, learning_rate)))},
     }
 
 
@@ -182,6 +183,44 @@ class AnimationFixtures(unittest.TestCase):
         self.assertEqual((bad["step_without"], bad["step_with"]), (1.30384, 0.5))
         self.assertEqual((ordinary["scale"], ordinary["clipped"]), (1.0, SMALL_GRADS))
         self.assertEqual(trace["per_group"]["global_norm_after"], 7.141427)
+
+    def test_further_inputs_of_the_animation_are_what_the_solution_does(self):
+        """After each rest the figure clips another run's bad batch. Each stored
+        trace is what clip_by_global_norm, apply_update, distance and the
+        practice's clip_by_group_norm produce, and each run keeps the fixed
+        text true: three groups and five whole values (each square printed
+        whole, each nonzero value named once), a norm over the max, an
+        ordinary batch exactly a tenth as long ("ten times an ordinary step")
+        that passes with a scale of 1.0, and per-group clipping that leaves
+        groups 1 and 3, scales group 2, and ends over the max together."""
+        inputs = json.loads((FIXTURES / "alternate-inputs.json").read_text(encoding="utf-8"))
+        traces = json.loads((FIXTURES / "alternate-traces.json").read_text(encoding="utf-8"))
+        self.assertEqual((len(inputs), len(traces)), (2, 2))
+        for data, stored in zip(inputs, traces):
+            self.assertEqual(stored, derive_trace(data["grads"], data["small_grads"], data["params"], data["max_norm"], data["learning_rate"]))
+            grads, small, max_norm = data["grads"], data["small_grads"], data["max_norm"]
+            shape = [len(group) for group in grads]
+            self.assertEqual((len(grads), sum(shape)), (3, 5))
+            self.assertEqual(([len(group) for group in small], [len(group) for group in data["params"]]), (shape, shape))
+            flat = [value for group in grads for value in group]
+            self.assertTrue(all(value == int(value) and 0 <= value <= 12 for value in flat))
+            nonzero = [value for value in flat if value]
+            self.assertEqual(len(set(nonzero)), len(nonzero))
+            self.assertEqual(round(max_norm, 1), max_norm)
+            bad, ordinary = stored["batches"]
+            self.assertGreater(bad["norm"], max_norm)
+            self.assertEqual(f"{max_norm / round(bad['norm'], 4):.4f}", f"{bad['scale']:.4f}", "'max / norm = scale' as printed")
+            self.assertEqual(f"{bad['norm_after']:.4f}", f"{max_norm:.4f}", "'The norm is now' the max")
+            self.assertTrue(all(round(value * 10) == value * 10 for group in small for value in group))
+            self.assertEqual(sum(round(value * 10) ** 2 for group in small for value in group), sum(value * value for value in flat),
+                             "the ordinary batch is exactly a tenth as long, so the unclipped step is ten times its step")
+            self.assertTrue(math.isclose(bad["step_without"], 10 * ordinary["step_without"], abs_tol=1e-5))   # each is rounded to six decimals
+            self.assertLess(ordinary["norm"], max_norm)
+            self.assertEqual((ordinary["scale"], ordinary["clipped"]), (1.0, small))
+            per_group = stored["per_group"]
+            self.assertEqual((per_group["scales"][0], per_group["scales"][2]), (1.0, 1.0))
+            self.assertLess(per_group["scales"][1], 1.0)
+            self.assertGreater(per_group["global_norm_after"], max_norm)
 
 
 class WhatShipped(unittest.TestCase):

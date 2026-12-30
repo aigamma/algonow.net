@@ -92,7 +92,10 @@ export function buildTimeline(trace, data) {
     { captionLate: `What shipped: no clipping. This batch moved the parameters ${f4(bad.step_without)}, ten times an ordinary step of ${f4(ordinary.step_without)}, and the loss went to NaN.` });
   push('squares', SQUARES, `Global norm: square every value and add them up, ${bad.squares.flat().map((s) => s.toFixed(0)).join(' + ')} = ${bad.total.toFixed(0)}; the square root is ${f4(bad.norm)}.`);
   push('scale', SCALE, `The max norm ${maxText} is less than ${f4(bad.norm)}, so the scale is ${maxText} / ${f4(bad.norm)} = ${f4(bad.scale)}. The min with 1 means a batch under the max keeps a scale of 1.`);
-  push('clip', CLIP, `Every value times ${f4(bad.scale)}: 3.0 becomes ${f4(bad.clipped[0][0])}, 4.0 becomes ${f4(bad.clipped[0][1])}, 12.0 becomes ${f4(bad.clipped[1][1])}, 1.0 becomes ${f4(bad.clipped[2][0])}. The norm is now ${f4(bad.norm_after)} and the direction is unchanged.`);
+  // Each nonzero value and what it becomes, in row order (a zero stays zero).
+  const becomes = bad.grads.flatMap((group, g) => group.map((value, j) => [value, bad.clipped[g][j]])).filter(([value]) => value !== 0)
+    .map(([value, clipped]) => `${value.toFixed(1)} becomes ${f4(clipped)}`).join(', ');
+  push('clip', CLIP, `Every value times ${f4(bad.scale)}: ${becomes}. The norm is now ${f4(bad.norm_after)} and the direction is unchanged.`);
   push('step', STEP, `Parameter step: ${f4(bad.step_without)} without clipping, ${f4(bad.step_with)} with clipping, along the same direction.`);
   push('ordinary', ORDINARY, `An ordinary batch: global norm ${f4(ordinary.norm)} is under the max, so the scale is ${ordinary.scale.toFixed(1)} and the gradients pass through unchanged; the step is ${f4(ordinary.step_with)}.`);
   push('outro', OUTRO, `One number, the global norm, decides; one scale applies to every value. The bad batch becomes a step of ${f4(bad.step_with)} and an ordinary batch is untouched. That is clip grad norm, written out.`);
@@ -286,7 +289,8 @@ export function drawScene(ctx, scene) {
         ctx.fillText(f4(length), X0 + length * STEP_PX + 8, y + 14); ctx.globalAlpha = 1;
       }
     });
-    dashedVertical(ctx, X0 + 0.5 * STEP_PX, BOTTOM_Y - 4, BOTTOM_Y + bars.length * 30, AMBER, scene.maxAlpha);
+    // The longest step clipping allows: the learning rate times the max norm.
+    dashedVertical(ctx, X0 + scene.maxNorm * scene.learningRate * STEP_PX, BOTTOM_Y - 4, BOTTOM_Y + bars.length * 30, AMBER, scene.maxAlpha);
   } else if (scene.practice) {
     ctx.globalAlpha = scene.practice.alpha;
     ctx.fillText('per-group clipping: each group against its own max', 28, BOTTOM_Y - 10);

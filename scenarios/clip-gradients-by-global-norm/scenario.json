@@ -54,6 +54,16 @@
       "path": "python/fixtures/expected-trace.json",
       "description": "Both batches through the real functions (squares, sums, norm, scale, clipped values, norm after, the steps with and without clipping) and the per-group variation, six decimals, all derived from the Python files; the animation must replay it exactly.",
       "sha256": "032a9bfaeec1b05d5a7c703b527596b2da9000d6cf18591345190e1b16a936c5"
+    },
+    {
+      "path": "python/fixtures/alternate-inputs.json",
+      "description": "Two further training runs, each with its bad batch, its parameters, an ordinary batch, its max norm and its learning rate, which the animation clips after each rest. Their traces are in alternate-traces.json.",
+      "sha256": "c9d740c1d52129b76bea8cb6100fda63a6e2af32258f6a5bd5473a1d2d4ce01d"
+    },
+    {
+      "path": "python/fixtures/alternate-traces.json",
+      "description": "The trace that clip_by_global_norm, apply_update, distance and the practice's clip_by_group_norm produce for each further run in alternate-inputs.json. A test derives every trace from the real code; only the tests read this file, so the page bundles just the inputs.",
+      "sha256": "3c99f9f155847b465d75da1c6aa5bacf12b7d66fa7aa9481edee184eee11c156"
     }
   ],
   "checks": [
@@ -156,6 +166,13 @@
       "function": "test_expected_trace_is_what_the_solution_does"
     },
     {
+      "id": "further-inputs",
+      "kind": "correctness",
+      "description": "alternate-traces.json holds the traces the lesson's functions produce for the two further runs in alternate-inputs.json; in each, five whole values in three groups have a norm over the max, the ordinary batch is exactly a tenth as long and passes with a scale of 1.0, and per-group clipping leaves groups 1 and 3, scales group 2, and ends over the max together.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_further_inputs_of_the_animation_are_what_the_solution_does"
+    },
+    {
       "id": "unclipped-step-ten-times",
       "kind": "evaluation",
       "description": "On the same batch the unclipped step is 1.3038, exactly ten times the ordinary step of 0.1304, which is the step that shipped.",
@@ -182,7 +199,7 @@
       "kind": "canvas",
       "path": "visuals/GradClipViz.jsx",
       "description": "A short animation of the worked example, about three seconds per decision and under half a minute in all: the five gradient values as bars grouped by parameter group, the global norm bar growing as the squares are added (9 + 16 + 0 + 144 + 1 = 170, norm 13.0384), the amber maximum line at 5.0, the scale 0.3835, every bar shrinking by that one scale to the clipped values with the norm landing on 5.0000, the parameter step bars (1.3038 without clipping, 0.5000 with), the ordinary batch of norm 1.3038 passing under the line with a scale of 1.0 and a step of 0.1304, and the practice variation clipping each group on its own with the whole at 7.1414. A readout panel follows every quantity. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
-      "correctness": "The animation is driven by visuals/gradClipModel.js, a JavaScript port of global_norm, clip_by_global_norm, apply_update, distance, and clip_by_group_norm that runs on python/fixtures/gradients.json; tests/clip-gradients-by-global-norm-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json (six decimals), which the cited Python check derives from the real functions, that at the end of the clip beat every bar shows its clipped value and the norm bar its clipped length, that the step bars equal the measured steps, that the ordinary beat shows the unchanged batch at scale 1.0, that captions carry the measured numbers, that every sampled moment keeps bars between their original and clipped values, and that the final scene holds the per-group result (5.0, 5.0, 1.0 and the combined 7.141427). Rendered frames inspected at 900 pixels at several moments.",
+      "correctness": "The animation is driven by visuals/gradClipModel.js, a JavaScript port of global_norm, clip_by_global_norm, apply_update, distance, and clip_by_group_norm that runs on python/fixtures/gradients.json; tests/clip-gradients-by-global-norm-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json (six decimals), which the cited Python check derives from the real functions, that at the end of the clip beat every bar shows its clipped value and the norm bar its clipped length, that the step bars equal the measured steps, that the ordinary beat shows the unchanged batch at scale 1.0, that captions carry the measured numbers, that every sampled moment keeps bars between their original and clipped values, and that the final scene holds the per-group result (5.0, 5.0, 1.0 and the combined 7.141427). Rendered frames inspected at 900 pixels at several moments. After each rest the figure replays the next of two further inputs (python/fixtures/alternate-inputs.json), whose traces (python/fixtures/alternate-traces.json) the further-inputs check derives from the same functions; tests/clip-gradients-by-global-norm-viz.test.mjs replays each exactly, checks that its captions and title state its own values, norms, scales and steps, that every bar ends on its clipped value, that the with-clipping step ends on the dashed max-step line at the learning rate times the max norm, that the ordinary batch passes unchanged and the practice ends on the per-group result, and that at every rest no label is crossed by a dashed max line or hidden under the readout panel, and the lesson's own batch draws exactly as before.",
       "check": "trace-fixture"
     }
   ]

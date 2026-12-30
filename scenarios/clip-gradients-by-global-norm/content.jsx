@@ -103,6 +103,10 @@ export const content = {
       description: 'Runs the three lesson files alone, checks the norm arithmetic, the one scale, the preserved direction, the pass-through of a small batch, the guards, the per-group variation, and pins the animation fixtures to the solution; measures the unclipped step that shipped against the clipped one on the same batch.' },
     { path: 'python/fixtures/gradients.json', role: 'fixture', language: 'json',
       description: 'The gradients, the parameters, the ordinary batch, the maximum norm, and the learning rate exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further training runs that the animation clips after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further run, for the tests.' },
   ],
 
   evidence: (

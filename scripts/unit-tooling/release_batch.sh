@@ -5,8 +5,12 @@
 # batch: clean tree -> every named slug is published with its manifest ->
 # npm run build -> npm run check -> npm run qa -> push -> one
 # netlify deploy --prod of the checked dist -> live probes for every slug
-# (Home card, title, page chunk, manifest chunk, HEAD 200 on both narration
+# (its card, title, page chunk, manifest chunk, HEAD 200 on both narration
 # objects). Every step gates on an exit code or an exact match.
+# A card is where the build puts it (src/data/catalog.js,
+# scripts/published-scenarios.mjs): the prerendered homepage carries the cards
+# of the first FIRST_CARDS published scenarios, and every other card ships in
+# its practice area's catalog chunk, which Home loads when a reader asks.
 # Usage: bash scripts/unit-tooling/release_batch.sh <slug> [<slug> ...]
 #   QA_ARGS="--quick" runs the short QA pass (links and prose) instead of the full one.
 set -u
@@ -34,11 +38,29 @@ npm run check > "$LOGS/release-check.log" 2>&1; CX=$?
 # shellcheck disable=SC2086
 npm run qa -- ${QA_ARGS:-} > "$LOGS/release-qa.log" 2>&1; QX=$?
 [ $QX -eq 0 ] || { tail -12 "$LOGS/release-qa.log"; fail "qa exit $QX"; }
+# Where each card ships: "home", or the id of the practice area whose catalog chunk carries it.
+cardOf() {
+  node --input-type=module -e "
+import { LIVE_SCENARIOS } from './src/data/engineering.js';
+import { FIRST_CARDS } from './src/data/catalog.js';
+const place = LIVE_SCENARIOS.findIndex((scenario) => scenario.slug === '$1');
+console.log(place < FIRST_CARDS ? 'home' : LIVE_SCENARIOS[place].track);"
+}
+declare -A CHUNK
 for SLUG in "$@"; do
-  grep -q "/scenarios/$SLUG/" dist/index.html || fail "prerendered home does not list $SLUG"
+  [ -f "dist/scenarios/$SLUG/index.html" ] || fail "dist has no page for $SLUG"
+  WHERE=$(cardOf "$SLUG") || fail "cannot place the card of $SLUG"
+  if [ "$WHERE" = "home" ]; then
+    grep -q "/scenarios/$SLUG/" dist/index.html || fail "prerendered home does not list $SLUG"
+  else
+    FILES=$(ls dist/assets/catalog-area-"$WHERE"-*.js 2>/dev/null)
+    [ "$(echo "$FILES" | grep -c .)" -eq 1 ] || fail "dist has no single catalog chunk for the $WHERE area"
+    grep -q "slug:\"$SLUG\"" "$FILES" || fail "the $WHERE catalog chunk does not carry $SLUG"
+    CHUNK[$SLUG]="assets/$(basename "$FILES")"
+  fi
 done
 [ -z "$(git status --porcelain)" ] || fail "the build or the checks changed tracked files"
-echo "build 0; check 0; qa 0; home lists $# lesson(s)"
+echo "build 0; check 0; qa 0; every card in place ($# lesson(s))"
 
 PUSH_NOW=1 push_if_due || fail "push"
 HEADSHA=$(git rev-parse --short HEAD)
@@ -49,9 +71,14 @@ echo "deployed $HEADSHA to production (one deploy, 15 credits)"
 
 FAILED=""
 for SLUG in "$@"; do
-  HOME_OK=""; for i in 1 2 3 4 5 6 7 8 9; do
-    curl -s -H 'Cache-Control: no-cache' "https://algonow.net/" | grep -q "/scenarios/$SLUG/" && { HOME_OK=1; break; }; sleep 10; done
-  [ -n "$HOME_OK" ] || { echo "LIVE FAILED $SLUG: home does not list the scenario after 90 seconds"; FAILED="$FAILED $SLUG"; continue; }
+  CARD_OK=""; for i in 1 2 3 4 5 6 7 8 9; do
+    if [ -z "${CHUNK[$SLUG]:-}" ]; then
+      curl -s -H 'Cache-Control: no-cache' "https://algonow.net/" | grep -q "/scenarios/$SLUG/" && { CARD_OK=1; break; }
+    else
+      curl -s -H 'Cache-Control: no-cache' "https://algonow.net/${CHUNK[$SLUG]}" | grep -q "slug:\"$SLUG\"" && { CARD_OK=1; break; }
+    fi
+    sleep 10; done
+  [ -n "$CARD_OK" ] || { echo "LIVE FAILED $SLUG: its card is not live after 90 seconds (${CHUNK[$SLUG]:-home})"; FAILED="$FAILED $SLUG"; continue; }
   PAGE=$(curl -s -H 'Cache-Control: no-cache' "https://algonow.net/scenarios/$SLUG/")
   T=$(echo "$PAGE" | grep -o '<title>[^<]*</title>')
   C=$(echo "$PAGE" | grep -o "assets/scenario-$SLUG-[A-Za-z0-9_-]*\.js" | head -1)
@@ -64,7 +91,7 @@ for SLUG in "$@"; do
   BAD=""
   for key in $MP3; do code=$(curl -s -o /dev/null -w '%{http_code}' -I "https://d1odatz89tx6pl.cloudfront.net/$key"); [ "$code" = "200" ] || BAD="$BAD $code"; done
   [ -z "$BAD" ] || { echo "LIVE FAILED $SLUG: CDN HEAD returned$BAD"; FAILED="$FAILED $SLUG"; continue; }
-  echo "LIVE $SLUG | $T | chunk $C | manifest $NARR | both narration objects 200"
+  echo "LIVE $SLUG | card on ${CHUNK[$SLUG]:-home} | $T | chunk $C | manifest $NARR | both narration objects 200"
 done
 [ -z "$FAILED" ] || fail "live probes:$FAILED"
 echo "RELEASED $# lesson(s) at $HEADSHA"

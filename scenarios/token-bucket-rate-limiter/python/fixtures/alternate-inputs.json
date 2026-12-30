@@ -1,0 +1,114 @@
+[
+  {
+    "capacity": 4,
+    "rate": 1.0,
+    "window_seconds": 1.0,
+    "burst_seconds": 1.5,
+    "requests": [
+      {
+        "id": "q1",
+        "t": 0.0,
+        "tenant": "a"
+      },
+      {
+        "id": "q2",
+        "t": 0.1,
+        "tenant": "a"
+      },
+      {
+        "id": "q3",
+        "t": 0.2,
+        "tenant": "a"
+      },
+      {
+        "id": "q4",
+        "t": 0.3,
+        "tenant": "a"
+      },
+      {
+        "id": "q5",
+        "t": 0.5,
+        "tenant": "b"
+      },
+      {
+        "id": "q6",
+        "t": 1.1,
+        "tenant": "a"
+      },
+      {
+        "id": "q7",
+        "t": 1.5,
+        "tenant": "b"
+      },
+      {
+        "id": "q8",
+        "t": 3.5,
+        "tenant": "a"
+      },
+      {
+        "id": "q9",
+        "t": 3.6,
+        "tenant": "b"
+      }
+    ],
+    "figure": {
+      "arrivals": "a burst of five inside the first second, two more at 1.10 and 1.50, two late ones at 3.50 and 3.60"
+    }
+  },
+  {
+    "capacity": 3,
+    "rate": 2.0,
+    "window_seconds": 1.0,
+    "burst_seconds": 2.6,
+    "requests": [
+      {
+        "id": "q1",
+        "t": 0.0,
+        "tenant": "x"
+      },
+      {
+        "id": "q2",
+        "t": 0.1,
+        "tenant": "x"
+      },
+      {
+        "id": "q3",
+        "t": 0.2,
+        "tenant": "x"
+      },
+      {
+        "id": "q4",
+        "t": 0.3,
+        "tenant": "y"
+      },
+      {
+        "id": "q5",
+        "t": 0.6,
+        "tenant": "x"
+      },
+      {
+        "id": "q6",
+        "t": 0.8,
+        "tenant": "y"
+      },
+      {
+        "id": "q7",
+        "t": 2.5,
+        "tenant": "x"
+      },
+      {
+        "id": "q8",
+        "t": 2.6,
+        "tenant": "y"
+      },
+      {
+        "id": "q9",
+        "t": 4.0,
+        "tenant": "y"
+      }
+    ],
+    "figure": {
+      "arrivals": "a burst of six inside the first second, two more at 2.50 and 2.60, a late one at 4.00"
+    }
+  }
+]

@@ -148,32 +148,36 @@ class PracticeVariation(unittest.TestCase):
         self.assertEqual(segment(answer, 'if __name__ == "__main__":'), segment(starter, 'if __name__ == "__main__":'))
 
 
-def derive_trace():
+def derive_trace(requests=practice_answer.REQUESTS, capacity=CAPACITY, rate=RATE,
+                 window_seconds=WINDOW_SECONDS, burst_seconds=BURST_SECONDS):
     """Every decision of the real functions, the counts, the practice replay,
     and the evaluation numbers, all from the lesson's own code. The animation's
-    JavaScript port must reproduce this exactly (six decimals)."""
+    JavaScript port must reproduce this exactly (six decimals). The defaults are
+    the lesson's own input; the figure's further inputs pass theirs. The shared
+    bucket sees only each request's id and time, as in solution.py."""
+    plain = [{"id": request["id"], "t": request["t"]} for request in requests]
     records = []
-    for request_id, t, before, decision, after in admit(REQUESTS, CAPACITY, RATE):
+    for request_id, t, before, decision, after in admit(plain, capacity, rate):
         records.append({"id": request_id, "t": t, "before": round(before, 6), "decision": decision, "after": round(after, 6)})
     admitted = [record["id"] for record in records if record["decision"] == "admit"]
     rejected = [record["id"] for record in records if record["decision"] == "reject"]
     practice = []
     counts = {}
-    for request_id, tenant, t, before, decision, after in practice_answer.admit(practice_answer.REQUESTS, CAPACITY, RATE):
+    for request_id, tenant, t, before, decision, after in practice_answer.admit(requests, capacity, rate):
         practice.append({"id": request_id, "tenant": tenant, "t": t, "before": round(before, 6), "decision": decision, "after": round(after, 6)})
         counts.setdefault(tenant, {"admit": 0, "reject": 0})[decision] += 1
-    arrivals = [request["t"] for request in REQUESTS]
+    arrivals = [request["t"] for request in requests]
     admitted_times = [record["t"] for record in records if record["decision"] == "admit"]
     return {
-        "capacity": CAPACITY,
-        "rate": RATE,
+        "capacity": capacity,
+        "rate": rate,
         "records": records,
         "admitted": admitted,
         "rejected": rejected,
-        "shipped": {"window_seconds": WINDOW_SECONDS, "burst_seconds": BURST_SECONDS,
-                    "within_burst": sum(1 for t in arrivals if t <= BURST_SECONDS),
-                    "busiest_window": busiest_window(arrivals, WINDOW_SECONDS),
-                    "limited_busiest_window": busiest_window(admitted_times, WINDOW_SECONDS)},
+        "shipped": {"window_seconds": window_seconds, "burst_seconds": burst_seconds,
+                    "within_burst": sum(1 for t in arrivals if t <= burst_seconds),
+                    "busiest_window": busiest_window(arrivals, window_seconds),
+                    "limited_busiest_window": busiest_window(admitted_times, window_seconds)},
         "practice": {"records": practice, "counts": counts},
     }
 
@@ -199,6 +203,49 @@ class AnimationFixtures(unittest.TestCase):
         self.assertEqual(trace["rejected"], ["q4", "q6"])
         self.assertEqual(trace["records"][1], {"id": "q2", "t": 0.2, "before": 2.2, "decision": "admit", "after": 1.2})
         self.assertEqual(trace["practice"]["counts"], {"a": {"admit": 5, "reject": 0}, "b": {"admit": 3, "reject": 0}})
+
+    def test_further_inputs_of_the_animation_are_what_the_solution_does(self):
+        """After each rest the figure plays other arrivals with their own tenants, capacity,
+        and rate. Each stored trace is what admit and the practice admit do with them, and
+        each input keeps the captions true: its arrivals phrase states the real burst size
+        and later times, the first tenant's burst starves the second, whose two rejected
+        requests find their own bucket full in the practice, and the busiest one-second
+        window lies inside the burst and holds fewer admissions than arrivals."""
+        import re
+        words = {"a": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7}
+        inputs = json.loads((FIXTURES / "alternate-inputs.json").read_text(encoding="utf-8"))
+        traces = json.loads((FIXTURES / "alternate-traces.json").read_text(encoding="utf-8"))
+        self.assertEqual((len(inputs), len(traces)), (2, 2))
+        for data, stored in zip(inputs, traces):
+            self.assertEqual(stored, derive_trace(data["requests"], data["capacity"], data["rate"],
+                                                  data["window_seconds"], data["burst_seconds"]))
+            times = [request["t"] for request in data["requests"]]
+            self.assertEqual(data["window_seconds"], 1.0, "the captions say one second")
+            self.assertLessEqual(len(times), 9, "nine rows fit the log")
+            self.assertLessEqual(max(times), 4.5, "every arrival on the 4.5 s axis")
+            for earlier, later in zip(times, times[1:]):
+                self.assertGreaterEqual(round(later - earlier, 9), 0.1, "chips and tenant letters stay apart")
+            self.assertEqual(data["rate"], int(data["rate"]), "the caption prints the rate without decimals")
+            burst = re.fullmatch(r"a burst of (\w+) inside the first second, (.*)", data["figure"]["arrivals"])
+            self.assertEqual(words[burst.group(1)], sum(1 for t in times if t <= 1.0), "the burst size")
+            named = []
+            for count, listed in re.findall(r"(\w+) (?:more|late ones?) at (\d\.\d\d(?: and \d\.\d\d)*)", burst.group(2)):
+                self.assertEqual(words[count], len(listed.split(" and ")), listed)
+                named += listed.split(" and ")
+            self.assertEqual(named, [f"{t:.2f}" for t in times if t > 1.0], "each later arrival named at its time")
+            tenants = list(stored["practice"]["counts"])
+            self.assertEqual(len(tenants), 2, "two tenants, two gauges")
+            self.assertEqual(len(stored["rejected"]), 2, "'q4 and q6 now find'")
+            practice = {record["id"]: record for record in stored["practice"]["records"]}
+            for request_id in stored["rejected"]:
+                self.assertEqual(practice[request_id]["tenant"], tenants[1], "only the second tenant, starved by the first's burst")
+                self.assertEqual(practice[request_id]["before"], data["capacity"], "it finds its own bucket full")
+            shipped = stored["shipped"]
+            self.assertTrue(2 <= shipped["limited_busiest_window"] < shipped["busiest_window"] < shipped["within_burst"] < len(times))
+            self.assertLessEqual(shipped["limited_busiest_window"], data["capacity"] + data["rate"])
+            self.assertTrue(any(sum(1 for t in times if start <= t <= start + 1.0) == shipped["busiest_window"]
+                                and max(t for t in times if start <= t <= start + 1.0) <= data["burst_seconds"] for start in times),
+                            "the busiest window lies inside the burst")
 
 
 class ForwardingEverythingOnTheSameArrivals(unittest.TestCase):

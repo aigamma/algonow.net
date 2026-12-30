@@ -4,6 +4,9 @@
 // reading-pace timeline, and turned into a drawable scene for any moment.
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
+// The figure's further inputs (python/fixtures/alternate-inputs.json) bring their
+// own arrivals, tenants, capacity, and rate, and describe their arrivals in words
+// (input.figure.arrivals), which the Python suite checks against their times.
 
 export const W = 900;
 export const H = 486;
@@ -12,6 +15,7 @@ export const STEP_MS = 50;             // one animation tick; the motion prefere
 const round6 = (x) => Number(x.toFixed(6));
 const f2 = (x) => x.toFixed(2);
 const lerp = (from, to, p) => from + (to - from) * p;
+const ARRIVALS = 'a burst of four inside the first second, two more at 1.50 and 1.60, two late ones at 4.00 and 4.10';   // the lesson's own
 
 // admit from solution.py; with perTenant it is admit from practice_answer.py.
 export function admit(requests, capacity, rate, perTenant = false) {
@@ -124,7 +128,7 @@ export function buildTimeline(trace, data) {
   const n = data.requests.length;
   const last = data.requests[n - 1].t;
   beats.push({ kind: 'intro', start: t, duration: INTRO,
-    caption: `${n} requests arrive in ${f2(last)} seconds: a burst of four inside the first second, two more at 1.50 and 1.60, two late ones at 4.00 and 4.10. The bucket starts full at ${trace.capacity} tokens and refills ${trace.rate.toFixed(1)} per second.`,
+    caption: `${n} requests arrive in ${f2(last)} seconds: ${(data.figure && data.figure.arrivals) || ARRIVALS}. The bucket starts full at ${trace.capacity} tokens and refills ${trace.rate.toFixed(1)} per second.`,
     captionLate: `What shipped: every request forwarded the instant it arrived. ${trace.shipped.within_burst} of the ${n} reach the provider inside ${trace.shipped.burst_seconds} seconds, ${trace.shipped.busiest_window} of them inside one second, against a sustained limit of ${trace.rate.toFixed(0)} per second.` });
   t += INTRO;
   trace.records.forEach((record, index) => {

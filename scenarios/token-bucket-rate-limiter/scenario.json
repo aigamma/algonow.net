@@ -54,6 +54,16 @@
       "path": "python/fixtures/expected-trace.json",
       "description": "Every decision of the shared bucket and of the per-tenant buckets (levels to six decimals), the admitted and rejected ids, the per-tenant counts, and the evaluation numbers, all derived from the Python files; the animation must replay it exactly.",
       "sha256": "1b581a9f65a36ec79910f20f2ae5803ae6751e65207121943e044502db0fc1a6"
+    },
+    {
+      "path": "python/fixtures/alternate-inputs.json",
+      "description": "Two further arrival patterns, each with its own tenants, capacity, rate, and a description of its arrivals, which the animation plays after each rest. Their traces are in alternate-traces.json.",
+      "sha256": "8b82e98e02c17fa7fc567c3e7172d79a4e3b626e599c19f6b7a498899883b25f"
+    },
+    {
+      "path": "python/fixtures/alternate-traces.json",
+      "description": "The trace that admit and the practice admit produce for each further arrival pattern in alternate-inputs.json. A test derives every trace from the real code; only the tests read this file, so the page bundles just the inputs.",
+      "sha256": "f60be2ade7f2e15785113c85e099d326319a63da98b54d6e2f14b196ce348004"
     }
   ],
   "checks": [
@@ -156,6 +166,13 @@
       "function": "test_expected_trace_is_what_the_solution_does"
     },
     {
+      "id": "further-inputs",
+      "kind": "correctness",
+      "description": "alternate-traces.json holds the traces admit and the practice admit produce for the two further arrival patterns in alternate-inputs.json; in each, the arrivals phrase states the real burst size and later times, the first tenant's burst starves the second, whose two rejected requests find their own bucket full in the practice, and the busiest one-second window lies inside the burst and holds fewer admissions than arrivals.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_further_inputs_of_the_animation_are_what_the_solution_does"
+    },
+    {
       "id": "shipped-burst",
       "kind": "evaluation",
       "description": "Forwarding everything sends six of the eight requests inside 1.6 seconds and four inside the busiest one-second window, against a sustained allowance of one per second.",
@@ -182,7 +199,7 @@
       "kind": "canvas",
       "path": "visuals/TokenBucketViz.jsx",
       "description": "A short animation of the worked example, about two and a half seconds per arrival and about half a minute in all: the eight arrivals as ticks on a time axis, a gauge for the bucket with the capacity of 3 at the top and the one-token line, and a log of levels. Each beat refills the gauge for the elapsed time (reaching capacity exactly at q7), then spends a token with a green chip on the axis or refuses with a red chip and no change; the outro gives admitted 6, rejected 2 (q4, q6) and the three-admission bound on the busiest one-second window; the practice variation splits the gauge into one slimmer gauge per tenant and replays the decisions with every chip green and counts of 5 and 3. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
-      "correctness": "The animation is driven by visuals/tokenBucketModel.js, a JavaScript port of admit (shared and per tenant) and of the window count that runs on python/fixtures/requests.json; tests/token-bucket-rate-limiter-viz.test.mjs (tests/ after integration) asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real solution, that each arrival beat ends with the gauge at that record's after level and its chip placed, that the gauge is refilled to the before level ahead of the decision, that the level stays inside the bucket and chips only accumulate at every sampled moment, that captions carry the measured levels, decisions, counts, and the cap, and that the final scene holds the per-tenant gauges at 2.00 each with every practice decision admitted. drawScene is exercised against a bare context at sampled moments.",
+      "correctness": "The animation is driven by visuals/tokenBucketModel.js, a JavaScript port of admit (shared and per tenant) and of the window count that runs on python/fixtures/requests.json; tests/token-bucket-rate-limiter-viz.test.mjs (tests/ after integration) asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real solution, that each arrival beat ends with the gauge at that record's after level and its chip placed, that the gauge is refilled to the before level ahead of the decision, that the level stays inside the bucket and chips only accumulate at every sampled moment, that captions carry the measured levels, decisions, counts, and the cap, and that the final scene holds the per-tenant gauges at 2.00 each with every practice decision admitted. drawScene is exercised against a bare context at sampled moments. After each rest the figure replays the next of two further inputs (python/fixtures/alternate-inputs.json), whose traces (python/fixtures/alternate-traces.json) the further-inputs check derives from the same functions; tests/token-bucket-rate-limiter-viz.test.mjs replays each exactly, checks that its captions describe its own arrivals and decisions, that every arrival beat refills, then decides, and ends on its record, that the level stays inside the bucket, and that the practice ends on its own tenants' gauges and levels, and the lesson's own input draws exactly as before.",
       "check": "trace-fixture"
     }
   ]

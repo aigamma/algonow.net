@@ -100,3 +100,73 @@ test('drawScene runs against a bare 2D context at sampled moments', () => {
   }
   for (const needed of ['fillRect', 'fillText', 'stroke', 'fill', 'beginPath', 'arc']) assert.ok(calls.has(needed), needed);
 });
+
+// After each rest the figure plays other arrivals with their own tenants,
+// capacity, and rate. Each must replay what the Python functions do, its
+// captions must describe its own arrivals and decisions, and its bucket must
+// move as its records say.
+const alternateTraces = read('../scenarios/token-bucket-rate-limiter/python/fixtures/alternate-traces.json');
+const alternates = read('../scenarios/token-bucket-rate-limiter/python/fixtures/alternate-inputs.json').map((input, index) => {
+  const own = buildTrace(input);
+  return { input, stored: alternateTraces[index], trace: own, timeline: buildTimeline(own, input) };
+});
+const FURTHER = [
+  { phrases: ['9 requests arrive in 3.60 seconds: a burst of five inside the first second, two more at 1.10 and 1.50, two late ones at 3.50 and 3.60. The bucket starts full at 4 tokens and refills 1.0 per second.',
+    '7 of the 9 reach the provider inside 1.5 seconds, 5 of them inside one second, against a sustained limit of 1 per second.',
+    'q5 at 0.50 s: 0.20 s passed, so the bucket refilled from 0.30 to 0.50, less than one token. Rejected; the level stays at 0.50.',
+    'q6 at 1.10 s: 0.60 s passed, so the bucket refilled from 0.50 to 1.10. One token spent: 0.10 left. Admitted.',
+    '7 admitted (q1, q2, q3, q4, q6, q8, q9), 2 rejected (q5, q7). The busiest one-second window holds 4 admissions instead of 5 arrivals',
+    "Tenant a (q1, q2, q3, q4, q6, q8) and tenant b (q5, q7, q9) each get a bucket of 4. q5 and q7 now find tenant b's bucket full: 9 of 9 admitted, tenant a 6, tenant b 3. The shared bucket had rejected only tenant b, starved by tenant a's burst."],
+    levels: { a: 1.5, b: 3 }, gauges: ['tenant a', 'tenant b'] },
+  { phrases: ['9 requests arrive in 4.00 seconds: a burst of six inside the first second, two more at 2.50 and 2.60, a late one at 4.00. The bucket starts full at 3 tokens and refills 2.0 per second.',
+    '8 of the 9 reach the provider inside 2.6 seconds, 6 of them inside one second, against a sustained limit of 2 per second.',
+    'q4 at 0.30 s: 0.10 s passed, so the bucket refilled from 0.40 to 0.60, less than one token. Rejected; the level stays at 0.60.',
+    'q7 at 2.50 s: 1.70 s passed, so the cap limits the refill to 3.00 (capacity). One token spent: 2.00 left. Admitted.',
+    '7 admitted (q1, q2, q3, q5, q7, q8, q9), 2 rejected (q4, q6). The busiest one-second window holds 4 admissions instead of 6 arrivals',
+    "Tenant x (q1, q2, q3, q5, q7) and tenant y (q4, q6, q8, q9) each get a bucket of 3. q4 and q6 now find tenant y's bucket full: 9 of 9 admitted, tenant x 5, tenant y 4. The shared bucket had rejected only tenant y, starved by tenant x's burst."],
+    levels: { x: 2, y: 2 }, gauges: ['tenant x', 'tenant y'] },
+];
+
+test('the further inputs replay what the Python functions do, and their captions describe their own arrivals and decisions', () => {
+  assert.equal(alternates.length, FURTHER.length);
+  alternates.forEach((alt, index) => {
+    assert.deepEqual(alt.trace, alt.stored);
+    const captions = alt.timeline.beats.map((beat) => `${beat.caption} ${beat.captionLate || ''}`).join(' ');
+    for (const phrase of FURTHER[index].phrases) assert.ok(captions.includes(phrase), `input ${index + 2}: ${phrase}`);
+    assert.ok(!captions.includes('a burst of four'), `input ${index + 2} does not borrow the lesson's arrivals`);
+  });
+});
+
+test('each further input: every arrival beat refills, then decides, and ends on its record; the practice ends on its own tenants', () => {
+  alternates.forEach((alt, index) => {
+    for (const beat of alt.timeline.beats.filter((b) => b.kind === 'request')) {
+      const record = alt.trace.records[beat.index];
+      const middle = sceneAt(alt.timeline, alt.trace, alt.input, beat.start + 0.95);
+      const end = sceneAt(alt.timeline, alt.trace, alt.input, beat.start + beat.duration - 0.01);
+      assert.ok(Math.abs(middle.level - record.before) < 1e-9, `input ${index + 2}: ${record.id} refilled before the decision`);
+      assert.ok(Math.abs(end.level - record.after) < 1e-9, `input ${index + 2}: ${record.id} ends at its after value`);
+      assert.equal(end.chips.filter((chip) => chip.alpha >= 1).length, beat.index + 1);
+      assert.equal(end.counts.admitted + end.counts.rejected, beat.index + 1);
+    }
+    let placed = 0;
+    for (let t = 0; t <= alt.timeline.duration; t += 0.25) {
+      const scene = sceneAt(alt.timeline, alt.trace, alt.input, t);
+      assert.ok(scene.level >= -1e-9 && scene.level <= alt.input.capacity + 1e-9, `input ${index + 2}: level at ${t}`);
+      const count = scene.chips.filter((chip) => chip.alpha >= 1).length;
+      assert.ok(count >= placed, `input ${index + 2}: chips vanished at ${t}`);
+      placed = count;
+    }
+    const end = sceneAt(alt.timeline, alt.trace, alt.input, alt.timeline.duration);
+    assert.deepEqual(end.practice.levels, FURTHER[index].levels);
+    assert.ok(end.practice.chips.every((chip) => chip.decision === 'admit'));
+    assert.deepEqual(end.counts, { admitted: 7, rejected: 2 });
+    const texts = [];
+    const ctx = new Proxy({}, {
+      get: (target, key) => (key === 'fillText' ? (text) => texts.push(String(text)) : (key in target ? target[key] : () => {})),
+      set: (target, key, value) => { target[key] = value; return true; },
+    });
+    drawScene(ctx, end);
+    for (const label of FURTHER[index].gauges) assert.ok(texts.includes(label), `input ${index + 2} draws the ${label} gauge`);
+    for (const request of alt.input.requests) assert.ok(texts.includes(request.tenant) && texts.includes(request.id), `input ${index + 2}: ${request.id} and its tenant are labelled`);
+  });
+});

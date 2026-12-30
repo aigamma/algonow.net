@@ -99,6 +99,10 @@ export const content = {
       description: 'Runs the three lesson files alone, checks every level and decision, the refill cap, the exact-token boundary, the rejected settings and arrivals, the per-tenant buckets, and measures forwarding everything against the bucket on the same arrivals; pins the animation fixtures to the solution.' },
     { path: 'python/fixtures/requests.json', role: 'fixture', language: 'json',
       description: 'The eight arrivals with their tenants, the capacity, the rate, and the evaluation windows exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further arrival patterns that the animation plays after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further arrival pattern, for the tests.' },
   ],
 
   evidence: (

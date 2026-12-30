@@ -1,0 +1,352 @@
+[
+  {
+    "capacity": 4,
+    "rate": 1.0,
+    "records": [
+      {
+        "id": "q1",
+        "t": 0.0,
+        "before": 4,
+        "decision": "admit",
+        "after": 3
+      },
+      {
+        "id": "q2",
+        "t": 0.1,
+        "before": 3.1,
+        "decision": "admit",
+        "after": 2.1
+      },
+      {
+        "id": "q3",
+        "t": 0.2,
+        "before": 2.2,
+        "decision": "admit",
+        "after": 1.2
+      },
+      {
+        "id": "q4",
+        "t": 0.3,
+        "before": 1.3,
+        "decision": "admit",
+        "after": 0.3
+      },
+      {
+        "id": "q5",
+        "t": 0.5,
+        "before": 0.5,
+        "decision": "reject",
+        "after": 0.5
+      },
+      {
+        "id": "q6",
+        "t": 1.1,
+        "before": 1.1,
+        "decision": "admit",
+        "after": 0.1
+      },
+      {
+        "id": "q7",
+        "t": 1.5,
+        "before": 0.5,
+        "decision": "reject",
+        "after": 0.5
+      },
+      {
+        "id": "q8",
+        "t": 3.5,
+        "before": 2.5,
+        "decision": "admit",
+        "after": 1.5
+      },
+      {
+        "id": "q9",
+        "t": 3.6,
+        "before": 1.6,
+        "decision": "admit",
+        "after": 0.6
+      }
+    ],
+    "admitted": [
+      "q1",
+      "q2",
+      "q3",
+      "q4",
+      "q6",
+      "q8",
+      "q9"
+    ],
+    "rejected": [
+      "q5",
+      "q7"
+    ],
+    "shipped": {
+      "window_seconds": 1.0,
+      "burst_seconds": 1.5,
+      "within_burst": 7,
+      "busiest_window": 5,
+      "limited_busiest_window": 4
+    },
+    "practice": {
+      "records": [
+        {
+          "id": "q1",
+          "tenant": "a",
+          "t": 0.0,
+          "before": 4,
+          "decision": "admit",
+          "after": 3
+        },
+        {
+          "id": "q2",
+          "tenant": "a",
+          "t": 0.1,
+          "before": 3.1,
+          "decision": "admit",
+          "after": 2.1
+        },
+        {
+          "id": "q3",
+          "tenant": "a",
+          "t": 0.2,
+          "before": 2.2,
+          "decision": "admit",
+          "after": 1.2
+        },
+        {
+          "id": "q4",
+          "tenant": "a",
+          "t": 0.3,
+          "before": 1.3,
+          "decision": "admit",
+          "after": 0.3
+        },
+        {
+          "id": "q5",
+          "tenant": "b",
+          "t": 0.5,
+          "before": 4,
+          "decision": "admit",
+          "after": 3
+        },
+        {
+          "id": "q6",
+          "tenant": "a",
+          "t": 1.1,
+          "before": 1.1,
+          "decision": "admit",
+          "after": 0.1
+        },
+        {
+          "id": "q7",
+          "tenant": "b",
+          "t": 1.5,
+          "before": 4,
+          "decision": "admit",
+          "after": 3
+        },
+        {
+          "id": "q8",
+          "tenant": "a",
+          "t": 3.5,
+          "before": 2.5,
+          "decision": "admit",
+          "after": 1.5
+        },
+        {
+          "id": "q9",
+          "tenant": "b",
+          "t": 3.6,
+          "before": 4,
+          "decision": "admit",
+          "after": 3
+        }
+      ],
+      "counts": {
+        "a": {
+          "admit": 6,
+          "reject": 0
+        },
+        "b": {
+          "admit": 3,
+          "reject": 0
+        }
+      }
+    }
+  },
+  {
+    "capacity": 3,
+    "rate": 2.0,
+    "records": [
+      {
+        "id": "q1",
+        "t": 0.0,
+        "before": 3,
+        "decision": "admit",
+        "after": 2
+      },
+      {
+        "id": "q2",
+        "t": 0.1,
+        "before": 2.2,
+        "decision": "admit",
+        "after": 1.2
+      },
+      {
+        "id": "q3",
+        "t": 0.2,
+        "before": 1.4,
+        "decision": "admit",
+        "after": 0.4
+      },
+      {
+        "id": "q4",
+        "t": 0.3,
+        "before": 0.6,
+        "decision": "reject",
+        "after": 0.6
+      },
+      {
+        "id": "q5",
+        "t": 0.6,
+        "before": 1.2,
+        "decision": "admit",
+        "after": 0.2
+      },
+      {
+        "id": "q6",
+        "t": 0.8,
+        "before": 0.6,
+        "decision": "reject",
+        "after": 0.6
+      },
+      {
+        "id": "q7",
+        "t": 2.5,
+        "before": 3,
+        "decision": "admit",
+        "after": 2
+      },
+      {
+        "id": "q8",
+        "t": 2.6,
+        "before": 2.2,
+        "decision": "admit",
+        "after": 1.2
+      },
+      {
+        "id": "q9",
+        "t": 4.0,
+        "before": 3,
+        "decision": "admit",
+        "after": 2
+      }
+    ],
+    "admitted": [
+      "q1",
+      "q2",
+      "q3",
+      "q5",
+      "q7",
+      "q8",
+      "q9"
+    ],
+    "rejected": [
+      "q4",
+      "q6"
+    ],
+    "shipped": {
+      "window_seconds": 1.0,
+      "burst_seconds": 2.6,
+      "within_burst": 8,
+      "busiest_window": 6,
+      "limited_busiest_window": 4
+    },
+    "practice": {
+      "records": [
+        {
+          "id": "q1",
+          "tenant": "x",
+          "t": 0.0,
+          "before": 3,
+          "decision": "admit",
+          "after": 2
+        },
+        {
+          "id": "q2",
+          "tenant": "x",
+          "t": 0.1,
+          "before": 2.2,
+          "decision": "admit",
+          "after": 1.2
+        },
+        {
+          "id": "q3",
+          "tenant": "x",
+          "t": 0.2,
+          "before": 1.4,
+          "decision": "admit",
+          "after": 0.4
+        },
+        {
+          "id": "q4",
+          "tenant": "y",
+          "t": 0.3,
+          "before": 3,
+          "decision": "admit",
+          "after": 2
+        },
+        {
+          "id": "q5",
+          "tenant": "x",
+          "t": 0.6,
+          "before": 1.2,
+          "decision": "admit",
+          "after": 0.2
+        },
+        {
+          "id": "q6",
+          "tenant": "y",
+          "t": 0.8,
+          "before": 3,
+          "decision": "admit",
+          "after": 2
+        },
+        {
+          "id": "q7",
+          "tenant": "x",
+          "t": 2.5,
+          "before": 3,
+          "decision": "admit",
+          "after": 2
+        },
+        {
+          "id": "q8",
+          "tenant": "y",
+          "t": 2.6,
+          "before": 3,
+          "decision": "admit",
+          "after": 2
+        },
+        {
+          "id": "q9",
+          "tenant": "y",
+          "t": 4.0,
+          "before": 3,
+          "decision": "admit",
+          "after": 2
+        }
+      ],
+      "counts": {
+        "x": {
+          "admit": 5,
+          "reject": 0
+        },
+        "y": {
+          "admit": 4,
+          "reject": 0
+        }
+      }
+    }
+  }
+]

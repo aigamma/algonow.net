@@ -54,6 +54,16 @@
       "path": "python/fixtures/expected-trace.json",
       "description": "The table and means (six decimals), the any-correct count and rate, the ten subsets of three for p5 with which ones hold a pass, and the practice table and p6 subsets made only of passes, all derived from the Python files; the animation must replay it exactly.",
       "sha256": "4b613d2462e074ec5b1771287a9d85a187086da7a89e30c07bcd411a12917513"
+    },
+    {
+      "path": "python/fixtures/alternate-inputs.json",
+      "description": "Two further sets of six problems, each with its samples, its columns of k, the problem whose subsets are drawn and the practice problem, which the animation scores after each rest. Their traces are in alternate-traces.json.",
+      "sha256": "3e7e7a3ddac6c031f76da6d1620985f6c2e5c1ee1d10e6095a5a32821fdc37d1"
+    },
+    {
+      "path": "python/fixtures/alternate-traces.json",
+      "description": "The trace that estimate, pass_at_k and the practice's pass_all_k produce for each further set in alternate-inputs.json. A test derives every trace from the real code; only the tests read this file, so the page bundles just the inputs.",
+      "sha256": "9adc978713de6d3755c5775cb161a048360cd46cf5e2636fbe64b837df783485"
     }
   ],
   "checks": [
@@ -163,6 +173,13 @@
       "function": "test_expected_trace_is_what_the_solution_does"
     },
     {
+      "id": "further-inputs",
+      "kind": "correctness",
+      "description": "alternate-traces.json holds the traces the lesson's functions produce for the two further sets in alternate-inputs.json; in each, six problems share one n, the columns run from pass@1 to pass@n, exactly one subset of the drawn problem is made only of failures, and the practice problem has two or more all-pass subsets and a failure.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_further_inputs_of_the_animation_are_what_the_solution_does"
+    },
+    {
       "id": "any-correct-overstates",
       "kind": "evaluation",
       "description": "On the same samples the shipped any-correct rate is 0.8333, equal to the pass at five mean, and it overstates pass at three by 0.0833 and pass at one by 0.3333.",
@@ -182,7 +199,7 @@
       "kind": "canvas",
       "path": "visuals/PassAtKViz.jsx",
       "description": "A short animation of the worked example, about two and a half seconds per table row and about thirty five seconds in all: the five samples of p5 (two green passes, three red failures), its ten subsets of three laid out one by one with the nine that hold a pass marked, the ratio nine of ten reading 0.900 with the one-line formula, then the table on the right filling one row per problem with the three estimates and bars (p1 through p6), the mean row 0.500, 0.750, 0.833 with the shipped any-correct rate named as the pass at five mean, and the practice variation switching to the subsets made only of passes for p6, four of ten, 0.400, with the practice means 0.500, 0.250, 0.167. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
-      "correctness": "The animation is driven by visuals/passAtKModel.js, a JavaScript port of comb, pass_at_k, pass_all_k, and estimate that runs on python/fixtures/problems.json and enumerates the same subsets; tests/pass-at-k-estimator-viz.test.mjs asserts that trace equals python/fixtures/expected-trace.json (six decimals), which the cited Python check derives from the real solution, that the subset grid holds ten subsets with nine counting at the ratio beat and four at the practice end, that the table rows reveal in order with the fixture's scores, that captions carry the measured numbers and formulas, and that drawScene runs at sampled moments. Six rendered frames (samples, subsets, ratio, a table row, the means, the practice end) were inspected at 900 pixels.",
+      "correctness": "The animation is driven by visuals/passAtKModel.js, a JavaScript port of comb, pass_at_k, pass_all_k, and estimate that runs on python/fixtures/problems.json and enumerates the same subsets; tests/pass-at-k-estimator-viz.test.mjs asserts that trace equals python/fixtures/expected-trace.json (six decimals), which the cited Python check derives from the real solution, that the subset grid holds ten subsets with nine counting at the ratio beat and four at the practice end, that the table rows reveal in order with the fixture's scores, that captions carry the measured numbers and formulas, and that drawScene runs at sampled moments. Six rendered frames (samples, subsets, ratio, a table row, the means, the practice end) were inspected at 900 pixels. After each rest the figure replays the next of two further inputs (python/fixtures/alternate-inputs.json), whose traces (python/fixtures/alternate-traces.json) the further-inputs check derives from the same functions; tests/pass-at-k-estimator-viz.test.mjs replays each exactly, checks that its captions, means and shipped note state its own problems, counts and estimates, that every flying square leaves the chip of its own sample for a subset that holds it, that every subset but the one made only of failures sends its token and the counter states the ratio, that each row's bars reach its own estimates, and that every name ends before the c/n column, and the lesson's own problems draw exactly as before.",
       "check": "trace-fixture"
     }
   ]

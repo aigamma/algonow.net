@@ -143,11 +143,13 @@ class PracticeVariation(unittest.TestCase):
         self.assertEqual(segment(answer, "def estimate"), segment(starter, "def estimate"))
 
 
-def derive_trace():
+def derive_trace(problems=PROBLEMS, ks=KS, subset_problem="p5", subset_k=3, practice_problem="p6"):
     """The table, the means, the any-correct rate, and the subsets the figure
-    enumerates, all from the lesson's own functions (six decimals)."""
+    enumerates, all from the lesson's own functions (six decimals). The
+    defaults are the lesson's own problems; the figure's further inputs pass
+    theirs."""
     def subsets_for(problem_id, k, all_pass):
-        problem = next(p for p in PROBLEMS if p["id"] == problem_id)
+        problem = next(p for p in problems if p["id"] == problem_id)
         n, c = problem["n"], problem["c"]
         samples = [index < c for index in range(n)]
         rows = []
@@ -159,16 +161,16 @@ def derive_trace():
                 "counting": sum(1 for row in rows if row["counts"]), "total": len(rows), "estimate": round(value, 6)}
 
     def table(score):
-        rows, means = estimate(PROBLEMS, KS, score=score)
+        rows, means = estimate(problems, ks, score=score)
         return ([{"id": r["id"], "name": r["name"], "n": r["n"], "c": r["c"], "scores": [round(s, 6) for s in r["scores"]]} for r in rows],
                 [round(m, 6) for m in means])
 
     rows, means = table(pass_at_k)
     all_rows, all_means = table(practice_answer.pass_all_k)
-    any_correct = sum(1 for p in PROBLEMS if p["c"] > 0)
-    return {"ks": KS, "rows": rows, "means": means, "any_correct": any_correct, "any_rate": round(any_correct / len(PROBLEMS), 6),
-            "subsets": subsets_for("p5", 3, False),
-            "all_k": {"rows": all_rows, "means": all_means, "subsets": subsets_for("p6", 3, True)}}
+    any_correct = sum(1 for p in problems if p["c"] > 0)
+    return {"ks": ks, "rows": rows, "means": means, "any_correct": any_correct, "any_rate": round(any_correct / len(problems), 6),
+            "subsets": subsets_for(subset_problem, subset_k, False),
+            "all_k": {"rows": all_rows, "means": all_means, "subsets": subsets_for(practice_problem, subset_k, True)}}
 
 
 class AnimationFixtures(unittest.TestCase):
@@ -186,6 +188,34 @@ class AnimationFixtures(unittest.TestCase):
         self.assertEqual(trace["means"], [0.5, 0.75, 0.833333])
         self.assertEqual((trace["subsets"]["counting"], trace["subsets"]["total"], trace["subsets"]["estimate"]), (9, 10, 0.9))
         self.assertEqual((trace["all_k"]["subsets"]["counting"], trace["all_k"]["subsets"]["estimate"]), (4, 0.4))
+
+    def test_further_inputs_of_the_animation_are_what_the_solution_does(self):
+        """After each rest the figure scores another six problems. Each stored
+        trace is what estimate, pass_at_k and the practice's pass_all_k
+        produce, and each set keeps the fixed text true: six problems with one
+        n, columns of pass@1 ("a user who takes one sample") and pass@n ("the
+        pass@n mean"), subsets of two or three that fit the grid's two columns
+        of five, exactly one subset made only of failures ("the 1 made only of
+        failures does not"), and a practice problem, not the subsets' own, with
+        two or more all-pass subsets ("are all passes") and a failure."""
+        inputs = json.loads((FIXTURES / "alternate-inputs.json").read_text(encoding="utf-8"))
+        traces = json.loads((FIXTURES / "alternate-traces.json").read_text(encoding="utf-8"))
+        self.assertEqual((len(inputs), len(traces)), (2, 2))
+        for data, stored in zip(inputs, traces):
+            self.assertEqual(stored, derive_trace(data["problems"], data["ks"], data["subset_problem"], data["subset_k"], data["practice_problem"]))
+            problems = data["problems"]
+            n, k = problems[0]["n"], data["subset_k"]
+            self.assertEqual(len(problems), 6)
+            self.assertTrue(all(problem["n"] == n for problem in problems))
+            self.assertEqual((len(data["ks"]), data["ks"][0], data["ks"][-1]), (3, 1, n))
+            self.assertTrue(2 <= k <= 3 and len(list(combinations(range(n), k))) <= 10)
+            self.assertEqual(stored["subsets"]["total"] - stored["subsets"]["counting"], 1)
+            practice = stored["all_k"]["subsets"]
+            self.assertGreaterEqual(practice["counting"], 2)
+            self.assertLess(practice["c"], n)
+            self.assertNotEqual(practice["problem"], stored["subsets"]["problem"])
+            self.assertTrue(all(len(problem["id"]) + 1 + len(problem["name"]) <= 21 for problem in problems), "each name ends before the c/n column")
+            self.assertEqual(stored["any_correct"], sum(1 for problem in problems if problem["c"] > 0))
 
 
 class AnyCorrectOnTheSameSamples(unittest.TestCase):

@@ -1,0 +1,98 @@
+[
+ {
+  "problems": [
+   {
+    "id": "q1",
+    "name": "join orders",
+    "n": 5,
+    "c": 3
+   },
+   {
+    "id": "q2",
+    "name": "running total",
+    "n": 5,
+    "c": 0
+   },
+   {
+    "id": "q3",
+    "name": "top per group",
+    "n": 5,
+    "c": 4
+   },
+   {
+    "id": "q4",
+    "name": "date buckets",
+    "n": 5,
+    "c": 1
+   },
+   {
+    "id": "q5",
+    "name": "dedupe rows",
+    "n": 5,
+    "c": 5
+   },
+   {
+    "id": "q6",
+    "name": "pivot months",
+    "n": 5,
+    "c": 0
+   }
+  ],
+  "ks": [
+   1,
+   2,
+   5
+  ],
+  "subset_problem": "q1",
+  "subset_k": 2,
+  "practice_problem": "q3"
+ },
+ {
+  "problems": [
+   {
+    "id": "r1",
+    "name": "slugify title",
+    "n": 4,
+    "c": 3
+   },
+   {
+    "id": "r2",
+    "name": "roman numerals",
+    "n": 4,
+    "c": 1
+   },
+   {
+    "id": "r3",
+    "name": "word wrap",
+    "n": 4,
+    "c": 4
+   },
+   {
+    "id": "r4",
+    "name": "parse duration",
+    "n": 4,
+    "c": 2
+   },
+   {
+    "id": "r5",
+    "name": "csv quoting",
+    "n": 4,
+    "c": 1
+   },
+   {
+    "id": "r6",
+    "name": "unicode trim",
+    "n": 4,
+    "c": 2
+   }
+  ],
+  "ks": [
+   1,
+   2,
+   4
+  ],
+  "subset_problem": "r4",
+  "subset_k": 2,
+  "practice_problem": "r1"
+ }
+]

@@ -95,6 +95,10 @@ export const content = {
       description: 'Runs the three lesson files alone, checks every estimate against the subsets it stands for by brute force, the identities at k of 1 and k of n, the guards, the practice estimator, the fixtures the animation replays, and measures the any-correct rate that shipped against pass at one and pass at three on the same samples.' },
     { path: 'python/fixtures/problems.json', role: 'fixture', language: 'json',
       description: 'The six problems and the k values exactly as the lesson files define them, plus which problem the figure enumerates; the animation runs on this copy and a test pins it to the files.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further sets of six problems that the animation scores after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further set, for the tests.' },
   ],
 
   evidence: (

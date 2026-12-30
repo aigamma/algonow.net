@@ -242,3 +242,122 @@ test('for the means, the six scores of each column travel down to it, and the me
   }
   seen.forEach((places, position) => assert.ok(places.size >= 8, `column ${position + 1}: the scores are seen on their way`));
 });
+
+// After each rest the figure scores another set of problems. Each must replay
+// what the Python functions do, its captions must state its own problems,
+// counts and estimates, each subset must be built from its own samples, every
+// subset but the one made only of failures must send its token, and the bars
+// and means must reach its own estimates.
+const alternateTraces = read('../scenarios/pass-at-k-estimator/python/fixtures/alternate-traces.json');
+const alternates = read('../scenarios/pass-at-k-estimator/python/fixtures/alternate-inputs.json').map((input, index) => {
+  const own = buildTrace(input);
+  return { data: input, stored: alternateTraces[index], trace: own, timeline: buildTimeline(own, input) };
+});
+const drawnFor = (run, seconds) => {
+  const out = motionRecorder(W, H);
+  const ctx = new Proxy(out.ctx, {
+    get: (target, key) => (key === 'roundRect' ? (x, y, w, h) => target.rect(x, y, w, h) : target[key]),
+    set: (target, key, value) => { target[key] = value; return true; },
+  });
+  drawScene(ctx, sceneAt(run.timeline, run.trace, run.data, seconds));
+  return out;
+};
+const FURTHER = [
+  ["What shipped: \"any sample passed\" on 4 of 6 problems (0.667), reported as the model's score. That is pass@5, not what a single-sample user sees.",
+    "q1 join orders: 3 of 5 samples passed. A user who takes 2 samples: which subsets of 2 hold a pass?",
+    "The 10 subsets of 2 from 5: 9 hold at least one passing sample; the 1 made only of failures does not.",
+    "pass@2 for q1 = 9/10 = 0.900. In one line: (C(5,2) - C(2,2))/C(5,2) = (10 - 1)/10.",
+    "q2 running total, 0 of 5 passed: pass@1 = (5 - 5)/5 = 0.000; pass@2 = (10 - 10)/10 = 0.000; pass@5 = (1 - 1)/1 = 0.000.",
+    "q3 top per group, 4 of 5 passed: pass@1 = (5 - 1)/5 = 0.800; pass@2 = 1.000 (only 1 failure: every subset of 2 holds a pass)",
+    "q4 date buckets, 1 of 5 passed: pass@1 = (5 - 4)/5 = 0.200; pass@2 = (10 - 6)/10 = 0.400; pass@5 = 1.000 (only 4 failures: every subset of 5 holds a pass).",
+    "q5 dedupe rows, 5 of 5 passed: no failures, so every subset holds a pass and pass@1, pass@2, pass@5 are all 1.000.",
+    "Means: pass@1 0.433, pass@2 0.550, pass@5 0.667. The shipped \"any sample passed\" (0.667) is the pass@5 mean; a user who takes one sample passes 0.433 of the problems.",
+    "q3 top per group, 4 of 5 passed: 6 of the 10 subsets of 2 are all passes, so all@2 = C(4,2)/C(5,2) = 0.600. Means: all@1 0.433, all@2 0.317, all@5 0.167."],
+  ["6 problems, 4 samples each: for every problem, c of the 4 samples passed the tests.",
+    "What shipped: \"any sample passed\" on 6 of 6 problems (1.000), reported as the model's score. That is pass@4, not what a single-sample user sees.",
+    "r4 parse duration: 2 of 4 samples passed. A user who takes 2 samples: which subsets of 2 hold a pass?",
+    "The 6 subsets of 2 from 4: 5 hold at least one passing sample; the 1 made only of failures does not.",
+    "pass@2 for r4 = 5/6 = 0.833. In one line: (C(4,2) - C(2,2))/C(4,2) = (6 - 1)/6.",
+    "r1 slugify title, 3 of 4 passed: pass@1 = (4 - 1)/4 = 0.750; pass@2 = 1.000 (only 1 failure: every subset of 2 holds a pass); pass@4 = 1.000 (only 1 failure: every subset of 4 holds a pass).",
+    "r2 roman numerals, 1 of 4 passed: pass@1 = (4 - 3)/4 = 0.250; pass@2 = (6 - 3)/6 = 0.500; pass@4 = 1.000 (only 3 failures: every subset of 4 holds a pass).",
+    "r3 word wrap, 4 of 4 passed: no failures, so every subset holds a pass and pass@1, pass@2, pass@4 are all 1.000.",
+    "r6 unicode trim, 2 of 4 passed: pass@1 = (4 - 2)/4 = 0.500; pass@2 = (6 - 1)/6 = 0.833; pass@4 = 1.000 (only 2 failures: every subset of 4 holds a pass).",
+    "Means: pass@1 0.542, pass@2 0.778, pass@4 1.000. The shipped \"any sample passed\" (1.000) is the pass@4 mean; a user who takes one sample passes 0.542 of the problems.",
+    "r1 slugify title, 3 of 4 passed: 3 of the 6 subsets of 2 are all passes, so all@2 = C(3,2)/C(4,2) = 0.500. Means: all@1 0.542, all@2 0.306, all@4 0.167."],
+];
+
+test('the further inputs replay what the Python solution does, and their captions state their own problems, counts and estimates', () => {
+  assert.equal(alternates.length, FURTHER.length);
+  alternates.forEach((alt, index) => {
+    assert.deepEqual(alt.trace, alt.stored);
+    const captions = alt.timeline.beats.map((beat) => `${beat.caption} ${beat.captionLate || ''}`).join(' ');
+    for (const phrase of FURTHER[index]) assert.ok(captions.includes(phrase), `input ${index + 2}: ${phrase}`);
+    assert.ok(!/date parsing|interval merge|LRU cache|email check|topological sort|binary search|\bp[1-6]\b/.test(captions), `input ${index + 2} borrows nothing from the lesson's problems`);
+    assert.deepEqual(alt.timeline.beats.map((beat) => beat.kind), kinds);
+    const end = sceneAt(alt.timeline, alt.trace, alt.data, alt.timeline.duration);
+    assert.deepEqual(end.allRows.map((row) => row.scores), alt.stored.all_k.rows.map((row) => row.scores));
+    const outro = alt.timeline.beats.find((beat) => beat.kind === 'outro');
+    const atOutroEnd = drawnFor(alt, outro.start + outro.duration - 0.01);
+    const meansY = rowY(alt.trace.rows.length) + 10;
+    alt.trace.means.forEach((mean, position) => assert.ok(atOutroEnd.texts.some((item) => item.text === mean.toFixed(3) && near(item.x, COLS[2 + position]) && near(item.y, meansY + 14) && item.alpha > 0), `input ${index + 2}: the mean of column ${position + 1} is written`));
+    assert.ok(atOutroEnd.texts.some((item) => item.text === `shipped: any sample passed ${alt.stored.any_correct}/6 = ${alt.stored.any_rate.toFixed(3)}, the pass@${alt.data.problems[0].n} mean`), `input ${index + 2}: the shipped note states its own rate`);
+  });
+});
+
+test('each further input: every flying square leaves the chip of its own sample for its place in a subset that holds it, and every subset but the one made only of failures sends its token', () => {
+  for (const alt of alternates) {
+    for (const [kind, source] of [['subsets', alt.trace.subsets], ['practice', alt.trace.all_k.subsets]]) {
+      const beat = alt.timeline.beats.find((item) => item.kind === kind);
+      const seen = source.subsets.map(() => new Set());
+      for (let t = beat.start; t < beat.start + beat.duration; t += 0.02) {
+        const drawn = drawnFor(alt, t);
+        for (const box of fills(drawn).filter((b) => (b.color === COLOR.green || b.color === COLOR.red) && near(b.w, b.h) && b.w > CELL + 1e-6 && b.w < SAMPLE_SIZE - 1e-6)) {
+          const owner = source.subsets.flatMap((subset, index) => subset.indexes.map((sample, position) => ({ index, sample, position }))).find(({ index, sample, position }) => {
+            const from = sampleAt(sample); const to = squareAt(index, position); const p = (from.size - box.w) / (from.size - to.size);
+            return near(box.x, from.x + (to.x - from.x) * p, 1e-6) && near(box.y, from.y + (to.y - from.y) * p, 1e-6);
+          });
+          assert.ok(owner, `${kind}: a flying square on its way from a sample chip to a subset that holds that sample, at ${t.toFixed(2)}`);
+          assert.equal(box.color, source.samples[owner.sample] ? COLOR.green : COLOR.red);
+          seen[owner.index].add(box.w.toFixed(2));
+        }
+      }
+      seen.forEach((sizes, index) => assert.ok(sizes.size >= 4, `${kind}: the squares of subset ${index + 1} are seen flying`));
+      const end = drawnFor(alt, beat.start + beat.duration - 0.01);
+      source.subsets.forEach((subset, index) => {
+        assert.ok(end.texts.some((item) => item.text === (subset.counts ? 'counts' : 'no') && near(item.x, subsetAt(index).x + 82) && item.alpha > 0.99), `${kind}: subset ${index + 1} is marked`);
+        assert.ok(subsetAt(index).x + 184 <= COLS[0] - 20, `${kind}: subset ${index + 1} sits in the left panel`);
+      });
+    }
+    const ratio = alt.timeline.beats.find((item) => item.kind === 'ratio');
+    const sent = alt.trace.subsets.subsets.map(() => new Set());
+    for (let t = ratio.start; t < ratio.start + ratio.duration; t += 0.02) {
+      for (const token of drawnFor(alt, t).rects.filter((rect) => rect.w === TOKEN && rect.h === TOKEN && rect.color === COLOR.green)) {
+        const point = [token.x + TOKEN / 2, token.y + TOKEN / 2];
+        const owner = alt.trace.subsets.subsets.findIndex((subset, index) => onSegment(point, tokenFrom(index), tokenTo));
+        assert.ok(owner >= 0 && alt.trace.subsets.subsets[owner].counts, 'a token comes only from a subset that counts');
+        sent[owner].add(point[0].toFixed(1));
+      }
+    }
+    alt.trace.subsets.subsets.forEach((subset, index) => assert.equal(sent[index].size >= 5, subset.counts, `subset ${index + 1} ${subset.counts ? 'sends a token' : 'sends none'}`));
+    assert.equal(sent.filter((points) => points.size > 0).length, alt.trace.subsets.total - 1, 'all but the one made only of failures');
+    const counter = drawnFor(alt, ratio.start + ratio.duration - 0.01).texts.find((item) => item.y === 416);
+    assert.equal(counter.text, `pass@${alt.trace.subsets.k} for ${alt.trace.subsets.problem} = ${alt.trace.subsets.counting}/${alt.trace.subsets.total} = ${alt.trace.subsets.estimate.toFixed(3)}`);
+  }
+});
+
+test('each further input: in each row the bars grow to its own estimates, and every name ends before the c/n column', () => {
+  for (const alt of alternates) {
+    for (const beat of alt.timeline.beats.filter((item) => item.kind === 'row')) {
+      const row = alt.trace.rows[beat.index];
+      const end = drawnFor(alt, beat.start + beat.duration - 0.01);
+      row.scores.forEach((score, position) => {
+        const bar = end.rects.find((rect) => rect.color === COLOR.blue && near(rect.x, COLS[2 + position] - 50) && near(rect.y, rowY(beat.index) + 22));
+        if (score > 0) assert.ok(bar && near(bar.w, 50 * score, 1e-6), `${row.id}: the bar of column ${position + 1} reaches ${score}`);
+        else assert.ok(!bar, `${row.id}: no bar for a zero`);
+        assert.ok(end.texts.some((item) => item.text === score.toFixed(3) && near(item.x, COLS[2 + position]) && near(item.y, rowY(beat.index) + 16)), `${row.id}: its estimate is written`);
+      });
+      const name = end.texts.find((item) => item.text === `${row.id} ${row.name}`);
+      assert.ok(name.x + name.text.length * 12 * 0.61 <= COLS[1] - 3 * 12 * 0.61 - 4, `${row.id}: the name ends before the c/n column`);
+    }
+  }
+});

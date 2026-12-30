@@ -3,7 +3,10 @@
 // a trace, laid out on a reading-pace timeline, and turned into a drawable
 // scene for any moment. Tests compare the trace with
 // python/fixtures/expected-trace.json, which the Python suite derives from the
-// real functions, so the picture cannot drift from the code.
+// real functions, so the picture cannot drift from the code. The figure's further
+// inputs (python/fixtures/alternate-inputs.json) are three other tickets for the same
+// four classes, with their own logits, temperature and alpha; the captions name each
+// input's own gold classes and runner-up instead of the lesson's outage and access.
 
 import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
 
@@ -93,6 +96,11 @@ const f3 = (value) => value.toFixed(3);
 const list3 = (values) => values.map(f3).join(', ');
 const pretty = (value) => (Number.isInteger(value) ? `${value}` : `${value}`);
 export const temperatureText = (value) => `T = ${value.toFixed(2).replace(/\.?0+$/, '')}`;
+// The class the teacher ranks next after the gold one once softened: for the lesson's example 3, outage.
+export function runnerUpRow(trace, example) {
+  const gold = trace.classes.indexOf(example.label);
+  return example.teacher_t2.map((value, row) => [value, row]).filter(([, row]) => row !== gold).sort((a, b) => b[0] - a[0])[0][1];
+}
 
 export function buildTimeline(trace, data) {
   const T = trace.temperature;
@@ -102,7 +110,7 @@ export function buildTimeline(trace, data) {
   let t = 0;
   beats.push({ kind: 'intro', start: t, duration: INTRO,
     caption: `Three tickets, four classes. A hard label is one full bar on the gold class; the teacher's logits say more than that.`,
-    captionLate: `What shipped: hard labels only. For example 1, outage is 1 and every other class is 0: zero credit for a near miss.` });
+    captionLate: `What shipped: hard labels only. For example 1, ${examples[0].label} is 1 and every other class is 0: zero credit for a near miss.` });
   t += INTRO;
   examples.forEach((example, index) => {
     const largest = Math.max(...example.teacher_logits);
@@ -112,14 +120,16 @@ export function buildTimeline(trace, data) {
   });
   const peaks = examples.map((example) => `${f3(Math.max(...example.teacher_t1))} to ${f3(Math.max(...example.teacher_t2))}`).join(', ');
   const third = examples[2];
+  const runner = runnerUpRow(trace, third);
+  const runnerName = trace.classes[runner];
   beats.push({ kind: 'soften', start: t, duration: SOFTEN,
-    caption: `At T = ${pretty(T)} every logit is divided by ${pretty(T)} before the softmax. The peaks drop (${peaks}); example 3 now gives outage ${f3(third.teacher_t2[2])} next to access ${f3(third.teacher_t2[1])}. No top class changes.` });
+    caption: `At T = ${pretty(T)} every logit is divided by ${pretty(T)} before the softmax. The peaks drop (${peaks}); example 3 now gives ${runnerName} ${f3(third.teacher_t2[runner])} next to ${third.label} ${f3(third.teacher_t2[gold(third)])}. No top class changes.` });
   t += SOFTEN;
   beats.push({ kind: 'student', start: t, duration: STUDENT,
     caption: `The student at T = ${pretty(T)}, outlined. Soft loss per example, KL times T squared: ${list3(examples.map((example) => example.soft_loss))}. Hard loss at T = 1: ${list3(examples.map((example) => example.hard_loss))}.` });
   t += STUDENT;
   beats.push({ kind: 'outro', start: t, duration: OUTRO,
-    caption: `Mean soft loss ${f3(means.soft)}, mean hard loss ${f3(means.hard)}. Example 3: the hard target gives outage 0, the teacher gives it ${f3(third.teacher_t2[2])}, so the student's lean toward outage costs ${f3(third.soft_loss)} soft against ${f3(third.hard_loss)} hard: a near miss, not a miss.` });
+    caption: `Mean soft loss ${f3(means.soft)}, mean hard loss ${f3(means.hard)}. Example 3: the hard target gives ${runnerName} 0, the teacher gives it ${f3(third.teacher_t2[runner])}, so the student's lean toward ${runnerName} costs ${f3(third.soft_loss)} soft against ${f3(third.hard_loss)} hard: a near miss, not a miss.` });
   t += OUTRO;
   beats.push({ kind: 'practice-intro', start: t, duration: PRACTICE_INTRO,
     caption: `Practice variation: blend alpha times the soft loss with (1 - alpha) times the hard loss, so the student learns the gold label and the teacher's ranking.` });
@@ -130,7 +140,6 @@ export function buildTimeline(trace, data) {
   beats.push({ kind: 'final', start: t, duration: FINAL,
     caption: `Four probabilities per example, two losses, two knobs: the temperature reveals the teacher's ranking, alpha decides how much of it the student follows.` });
   t += FINAL;
-  void gold;
   return { beats, duration: t, markers: beats.map((beat) => beat.start) };
 }
 
@@ -228,7 +237,7 @@ export function sceneAt(timeline, trace, data, elapsed) {
   } else if (beat.kind === 'soften') {
     // Example 3, the near miss: its runner-up close behind its gold class now.
     const third = trace.examples[2];
-    const runnerUp = third.teacher_t2.map((value, row) => [value, row]).filter(([, row]) => row !== goldOf(third)).sort((a, b) => b[0] - a[0])[0][1];
+    const runnerUp = runnerUpRow(trace, third);
     ring('value', NEAR_AT, NEAR_GONE_AT, 'amber', { panel: 2, row: runnerUp, text: valueText(third.teacher_t2[runnerUp]) });
     ring('value', NEAR_AT + NEAR_GAP, NEAR_GONE_AT, 'amber', { panel: 2, row: goldOf(third), text: valueText(third.teacher_t2[goldOf(third)]) });
   } else if (beat.kind === 'outro') {

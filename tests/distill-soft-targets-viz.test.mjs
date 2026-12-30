@@ -256,3 +256,99 @@ test('every step ends on its own picture: no ring, every panel, gold bar and lin
     if (scene.alphaLabel) assert.ok(drawn.texts.some((item) => item.text === scene.alphaLabel && near(item.y, 60, 1e-9)), `the alpha label in place at the end of ${beat.kind}`);
   }
 });
+
+// After each rest the figure plays three other tickets for the same four
+// classes, with their own logits, temperature and alpha. Each must replay what
+// the Python functions do, and every caption and ring must name that input's
+// own classes and numbers, not the lesson's outage and access.
+const alternateTraces = read('../scenarios/distill-soft-targets/python/fixtures/alternate-traces.json');
+const alternates = read('../scenarios/distill-soft-targets/python/fixtures/alternate-inputs.json').map((input, index) => {
+  const own = buildTrace(input);
+  return { input, stored: alternateTraces[index], trace: own, timeline: buildTimeline(own, input) };
+});
+const FURTHER = [
+  { phrases: ['For example 1, billing is 1 and every other class is 0: zero credit for a near miss.',
+    'Example 1, gold billing. Teacher logits 3, 1.5, -0.5, 0 at T = 1: subtract the largest (3), exponentiate, divide by the sum: 0.767, 0.171, 0.023, 0.038.',
+    'Example 2, gold feature.', 'Example 3, gold outage.',
+    'At T = 3 every logit is divided by 3 before the softmax. The peaks drop (0.767 to 0.437, 0.869 to 0.484, 0.582 to 0.386); example 3 now gives access 0.327 next to outage 0.386.',
+    'KL times T squared: 0.363, 0.503, 0.356. Hard loss at T = 1: 0.787, 0.672, 1.219.',
+    "Mean soft loss 0.407, mean hard loss 0.893. Example 3: the hard target gives access 0, the teacher gives it 0.327, so the student's lean toward access costs 0.356 soft against 1.219 hard",
+    'alpha 0.5: blended losses 0.575, 0.588, 0.788, mean 0.650, between the soft mean 0.407 and the hard mean 0.893.'],
+    misses: ['access', 'outage'], softened: [['access', '0.327'], ['outage', '0.386']], T: 'T = 3', alpha: 'alpha = 0.5' },
+  { phrases: ['For example 1, access is 1 and every other class is 0: zero credit for a near miss.',
+    'Example 2, gold outage. Teacher logits -0.5, 1, 4, -1 at T = 1: subtract the largest (4), exponentiate, divide by the sum: 0.010, 0.047, 0.937, 0.006.',
+    'At T = 2.5 every logit is divided by 2.5 before the softmax. The peaks drop (0.836 to 0.522, 0.937 to 0.624, 0.599 to 0.412); example 3 now gives billing 0.324 next to feature 0.412.',
+    'KL times T squared: 0.468, 0.638, 0.259. Hard loss at T = 1: 0.747, 0.461, 1.175.',
+    "Example 3: the hard target gives billing 0, the teacher gives it 0.324, so the student's lean toward billing costs 0.259 soft against 1.175 hard",
+    'alpha 0.8: blended losses 0.524, 0.602, 0.442, mean 0.523, between the soft mean 0.455 and the hard mean 0.794.'],
+    misses: ['outage', 'feature'], softened: [['billing', '0.324'], ['feature', '0.412']], T: 'T = 2.5', alpha: 'alpha = 0.8' },
+];
+const drawnFor = (alt, seconds) => {
+  const out = motionRecorder(W, H);
+  const ctx = new Proxy(out.ctx, {
+    get: (target, key) => (key === 'roundRect' ? (x, y, w, h) => target.rect(x, y, w, h) : target[key]),
+    set: (target, key, value) => { target[key] = value; return true; },
+  });
+  const scene = sceneAt(alt.timeline, alt.trace, alt.input, seconds);
+  drawScene(ctx, scene);
+  return { ...out, scene };
+};
+const framesOf = (alt, beat) => momentsIn(beat).map((t) => [t, drawnFor(alt, t)]);
+
+test('the further inputs replay what the Python functions do, and their captions name their own classes and numbers', () => {
+  assert.equal(alternates.length, FURTHER.length);
+  alternates.forEach((alt, index) => {
+    assert.deepEqual(alt.trace, alt.stored);
+    const captions = alt.timeline.beats.map((beat) => `${beat.caption} ${beat.captionLate || ''}`).join(' ');
+    for (const phrase of FURTHER[index].phrases) assert.ok(captions.includes(phrase), `input ${index + 2}: ${phrase}`);
+    assert.ok(!/outage is 1|next to access|lean toward outage/.test(captions), `input ${index + 2} does not borrow the lesson's classes`);
+    const end = sceneAt(alt.timeline, alt.trace, alt.input, alt.timeline.duration);
+    assert.deepEqual([temperatureText(end.temperature), end.alphaLabel], [FURTHER[index].T, FURTHER[index].alpha]);
+    end.panels.forEach((panel, row) => {
+      assert.deepEqual([panel.teacher, panel.student, panel.losses.blended], [alt.trace.examples[row].teacher_t2, alt.trace.examples[row].student_t2, alt.trace.blend.per_example[row]]);
+    });
+  });
+});
+
+test("each further input rings its own example 1's near and far miss at zero, and its own example 3's runner-up and gold class as they soften", () => {
+  alternates.forEach((alt, index) => {
+    const beats = (kind) => alt.timeline.beats.filter((beat) => beat.kind === kind);
+    const first = alt.trace.examples[0];
+    const gold = alt.trace.classes.indexOf(first.label);
+    const others = [0, 1, 2, 3].filter((row) => row !== gold);
+    const nearRow = others.reduce((a, b) => (first.teacher_logits[b] > first.teacher_logits[a] ? b : a));
+    const farRow = others.reduce((a, b) => (first.teacher_logits[b] < first.teacher_logits[a] ? b : a));
+    assert.deepEqual([alt.trace.classes[nearRow], alt.trace.classes[farRow]], FURTHER[index].misses);
+    const intro = framesOf(alt, beats('intro')[0]);
+    const nearAt = closing(intro, { kind: 'value', panel: 0, row: nearRow, text: '0.000' }, COLOR.red, `input ${index + 2}'s near miss`);
+    const farAt = closing(intro, { kind: 'value', panel: 0, row: farRow, text: '0.000' }, COLOR.red, `input ${index + 2}'s far miss`);
+    assert.ok(nearAt < farAt);
+    const soften = framesOf(alt, beats('soften')[0]);
+    const rows = FURTHER[index].softened.map(([name]) => alt.trace.classes.indexOf(name));
+    const at = rows.map((row, k) => closing(soften, { kind: 'value', panel: 2, row, text: FURTHER[index].softened[k][1] }, COLOR.amber, `input ${index + 2}'s ${FURTHER[index].softened[k][0]}`));
+    assert.ok(at[0] < at[1], 'the runner-up first, then the gold class');
+    assert.equal(rows[1], alt.trace.classes.indexOf(alt.trace.examples[2].label));
+  });
+});
+
+test('every step of every further input ends on its own picture, and every moment keeps the bars probabilities with the gold class on top', () => {
+  for (const alt of alternates) {
+    for (const beat of alt.timeline.beats) {
+      const drawn = drawnFor(alt, beat.start + beat.duration - 1e-6);
+      assert.equal(drawn.paths.filter(isRing).length, 0, `no ring at the end of ${beat.kind}`);
+      const rests = [...drawn.scene.panels.flatMap((panel, index) => [34, 56, 82].map((offset) => panelRect(index).y + offset)), PY + 34, PY + 52, H - 30];
+      for (const item of drawn.texts.filter((text) => near(text.x, RX))) assert.ok(rests.some((y) => near(item.y, y, 1e-9)), `"${item.text}" in place at the end of ${beat.kind}`);
+    }
+    let previousT = 0;
+    for (let t = 0; t <= alt.timeline.duration; t += 0.25) {
+      const scene = sceneAt(alt.timeline, alt.trace, alt.input, t);
+      assert.ok(scene.temperature >= previousT - 1e-9, `temperature falls at ${t}`);
+      previousT = scene.temperature;
+      for (const panel of scene.panels) {
+        // Four probabilities, each stored to six decimals, sum to 1 within four half-millionths.
+        assert.ok(Math.abs(sum(panel.teacher) - 1) <= 2e-6 + 1e-12, `teacher bars sum ${sum(panel.teacher)} at ${t}`);
+        assert.equal(panel.teacher.indexOf(Math.max(...panel.teacher)), panel.goldIndex, `the top class moved off the gold class at ${t}`);
+      }
+    }
+  }
+});

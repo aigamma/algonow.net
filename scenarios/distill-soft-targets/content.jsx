@@ -95,6 +95,10 @@ export const content = {
       description: 'Runs the three lesson files alone and checks the softmax arithmetic, the max trick against overflow, the temperature rules, both losses, the near-miss evaluation, the blend, and that the animation fixtures match the solution.' },
     { path: 'python/fixtures/logits.json', role: 'fixture', language: 'json',
       description: 'The classes, logits, labels, temperature, and alpha exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files. The trace fixture it replays (expected-trace.json) stays in the package and the download.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further sets of tickets that the animation plays after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further set of tickets, for the tests.' },
   ],
 
   evidence: (

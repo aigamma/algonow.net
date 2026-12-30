@@ -56,6 +56,16 @@
       "path": "python/fixtures/expected-trace.json",
       "description": "Every number the animation shows, derived from the real functions and rounded to six decimals: each example's teacher probabilities at temperature 1 and 2, the student's at temperature 2, both losses, the means, and the blended losses at alpha 0.7; the animation must replay it exactly.",
       "sha256": "57e052ff8678dab32d216d1c1b4dd3634c43e997407b40f802dae4437e6fe3a4"
+    },
+    {
+      "path": "python/fixtures/alternate-inputs.json",
+      "description": "Two further sets of three tickets for the same four classes, each with its own teacher and student logits, gold labels, temperature and alpha, which the animation plays after each rest. Their traces are in alternate-traces.json.",
+      "sha256": "6bbf0280bddfba3f26f894d9409ee0a8d1ade5261dbc14c4a39c0c22c2df47a3"
+    },
+    {
+      "path": "python/fixtures/alternate-traces.json",
+      "description": "The trace that softmax, the soft and hard losses and the practice blend produce for each further set of tickets in alternate-inputs.json. A test derives every trace from the real code; only the tests read this file, so the page bundles just the inputs.",
+      "sha256": "ffb5fff07f367894ae9ae712442081a47257ab2f73ce213ef942f0520ea59e85"
     }
   ],
   "checks": [
@@ -205,6 +215,13 @@
       "description": "expected-trace.json equals the trace derived with the real functions: each example's probabilities at both temperatures, the student's at temperature 2, both losses, the means 0.33619 and 0.668689, and the blended losses 0.460226, 0.474146, 0.373446 with mean 0.435939, all rounded to six decimals.",
       "file": "python/tests/test_lesson.py",
       "function": "test_expected_trace_is_what_the_solution_does"
+    },
+    {
+      "id": "further-inputs",
+      "kind": "correctness",
+      "description": "alternate-traces.json holds the traces softmax, the losses and the practice blend produce for the two further sets of tickets in alternate-inputs.json; in each, the teacher's top class is gold, example 1's near and far miss are unambiguous, and example 3's runner-up sits close behind its gold class once softened, with the student leaning toward it at a lower soft than hard loss.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_further_inputs_of_the_animation_are_what_the_solution_does"
     }
   ],
   "visuals": [
@@ -212,7 +229,7 @@
       "kind": "canvas",
       "path": "visuals/DistillationViz.jsx",
       "description": "A short animation of the worked example, about three seconds per step and twenty-seven seconds in all: three example panels with four labeled probability bars each, starting as the hard label (one full bar on the gold class), morphing one example at a time into the teacher's probabilities at temperature 1, softening together at temperature 2 (0.262, 0.124, 0.555, 0.059 for example 1; outage 0.329 next to access 0.422 for example 3), then the student's distribution outlined beneath each teacher bar with the soft and hard losses (0.389 and 0.627, 0.494 and 0.427, 0.125 and 0.952), the near-miss spotlight on example 3, and the practice variation's blended losses at alpha 0.7 (0.460, 0.474, 0.373). Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
-      "correctness": "The animation is driven by visuals/distillationModel.js, a JavaScript port of softmax, cross_entropy, kl_divergence, hard_loss, soft_loss, and the blend that runs on python/fixtures/logits.json and records a trace; tests/distill-soft-targets-viz.test.mjs asserts that trace equals python/fixtures/expected-trace.json to six decimals, which the cited Python check derives from the real functions, that the browser's max trick also survives logits of 1000, that every beat lasts at least a second and each example two to three and a half seconds, that the captions carry the measured numbers, and that every sampled scene keeps each panel's bars as probabilities summing to 1 with the top class on the gold class and the temperature never falling. Rendered frames inspected before publication.",
+      "correctness": "The animation is driven by visuals/distillationModel.js, a JavaScript port of softmax, cross_entropy, kl_divergence, hard_loss, soft_loss, and the blend that runs on python/fixtures/logits.json and records a trace; tests/distill-soft-targets-viz.test.mjs asserts that trace equals python/fixtures/expected-trace.json to six decimals, which the cited Python check derives from the real functions, that the browser's max trick also survives logits of 1000, that every beat lasts at least a second and each example two to three and a half seconds, that the captions carry the measured numbers, and that every sampled scene keeps each panel's bars as probabilities summing to 1 with the top class on the gold class and the temperature never falling. Rendered frames inspected before publication. After each rest the figure replays the next of two further inputs (python/fixtures/alternate-inputs.json), whose traces (python/fixtures/alternate-traces.json) the further-inputs check derives from the same functions; tests/distill-soft-targets-viz.test.mjs replays each exactly, checks that its captions name its own gold classes, runner-up and numbers rather than the lesson's outage and access, that its rings close on its own example 1's near and far miss and its own example 3's runner-up and gold class, that the gold class stays on top at every moment, and that every step ends on a still picture, and the lesson's own input draws exactly as before.",
       "check": "trace-fixture"
     }
   ]

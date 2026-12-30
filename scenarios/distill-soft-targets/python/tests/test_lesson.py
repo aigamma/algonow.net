@@ -205,31 +205,33 @@ def r6(values):
     return round(values, 6)
 
 
-def derive_trace():
+def derive_trace(teacher_logits=TEACHER_LOGITS, student_logits=STUDENT_LOGITS, labels=LABELS,
+                 temperature=TEMPERATURE, alpha=practice_answer.ALPHA):
     """Every number the animation shows, derived from the real functions and rounded
-    to six decimals. The JavaScript port must reproduce this exactly."""
+    to six decimals. The JavaScript port must reproduce this exactly. The defaults are
+    the lesson's own input; the figure's further inputs pass theirs."""
     examples = []
-    for teacher, student, label in zip(TEACHER_LOGITS, STUDENT_LOGITS, LABELS, strict=True):
+    for teacher, student, label in zip(teacher_logits, student_logits, labels, strict=True):
         examples.append({
             "label": label,
             "teacher_logits": teacher,
             "student_logits": student,
             "teacher_t1": r6(softmax(teacher, 1.0)),
-            "teacher_t2": r6(softmax(teacher, TEMPERATURE)),
-            "student_t2": r6(softmax(student, TEMPERATURE)),
-            "soft_loss": r6(soft_loss(teacher, student, TEMPERATURE)),
+            "teacher_t2": r6(softmax(teacher, temperature)),
+            "student_t2": r6(softmax(student, temperature)),
+            "soft_loss": r6(soft_loss(teacher, student, temperature)),
             "hard_loss": r6(hard_loss(student, label)),
         })
-    soft = [soft_loss(t, s, TEMPERATURE) for t, s in zip(TEACHER_LOGITS, STUDENT_LOGITS, strict=True)]
-    hard = [hard_loss(s, label) for s, label in zip(STUDENT_LOGITS, LABELS, strict=True)]
-    blend = [practice_answer.distillation_loss(t, s, label, TEMPERATURE, practice_answer.ALPHA)
-             for t, s, label in zip(TEACHER_LOGITS, STUDENT_LOGITS, LABELS, strict=True)]
+    soft = [soft_loss(t, s, temperature) for t, s in zip(teacher_logits, student_logits, strict=True)]
+    hard = [hard_loss(s, label) for s, label in zip(student_logits, labels, strict=True)]
+    blend = [practice_answer.distillation_loss(t, s, label, temperature, alpha)
+             for t, s, label in zip(teacher_logits, student_logits, labels, strict=True)]
     return {
         "classes": CLASSES,
-        "temperature": TEMPERATURE,
+        "temperature": temperature,
         "examples": examples,
         "means": {"soft": r6(sum(soft) / len(soft)), "hard": r6(sum(hard) / len(hard))},
-        "blend": {"alpha": practice_answer.ALPHA, "per_example": r6(blend), "mean": r6(sum(blend) / len(blend))},
+        "blend": {"alpha": alpha, "per_example": r6(blend), "mean": r6(sum(blend) / len(blend))},
     }
 
 
@@ -250,6 +252,38 @@ class AnimationFixtures(unittest.TestCase):
         self.assertEqual(trace["means"], {"soft": 0.33619, "hard": 0.668689})
         self.assertEqual(trace["blend"]["per_example"], [0.460226, 0.474146, 0.373446])
         self.assertEqual(trace["blend"]["mean"], 0.435939)
+
+    def test_further_inputs_of_the_animation_are_what_the_solution_does(self):
+        """After each rest the figure plays three other tickets for the same four classes,
+        with their own logits, temperature and alpha. Each stored trace is what softmax,
+        the losses and the practice blend do with them, and each input keeps every
+        caption true: the teacher's top class is gold, example 1's near and far miss are
+        clear, and example 3's runner-up sits close behind its gold class once softened,
+        with the student leaning toward it at a lower soft than hard loss."""
+        inputs = json.loads((FIXTURES / "alternate-inputs.json").read_text(encoding="utf-8"))
+        traces = json.loads((FIXTURES / "alternate-traces.json").read_text(encoding="utf-8"))
+        self.assertEqual((len(inputs), len(traces)), (2, 2))
+        for data, stored in zip(inputs, traces):
+            self.assertEqual(data["classes"], CLASSES)
+            self.assertEqual(stored, derive_trace(data["teacher_logits"], data["student_logits"], data["labels"],
+                                                  data["temperature"], data["alpha"]))
+            self.assertEqual(len(data["labels"]), 3, "three tickets, as the intro says")
+            self.assertEqual(len(set(data["labels"])), 3)
+            self.assertGreater(data["temperature"], 1, "the peaks drop as the temperature climbs")
+            for row, label in zip(data["teacher_logits"], data["labels"]):
+                self.assertEqual(row.index(max(row)), CLASSES.index(label))
+                self.assertEqual(row.count(max(row)), 1)
+            first_gold = CLASSES.index(data["labels"][0])
+            misses = [value for index, value in enumerate(data["teacher_logits"][0]) if index != first_gold]
+            self.assertEqual(len(set(misses)), 3, "example 1's near miss and far miss are unambiguous")
+            third = stored["examples"][2]
+            gold = CLASSES.index(third["label"])
+            ranked = sorted(((value, index) for index, value in enumerate(third["teacher_t2"]) if index != gold), reverse=True)
+            runner = ranked[0][1]
+            self.assertGreater(ranked[0][0], ranked[1][0])
+            self.assertLess(third["teacher_t2"][gold] - third["teacher_t2"][runner], 0.15, "close together once softened")
+            self.assertGreaterEqual(data["student_logits"][2][runner], data["student_logits"][2][gold], "the student leans toward it")
+            self.assertLess(third["soft_loss"], third["hard_loss"], "a near miss, not a miss")
 
 
 if __name__ == "__main__":

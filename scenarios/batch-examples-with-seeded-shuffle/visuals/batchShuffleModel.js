@@ -201,7 +201,7 @@ export function sceneAt(timeline, trace, data, elapsed) {
   };
   const caption = beat.kind === 'intro' && local >= INTRO_LATE_AT ? beat.captionLate : beat.caption;
   return { t, beatIndex, beat: beat.kind, caption, cards, rows, readout, shippedAlpha, fileBatches: trace.file_order.batches,
-    batchSize: data.batch_size, epochs: data.epochs, finished: t >= timeline.duration };
+    batchSize: data.batch_size, epochs: data.epochs, labels: [...new Set(data.examples.map((example) => example.label))], finished: t >= timeline.duration };
 }
 
 // ------------------------------------------------------------------ drawing
@@ -209,7 +209,7 @@ export function sceneAt(timeline, trace, data, elapsed) {
 const INK = '#e9edf6', DIM = '#9aa5bd', PANEL = '#1e2740', LINE = '#232c40', BG = '#0d1119';
 const BLUE = '#5da2ff', GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e06767';
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
-const LABEL_COLOR = { billing: BLUE, access: GREEN };
+const LABEL_COLORS = [BLUE, GREEN];                      // the first label in file order, then the second
 const RX = 500, RY = 212, RW = 372, RH = 212;            // the readout panel, right of the batch rows
 
 function rounded(ctx, x, y, w, h, r) {
@@ -219,6 +219,7 @@ function rounded(ctx, x, y, w, h, r) {
 }
 
 export function drawScene(ctx, scene) {
+  const colorOf = (label) => LABEL_COLORS[scene.labels.indexOf(label)] || DIM;
   ctx.fillStyle = BG;
   ctx.fillRect(0, 0, W, H);
   ctx.font = `13px ${MONO}`;
@@ -287,14 +288,14 @@ export function drawScene(ctx, scene) {
     ctx.fillStyle = PANEL;
     rounded(ctx, card.x, card.y, CARD_W, CARD_H, 6); ctx.fill();
     ctx.lineWidth = card.state === 'dropped' ? 2 : 1.5;
-    ctx.strokeStyle = card.state === 'dropped' ? RED : LABEL_COLOR[card.label] || DIM;
+    ctx.strokeStyle = card.state === 'dropped' ? RED : colorOf(card.label);
     rounded(ctx, card.x, card.y, CARD_W, CARD_H, 6); ctx.stroke();
     ctx.lineWidth = 1;
     ctx.fillStyle = INK;
     ctx.font = `12px ${MONO}`;
     ctx.textAlign = 'center';
     ctx.fillText(card.id, card.x + CARD_W / 2, card.y + 19);
-    ctx.fillStyle = card.state === 'dropped' ? RED : LABEL_COLOR[card.label] || DIM;
+    ctx.fillStyle = card.state === 'dropped' ? RED : colorOf(card.label);
     ctx.font = `10px ${MONO}`;
     ctx.fillText(card.label, card.x + CARD_W / 2, card.y + 34);
     ctx.textAlign = 'left';

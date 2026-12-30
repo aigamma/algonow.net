@@ -53,6 +53,11 @@
       "path": "python/fixtures/expected-trace.json",
       "description": "Both epochs' shuffled orders and batches with label mixes, the count of mixed full batches, the file-order batches that shipped, and the practice run with its left-out ids, all derived from the Python files; the animation takes the shuffled orders from it and must reproduce everything else exactly.",
       "sha256": "970a1206315a2a9b4207746b32615e1d1396f20f068e579f3718e5cea554f96c"
+    },
+    {
+      "path": "python/fixtures/alternate-inputs.json",
+      "description": "Two further sets of labeled examples, each with its own batch size and seed and the trace the Python solution produces for it, which the animation plays after each rest; the page takes each epoch's shuffled order from that trace, as it does for the lesson's own.",
+      "sha256": "ed3975c96ca215acdfb824b9f3a9d39a0326cfdd904ef1e8760aec78577b221a"
     }
   ],
   "checks": [
@@ -169,6 +174,13 @@
       "function": "test_expected_trace_is_what_the_solution_does"
     },
     {
+      "id": "further-inputs",
+      "kind": "correctness",
+      "description": "alternate-inputs.json holds, for each further set of examples, the trace that batches, label_mix and the practice batches produce; each set has at most ten examples sorted by one of two labels, at most four columns, two epochs, and three batches an epoch with a ragged last pair, and every full batch mixes both labels.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_further_inputs_of_the_animation_are_what_the_solution_does"
+    },
+    {
       "id": "file-order-single-label",
       "kind": "evaluation",
       "description": "Cut from file order on the same examples, the batches mix as billing 4; billing 1, access 3; access 2: two of three hold a single label.",
@@ -188,7 +200,7 @@
       "kind": "canvas",
       "path": "visuals/BatchShuffleViz.jsx",
       "description": "A short animation of the worked example, about five seconds per shuffle, under three seconds per batch, and about half a minute in all: the ten example cards start in file order with the batches that shipped bracketed in amber and their single-label mixes named; each epoch then shuffles the copy, one card gliding to its new slot after another (the order e9, e4, e2, e5, e8, e1, e10, e7, e3, e6 for seed 7, then the seed 8 order), and each slice of four drops into its batch row with its label mix, the ragged pair marked; a readout shows the epoch, the seed, and the batches yielded; the outro states two mixed full batches per epoch; the practice beat fades the ragged pair that drop_last leaves out and names the left-out ids. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
-      "correctness": "The animation is driven by visuals/batchShuffleModel.js, which slices, counts label mixes, compares the file order, and drops the ragged batch with the same logic as solution.py and practice_answer.py; the shuffled order of each epoch is read from python/fixtures/expected-trace.json because the standard library's shuffle is not ported, and the cited Python check derives that fixture from the real random.Random(seed).shuffle. The figure test asserts that the model's recomputed trace equals the fixture, that at the end of each shuffle beat every card rests in its shuffled slot and at the end of each epoch in its batch row, that captions carry the measured orders, mixes, and left-out ids, that every sampled moment keeps ten cards inside the canvas on distinct resting slots, and that the final scene fades exactly e4 and e6. Rendered frames inspected at 900 pixels at several moments.",
+      "correctness": "The animation is driven by visuals/batchShuffleModel.js, which slices, counts label mixes, compares the file order, and drops the ragged batch with the same logic as solution.py and practice_answer.py; the shuffled order of each epoch is read from python/fixtures/expected-trace.json because the standard library's shuffle is not ported, and the cited Python check derives that fixture from the real random.Random(seed).shuffle. The figure test asserts that the model's recomputed trace equals the fixture, that at the end of each shuffle beat every card rests in its shuffled slot and at the end of each epoch in its batch row, that captions carry the measured orders, mixes, and left-out ids, that every sampled moment keeps ten cards inside the canvas on distinct resting slots, and that the final scene fades exactly e4 and e6. Rendered frames inspected at 900 pixels at several moments. After each rest the figure replays the next of two further inputs (python/fixtures/alternate-inputs.json), each with the trace the further-inputs check derives from the same functions; tests/batch-examples-with-seeded-shuffle-viz.test.mjs recomputes each from its pinned orders, checks that its captions state its own orders, mixes and drops, that its cards end each shuffle in the shuffled slots and each epoch in batch rows of its own width, clear of the readout, that the practice fades only its own left-out pair, and that every input colors its first label blue and its second green, and the lesson's own examples draw exactly as before.",
       "check": "trace-fixture"
     }
   ]

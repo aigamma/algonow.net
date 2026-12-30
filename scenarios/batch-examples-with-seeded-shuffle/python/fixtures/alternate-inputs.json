@@ -1,0 +1,488 @@
+[
+ {
+  "input": {
+   "examples": [
+    {
+     "id": "e1",
+     "label": "deploy",
+     "prompt": "Why did my build fail?"
+    },
+    {
+     "id": "e2",
+     "label": "deploy",
+     "prompt": "Roll back a release"
+    },
+    {
+     "id": "e3",
+     "label": "deploy",
+     "prompt": "Pin a deploy"
+    },
+    {
+     "id": "e4",
+     "label": "deploy",
+     "prompt": "Where are the build logs?"
+    },
+    {
+     "id": "e5",
+     "label": "account",
+     "prompt": "Change my email"
+    },
+    {
+     "id": "e6",
+     "label": "account",
+     "prompt": "Delete my account"
+    },
+    {
+     "id": "e7",
+     "label": "account",
+     "prompt": "Turn on two-factor"
+    },
+    {
+     "id": "e8",
+     "label": "account",
+     "prompt": "Transfer ownership"
+    }
+   ],
+   "batch_size": 3,
+   "seed": 4,
+   "epochs": 2
+  },
+  "trace": {
+   "batch_size": 3,
+   "seed": 4,
+   "epochs": [
+    {
+     "epoch": 1,
+     "seed": 4,
+     "order": [
+      "e2",
+      "e7",
+      "e6",
+      "e5",
+      "e8",
+      "e1",
+      "e3",
+      "e4"
+     ],
+     "batches": [
+      {
+       "ids": [
+        "e2",
+        "e7",
+        "e6"
+       ],
+       "mix": {
+        "deploy": 1,
+        "account": 2
+       }
+      },
+      {
+       "ids": [
+        "e5",
+        "e8",
+        "e1"
+       ],
+       "mix": {
+        "account": 2,
+        "deploy": 1
+       }
+      },
+      {
+       "ids": [
+        "e3",
+        "e4"
+       ],
+       "mix": {
+        "deploy": 2
+       }
+      }
+     ]
+    },
+    {
+     "epoch": 2,
+     "seed": 5,
+     "order": [
+      "e7",
+      "e4",
+      "e2",
+      "e1",
+      "e8",
+      "e3",
+      "e6",
+      "e5"
+     ],
+     "batches": [
+      {
+       "ids": [
+        "e7",
+        "e4",
+        "e2"
+       ],
+       "mix": {
+        "account": 1,
+        "deploy": 2
+       }
+      },
+      {
+       "ids": [
+        "e1",
+        "e8",
+        "e3"
+       ],
+       "mix": {
+        "deploy": 2,
+        "account": 1
+       }
+      },
+      {
+       "ids": [
+        "e6",
+        "e5"
+       ],
+       "mix": {
+        "account": 2
+       }
+      }
+     ]
+    }
+   ],
+   "mixed_full_batches": [
+    2,
+    2
+   ],
+   "file_order": {
+    "batches": [
+     {
+      "ids": [
+       "e1",
+       "e2",
+       "e3"
+      ],
+      "mix": {
+       "deploy": 3
+      }
+     },
+     {
+      "ids": [
+       "e4",
+       "e5",
+       "e6"
+      ],
+      "mix": {
+       "deploy": 1,
+       "account": 2
+      }
+     },
+     {
+      "ids": [
+       "e7",
+       "e8"
+      ],
+      "mix": {
+       "account": 2
+      }
+     }
+    ],
+    "single_label_batches": 2
+   },
+   "practice": [
+    {
+     "epoch": 1,
+     "seed": 4,
+     "batches": [
+      [
+       "e2",
+       "e7",
+       "e6"
+      ],
+      [
+       "e5",
+       "e8",
+       "e1"
+      ]
+     ],
+     "left_out": [
+      "e3",
+      "e4"
+     ]
+    },
+    {
+     "epoch": 2,
+     "seed": 5,
+     "batches": [
+      [
+       "e7",
+       "e4",
+       "e2"
+      ],
+      [
+       "e1",
+       "e8",
+       "e3"
+      ]
+     ],
+     "left_out": [
+      "e5",
+      "e6"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "input": {
+   "examples": [
+    {
+     "id": "e1",
+     "label": "bug",
+     "prompt": "Export button does nothing"
+    },
+    {
+     "id": "e2",
+     "label": "bug",
+     "prompt": "Search shows stale results"
+    },
+    {
+     "id": "e3",
+     "label": "bug",
+     "prompt": "Login loops on Safari"
+    },
+    {
+     "id": "e4",
+     "label": "bug",
+     "prompt": "Dark mode text is unreadable"
+    },
+    {
+     "id": "e5",
+     "label": "bug",
+     "prompt": "Upload stalls at 99 percent"
+    },
+    {
+     "id": "e6",
+     "label": "bug",
+     "prompt": "Emails arrive twice"
+    },
+    {
+     "id": "e7",
+     "label": "feature",
+     "prompt": "Add a CSV export"
+    },
+    {
+     "id": "e8",
+     "label": "feature",
+     "prompt": "Let me pin a project"
+    },
+    {
+     "id": "e9",
+     "label": "feature",
+     "prompt": "Single sign-on for teams"
+    },
+    {
+     "id": "e10",
+     "label": "feature",
+     "prompt": "A keyboard shortcut for search"
+    }
+   ],
+   "batch_size": 4,
+   "seed": 13,
+   "epochs": 2
+  },
+  "trace": {
+   "batch_size": 4,
+   "seed": 13,
+   "epochs": [
+    {
+     "epoch": 1,
+     "seed": 13,
+     "order": [
+      "e4",
+      "e1",
+      "e8",
+      "e9",
+      "e7",
+      "e2",
+      "e6",
+      "e3",
+      "e10",
+      "e5"
+     ],
+     "batches": [
+      {
+       "ids": [
+        "e4",
+        "e1",
+        "e8",
+        "e9"
+       ],
+       "mix": {
+        "bug": 2,
+        "feature": 2
+       }
+      },
+      {
+       "ids": [
+        "e7",
+        "e2",
+        "e6",
+        "e3"
+       ],
+       "mix": {
+        "feature": 1,
+        "bug": 3
+       }
+      },
+      {
+       "ids": [
+        "e10",
+        "e5"
+       ],
+       "mix": {
+        "feature": 1,
+        "bug": 1
+       }
+      }
+     ]
+    },
+    {
+     "epoch": 2,
+     "seed": 14,
+     "order": [
+      "e10",
+      "e1",
+      "e8",
+      "e5",
+      "e7",
+      "e6",
+      "e3",
+      "e4",
+      "e9",
+      "e2"
+     ],
+     "batches": [
+      {
+       "ids": [
+        "e10",
+        "e1",
+        "e8",
+        "e5"
+       ],
+       "mix": {
+        "feature": 2,
+        "bug": 2
+       }
+      },
+      {
+       "ids": [
+        "e7",
+        "e6",
+        "e3",
+        "e4"
+       ],
+       "mix": {
+        "feature": 1,
+        "bug": 3
+       }
+      },
+      {
+       "ids": [
+        "e9",
+        "e2"
+       ],
+       "mix": {
+        "feature": 1,
+        "bug": 1
+       }
+      }
+     ]
+    }
+   ],
+   "mixed_full_batches": [
+    2,
+    2
+   ],
+   "file_order": {
+    "batches": [
+     {
+      "ids": [
+       "e1",
+       "e2",
+       "e3",
+       "e4"
+      ],
+      "mix": {
+       "bug": 4
+      }
+     },
+     {
+      "ids": [
+       "e5",
+       "e6",
+       "e7",
+       "e8"
+      ],
+      "mix": {
+       "bug": 2,
+       "feature": 2
+      }
+     },
+     {
+      "ids": [
+       "e9",
+       "e10"
+      ],
+      "mix": {
+       "feature": 2
+      }
+     }
+    ],
+    "single_label_batches": 2
+   },
+   "practice": [
+    {
+     "epoch": 1,
+     "seed": 13,
+     "batches": [
+      [
+       "e4",
+       "e1",
+       "e8",
+       "e9"
+      ],
+      [
+       "e7",
+       "e2",
+       "e6",
+       "e3"
+      ]
+     ],
+     "left_out": [
+      "e5",
+      "e10"
+     ]
+    },
+    {
+     "epoch": 2,
+     "seed": 14,
+     "batches": [
+      [
+       "e10",
+       "e1",
+       "e8",
+       "e5"
+      ],
+      [
+       "e7",
+       "e6",
+       "e3",
+       "e4"
+      ]
+     ],
+     "left_out": [
+      "e2",
+      "e9"
+     ]
+    }
+   ]
+  }
+ }
+]

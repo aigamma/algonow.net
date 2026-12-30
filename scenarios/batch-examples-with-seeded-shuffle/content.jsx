@@ -104,6 +104,8 @@ export const content = {
       description: 'Runs the three lesson files alone, pins every batch of both seeds id by id, checks the copy, the laziness, the ragged tail, and the practice drop, pins the animation fixtures, and measures the file order that shipped against the shuffle on the same examples.' },
     { path: 'python/fixtures/examples.json', role: 'fixture', language: 'json',
       description: 'The ten examples, the batch size, the seed, and the epoch count exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files. The trace fixture it replays, which also carries the shuffled order of each epoch, ships in the project download.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further sets of examples, with their Python traces, that the animation plays after each rest.' },
   ],
 
   evidence: (

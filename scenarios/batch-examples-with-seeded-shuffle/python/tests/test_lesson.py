@@ -138,34 +138,36 @@ class PracticeVariation(unittest.TestCase):
         self.assertEqual(segment(answer, "def ids_of"), segment(starter, "def ids_of"))
 
 
-def derive_trace():
+def derive_trace(examples=EXAMPLES, batch_size=BATCH_SIZE, first_seed=SEED, epoch_count=EPOCHS):
     """Every epoch's shuffled order and batches, the file order that shipped,
     and the practice run, all from the lesson's own functions. The animation's
     JavaScript takes the shuffled orders from this fixture (it does not port
-    the standard library's shuffle) and must reproduce everything else exactly."""
+    the standard library's shuffle) and must reproduce everything else exactly.
+    The defaults are the lesson's own input; the figure's further inputs pass
+    theirs."""
     epochs = []
     mixed_full_batches = []
-    for epoch in range(EPOCHS):
-        seed = SEED + epoch
-        batch_list = list(batches(EXAMPLES, BATCH_SIZE, seed))
+    for epoch in range(epoch_count):
+        seed = first_seed + epoch
+        batch_list = list(batches(examples, batch_size, seed))
         order = []
         for batch in batch_list:
             order.extend(ids_of(batch))
-        mixed = sum(1 for batch in batch_list if len(batch) == BATCH_SIZE and len(label_mix(batch)) > 1)
+        mixed = sum(1 for batch in batch_list if len(batch) == batch_size and len(label_mix(batch)) > 1)
         mixed_full_batches.append(mixed)
         epochs.append({"epoch": epoch + 1, "seed": seed, "order": order,
                        "batches": [{"ids": ids_of(batch), "mix": label_mix(batch)} for batch in batch_list]})
-    file_order = [EXAMPLES[start:start + BATCH_SIZE] for start in range(0, len(EXAMPLES), BATCH_SIZE)]
+    file_order = [examples[start:start + batch_size] for start in range(0, len(examples), batch_size)]
     practice = []
-    for epoch in range(EPOCHS):
-        seed = SEED + epoch
-        kept = list(practice_answer.batches(EXAMPLES, BATCH_SIZE, seed, drop_last=True))
+    for epoch in range(epoch_count):
+        seed = first_seed + epoch
+        kept = list(practice_answer.batches(examples, batch_size, seed, drop_last=True))
         kept_ids = sum([ids_of(batch) for batch in kept], [])
         practice.append({"epoch": epoch + 1, "seed": seed, "batches": [ids_of(batch) for batch in kept],
-                         "left_out": [example_id for example_id in ALL_IDS if example_id not in kept_ids]})
+                         "left_out": [example_id for example_id in ids_of(examples) if example_id not in kept_ids]})
     return {
-        "batch_size": BATCH_SIZE,
-        "seed": SEED,
+        "batch_size": batch_size,
+        "seed": first_seed,
         "epochs": epochs,
         "mixed_full_batches": mixed_full_batches,
         "file_order": {
@@ -192,6 +194,33 @@ class AnimationFixtures(unittest.TestCase):
         self.assertEqual([batch["ids"] for batch in trace["epochs"][1]["batches"]], EPOCH_TWO)
         self.assertEqual(trace["practice"][0]["left_out"], ["e3", "e6"])
         self.assertEqual(trace["practice"][1]["left_out"], ["e4", "e6"])
+
+    def test_further_inputs_of_the_animation_are_what_the_solution_does(self):
+        """After each rest the figure plays another set of examples with its own
+        batch size and seed. Each stored trace is what batches, label_mix and the
+        practice batches do with it (the page takes each epoch's shuffled order
+        from it), and each input keeps the picture and the captions true: at most
+        ten examples, ids e1 to eN, sorted by one of two labels, at most four
+        columns, two epochs, three batches an epoch with a ragged last batch of
+        two, and every full batch mixing both labels."""
+        alternates = json.loads((FIXTURES / "alternate-inputs.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(alternates), 2)
+        for entry in alternates:
+            data, stored = entry["input"], entry["trace"]
+            self.assertEqual(stored, derive_trace(data["examples"], data["batch_size"], data["seed"], data["epochs"]))
+            examples, size = data["examples"], data["batch_size"]
+            labels = list(dict.fromkeys(example["label"] for example in examples))
+            self.assertLessEqual(len(examples), 10, "ten pool slots")
+            self.assertEqual(ids_of(examples), [f"e{number}" for number in range(1, len(examples) + 1)])
+            self.assertEqual(len(labels), 2, "'mix both labels'")
+            self.assertEqual([example["label"] for example in examples], sorted((example["label"] for example in examples), key=labels.index), "'sorted by label'")
+            self.assertLessEqual(size, 4, "a fifth column runs into the readout")
+            self.assertEqual(data["epochs"], 2, "the readout names epochs 1 and 2")
+            for epoch in stored["epochs"]:
+                self.assertEqual([len(batch["ids"]) for batch in epoch["batches"]], [size, size, 2], "two full batches and a ragged pair")
+                for batch in epoch["batches"][:-1]:
+                    self.assertEqual(len(batch["mix"]), 2, "every full batch mixes both labels")
+            self.assertNotEqual(stored["practice"][0]["left_out"], stored["practice"][1]["left_out"])
 
 
 class FileOrderOnTheSameExamples(unittest.TestCase):

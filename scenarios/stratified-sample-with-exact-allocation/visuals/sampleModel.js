@@ -6,12 +6,18 @@
 // fixture carries them and this model checks each against its own allocation.
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
+// After each rest the page replays two further inputs on the same model
+// (python/fixtures/alternate-inputs.json), each traced by the Python solution;
+// refuse() turns away an input the captions cannot state truthfully or the
+// canvas has no room for.
 
 import { clamp01, ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
 
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
+export const EM = 0.62;                // a character of the monospace, in em, with room for Apple's (about 0.617)
+export const PACE = 60;                // the most characters a second a caption asks of a reader
 
 // group_by_label from solution.py: the ids of each label, in order of appearance.
 export function groupByLabel(tickets) {
@@ -89,7 +95,7 @@ export function buildTrace(data) {
   const { counts, remainders, order, left } = allocate(sizes, sampleSize);
   const practiceCounts = allocateAtLeastOne(sizes, sampleSize);
   if (draws.plain.length !== sampleSize) throw new Error('the plain draw has the wrong size');
-  return {
+  const trace = {
     population, sampleSize, seed,
     classes: Object.keys(sizes).map((label) => ({ label, size: sizes[label], whole: Math.floor((sizes[label] * sampleSize) / population), remainder: remainders[label], drawn: counts[label] })),
     left, order,
@@ -98,6 +104,40 @@ export function buildTrace(data) {
     chance: Number((comb(population - sizes.outage, sampleSize) / comb(population, sampleSize)).toFixed(6)),
     practice: { counts: practiceCounts, sample: checked(draws.practice, tickets, practiceCounts, 'practice'), mix: mix(draws.practice, tickets) },
   };
+  refuse(trace, data);
+  return trace;
+}
+
+// What the figure can draw truthfully. The canvas has room above the key for five rows of tickets, for eleven tickets
+// in a row before the table, for a label of nine characters before its first ticket, and for a ticket id of a t and
+// two digits in its box. The plain draw's outlines and its line have time for twelve tickets in their step, and the
+// left-over step for two units before its counts slide in past its end; every class's tickets turn green inside the
+// draw step. The captions say each class has something left over, hand out at least one unit, and name the classes
+// that get nothing; the line under the plain draw names outage; and no share or chance it prints sits on a rounding tie.
+export function refuse(trace, data) {
+  const fail = (why) => { throw new Error(`this input cannot be drawn truthfully: ${why}`); };
+  const { classes, population, sampleSize, left } = trace;
+  if (classes.length > 5) fail(`${classes.length} classes; the figure has room for 5 rows of tickets above the key`);
+  for (const entry of classes) {
+    if (entry.size > 11) fail(`${entry.label} has ${entry.size} tickets; a row has room for 11 before the table`);
+    if (entry.label.length * EM * 12 > GRID_X - LEFT - 4) fail(`the label "${entry.label}", ${entry.label.length} characters, would run into its first ticket`);
+  }
+  for (const [id] of data.tickets) if (!/^t\d\d$/.test(id)) fail(`the ticket id "${id}" is not a t and two digits, as its box shows`);
+  if (new Set(data.tickets.map(([id]) => id)).size !== data.tickets.length) fail('two tickets share an id');
+  if (PICK_AT + sampleSize * PICK_STEP + 0.7 > PLAIN) fail(`a sample of ${sampleSize}; the plain draw's outlines and its line have time for 12 in their step`);
+  if (!classes.some((entry) => entry.label === 'outage')) fail('no outage class; the line under the plain draw names outage');
+  for (const entry of classes) if (entry.remainder === 0) fail(`${entry.label}'s share is a whole number; the caption says each class has something left over`);
+  if (left < 1) fail('no unit is left over; the step hands out the units left over');
+  if (UNIT_AT + left * UNIT_STEP - 0.2 + 0.4 > LEFTOVER) fail(`${left} units left over; the counts would still be sliding in when the step ends`);
+  if (!classes.some((entry) => entry.drawn === 0)) fail('every class gets a share; the practice caption names the classes that get nothing');
+  for (const entry of classes) {
+    if ((200 * entry.size * sampleSize) % (2 * population) === population) fail(`${entry.label}'s share, ${(entry.size * sampleSize) / population}, sits on a rounding tie at two decimals`);
+  }
+  if (Math.abs(((trace.chance * 1000) % 1) - 0.5) < 0.002) fail(`the chance ${trace.chance} sits on a rounding tie at one decimal of a percent`);
+  const drawFor = drawDuration(classes.length);
+  classes.forEach((entry, index) => {
+    if (entry.drawn > 0 && DRAW_AT + index * DRAW_STEP + (entry.drawn - 1) * TAKE_STEP + TAKE_FOR > drawFor) fail(`${entry.drawn} ${entry.label} tickets would still be turning green when the draw step ends`);
+  });
 }
 
 // ---------------------------------------------------------------- timeline
@@ -126,13 +166,21 @@ const PICK_AT = 0.4, PICK_STEP = 0.25, PICK_FOR = 0.45;
 const FILL_FOR = 0.55;
 const HAND_FOR = 0.7;
 const TAKE_STEP = 0.2, TAKE_FOR = 0.38;
+// The draw step lasts long enough for every class's turn, the sample's line and a moment's rest: 4.4 seconds for four
+// classes, as in the lesson, and longer for five.
+export const drawDuration = (classCount) => Math.max(DRAW, Number((DRAW_AT + classCount * DRAW_STEP + 0.7).toFixed(2)));
 
 const list = (items) => (items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`);
 
 export function buildTimeline(trace) {
   const beats = [];
   let t = 0;
-  const add = (beat, duration) => { beats.push({ ...beat, start: t, duration }); t += duration; };
+  // A step lasts at least as long as its caption takes to read at PACE characters a second.
+  const add = (beat, duration) => {
+    const held = Math.max(duration, Math.ceil((beat.caption.length / PACE) * 100) / 100);
+    beats.push({ ...beat, start: t, duration: held });
+    t += held;
+  };
   const { classes, population, sampleSize, seed } = trace;
   const bySize = [...classes].sort((a, b) => b.size - a.size);
   add({ kind: 'intro',
@@ -142,17 +190,23 @@ export function buildTimeline(trace) {
   const wholes = classes.reduce((sum, c) => sum + c.whole, 0);
   add({ kind: 'shares',
     caption: `Share the ${sampleSize} in proportion to size. Each class gets a whole part and something left over: ${classes.map((c) => `${c.label} ${c.whole} and ${c.remainder} of ${population}`).join('; ')}. The whole parts add to ${wholes}.` }, SHARES);
-  const winners = trace.order.slice(0, trace.left).map((label) => `${label} with ${classes.find((c) => c.label === label).remainder}`);
+  const remainderOf = (label) => classes.find((c) => c.label === label).remainder;
+  const winners = trace.order.slice(0, trace.left).map((label) => `${label} with ${remainderOf(label)}`);
+  const handed = trace.left === 1 ? '1 unit is left over. It goes to the largest remainder' : `${trace.left} units are left over. They go to the largest remainders`;
+  // Classes with the same remainder as the last unit's are passed over by name.
+  const cut = remainderOf(trace.order[trace.left - 1]);
+  const tied = trace.order.slice(trace.left).filter((label) => remainderOf(label) === cut);
+  const tie = tied.length === 0 ? '' : `; ${list(tied)} also ${tied.length === 1 ? 'has' : 'have'} ${cut} and ${tied.length === 1 ? 'loses' : 'lose'} the tie by name`;
   add({ kind: 'leftover',
-    caption: `${trace.left} units are left over. They go to the largest remainders: ${list(winners)}. The counts are ${classes.map((c) => `${c.label} ${c.drawn}`).join(', ')}: ${sampleSize} in all.` }, LEFTOVER);
+    caption: `${handed}: ${list(winners)}${tie}. The counts are ${classes.map((c) => `${c.label} ${c.drawn}`).join(', ')}: ${sampleSize} in all.` }, LEFTOVER);
   const drawn = classes.filter((c) => c.drawn > 0).map((c) => `${c.drawn} from ${c.label}`);
   add({ kind: 'draw',
-    caption: `Now draw inside each class with one seeded generator: ${list(drawn)}. The sample is ${trace.sample.join(' ')}: ${trace.sampleMix}.` }, DRAW);
+    caption: `Now draw inside each class with one seeded generator: ${list(drawn)}. The sample is ${trace.sample.join(' ')}: ${trace.sampleMix}.` }, drawDuration(classes.length));
   add({ kind: 'compare',
     caption: `The same seed draws the same ${sampleSize} tickets again. Another seed draws other tickets with the same mix, where the plain draw's mix changes with the seed.` }, COMPARE);
   const nothing = classes.filter((c) => c.drawn === 0).map((c) => c.label);
   add({ kind: 'practice',
-    caption: `Practice variation: ${list(nothing)} gets nothing from its share. Give every class one first and share the rest: ${Object.entries(trace.practice.counts).map(([label, count]) => `${label} ${count}`).join(', ')}.` }, PRACTICE);
+    caption: `Practice variation: ${list(nothing)} ${nothing.length === 1 ? 'gets nothing from its share' : 'get nothing from their shares'}. Give every class one first and share the rest: ${Object.entries(trace.practice.counts).map(([label, count]) => `${label} ${count}`).join(', ')}.` }, PRACTICE);
   return { beats, duration: t, markers: beats.map((beat) => beat.start) };
 }
 

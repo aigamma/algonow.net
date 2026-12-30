@@ -1,0 +1,164 @@
+[
+ {
+  "population": 21,
+  "sampleSize": 6,
+  "seed": 11,
+  "classes": [
+   {
+    "label": "account",
+    "size": 9,
+    "whole": 2,
+    "remainder": 12,
+    "drawn": 3
+   },
+   {
+    "label": "billing",
+    "size": 10,
+    "whole": 2,
+    "remainder": 18,
+    "drawn": 3
+   },
+   {
+    "label": "outage",
+    "size": 2,
+    "whole": 0,
+    "remainder": 12,
+    "drawn": 0
+   }
+  ],
+  "left": 2,
+  "order": [
+   "billing",
+   "account",
+   "outage"
+  ],
+  "sample": [
+   "t06",
+   "t08",
+   "t11",
+   "t16",
+   "t19",
+   "t21"
+  ],
+  "sampleMix": "account 3, billing 3, outage 0",
+  "plain": [
+   "t07",
+   "t15",
+   "t17",
+   "t18",
+   "t19",
+   "t21"
+  ],
+  "plainMix": "account 5, billing 1, outage 0",
+  "chance": 0.5,
+  "practice": {
+   "counts": {
+    "account": 2,
+    "billing": 3,
+    "outage": 1
+   },
+   "sample": [
+    "t01",
+    "t08",
+    "t15",
+    "t16",
+    "t19",
+    "t21"
+   ],
+   "mix": "account 2, billing 3, outage 1"
+  }
+ },
+ {
+  "population": 29,
+  "sampleSize": 8,
+  "seed": 6,
+  "classes": [
+   {
+    "label": "account",
+    "size": 11,
+    "whole": 3,
+    "remainder": 1,
+    "drawn": 3
+   },
+   {
+    "label": "billing",
+    "size": 11,
+    "whole": 3,
+    "remainder": 1,
+    "drawn": 3
+   },
+   {
+    "label": "login",
+    "size": 1,
+    "whole": 0,
+    "remainder": 8,
+    "drawn": 0
+   },
+   {
+    "label": "outage",
+    "size": 5,
+    "whole": 1,
+    "remainder": 11,
+    "drawn": 2
+   },
+   {
+    "label": "security",
+    "size": 1,
+    "whole": 0,
+    "remainder": 8,
+    "drawn": 0
+   }
+  ],
+  "left": 1,
+  "order": [
+   "outage",
+   "login",
+   "security",
+   "account",
+   "billing"
+  ],
+  "sample": [
+   "t02",
+   "t05",
+   "t10",
+   "t12",
+   "t21",
+   "t22",
+   "t25",
+   "t26"
+  ],
+  "sampleMix": "account 3, billing 3, login 0, outage 2, security 0",
+  "plain": [
+   "t01",
+   "t02",
+   "t03",
+   "t09",
+   "t16",
+   "t19",
+   "t26",
+   "t27"
+  ],
+  "plainMix": "account 4, billing 4, login 0, outage 0, security 0",
+  "chance": 0.171353,
+  "practice": {
+   "counts": {
+    "account": 2,
+    "billing": 2,
+    "login": 1,
+    "outage": 2,
+    "security": 1
+   },
+   "sample": [
+    "t05",
+    "t06",
+    "t10",
+    "t12",
+    "t14",
+    "t17",
+    "t26",
+    "t28"
+   ],
+   "mix": "account 2, billing 2, login 1, outage 2, security 1"
+  }
+ }
+]

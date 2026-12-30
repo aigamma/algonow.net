@@ -105,6 +105,8 @@ export const content = {
       description: 'The ids, the shares, and the seed exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files.' },
     { path: 'python/fixtures/expected-trace.json', role: 'fixture', language: 'json',
       description: 'Every hash, bucket, and side for the eight ids, the stability check, the seeded shuffle results, and the three-way sides, derived from the Python files; the animation must replay it exactly.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further sets of transcript ids that the animation plays after each rest, each with the trace the Python solution produces for it.' },
   ],
 
   evidence: (

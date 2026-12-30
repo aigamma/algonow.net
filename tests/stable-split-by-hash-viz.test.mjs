@@ -10,6 +10,7 @@ import { buildTrace, buildTimeline, sceneAt, drawScene, sha256Hex, bucket, three
 const read = (relative) => JSON.parse(fs.readFileSync(new URL(relative, import.meta.url), 'utf8'));
 const data = read('../scenarios/stable-split-by-hash/python/fixtures/transcripts.json');
 const expected = read('../scenarios/stable-split-by-hash/python/fixtures/expected-trace.json');
+const alternates = read('../scenarios/stable-split-by-hash/python/fixtures/alternate-inputs.json');
 const trace = buildTrace(data, expected.shuffle);
 const timeline = buildTimeline(trace, data);
 
@@ -91,4 +92,69 @@ test('drawScene runs against a bare 2D context at sampled moments', () => {
     drawScene(ctx, sceneAt(timeline, trace, data, t));
   }
   for (const needed of ['fillRect', 'fillText', 'stroke', 'fill', 'beginPath', 'setLineDash']) assert.ok(calls.has(needed), needed);
+});
+
+// After each rest the figure plays another set of ids with its own shares and
+// seed. The browser hashes each id itself, so every bucket must match the
+// Python trace; the shuffle is Python's and is read from the fixture.
+const FURTHER = [
+  { phrases: ['Week 1: 5 transcripts arrive', 'buckets 0 to 24 are validation',
+    't-2333: sha256 starts e52ca57c, as a number 3844908412, mod 100 = 12: validation.',
+    't-2340: sha256 starts 3612bd1c, as a number 907197724, mod 100 = 24: validation.',
+    'Week 2: 3 more transcripts arrive. Only the new ids are hashed; the 5 earlier ones are not touched.', 'The 5 week 1 transcripts did not move',
+    '(seed 42): week 1 validation t-2336; week 2 validation t-2336, t-2337. t-2337 was train in week 1 and validation in week 2: a leak.',
+    'Buckets below 10 become test, buckets below 35 validation, the rest train.',
+    'test t-2335; validation t-2333, t-2340; train t-2334, t-2336, t-2337, t-2338, t-2339.'],
+    buckets: [12, 47, 5, 84, 65, 90, 45, 24],
+    drawn: ['validation share 25 of 100', 'test 0 to 9', 'validation 10 to 34', 'train 35 to 99', 't-2337: train in week 1, validation in week 2: a leak'] },
+  { phrases: ['Week 1: 4 transcripts arrive', 'buckets 0 to 29 are validation',
+    't-2077: sha256 starts eca5426c, as a number 3970253420, mod 100 = 20: validation.',
+    't-2080: sha256 starts f0465569, as a number 4031141225, mod 100 = 25: validation.',
+    'Week 2: 4 more transcripts arrive. Only the new ids are hashed; the 4 earlier ones are not touched.',
+    '(seed 3): week 1 validation t-2077; week 2 validation t-2074, t-2079. t-2074 was train in week 1 and validation in week 2; t-2077 was validation in week 1 and train in week 2: a leak.',
+    'Buckets below 15 become test, buckets below 45 validation, the rest train.',
+    'test t-2076; validation t-2074, t-2075, t-2077, t-2080; train t-2078, t-2079, t-2081.'],
+    buckets: [29, 34, 11, 20, 64, 96, 25, 95],
+    drawn: ['validation share 30 of 100', 'test 0 to 14', 'validation 15 to 44', 'train 45 to 99',
+      't-2074: train in week 1, validation in week 2: a leak', 't-2077: validation in week 1, train in week 2: a leak'] },
+];
+
+const textsAt = (scene) => {
+  const texts = [];
+  const ctx = new Proxy({}, { get: (target, key) => (key === 'fillText' ? (text) => texts.push(String(text)) : key in target ? target[key] : () => undefined), set: (target, key, value) => { target[key] = value; return true; } });
+  drawScene(ctx, scene);
+  return texts;
+};
+
+test('the further inputs hash every id as Python does, and their captions and drawn labels state their own shares, seed and leak', () => {
+  assert.equal(alternates.length, FURTHER.length);
+  alternates.forEach(({ input, trace: stored }, index) => {
+    const own = buildTrace(input, stored.shuffle);
+    assert.deepEqual(own, stored);
+    assert.deepEqual(own.records.map((record) => record.bucket), FURTHER[index].buckets);
+    const line = buildTimeline(own, input);
+    const captions = line.beats.map((beat) => `${beat.caption} ${beat.captionLate || ''}`).join(' ');
+    for (const phrase of FURTHER[index].phrases) assert.ok(captions.includes(phrase), `input ${index + 2}: ${phrase}`);
+    const end = sceneAt(line, own, input, line.duration);
+    assert.equal(end.markers.length, input.week_one.length + input.week_two.length);
+    assert.deepEqual(end.markers.map((marker) => end.threeWay[marker.id]), stored.three_way.map((record) => record.side));
+    assert.equal(end.ghost, null);
+    const texts = textsAt(end);
+    for (const label of FURTHER[index].drawn) assert.ok(texts.includes(label) || texts.some((text) => text.includes(label)), `input ${index + 2} draws ${label}`);
+  });
+});
+
+test('every moment of every further input is consistent: ids land in order and no label sits on another in its row', () => {
+  for (const { input, trace: stored } of alternates) {
+    const line = buildTimeline(stored, input);
+    for (let t = 0; t <= line.duration; t += 0.25) {
+      const scene = sceneAt(line, stored, input, t);
+      scene.markers.forEach((marker, index) => {
+        assert.equal(marker.id, stored.records[index].id);
+        scene.markers.slice(0, index).forEach((other) => {
+          if (other.row === marker.row) assert.ok(Math.abs(other.x - marker.x) >= 64, `labels overlap at ${t}`);
+        });
+      });
+    }
+  }
 });

@@ -172,30 +172,32 @@ class PracticeVariation(unittest.TestCase):
         self.assertEqual(segment(answer, "def assign"), segment(starter, "def assign"))
 
 
-def derive_trace():
-    """Everything the page's animation replays, derived from the real functions."""
+def derive_trace(week_one=WEEK_ONE, week_two=WEEK_TWO, validation_share=VALIDATION_SHARE, seed=SEED,
+                 test_share=practice_answer.TEST_SHARE, practice_share=practice_answer.VALIDATION_SHARE):
+    """Everything the page's animation replays, derived from the real functions. The
+    defaults are the lesson's own input; the figure's further inputs pass their own."""
     records = []
-    for week, ids in ((1, WEEK_ONE), (2, WEEK_TWO)):
+    for week, ids in ((1, week_one), (2, week_two)):
         for record_id in ids:
             digest = hashlib.sha256(record_id.encode("utf-8")).hexdigest()
             records.append({"id": record_id, "week": week, "hex": digest[:8], "value": int(digest[:8], 16),
-                            "bucket": bucket(record_id), "side": side_of(record_id, VALIDATION_SHARE)})
-    first = assign(WEEK_ONE, VALIDATION_SHARE)
-    both = assign(WEEK_ONE + WEEK_TWO, VALIDATION_SHARE)
-    unchanged = all((record_id in first["validation"]) == (record_id in both["validation"]) for record_id in WEEK_ONE)
-    one = shuffle_split(WEEK_ONE, VALIDATION_SHARE, SEED)
-    two = shuffle_split(WEEK_ONE + WEEK_TWO, VALIDATION_SHARE, SEED)
+                            "bucket": bucket(record_id), "side": side_of(record_id, validation_share)})
+    first = assign(week_one, validation_share)
+    both = assign(week_one + week_two, validation_share)
+    unchanged = all((record_id in first["validation"]) == (record_id in both["validation"]) for record_id in week_one)
+    one = shuffle_split(week_one, validation_share, seed)
+    two = shuffle_split(week_one + week_two, validation_share, seed)
     moved = []
-    for record_id in WEEK_ONE:
+    for record_id in week_one:
         before = "validation" if record_id in one else "train"
         after = "validation" if record_id in two else "train"
         if before != after:
             moved.append({"id": record_id, "from": before, "to": after})
     three_way = [{"id": record_id, "bucket": bucket(record_id),
-                  "side": practice_answer.side_of(record_id, practice_answer.TEST_SHARE, practice_answer.VALIDATION_SHARE)}
-                 for record_id in WEEK_ONE + WEEK_TWO]
-    return {"validation_share": VALIDATION_SHARE, "records": records, "unchanged": unchanged,
-            "shuffle": {"seed": SEED, "week_one_validation": sorted(one), "week_two_validation": sorted(two), "moved": moved},
+                  "side": practice_answer.side_of(record_id, test_share, practice_share)}
+                 for record_id in week_one + week_two]
+    return {"validation_share": validation_share, "records": records, "unchanged": unchanged,
+            "shuffle": {"seed": seed, "week_one_validation": sorted(one), "week_two_validation": sorted(two), "moved": moved},
             "three_way": three_way}
 
 
@@ -219,6 +221,30 @@ class AnimationFixtures(unittest.TestCase):
         self.assertEqual(trace["shuffle"]["moved"], [{"id": "t-1817", "from": "validation", "to": "train"}])
         self.assertEqual([record["side"] for record in trace["three_way"]],
                          ["test", "train", "validation", "validation", "train", "train", "train", "test"])
+
+    def test_further_inputs_of_the_animation_are_what_the_solution_does(self):
+        """After each rest the figure plays another set of ids with its own shares and seed.
+        Each stored trace is what bucket, assign, shuffle_split and the practice side_of do
+        with them, the shuffle included, and each set fits the figure."""
+        alternates = json.loads((FIXTURES / "alternate-inputs.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(alternates), 2)
+        seen = set(WEEK_ONE + WEEK_TWO)
+        for alternate in alternates:
+            data, stored = alternate["input"], alternate["trace"]
+            self.assertEqual(stored, derive_trace(data["week_one"], data["week_two"], data["validation_share"], data["seed"],
+                                                  data["test_share"], data["validation_share"]))
+            every = data["week_one"] + data["week_two"]
+            self.assertTrue(len(data["week_one"]) >= 2 and len(data["week_two"]) >= 2, "each week's caption counts in the plural")
+            self.assertLessEqual(len(every), 8, "eight chips fill the row")
+            self.assertFalse(set(every) & seen, "new ids, not the lesson's or another input's")
+            seen |= set(every)
+            self.assertTrue(stored["unchanged"])
+            sides = [record["side"] for record in stored["records"]]
+            self.assertIn("validation", sides[:len(data["week_one"])])
+            self.assertIn("train", sides)
+            self.assertEqual({record["side"] for record in stored["three_way"]}, {"test", "validation", "train"})
+            self.assertIn(len(stored["shuffle"]["moved"]), (1, 2), "the shuffle leaks, in a line or two")
+            self.assertTrue(data["test_share"] >= 10 and data["validation_share"] >= 15, "room for the zone names")
 
 
 if __name__ == "__main__":

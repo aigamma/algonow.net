@@ -54,6 +54,11 @@
       "path": "python/fixtures/expected-trace.json",
       "description": "For each of the eight ids its first eight hex digits, their integer value, bucket, and side; the stability result; the seeded shuffle's validation lists and mover; and the three-way sides, all derived from the Python files; the animation must replay it exactly.",
       "sha256": "4f020cb05fef1a54e72f96d2fbed3d677946db554cf88b2d0d7e343ad9c34e23"
+    },
+    {
+      "path": "python/fixtures/alternate-inputs.json",
+      "description": "Two further sets of transcript ids, each with its own validation share, test share and seed, which the animation plays after each rest: each with the trace that bucket, assign, shuffle_split and the practice side_of produce for it. A test derives every trace from the real code.",
+      "sha256": "31499f345193f2ad9848df8e172403b9f6a8556df7a0f7f94518afb2de88425a"
     }
   ],
   "checks": [
@@ -196,6 +201,13 @@
       "description": "expected-trace.json equals the trace derived from the real functions: each id's first eight hex digits, integer, bucket, and side (8, 56, 19, 28, 94, 40, 47, 7), unchanged true, the shuffle's lists with t-1817 moved from validation to train, and the three-way sides.",
       "file": "python/tests/test_lesson.py",
       "function": "test_expected_trace_is_what_the_solution_does"
+    },
+    {
+      "id": "further-inputs",
+      "kind": "correctness",
+      "description": "alternate-inputs.json holds two further sets of ids with the traces the solution's functions and the practice side_of produce for them, the seeded shuffle included; in each, both weeks bring at least two new ids, week 1 keeps its sides, every side of the three-way split is filled, and the shuffle leaks one or two ids.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_further_inputs_of_the_animation_are_what_the_solution_does"
     }
   ],
   "visuals": [
@@ -203,7 +215,7 @@
       "kind": "canvas",
       "path": "visuals/StableSplitViz.jsx",
       "description": "A short animation of the worked example, about two and a half seconds per placement and about half a minute in all: the eight ids as chips in arrival order, a strip of one hundred buckets with the validation band (0 to 19) on the left, each id carried to its bucket while the caption states its digest, integer, bucket, and side (t-1813 to 8 validation, t-1814 to 56 train, t-1815 to 19 validation, t-1816 to 28 train, t-1817 to 94 train, t-1818 to 40 train; then t-1819 to 47 train and t-1820 to 7 validation), a beat showing that the six earlier ids did not move, a panel of the seeded shuffle that shipped (seed 7) with t-1817 marked as the leak, and the practice variation widening the bands into test (0 to 9), validation (10 to 29), and train. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
-      "correctness": "The animation is driven by visuals/stableSplitModel.js, which contains its own SHA-256 and a port of bucket, side_of, assign, and the practice side_of, run on python/fixtures/transcripts.json to record a trace; tests/stable-split-by-hash-viz.test.mjs pins that SHA-256 to the standard test vectors (empty string, abc, the two-block message) and asserts the trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real solution, so the browser hashes are proven equal to Python's for these ids. The seeded shuffle rows are not recomputed in the browser: the model copies them from that fixture and the panel is labeled as computed by the Python file. The test also checks the pace (each placement 2 to 3 seconds, the run 25 to 45 seconds), that every sampled scene lands ids in arrival order with non-overlapping labels, and that the final scene shows the three-way sides. Rendered frames were inspected at several moments.",
+      "correctness": "The animation is driven by visuals/stableSplitModel.js, which contains its own SHA-256 and a port of bucket, side_of, assign, and the practice side_of, run on python/fixtures/transcripts.json to record a trace; tests/stable-split-by-hash-viz.test.mjs pins that SHA-256 to the standard test vectors (empty string, abc, the two-block message) and asserts the trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real solution, so the browser hashes are proven equal to Python's for these ids. The seeded shuffle rows are not recomputed in the browser: the model copies them from that fixture and the panel is labeled as computed by the Python file. The test also checks the pace (each placement 2 to 3 seconds, the run 25 to 45 seconds), that every sampled scene lands ids in arrival order with non-overlapping labels, and that the final scene shows the three-way sides. Rendered frames were inspected at several moments. After each rest the figure replays the next of two further inputs (python/fixtures/alternate-inputs.json), whose traces the further-inputs check derives from the same functions; tests/stable-split-by-hash-viz.test.mjs hashes every id again in the browser and checks each bucket against that trace, checks that the captions and the drawn zone names state that input's own shares, seed and leak, and that no label sits on another in its row, and the lesson's own input draws exactly as before.",
       "check": "trace-fixture"
     }
   ]

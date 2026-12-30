@@ -1,0 +1,303 @@
+[
+  {
+    "input": {
+      "validation_share": 25,
+      "test_share": 10,
+      "seed": 42,
+      "week_one": [
+        "t-2333",
+        "t-2334",
+        "t-2335",
+        "t-2336",
+        "t-2337"
+      ],
+      "week_two": [
+        "t-2338",
+        "t-2339",
+        "t-2340"
+      ]
+    },
+    "trace": {
+      "validation_share": 25,
+      "records": [
+        {
+          "id": "t-2333",
+          "week": 1,
+          "hex": "e52ca57c",
+          "value": 3844908412,
+          "bucket": 12,
+          "side": "validation"
+        },
+        {
+          "id": "t-2334",
+          "week": 1,
+          "hex": "52486cc3",
+          "value": 1380478147,
+          "bucket": 47,
+          "side": "train"
+        },
+        {
+          "id": "t-2335",
+          "week": 1,
+          "hex": "960dd121",
+          "value": 2517487905,
+          "bucket": 5,
+          "side": "validation"
+        },
+        {
+          "id": "t-2336",
+          "week": 1,
+          "hex": "8c586a28",
+          "value": 2354604584,
+          "bucket": 84,
+          "side": "train"
+        },
+        {
+          "id": "t-2337",
+          "week": 1,
+          "hex": "35397ffd",
+          "value": 892960765,
+          "bucket": 65,
+          "side": "train"
+        },
+        {
+          "id": "t-2338",
+          "week": 2,
+          "hex": "ceb7d422",
+          "value": 3468153890,
+          "bucket": 90,
+          "side": "train"
+        },
+        {
+          "id": "t-2339",
+          "week": 2,
+          "hex": "dde46465",
+          "value": 3722732645,
+          "bucket": 45,
+          "side": "train"
+        },
+        {
+          "id": "t-2340",
+          "week": 2,
+          "hex": "3612bd1c",
+          "value": 907197724,
+          "bucket": 24,
+          "side": "validation"
+        }
+      ],
+      "unchanged": true,
+      "shuffle": {
+        "seed": 42,
+        "week_one_validation": [
+          "t-2336"
+        ],
+        "week_two_validation": [
+          "t-2336",
+          "t-2337"
+        ],
+        "moved": [
+          {
+            "id": "t-2337",
+            "from": "train",
+            "to": "validation"
+          }
+        ]
+      },
+      "three_way": [
+        {
+          "id": "t-2333",
+          "bucket": 12,
+          "side": "validation"
+        },
+        {
+          "id": "t-2334",
+          "bucket": 47,
+          "side": "train"
+        },
+        {
+          "id": "t-2335",
+          "bucket": 5,
+          "side": "test"
+        },
+        {
+          "id": "t-2336",
+          "bucket": 84,
+          "side": "train"
+        },
+        {
+          "id": "t-2337",
+          "bucket": 65,
+          "side": "train"
+        },
+        {
+          "id": "t-2338",
+          "bucket": 90,
+          "side": "train"
+        },
+        {
+          "id": "t-2339",
+          "bucket": 45,
+          "side": "train"
+        },
+        {
+          "id": "t-2340",
+          "bucket": 24,
+          "side": "validation"
+        }
+      ]
+    }
+  },
+  {
+    "input": {
+      "validation_share": 30,
+      "test_share": 15,
+      "seed": 3,
+      "week_one": [
+        "t-2074",
+        "t-2075",
+        "t-2076",
+        "t-2077"
+      ],
+      "week_two": [
+        "t-2078",
+        "t-2079",
+        "t-2080",
+        "t-2081"
+      ]
+    },
+    "trace": {
+      "validation_share": 30,
+      "records": [
+        {
+          "id": "t-2074",
+          "week": 1,
+          "hex": "09181785",
+          "value": 152573829,
+          "bucket": 29,
+          "side": "validation"
+        },
+        {
+          "id": "t-2075",
+          "week": 1,
+          "hex": "631ba77e",
+          "value": 1662756734,
+          "bucket": 34,
+          "side": "train"
+        },
+        {
+          "id": "t-2076",
+          "week": 1,
+          "hex": "14b42c93",
+          "value": 347352211,
+          "bucket": 11,
+          "side": "validation"
+        },
+        {
+          "id": "t-2077",
+          "week": 1,
+          "hex": "eca5426c",
+          "value": 3970253420,
+          "bucket": 20,
+          "side": "validation"
+        },
+        {
+          "id": "t-2078",
+          "week": 2,
+          "hex": "878e75f0",
+          "value": 2274260464,
+          "bucket": 64,
+          "side": "train"
+        },
+        {
+          "id": "t-2079",
+          "week": 2,
+          "hex": "cd83b6d0",
+          "value": 3447961296,
+          "bucket": 96,
+          "side": "train"
+        },
+        {
+          "id": "t-2080",
+          "week": 2,
+          "hex": "f0465569",
+          "value": 4031141225,
+          "bucket": 25,
+          "side": "validation"
+        },
+        {
+          "id": "t-2081",
+          "week": 2,
+          "hex": "433723b7",
+          "value": 1127687095,
+          "bucket": 95,
+          "side": "train"
+        }
+      ],
+      "unchanged": true,
+      "shuffle": {
+        "seed": 3,
+        "week_one_validation": [
+          "t-2077"
+        ],
+        "week_two_validation": [
+          "t-2074",
+          "t-2079"
+        ],
+        "moved": [
+          {
+            "id": "t-2074",
+            "from": "train",
+            "to": "validation"
+          },
+          {
+            "id": "t-2077",
+            "from": "validation",
+            "to": "train"
+          }
+        ]
+      },
+      "three_way": [
+        {
+          "id": "t-2074",
+          "bucket": 29,
+          "side": "validation"
+        },
+        {
+          "id": "t-2075",
+          "bucket": 34,
+          "side": "validation"
+        },
+        {
+          "id": "t-2076",
+          "bucket": 11,
+          "side": "test"
+        },
+        {
+          "id": "t-2077",
+          "bucket": 20,
+          "side": "validation"
+        },
+        {
+          "id": "t-2078",
+          "bucket": 64,
+          "side": "train"
+        },
+        {
+          "id": "t-2079",
+          "bucket": 96,
+          "side": "train"
+        },
+        {
+          "id": "t-2080",
+          "bucket": 25,
+          "side": "validation"
+        },
+        {
+          "id": "t-2081",
+          "bucket": 95,
+          "side": "train"
+        }
+      ]
+    }
+  }
+]

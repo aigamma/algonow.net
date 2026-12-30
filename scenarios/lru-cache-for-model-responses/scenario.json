@@ -54,6 +54,16 @@
       "path": "python/fixtures/expected-trace.json",
       "description": "Every request of the worked run (key, outcome, evicted key, cache order, running totals), the first-in-first-out comparison, and the practice run with each entry's age, all derived from the Python files; the animation must replay it exactly.",
       "sha256": "8aab824d390be31367ba9f1d62761c02c423ce7375ec847f6d63db9c43b005ef"
+    },
+    {
+      "path": "python/fixtures/alternate-inputs.json",
+      "description": "Two further streams of requests, each with its cache capacity, time to live and canned answers, which the animation handles after each rest. Their traces are in alternate-traces.json.",
+      "sha256": "f497d7d7ca762e5ff973f83885ea0b06acc1e82703fe2b29b800b138d89624bd"
+    },
+    {
+      "path": "python/fixtures/alternate-traces.json",
+      "description": "The trace that cached_answer, the first-in-first-out comparison and the practice answer's cached_answer produce for each further stream in alternate-inputs.json. A test derives every trace from the real code; only the tests read this file, so the page bundles just the inputs.",
+      "sha256": "7b313b99240a0c048313cdb933aa4fa74852d529c8e6e3a36300acde523ba31c"
     }
   ],
   "checks": [
@@ -170,6 +180,13 @@
       "function": "test_expected_trace_is_what_the_solution_does"
     },
     {
+      "id": "further-inputs",
+      "kind": "correctness",
+      "description": "alternate-traces.json holds the traces the lesson's functions produce for the two further request streams in alternate-inputs.json; in each, case and spacing merge some prompts, exactly two requests hit under LRU but miss under first-in-first-out, each after an earlier hit refreshed its entry, and the practice run has one expiry, on an entry that is not already the most recent, followed by a hit on another entry.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_further_inputs_of_the_animation_are_what_the_solution_does"
+    },
+    {
       "id": "policies-compared",
       "kind": "evaluation",
       "description": "On the same nine requests no cache makes 9 model calls, first-in-first-out makes 7 with 2 hits, and least-recently-used makes 5 with 4 hits; four distinct questions set the floor at four calls.",
@@ -189,7 +206,7 @@
       "kind": "canvas",
       "path": "visuals/LruCacheViz.jsx",
       "description": "A short animation of the worked example, about two and a half seconds per request and about half a minute in all: the nine requests as a queue along the top, the current request and its normalized key in a box, a shelf of three slots holding the cache with the oldest entry on the left, and a tray for evicted keys. A hit slides its slot to the most recent end; a miss enters a new slot and, over capacity, the oldest slot drops into the tray in red. Running totals and bars compare model calls with no cache (9), the least-recently-used cache (5), and first-in-first-out (7, shown in the outro); the practice beat replays r7's expiry at minute 42 against the forty-minute time to live and ends at 6 calls, 3 hits, 1 expired, 2 evictions. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
-      "correctness": "The animation is driven by visuals/lruCacheModel.js, a JavaScript port of key_for, cached_answer, the first-in-first-out comparison, and the practice answer's time to live, run on python/fixtures/requests.json with a Map in place of the dictionary; tests/lru-cache-for-model-responses-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that at the end of every request beat the shelf holds exactly the recorded order and the counters equal the recorded totals, that captions carry the measured numbers, that no moment shows more than three resting slots, and that the final scene holds the practice totals. Rendered frames were inspected at 900 pixels at several moments.",
+      "correctness": "The animation is driven by visuals/lruCacheModel.js, a JavaScript port of key_for, cached_answer, the first-in-first-out comparison, and the practice answer's time to live, run on python/fixtures/requests.json with a Map in place of the dictionary; tests/lru-cache-for-model-responses-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that at the end of every request beat the shelf holds exactly the recorded order and the counters equal the recorded totals, that captions carry the measured numbers, that no moment shows more than three resting slots, and that the final scene holds the practice totals. Rendered frames were inspected at 900 pixels at several moments. After each rest the figure replays the next of two further inputs (python/fixtures/alternate-inputs.json), whose traces (python/fixtures/alternate-traces.json) the further-inputs check derives from the same functions; tests/lru-cache-for-model-responses-viz.test.mjs replays each exactly, checks that its captions state its own requests, outcomes and totals, that at the end of every request the shelf holds the recorded order and the counters and tray match, that each evicted entry drops straight into the next tray slot, that the practice's expired entry travels from its slot to the recent end and the end holds the practice totals and the badge's true ages, and that every text stays on the canvas and clear of the counters panel, and the lesson's own requests draw exactly as before.",
       "check": "trace-fixture"
     }
   ]

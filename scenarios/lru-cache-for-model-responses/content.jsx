@@ -108,6 +108,10 @@ export const content = {
       description: 'Runs the three lesson files alone, checks the key normalization, the recency refresh, the eviction order, the capacity guard, the expiry, and the fixtures, and measures no cache and first-in-first-out against least-recently-used on the same requests.' },
     { path: 'python/fixtures/requests.json', role: 'fixture', language: 'json',
       description: 'The nine requests, the capacity, the time to live, and the canned answers exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further streams of requests that the animation handles after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further stream of requests, for the tests.' },
   ],
 
   evidence: (

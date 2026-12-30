@@ -1,0 +1,120 @@
+[
+ {
+  "capacity": 2,
+  "ttl_minutes": 30,
+  "requests": [
+   {
+    "id": "r1",
+    "t": 0,
+    "prompt": "Why did my deploy fail?"
+   },
+   {
+    "id": "r2",
+    "t": 5,
+    "prompt": "Roll back a release?"
+   },
+   {
+    "id": "r3",
+    "t": 9,
+    "prompt": "why did my deploy fail?"
+   },
+   {
+    "id": "r4",
+    "t": 14,
+    "prompt": "Where are build logs?"
+   },
+   {
+    "id": "r5",
+    "t": 31,
+    "prompt": "WHY did my deploy fail?"
+   },
+   {
+    "id": "r6",
+    "t": 33,
+    "prompt": "where are build logs?"
+   },
+   {
+    "id": "r7",
+    "t": 36,
+    "prompt": "Where are  build logs?"
+   },
+   {
+    "id": "r8",
+    "t": 38,
+    "prompt": "roll back a release?"
+   },
+   {
+    "id": "r9",
+    "t": 42,
+    "prompt": "Where are build logs?"
+   }
+  ],
+  "answers": {
+   "why did my deploy fail?": "Open the deploy log; the first red step says why.",
+   "roll back a release?": "Pick an earlier release on the deploys page and publish it.",
+   "where are build logs?": "Each deploy keeps its build log for thirty days."
+  }
+ },
+ {
+  "capacity": 3,
+  "ttl_minutes": 20,
+  "requests": [
+   {
+    "id": "r1",
+    "t": 0,
+    "prompt": "Download an invoice?"
+   },
+   {
+    "id": "r2",
+    "t": 3,
+    "prompt": "Change my card?"
+   },
+   {
+    "id": "r3",
+    "t": 9,
+    "prompt": "Refund a charge?"
+   },
+   {
+    "id": "r4",
+    "t": 11,
+    "prompt": "download an invoice?"
+   },
+   {
+    "id": "r5",
+    "t": 15,
+    "prompt": "Add a seat?"
+   },
+   {
+    "id": "r6",
+    "t": 22,
+    "prompt": "Download an  invoice?"
+   },
+   {
+    "id": "r7",
+    "t": 24,
+    "prompt": "REFUND a charge?"
+   },
+   {
+    "id": "r8",
+    "t": 26,
+    "prompt": "Change my card?"
+   },
+   {
+    "id": "r9",
+    "t": 28,
+    "prompt": "refund a charge?"
+   },
+   {
+    "id": "r10",
+    "t": 33,
+    "prompt": "Add a seat?"
+   }
+  ],
+  "answers": {
+   "download an invoice?": "Open Billing, then Invoices; each month is a PDF.",
+   "change my card?": "Billing, Payment methods, then Replace card.",
+   "refund a charge?": "Refunds go back to the card within five business days.",
+   "add a seat?": "Owners add seats under Team; each is billed monthly."
+  }
+ }
+]

@@ -1,0 +1,566 @@
+[
+ {
+  "capacity": 2,
+  "steps": [
+   {
+    "id": "r1",
+    "key": "why did my deploy fail?",
+    "outcome": "miss",
+    "evicted": null,
+    "order": [
+     "why did my deploy fail?"
+    ],
+    "calls": 1,
+    "hits": 0,
+    "evictions": 0
+   },
+   {
+    "id": "r2",
+    "key": "roll back a release?",
+    "outcome": "miss",
+    "evicted": null,
+    "order": [
+     "why did my deploy fail?",
+     "roll back a release?"
+    ],
+    "calls": 2,
+    "hits": 0,
+    "evictions": 0
+   },
+   {
+    "id": "r3",
+    "key": "why did my deploy fail?",
+    "outcome": "hit",
+    "evicted": null,
+    "order": [
+     "roll back a release?",
+     "why did my deploy fail?"
+    ],
+    "calls": 2,
+    "hits": 1,
+    "evictions": 0
+   },
+   {
+    "id": "r4",
+    "key": "where are build logs?",
+    "outcome": "miss",
+    "evicted": "roll back a release?",
+    "order": [
+     "why did my deploy fail?",
+     "where are build logs?"
+    ],
+    "calls": 3,
+    "hits": 1,
+    "evictions": 1
+   },
+   {
+    "id": "r5",
+    "key": "why did my deploy fail?",
+    "outcome": "hit",
+    "evicted": null,
+    "order": [
+     "where are build logs?",
+     "why did my deploy fail?"
+    ],
+    "calls": 3,
+    "hits": 2,
+    "evictions": 1
+   },
+   {
+    "id": "r6",
+    "key": "where are build logs?",
+    "outcome": "hit",
+    "evicted": null,
+    "order": [
+     "why did my deploy fail?",
+     "where are build logs?"
+    ],
+    "calls": 3,
+    "hits": 3,
+    "evictions": 1
+   },
+   {
+    "id": "r7",
+    "key": "where are build logs?",
+    "outcome": "hit",
+    "evicted": null,
+    "order": [
+     "why did my deploy fail?",
+     "where are build logs?"
+    ],
+    "calls": 3,
+    "hits": 4,
+    "evictions": 1
+   },
+   {
+    "id": "r8",
+    "key": "roll back a release?",
+    "outcome": "miss",
+    "evicted": "why did my deploy fail?",
+    "order": [
+     "where are build logs?",
+     "roll back a release?"
+    ],
+    "calls": 4,
+    "hits": 4,
+    "evictions": 2
+   },
+   {
+    "id": "r9",
+    "key": "where are build logs?",
+    "outcome": "hit",
+    "evicted": null,
+    "order": [
+     "roll back a release?",
+     "where are build logs?"
+    ],
+    "calls": 4,
+    "hits": 5,
+    "evictions": 2
+   }
+  ],
+  "totals": {
+   "calls": 4,
+   "hits": 5,
+   "evictions": 2
+  },
+  "no_cache_calls": 9,
+  "fifo": {
+   "outcomes": [
+    "miss",
+    "miss",
+    "hit",
+    "miss",
+    "miss",
+    "hit",
+    "hit",
+    "miss",
+    "miss"
+   ],
+   "calls": 6,
+   "hits": 3,
+   "evictions": 4
+  },
+  "practice": {
+   "ttl": 30,
+   "steps": [
+    {
+     "id": "r1",
+     "t": 0,
+     "key": "why did my deploy fail?",
+     "outcome": "miss",
+     "age": null,
+     "evicted": null,
+     "order": [
+      "why did my deploy fail?"
+     ]
+    },
+    {
+     "id": "r2",
+     "t": 5,
+     "key": "roll back a release?",
+     "outcome": "miss",
+     "age": null,
+     "evicted": null,
+     "order": [
+      "why did my deploy fail?",
+      "roll back a release?"
+     ]
+    },
+    {
+     "id": "r3",
+     "t": 9,
+     "key": "why did my deploy fail?",
+     "outcome": "hit",
+     "age": 9,
+     "evicted": null,
+     "order": [
+      "roll back a release?",
+      "why did my deploy fail?"
+     ]
+    },
+    {
+     "id": "r4",
+     "t": 14,
+     "key": "where are build logs?",
+     "outcome": "miss",
+     "age": null,
+     "evicted": "roll back a release?",
+     "order": [
+      "why did my deploy fail?",
+      "where are build logs?"
+     ]
+    },
+    {
+     "id": "r5",
+     "t": 31,
+     "key": "why did my deploy fail?",
+     "outcome": "expired",
+     "age": 31,
+     "evicted": null,
+     "order": [
+      "where are build logs?",
+      "why did my deploy fail?"
+     ]
+    },
+    {
+     "id": "r6",
+     "t": 33,
+     "key": "where are build logs?",
+     "outcome": "hit",
+     "age": 19,
+     "evicted": null,
+     "order": [
+      "why did my deploy fail?",
+      "where are build logs?"
+     ]
+    },
+    {
+     "id": "r7",
+     "t": 36,
+     "key": "where are build logs?",
+     "outcome": "hit",
+     "age": 22,
+     "evicted": null,
+     "order": [
+      "why did my deploy fail?",
+      "where are build logs?"
+     ]
+    },
+    {
+     "id": "r8",
+     "t": 38,
+     "key": "roll back a release?",
+     "outcome": "miss",
+     "age": null,
+     "evicted": "why did my deploy fail?",
+     "order": [
+      "where are build logs?",
+      "roll back a release?"
+     ]
+    },
+    {
+     "id": "r9",
+     "t": 42,
+     "key": "where are build logs?",
+     "outcome": "hit",
+     "age": 28,
+     "evicted": null,
+     "order": [
+      "roll back a release?",
+      "where are build logs?"
+     ]
+    }
+   ],
+   "totals": {
+    "calls": 5,
+    "hits": 4,
+    "expired": 1,
+    "evictions": 2
+   }
+  }
+ },
+ {
+  "capacity": 3,
+  "steps": [
+   {
+    "id": "r1",
+    "key": "download an invoice?",
+    "outcome": "miss",
+    "evicted": null,
+    "order": [
+     "download an invoice?"
+    ],
+    "calls": 1,
+    "hits": 0,
+    "evictions": 0
+   },
+   {
+    "id": "r2",
+    "key": "change my card?",
+    "outcome": "miss",
+    "evicted": null,
+    "order": [
+     "download an invoice?",
+     "change my card?"
+    ],
+    "calls": 2,
+    "hits": 0,
+    "evictions": 0
+   },
+   {
+    "id": "r3",
+    "key": "refund a charge?",
+    "outcome": "miss",
+    "evicted": null,
+    "order": [
+     "download an invoice?",
+     "change my card?",
+     "refund a charge?"
+    ],
+    "calls": 3,
+    "hits": 0,
+    "evictions": 0
+   },
+   {
+    "id": "r4",
+    "key": "download an invoice?",
+    "outcome": "hit",
+    "evicted": null,
+    "order": [
+     "change my card?",
+     "refund a charge?",
+     "download an invoice?"
+    ],
+    "calls": 3,
+    "hits": 1,
+    "evictions": 0
+   },
+   {
+    "id": "r5",
+    "key": "add a seat?",
+    "outcome": "miss",
+    "evicted": "change my card?",
+    "order": [
+     "refund a charge?",
+     "download an invoice?",
+     "add a seat?"
+    ],
+    "calls": 4,
+    "hits": 1,
+    "evictions": 1
+   },
+   {
+    "id": "r6",
+    "key": "download an invoice?",
+    "outcome": "hit",
+    "evicted": null,
+    "order": [
+     "refund a charge?",
+     "add a seat?",
+     "download an invoice?"
+    ],
+    "calls": 4,
+    "hits": 2,
+    "evictions": 1
+   },
+   {
+    "id": "r7",
+    "key": "refund a charge?",
+    "outcome": "hit",
+    "evicted": null,
+    "order": [
+     "add a seat?",
+     "download an invoice?",
+     "refund a charge?"
+    ],
+    "calls": 4,
+    "hits": 3,
+    "evictions": 1
+   },
+   {
+    "id": "r8",
+    "key": "change my card?",
+    "outcome": "miss",
+    "evicted": "add a seat?",
+    "order": [
+     "download an invoice?",
+     "refund a charge?",
+     "change my card?"
+    ],
+    "calls": 5,
+    "hits": 3,
+    "evictions": 2
+   },
+   {
+    "id": "r9",
+    "key": "refund a charge?",
+    "outcome": "hit",
+    "evicted": null,
+    "order": [
+     "download an invoice?",
+     "change my card?",
+     "refund a charge?"
+    ],
+    "calls": 5,
+    "hits": 4,
+    "evictions": 2
+   },
+   {
+    "id": "r10",
+    "key": "add a seat?",
+    "outcome": "miss",
+    "evicted": "download an invoice?",
+    "order": [
+     "change my card?",
+     "refund a charge?",
+     "add a seat?"
+    ],
+    "calls": 6,
+    "hits": 4,
+    "evictions": 3
+   }
+  ],
+  "totals": {
+   "calls": 6,
+   "hits": 4,
+   "evictions": 3
+  },
+  "no_cache_calls": 10,
+  "fifo": {
+   "outcomes": [
+    "miss",
+    "miss",
+    "miss",
+    "hit",
+    "miss",
+    "miss",
+    "hit",
+    "miss",
+    "miss",
+    "miss"
+   ],
+   "calls": 8,
+   "hits": 2,
+   "evictions": 5
+  },
+  "practice": {
+   "ttl": 20,
+   "steps": [
+    {
+     "id": "r1",
+     "t": 0,
+     "key": "download an invoice?",
+     "outcome": "miss",
+     "age": null,
+     "evicted": null,
+     "order": [
+      "download an invoice?"
+     ]
+    },
+    {
+     "id": "r2",
+     "t": 3,
+     "key": "change my card?",
+     "outcome": "miss",
+     "age": null,
+     "evicted": null,
+     "order": [
+      "download an invoice?",
+      "change my card?"
+     ]
+    },
+    {
+     "id": "r3",
+     "t": 9,
+     "key": "refund a charge?",
+     "outcome": "miss",
+     "age": null,
+     "evicted": null,
+     "order": [
+      "download an invoice?",
+      "change my card?",
+      "refund a charge?"
+     ]
+    },
+    {
+     "id": "r4",
+     "t": 11,
+     "key": "download an invoice?",
+     "outcome": "hit",
+     "age": 11,
+     "evicted": null,
+     "order": [
+      "change my card?",
+      "refund a charge?",
+      "download an invoice?"
+     ]
+    },
+    {
+     "id": "r5",
+     "t": 15,
+     "key": "add a seat?",
+     "outcome": "miss",
+     "age": null,
+     "evicted": "change my card?",
+     "order": [
+      "refund a charge?",
+      "download an invoice?",
+      "add a seat?"
+     ]
+    },
+    {
+     "id": "r6",
+     "t": 22,
+     "key": "download an invoice?",
+     "outcome": "expired",
+     "age": 22,
+     "evicted": null,
+     "order": [
+      "refund a charge?",
+      "add a seat?",
+      "download an invoice?"
+     ]
+    },
+    {
+     "id": "r7",
+     "t": 24,
+     "key": "refund a charge?",
+     "outcome": "hit",
+     "age": 15,
+     "evicted": null,
+     "order": [
+      "add a seat?",
+      "download an invoice?",
+      "refund a charge?"
+     ]
+    },
+    {
+     "id": "r8",
+     "t": 26,
+     "key": "change my card?",
+     "outcome": "miss",
+     "age": null,
+     "evicted": "add a seat?",
+     "order": [
+      "download an invoice?",
+      "refund a charge?",
+      "change my card?"
+     ]
+    },
+    {
+     "id": "r9",
+     "t": 28,
+     "key": "refund a charge?",
+     "outcome": "hit",
+     "age": 19,
+     "evicted": null,
+     "order": [
+      "download an invoice?",
+      "change my card?",
+      "refund a charge?"
+     ]
+    },
+    {
+     "id": "r10",
+     "t": 33,
+     "key": "add a seat?",
+     "outcome": "miss",
+     "age": null,
+     "evicted": "download an invoice?",
+     "order": [
+      "change my card?",
+      "refund a charge?",
+      "add a seat?"
+     ]
+    }
+   ],
+   "totals": {
+    "calls": 7,
+    "hits": 3,
+    "expired": 1,
+    "evictions": 3
+   }
+  }
+ }
+]

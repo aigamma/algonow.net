@@ -41,41 +41,48 @@ def new_stats():
     return {"calls": 0, "hits": 0, "evictions": 0}
 
 
-def replay():
+def model_for(answers):
+    """The canned answers as a model: the lesson's own fake_model, or the same for a further input."""
+    if answers is ANSWERS:
+        return fake_model
+    return lambda prompt: answers[key_for(prompt)]
+
+
+def replay(requests=REQUESTS, capacity=CAPACITY, answers=ANSWERS):
     """The worked run, one record per request."""
     cache, stats, steps = {}, new_stats(), []
-    for request in REQUESTS:
-        answer, outcome, evicted = cached_answer(cache, request["prompt"], CAPACITY, fake_model, stats)
+    for request in requests:
+        answer, outcome, evicted = cached_answer(cache, request["prompt"], capacity, model_for(answers), stats)
         steps.append({"id": request["id"], "key": key_for(request["prompt"]), "outcome": outcome, "evicted": evicted,
                       "order": list(cache), "calls": stats["calls"], "hits": stats["hits"], "evictions": stats["evictions"]})
     return steps, stats
 
 
-def fifo_replay():
+def fifo_replay(requests=REQUESTS, capacity=CAPACITY, answers=ANSWERS):
     """What a first-in-first-out cache does on the same requests: a hit is not refreshed."""
     cache, stats, outcomes = {}, new_stats(), []
-    for request in REQUESTS:
+    for request in requests:
         key = key_for(request["prompt"])
         if key in cache:
             stats["hits"] += 1
             outcomes.append("hit")
             continue
-        cache[key] = fake_model(request["prompt"])
+        cache[key] = model_for(answers)(request["prompt"])
         stats["calls"] += 1
         outcomes.append("miss")
-        if len(cache) > CAPACITY:
+        if len(cache) > capacity:
             del cache[next(iter(cache))]
             stats["evictions"] += 1
     return outcomes, stats
 
 
-def practice_replay(ttl=TTL):
+def practice_replay(ttl=TTL, requests=REQUESTS, capacity=CAPACITY, answers=ANSWERS):
     cache, steps = {}, []
     stats = {"calls": 0, "hits": 0, "expired": 0, "evictions": 0}
-    for request in REQUESTS:
+    for request in requests:
         key = key_for(request["prompt"])
         age = request["t"] - cache[key][1] if key in cache else None
-        answer, outcome, evicted = practice_answer.cached_answer(cache, request, CAPACITY, fake_model, stats, ttl)
+        answer, outcome, evicted = practice_answer.cached_answer(cache, request, capacity, model_for(answers), stats, ttl)
         steps.append({"id": request["id"], "t": request["t"], "key": key, "outcome": outcome, "age": age, "evicted": evicted,
                       "order": list(cache)})
     return steps, stats
@@ -178,20 +185,21 @@ class PracticeVariation(unittest.TestCase):
         self.assertEqual(segment(answer, 'if __name__ == "__main__":'), segment(starter, 'if __name__ == "__main__":'))
 
 
-def derive_trace():
+def derive_trace(requests=REQUESTS, capacity=CAPACITY, ttl=TTL, answers=ANSWERS):
     """Every step of the worked run, the first-in-first-out comparison, and the
     practice run, all from the lesson's own functions. The animation's
-    JavaScript port must reproduce this exactly."""
-    steps, stats = replay()
-    fifo_outcomes, fifo_stats = fifo_replay()
-    practice_steps, practice_stats = practice_replay()
+    JavaScript port must reproduce this exactly. The defaults are the lesson's
+    own input; the figure's further inputs pass theirs."""
+    steps, stats = replay(requests, capacity, answers)
+    fifo_outcomes, fifo_stats = fifo_replay(requests, capacity, answers)
+    practice_steps, practice_stats = practice_replay(ttl, requests, capacity, answers)
     return {
-        "capacity": CAPACITY,
+        "capacity": capacity,
         "steps": steps,
         "totals": stats,
-        "no_cache_calls": len(REQUESTS),
+        "no_cache_calls": len(requests),
         "fifo": {"outcomes": fifo_outcomes, **fifo_stats},
-        "practice": {"ttl": TTL, "steps": practice_steps, "totals": practice_stats},
+        "practice": {"ttl": ttl, "steps": practice_steps, "totals": practice_stats},
     }
 
 
@@ -210,6 +218,46 @@ class AnimationFixtures(unittest.TestCase):
         self.assertEqual(trace["totals"], {"calls": 5, "hits": 4, "evictions": 2})
         self.assertEqual(trace["fifo"]["calls"], 7)
         self.assertEqual(trace["practice"]["totals"]["calls"], 6)
+
+    def test_further_inputs_of_the_animation_are_what_the_solution_does(self):
+        """After each rest the figure handles another stream of requests. Each
+        stored trace is what cached_answer, the first-in-first-out comparison and
+        the practice answer's cached_answer produce, and each input keeps the
+        captions true: case and spacing merge some prompts, exactly two requests
+        hit under LRU but miss under first-in-first-out, each after an earlier
+        hit refreshed its entry (the outro names them), the practice run has the
+        one expiry its step shows, on an entry that is not already the most
+        recent, followed by a hit on another entry, and the queue, shelf and tray
+        fit their places."""
+        inputs = json.loads((FIXTURES / "alternate-inputs.json").read_text(encoding="utf-8"))
+        traces = json.loads((FIXTURES / "alternate-traces.json").read_text(encoding="utf-8"))
+        self.assertEqual((len(inputs), len(traces)), (2, 2))
+        for data, stored in zip(inputs, traces):
+            self.assertEqual(stored, derive_trace(data["requests"], data["capacity"], data["ttl_minutes"], data["answers"]))
+            steps, fifo = stored["steps"], stored["fifo"]["outcomes"]
+            keys = [key_for(request["prompt"]) for request in data["requests"]]
+            self.assertEqual(sorted(set(keys)), sorted(data["answers"]), "one canned answer per distinct question")
+            self.assertGreater(len({request["prompt"] for request in data["requests"]}), len(set(keys)), "'once case and spacing are normalized'")
+            self.assertEqual([request["t"] for request in data["requests"]], sorted(request["t"] for request in data["requests"]))
+            self.assertLessEqual(data["capacity"], 3, "three shelf slots")
+            self.assertLessEqual(len(data["requests"]), 12, "twelve queue chips")
+            self.assertLessEqual(max(len(key) for key in keys), 25, "a key fits its slot")
+            lru_only = [index for index, (first_in, step) in enumerate(zip(fifo, steps)) if first_in == "miss" and step["outcome"] == "hit"]
+            self.assertEqual(len(lru_only), 2, "'X and Y found their answers already evicted'")
+            for index in lru_only:
+                self.assertTrue(any(steps[j]["outcome"] == "hit" and steps[j]["key"] == steps[index]["key"] for j in range(index)),
+                                "'the earlier hits had refreshed them'")
+            self.assertFalse(any(first_in == "hit" and step["outcome"] == "miss" for first_in, step in zip(fifo, steps)))
+            practice = stored["practice"]["steps"]
+            self.assertEqual(stored["practice"]["totals"]["expired"], 1, "the one expiry the practice step shows")
+            first = next(index for index, step in enumerate(practice) if step["outcome"] == "expired")
+            before = practice[first - 1]["order"]
+            self.assertLess(before.index(practice[first]["key"]), len(before) - 1, "the expired entry travels to the recent end")
+            self.assertEqual(practice[first + 1]["outcome"], "hit", "'still a hit'")
+            self.assertNotEqual(practice[first + 1]["key"], practice[first]["key"], "the next hit is another entry")
+            self.assertLessEqual(max(stored["totals"]["evictions"], stored["practice"]["totals"]["evictions"]), 3, "three tray chips")
+            self.assertGreaterEqual(min(stored["totals"]["hits"], stored["totals"]["evictions"],
+                                        stored["practice"]["totals"]["hits"], stored["practice"]["totals"]["evictions"]), 2, "the plural captions")
 
 
 class WhatShippedOnTheSameRequests(unittest.TestCase):

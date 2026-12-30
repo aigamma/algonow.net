@@ -4,6 +4,9 @@
 // on a reading-pace timeline, and turned into a drawable scene for any moment.
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
+// After each rest the figure plays two further documents
+// (python/fixtures/alternate-inputs.json), so its sentences, the words a
+// boundary cuts, and the home of the instruction all come from the input.
 
 import { clamp01, ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
 
@@ -81,6 +84,21 @@ export function buildTrace(data) {
   };
 }
 
+// The document's sentences: its words, recovered from the chunks that tile it, end a sentence at a full stop, a
+// question mark, an exclamation mark, or the last word.
+export function sentencesOf(trace) {
+  const words = [];
+  for (const chunk of trace.chunks) chunk.text.split(' ').forEach((word, k) => { words[chunk.start + k] = word; });
+  const out = [];
+  let start = 0;
+  words.forEach((word, position) => {
+    if (/[.!?]$/.test(word) || position === words.length - 1) { out.push([start, position + 1, `S${out.length + 1}`]); start = position + 1; }
+  });
+  return out;
+}
+
+const NUMBER = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen'];
+
 // ---------------------------------------------------------------- timeline
 
 const INTRO = 2.5;
@@ -100,9 +118,14 @@ const last = (end) => end - 1;
 export function buildTimeline(trace) {
   const beats = [];
   let t = 0;
+  const sentences = sentencesOf(trace);
+  const spanWords = trace.span.text.split(' ');
+  const cut = trace.no_overlap.boundary - trace.span.start;
+  const before = spanWords.slice(0, cut).join(' ');
+  const after = spanWords.slice(cut).join(' ');
   beats.push({ kind: 'intro', start: t, duration: INTRO,
-    caption: `One runbook paragraph of ${trace.words} words and four sentences, no headings. The ruler counts word positions from 0; the instruction "${trace.span.text}" sits at words ${trace.span.start} to ${last(trace.span.end)}.`,
-    captionLate: `What shipped: windows of ${trace.window} words with no overlap, boundaries at every ${trace.window}th word. The boundary at word ${trace.no_overlap.boundary} cuts the instruction in two: one chunk ends "set the", the next begins "timeout to thirty seconds,".` });
+    caption: `One runbook paragraph of ${trace.words} words and ${NUMBER[sentences.length]} sentences, no headings. The ruler counts word positions from 0; the instruction "${trace.span.text}" sits at words ${trace.span.start} to ${last(trace.span.end)}.`,
+    captionLate: `What shipped: windows of ${trace.window} words with no overlap, boundaries at every ${trace.window}th word. The boundary at word ${trace.no_overlap.boundary} cuts the instruction in two: one chunk ends "${before}", the next begins "${after}".` });
   t += INTRO;
   trace.chunks.forEach((chunk, index) => {
     const previous = index ? trace.chunks[index - 1] : null;
@@ -112,14 +135,16 @@ export function buildTimeline(trace) {
       caption: `${chunk.id}: words ${chunk.start} to ${last(chunk.end)}${short}, "${chunk.text}"${shared}.` });
     t += CHUNK_BEAT;
   });
+  const home = trace.chunks.find((chunk) => chunk.id === trace.span.whole_in[0]);
+  const length = trace.span.end - trace.span.start;
   beats.push({ kind: 'span', start: t, duration: SPAN_BEAT,
-    caption: `The instruction, words ${trace.span.start} to ${last(trace.span.end)}, lies whole in ${trace.span.whole_in.join(', ')} (words ${trace.chunks[2].start} to ${last(trace.chunks[2].end)}). An overlap of ${trace.overlap} guarantees every span of up to ${trace.guarantee} words a home; this six-word span fits by its position.` });
+    caption: `The instruction, words ${trace.span.start} to ${last(trace.span.end)}, lies whole in ${trace.span.whole_in.join(', ')} (words ${home.start} to ${last(home.end)}). An overlap of ${trace.overlap} guarantees every span of up to ${trace.guarantee} words a home; this ${NUMBER[length]}-word span ${length > trace.guarantee ? 'fits by its position' : 'is one of them'}.` });
   t += SPAN_BEAT;
   beats.push({ kind: 'storage', start: t, duration: STORAGE,
     caption: `The price: ${trace.chunks.length} chunks hold ${trace.stored_words} words for a document of ${trace.words}, ${trace.factor.toFixed(2)} times the text to embed and store. Each overlap re-stores ${trace.overlap} words.` });
   t += STORAGE;
   beats.push({ kind: 'shipped', start: t, duration: SHIPPED,
-    caption: `What shipped, on the same document: overlap 0 gives ${trace.no_overlap.chunks.length} chunks with boundaries at ${trace.no_overlap.chunks.slice(1).map((chunk) => chunk.start).join(', ')}. The boundary at ${trace.no_overlap.boundary} falls inside the instruction, so no chunk holds it whole: a retriever can return "set the" or "timeout to thirty seconds," but never the sentence.` });
+    caption: `What shipped, on the same document: overlap 0 gives ${trace.no_overlap.chunks.length} chunks with boundaries at ${trace.no_overlap.chunks.slice(1).map((chunk) => chunk.start).join(', ')}. The boundary at ${trace.no_overlap.boundary} falls inside the instruction, so no chunk holds it whole: a retriever can return "${before}" or "${after}" but never the sentence.` });
   t += SHIPPED;
   beats.push({ kind: 'outro', start: t, duration: OUTRO,
     caption: `Window ${trace.window}, overlap ${trace.overlap}, stride ${trace.stride}: ${trace.chunks.length} chunks, every span of up to ${trace.guarantee} words whole somewhere, ${trace.factor.toFixed(2)} times the storage. The window and the overlap are the two knobs of a flat chunker.` });
@@ -131,7 +156,7 @@ export function buildTimeline(trace) {
   beats.push({ kind: 'practice', start: t, duration: PRACTICE,
     caption: `Expanding the hit to its neighbours returns ${grown.ids.join(', ')}: words ${grown.start} to ${last(grown.end)}, which contains the whole sentence (words ${trace.practice.sentence.start} to ${last(trace.practice.sentence.end)}). At the ends of the list, ${Object.keys(trace.practice.edges)[0]} expands to ${trace.practice.edges.c1.ids.join(' and ')} only.` });
   t += PRACTICE;
-  return { beats, duration: t, markers: beats.map((beat) => beat.start) };
+  return { beats, duration: t, markers: beats.map((beat) => beat.start), sentences };
 }
 
 // ----------------------------------------------------------------- scene
@@ -140,8 +165,8 @@ export function buildTimeline(trace) {
 // passes it, and the sentence boxes and the instruction grow from their first words; the red no-overlap boundaries
 // are drawn down through the rows; each window's bar grows with its positions riding its end, counting the last
 // word it has reached; the words it shares with the chunk before slide, hatched, straight down out of that chunk
-// into its row; the instruction, ringed in green, drops from the ruler into chunk three, where it lies whole; the
-// four shared blocks fly to the storage line before it drops in; a cursor steps from each window's start to the
+// into its row; the instruction, ringed in green, drops from the ruler into the chunk that holds it whole; the
+// shared blocks fly to the storage line before it drops in; a cursor steps from each window's start to the
 // next, stride words on; the practice closes its outlines in on the sentence and the hit, and the green frame grows
 // from the hit out to its neighbours.
 export const DROP = 8, CLOSE_IN = 6;
@@ -181,7 +206,7 @@ export function sceneAt(timeline, trace, elapsed) {
   // The ruler: drawn out at a steady pace; a position is passed when the line reaches it.
   const passed = (position) => (intro ? ramp(local, 0.1 + 0.9 * (position / trace.words), 0.35) : 1);
   const ruler = { reach: intro ? ramp(local, 0.1, 0.9) : 1, passed: Array.from({ length: trace.words + 1 }, (_, position) => passed(position)),
-    sentences: SENTENCES.map(([start]) => passed(start)), span: passed(trace.span.start), label: intro ? ramp(local, 0.5, 0.4) : 1, heading: intro ? ramp(local, 0.1, 0.4) : 1 };
+    sentences: timeline.sentences.map(([start]) => passed(start)), span: passed(trace.span.start), label: intro ? ramp(local, 0.5, 0.4) : 1, heading: intro ? ramp(local, 0.1, 0.4) : 1 };
   const rulerAlpha = intro ? ease(ramp(local, 0.05, 0.2)) : 1;
   const spanState = stage >= 2 ? 'whole' : 'plain';
   const spanPulse = beat.kind === 'span' ? ease(ramp(local, 0.1, 0.6)) : (stage > 2 ? 1 : 0);
@@ -211,8 +236,8 @@ export function sceneAt(timeline, trace, elapsed) {
       hit: trace.practice.hit, alone: trace.practice.alone, expanded: trace.practice.expanded, sentence: trace.practice.sentence };
   }
   const caption = intro && local >= INTRO_LATE_AT ? beat.captionLate : beat.caption;
-  return { t, beatIndex, beat: beat.kind, caption, bars, placed, stored, rulerAlpha, ruler, spanState, spanPulse, spanDrop, storageAlpha, tokens, shippedAlpha, shippedDraw,
-    shippedRing, stride, practice, finished: t >= timeline.duration };
+  return { t, beatIndex, beat: beat.kind, caption, bars, placed, stored, rulerAlpha, ruler, sentences: timeline.sentences, spanState, spanPulse, spanDrop, storageAlpha, tokens,
+    shippedAlpha, shippedDraw, shippedRing, stride, practice, finished: t >= timeline.duration };
 }
 
 // ------------------------------------------------------------------ drawing
@@ -223,7 +248,7 @@ const MONO = 'ui-monospace, Menlo, Consolas, monospace';
 export const COLOR = { ink: INK, dim: DIM, panel: PANEL, line: LINE, bg: BG, blue: BLUE, green: GREEN, amber: AMBER, red: RED };
 export const RX0 = 70, RX1 = 870, RY = 112;          // the word ruler
 export const ROW0 = 176, ROW_H = 44, BAR_H = 22;     // the chunk rows
-export const SENTENCES = [[0, 13, 'S1'], [13, 20, 'S2'], [20, 32, 'S3'], [32, 39, 'S4']];
+export const SENTENCES = [[0, 13, 'S1'], [13, 20, 'S2'], [20, 32, 'S3'], [32, 39, 'S4']];   // the lesson's own, as sentencesOf finds them
 export const STORAGE_X = RX0 + 300, FOOT_Y = H - 22;
 export const xAt = (trace, position) => RX0 + (position / trace.words) * (RX1 - RX0);
 export const rowY = (index) => ROW0 + index * ROW_H;
@@ -274,7 +299,7 @@ export function drawScene(ctx, scene, trace) {
   ctx.fillText(`sliding windows: ${trace.window} words, overlap ${trace.overlap}, stride ${trace.stride}, one document of ${trace.words} words`, 28, 36);
 
   // The ruler of word positions, drawn out from word 0: each tick shows as the line passes it, and each number drops
-  // in; the four sentences grow above it from their first words.
+  // in; the document's sentences grow above it from their first words.
   ctx.globalAlpha = scene.rulerAlpha;
   ctx.strokeStyle = LINE;
   ctx.lineWidth = 1;
@@ -296,7 +321,7 @@ export function drawScene(ctx, scene, trace) {
   const label = ease(ruler.label);
   ctx.globalAlpha = scene.rulerAlpha * label;
   ctx.fillText('word position', (RX0 + RX1) / 2, RY + 36 - DROP * (1 - label));
-  SENTENCES.forEach(([start, end, name], k) => {
+  scene.sentences.forEach(([start, end, name], k) => {
     const g = ease(ruler.sentences[k]);
     if (g <= 0) return;
     const x0 = xOf(start) + 1;

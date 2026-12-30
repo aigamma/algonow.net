@@ -1,0 +1,30 @@
+[
+ {
+  "document": "The billing consumer falls behind at peak. Watch the lag graph. Note the worst minute. When lagging, pause the consumer for five minutes and let the backlog drain. Confirm the lag returns to zero.",
+  "window": 10,
+  "overlap": 3,
+  "span": [
+   17,
+   23
+  ],
+  "sentence": [
+   15,
+   28
+  ],
+  "hit": "c3"
+ },
+ {
+  "document": "The primary database stops taking writes when its disk fails. Check the replication lag and the health of the standby replica first. If writes keep failing, fail over to the standby and point every writer at its address. Then page the owner.",
+  "window": 14,
+  "overlap": 6,
+  "span": [
+   26,
+   31
+  ],
+  "sentence": [
+   22,
+   38
+  ],
+  "hit": "c3"
+ }
+]

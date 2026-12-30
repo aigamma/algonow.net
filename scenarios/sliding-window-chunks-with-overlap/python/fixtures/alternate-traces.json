@@ -1,0 +1,227 @@
+[
+ {
+  "words": 34,
+  "window": 10,
+  "overlap": 3,
+  "stride": 7,
+  "chunks": [
+   {
+    "id": "c1",
+    "start": 0,
+    "end": 10,
+    "text": "The billing consumer falls behind at peak. Watch the lag"
+   },
+   {
+    "id": "c2",
+    "start": 7,
+    "end": 17,
+    "text": "Watch the lag graph. Note the worst minute. When lagging,"
+   },
+   {
+    "id": "c3",
+    "start": 14,
+    "end": 24,
+    "text": "minute. When lagging, pause the consumer for five minutes and"
+   },
+   {
+    "id": "c4",
+    "start": 21,
+    "end": 31,
+    "text": "five minutes and let the backlog drain. Confirm the lag"
+   },
+   {
+    "id": "c5",
+    "start": 28,
+    "end": 34,
+    "text": "Confirm the lag returns to zero."
+   }
+  ],
+  "stored_words": 46,
+  "factor": 1.352941,
+  "span": {
+   "start": 17,
+   "end": 23,
+   "text": "pause the consumer for five minutes",
+   "whole_in": [
+    "c3"
+   ]
+  },
+  "no_overlap": {
+   "chunks": [
+    {
+     "id": "c1",
+     "start": 0,
+     "end": 10
+    },
+    {
+     "id": "c2",
+     "start": 10,
+     "end": 20
+    },
+    {
+     "id": "c3",
+     "start": 20,
+     "end": 30
+    },
+    {
+     "id": "c4",
+     "start": 30,
+     "end": 34
+    }
+   ],
+   "whole_in": [],
+   "boundary": 20
+  },
+  "guarantee": 4,
+  "practice": {
+   "hit": "c3",
+   "alone": {
+    "start": 14,
+    "end": 24
+   },
+   "expanded": {
+    "ids": [
+     "c2",
+     "c3",
+     "c4"
+    ],
+    "start": 7,
+    "end": 31
+   },
+   "sentence": {
+    "start": 15,
+    "end": 28,
+    "text": "When lagging, pause the consumer for five minutes and let the backlog drain.",
+    "whole_in": []
+   },
+   "edges": {
+    "c1": {
+     "ids": [
+      "c1",
+      "c2"
+     ],
+     "start": 0,
+     "end": 17
+    },
+    "c5": {
+     "ids": [
+      "c4",
+      "c5"
+     ],
+     "start": 21,
+     "end": 34
+    }
+   }
+  }
+ },
+ {
+  "words": 42,
+  "window": 14,
+  "overlap": 6,
+  "stride": 8,
+  "chunks": [
+   {
+    "id": "c1",
+    "start": 0,
+    "end": 14,
+    "text": "The primary database stops taking writes when its disk fails. Check the replication lag"
+   },
+   {
+    "id": "c2",
+    "start": 8,
+    "end": 22,
+    "text": "disk fails. Check the replication lag and the health of the standby replica first."
+   },
+   {
+    "id": "c3",
+    "start": 16,
+    "end": 30,
+    "text": "health of the standby replica first. If writes keep failing, fail over to the"
+   },
+   {
+    "id": "c4",
+    "start": 24,
+    "end": 38,
+    "text": "keep failing, fail over to the standby and point every writer at its address."
+   },
+   {
+    "id": "c5",
+    "start": 32,
+    "end": 42,
+    "text": "point every writer at its address. Then page the owner."
+   }
+  ],
+  "stored_words": 66,
+  "factor": 1.571429,
+  "span": {
+   "start": 26,
+   "end": 31,
+   "text": "fail over to the standby",
+   "whole_in": [
+    "c4"
+   ]
+  },
+  "no_overlap": {
+   "chunks": [
+    {
+     "id": "c1",
+     "start": 0,
+     "end": 14
+    },
+    {
+     "id": "c2",
+     "start": 14,
+     "end": 28
+    },
+    {
+     "id": "c3",
+     "start": 28,
+     "end": 42
+    }
+   ],
+   "whole_in": [],
+   "boundary": 28
+  },
+  "guarantee": 7,
+  "practice": {
+   "hit": "c3",
+   "alone": {
+    "start": 16,
+    "end": 30
+   },
+   "expanded": {
+    "ids": [
+     "c2",
+     "c3",
+     "c4"
+    ],
+    "start": 8,
+    "end": 38
+   },
+   "sentence": {
+    "start": 22,
+    "end": 38,
+    "text": "If writes keep failing, fail over to the standby and point every writer at its address.",
+    "whole_in": []
+   },
+   "edges": {
+    "c1": {
+     "ids": [
+      "c1",
+      "c2"
+     ],
+     "start": 0,
+     "end": 22
+    },
+    "c5": {
+     "ids": [
+      "c4",
+      "c5"
+     ],
+     "start": 24,
+     "end": 42
+    }
+   }
+  }
+ }
+]

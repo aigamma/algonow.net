@@ -102,6 +102,10 @@ export const content = {
       description: 'Runs the three lesson files alone, checks the window positions and texts, the shared words, the coverage, the overlap guarantee by brute force, the rejected settings, the practice expansion, and what the no-overlap ingest cut on the same document; pins the animation fixtures to the solution.' },
     { path: 'python/fixtures/document.json', role: 'fixture', language: 'json',
       description: 'The paragraph, the window and overlap, the instruction span, the practice sentence, and the hit exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further runbook paragraphs that the animation chunks after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further runbook paragraph; only the tests read it.' },
   ],
 
   evidence: (

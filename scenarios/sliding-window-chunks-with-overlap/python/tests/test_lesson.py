@@ -8,11 +8,13 @@ an overlap of O words keeps every span of O + 1 words whole is checked by
 brute force over every position and length."""
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+from fractions import Fraction
 from pathlib import Path
 
 from window_chunks import practice_answer
@@ -158,38 +160,39 @@ class PracticeVariation(unittest.TestCase):
         self.assertEqual(segment(answer, 'if __name__ == "__main__":'), segment(starter, 'if __name__ == "__main__":'))
 
 
-def derive_trace():
+def derive_trace(document=DOCUMENT, window=WINDOW, overlap=OVERLAP, span=SPAN, sentence=practice_answer.SENTENCE, hit_id=practice_answer.HIT):
     """Every chunk, the storage cost, the span checks with and without overlap,
     and the practice expansion, all from the lesson's own code. The animation's
-    JavaScript port must reproduce this exactly."""
-    chunks = chunk_words(DOCUMENT, WINDOW, OVERLAP)
-    flat = chunk_words(DOCUMENT, WINDOW, 0)
+    JavaScript port must reproduce this exactly. The lesson's document and
+    settings by default; the figure's further inputs pass their own."""
+    words = document.split()
+    chunks = chunk_words(document, window, overlap)
+    flat = chunk_words(document, window, 0)
     stored = sum(chunk["end"] - chunk["start"] for chunk in chunks)
-    practice_chunks = practice_answer.chunk_words(practice_answer.DOCUMENT, WINDOW, OVERLAP)
-    grown = practice_answer.expand(practice_chunks, WORDS, practice_answer.HIT)
-    hit = practice_chunks[int(practice_answer.HIT[1:]) - 1]
-    sentence = practice_answer.SENTENCE
+    practice_chunks = practice_answer.chunk_words(document, window, overlap)
+    grown = practice_answer.expand(practice_chunks, words, hit_id)
+    hit = practice_chunks[int(hit_id[1:]) - 1]
     return {
-        "words": len(WORDS),
-        "window": WINDOW,
-        "overlap": OVERLAP,
-        "stride": WINDOW - OVERLAP,
+        "words": len(words),
+        "window": window,
+        "overlap": overlap,
+        "stride": window - overlap,
         "chunks": chunks,
         "stored_words": stored,
-        "factor": round(stored / len(WORDS), 6),
-        "span": {"start": SPAN[0], "end": SPAN[1], "text": " ".join(WORDS[SPAN[0]:SPAN[1]]), "whole_in": whole_in(chunks, *SPAN)},
+        "factor": round(stored / len(words), 6),
+        "span": {"start": span[0], "end": span[1], "text": " ".join(words[span[0]:span[1]]), "whole_in": whole_in(chunks, *span)},
         "no_overlap": {"chunks": [{"id": c["id"], "start": c["start"], "end": c["end"]} for c in flat],
-                       "whole_in": whole_in(flat, *SPAN), "boundary": WINDOW * (SPAN[0] // WINDOW + 1)},
-        "guarantee": OVERLAP + 1,
+                       "whole_in": whole_in(flat, *span), "boundary": window * (span[0] // window + 1)},
+        "guarantee": overlap + 1,
         "practice": {
-            "hit": practice_answer.HIT,
+            "hit": hit_id,
             "alone": {"start": hit["start"], "end": hit["end"]},
             "expanded": {"ids": grown["ids"], "start": grown["start"], "end": grown["end"]},
-            "sentence": {"start": sentence[0], "end": sentence[1], "text": " ".join(WORDS[sentence[0]:sentence[1]]),
+            "sentence": {"start": sentence[0], "end": sentence[1], "text": " ".join(words[sentence[0]:sentence[1]]),
                          "whole_in": whole_in(practice_chunks, *sentence)},
-            "edges": {edge: {"ids": practice_answer.expand(practice_chunks, WORDS, edge)["ids"],
-                             "start": practice_answer.expand(practice_chunks, WORDS, edge)["start"],
-                             "end": practice_answer.expand(practice_chunks, WORDS, edge)["end"]}
+            "edges": {edge: {"ids": practice_answer.expand(practice_chunks, words, edge)["ids"],
+                             "start": practice_answer.expand(practice_chunks, words, edge)["start"],
+                             "end": practice_answer.expand(practice_chunks, words, edge)["end"]}
                       for edge in ("c1", practice_chunks[-1]["id"])},
         },
     }
@@ -216,6 +219,62 @@ class AnimationFixtures(unittest.TestCase):
         self.assertEqual((trace["stored_words"], trace["factor"]), (55, 1.410256))
         self.assertEqual((trace["span"]["whole_in"], trace["no_overlap"]["whole_in"], trace["no_overlap"]["boundary"]), (["c3"], [], 24))
         self.assertEqual(trace["practice"]["expanded"], {"ids": ["c2", "c3", "c4"], "start": 8, "end": 36})
+
+    def test_further_inputs_of_the_animation_are_what_the_solution_does(self):
+        """After each rest the figure plays two further runbook paragraphs. Each stored
+        trace is what these functions derive, and each paragraph keeps every caption true:
+        a window and an overlap of its own giving five chunks, clean sentences that each
+        end in a full stop, an instruction whole in exactly one chunk that the no-overlap
+        boundary cuts into the two halves the caption quotes, a practice sentence longer
+        than a window that no chunk holds whole, a hit with a neighbour on each side that
+        holds part of it, and an expansion that brings it back whole. One instruction is
+        longer than the guarantee and fits by its position; the other is inside it. The
+        storage factor the figure prints with two decimals sits on no rounding tie."""
+        inputs = json.loads((FIXTURES / "alternate-inputs.json").read_text(encoding="utf-8"))
+        traces = json.loads((FIXTURES / "alternate-traces.json").read_text(encoding="utf-8"))
+        self.assertEqual((len(inputs), len(traces)), (2, 2))
+        fits = []
+        for data, stored in zip(inputs, traces):
+            document, window, overlap = data["document"], data["window"], data["overlap"]
+            span, sentence, hit_id = tuple(data["span"]), tuple(data["sentence"]), data["hit"]
+            self.assertNotEqual(document, DOCUMENT)
+            self.assertNotEqual((window, overlap), (WINDOW, OVERLAP))
+            self.assertTrue(4 <= window <= 20, "every Nth word reads right from the 4th to the 20th")
+            self.assertEqual(stored, derive_trace(document, window, overlap, span, sentence, hit_id))
+            words = document.split()
+            chunks = chunk_words(document, window, overlap)
+            self.assertEqual(len(chunks), 5, "five rows fit the canvas above the storage line")
+            ends = [k + 1 for k, word in enumerate(words) if re.search(r"[.!?]$", word)]
+            self.assertEqual(ends[-1], len(words), "the last sentence ends the paragraph")
+            sentences = list(zip([0] + ends[:-1], ends))
+            self.assertTrue(2 <= len(sentences) <= 14)
+            # The instruction: whole in one chunk, cut by the no-overlap boundary into the halves the caption quotes.
+            home = whole_in(chunks, *span)
+            self.assertEqual(len(home), 1)
+            self.assertTrue(2 <= span[1] - span[0] <= window)
+            flat = chunk_words(document, window, 0)
+            self.assertEqual(whole_in(flat, *span), [])
+            boundary = window * (span[0] // window + 1)
+            self.assertTrue(span[0] < boundary < span[1])
+            ending = next(chunk for chunk in flat if chunk["end"] == boundary)
+            beginning = next(chunk for chunk in flat if chunk["start"] == boundary)
+            self.assertTrue(ending["text"].endswith(" " + " ".join(words[span[0]:boundary])))
+            self.assertTrue(beginning["text"].startswith(" ".join(words[boundary:span[1]]) + " "))
+            fits.append(span[1] - span[0] > overlap + 1)
+            # The practice: a sentence of the paragraph, longer than a window, whole in no chunk until the hit expands.
+            self.assertIn(sentence, sentences)
+            self.assertGreater(sentence[1] - sentence[0], window)
+            self.assertEqual(whole_in(chunks, *sentence), [])
+            index = int(hit_id[1:]) - 1
+            self.assertTrue(0 < index < len(chunks) - 1, "the hit has a neighbour on each side")
+            hit = chunks[index]
+            self.assertTrue(hit["start"] < sentence[1] and sentence[0] < hit["end"], "the hit holds part of the sentence")
+            grown = practice_answer.expand(chunks, words, hit_id)
+            self.assertTrue(grown["start"] <= sentence[0] and sentence[1] <= grown["end"])
+            factor = Fraction(stored["stored_words"], len(words)) * 100
+            self.assertNotEqual(factor - factor.numerator // factor.denominator, Fraction(1, 2), "the storage factor is on a rounding tie")
+            self.assertEqual(stored["stored_words"] - len(words), (len(chunks) - 1) * overlap)
+        self.assertEqual(sorted(fits), [False, True], "one instruction fits by its position, one is inside the guarantee")
 
 
 class WhatShippedOnTheSameDocument(unittest.TestCase):

@@ -53,6 +53,16 @@
       "path": "python/fixtures/expected-trace.json",
       "description": "Every chunk with its positions and text, the storage cost, the span checks with and without overlap, the overlap guarantee, and the practice expansion with its edge cases, all derived from the Python files; the animation must replay it exactly.",
       "sha256": "bdeeaeb291d912a8a1badf407959e019aa05af0d092d76b3d12cfacc0335a6e9"
+    },
+    {
+      "path": "python/fixtures/alternate-inputs.json",
+      "description": "Two further runbook paragraphs, each with its own window, overlap, instruction span, practice sentence and hit, which the animation chunks after each rest.",
+      "sha256": "a4626ac48f41218a6efdf81724761864fb08b7d831223a86f60b74b752d9e06f"
+    },
+    {
+      "path": "python/fixtures/alternate-traces.json",
+      "description": "The trace that chunk_words, whole_in and the practice answer produce for each further paragraph in alternate-inputs.json. A test derives every trace from the real code; only the tests read this file.",
+      "sha256": "d490bbcbfdd1a25cd28ed82b932a46b6dd48a76cf5af69ec17979e363773713e"
     }
   ],
   "checks": [
@@ -148,6 +158,13 @@
       "function": "test_expected_trace_is_what_the_solution_does"
     },
     {
+      "id": "further-inputs",
+      "kind": "correctness",
+      "description": "alternate-traces.json holds the traces the lesson's functions produce for the two further paragraphs in alternate-inputs.json; each paragraph has a window and an overlap of its own giving five chunks, clean sentences that each end in a full stop, an instruction whole in exactly one chunk that the no-overlap boundary cuts into the two halves the caption quotes, a practice sentence longer than a window that no chunk holds whole, a hit with a neighbour on each side that holds part of it, and an expansion that brings it back whole; the storage factor the figure prints sits on no rounding tie. In the first paragraph, of five sentences, a six-word instruction longer than the guarantee fits by its position; in the second, a five-word instruction is inside the guarantee and lives in c4.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_further_inputs_of_the_animation_are_what_the_solution_does"
+    },
+    {
       "id": "shipped-boundary-cut",
       "kind": "evaluation",
       "description": "With overlap 0 the windows sit at 0-12, 12-24, 24-36, 36-39, the instruction is whole in none, one chunk ends 'set the' and the next begins 'timeout to thirty seconds,'; with overlap 4 it is whole in c3.",
@@ -174,7 +191,7 @@
       "kind": "canvas",
       "path": "visuals/WindowChunksViz.jsx",
       "description": "A short animation of the worked example, about two seconds per window and under half a minute in all: a ruler of the thirty-nine word positions with the four sentences marked above it and the instruction span under it, five chunk rows whose blue bars grow to their windows one beat at a time with the four-word overlap hatched in amber, the span turning green when c3 is shown to hold it whole, a storage line (55 words for 39, 1.41x), red dashed lines at the no-overlap boundaries 12, 24, 36 with the cut at 24 named, and the practice variation outlining the twelve-word sentence, the hit c3, and the green expansion across c2 to c4. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
-      "correctness": "The animation is driven by visuals/windowChunksModel.js, a JavaScript port of chunk_words, whole_in, and expand that runs on python/fixtures/document.json; tests/sliding-window-chunks-with-overlap-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that each window beat ends with its bar complete and the stored-word count including it, that the overlap hatch appears only on completed bars after the first, that the span is marked whole from the span beat on, that the no-overlap boundaries and the practice expansion appear in their beats, that bars only accumulate at every sampled moment, that captions carry the measured positions, texts, and counts, and that drawScene runs against a bare context at sampled moments.",
+      "correctness": "The animation is driven by visuals/windowChunksModel.js, a JavaScript port of chunk_words, whole_in, and expand that runs on python/fixtures/document.json; tests/sliding-window-chunks-with-overlap-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that each window beat ends with its bar complete and the stored-word count including it, that the overlap hatch appears only on completed bars after the first, that the span is marked whole from the span beat on, that the no-overlap boundaries and the practice expansion appear in their beats, that bars only accumulate at every sampled moment, that captions carry the measured positions, texts, and counts, and that drawScene runs against a bare context at sampled moments. After each rest the figure replays the next of two further inputs (python/fixtures/alternate-inputs.json), whose traces (python/fixtures/alternate-traces.json) the further-inputs check derives from the same functions; tests/sliding-window-chunks-with-overlap-viz.test.mjs replays each exactly, pins every caption in order, finds each paragraph's sentences at its full stops, and checks that the ruler numbers every fourth position and the last as the line reaches them, that each sentence box and the instruction grow from their first words, that each window grows with its positions riding its end and its shared words slide straight down, that the instruction drops into its own home chunk, that the re-stored words fly to the storage line before it drops in, that its own no-overlap boundaries draw down through the rows and the instruction they cut is ringed, that the cursor steps a stride at a time, and that the practice frame grows from the hit to its neighbours; every text stays on the canvas and apart from the others, in motion by the site's audit rule and strictly on every frame a step starts or ends on, the red boundaries keep 8 px from every text but their own, and the lesson's own document draws exactly as before.",
       "check": "trace-fixture"
     }
   ]

@@ -1,0 +1,330 @@
+[
+ {
+  "tickets": [
+   {
+    "id": "t21",
+    "text": "refund for late parcel",
+    "status": "conflict"
+   },
+   {
+    "id": "t22",
+    "text": "parcel not tracked",
+    "status": "joined"
+   },
+   {
+    "id": "T23",
+    "text": "wrong size delivered",
+    "status": "unlabeled"
+   },
+   {
+    "id": "t24",
+    "text": "app freezes at checkout",
+    "status": "joined"
+   },
+   {
+    "id": "t25",
+    "text": "change my address",
+    "status": "unlabeled"
+   },
+   {
+    "id": "t26",
+    "text": "gift card not applied",
+    "status": "unlabeled"
+   }
+  ],
+  "labels": [
+   {
+    "id": "t24",
+    "label": "bug",
+    "status": "used"
+   },
+   {
+    "id": "t21",
+    "label": "returns",
+    "status": "conflict"
+   },
+   {
+    "id": "t23",
+    "label": "returns",
+    "status": "orphan"
+   },
+   {
+    "id": "t22",
+    "label": "shipping",
+    "status": "used"
+   },
+   {
+    "id": "t21",
+    "label": "shipping",
+    "status": "conflict"
+   },
+   {
+    "id": "t29",
+    "label": "bug",
+    "status": "orphan"
+   },
+   {
+    "id": "t24",
+    "label": "bug",
+    "status": "used"
+   }
+  ],
+  "rows": [
+   [
+    "t22",
+    "parcel not tracked",
+    "shipping"
+   ],
+   [
+    "t24",
+    "app freezes at checkout",
+    "bug"
+   ]
+  ],
+  "report": {
+   "unlabeled": [
+    "T23",
+    "t25",
+    "t26"
+   ],
+   "orphans": [
+    "t23",
+    "t29"
+   ],
+   "agreeing": [
+    "t24"
+   ],
+   "conflicts": {
+    "t21": [
+     "returns",
+     "shipping"
+    ]
+   }
+  },
+  "shipped": {
+   "rows": [
+    [
+     "t21",
+     "refund for late parcel",
+     "shipping"
+    ],
+    [
+     "t22",
+     "parcel not tracked",
+     "shipping"
+    ],
+    [
+     "t24",
+     "app freezes at checkout",
+     "bug"
+    ]
+   ],
+   "winners": {
+    "t21": 4,
+    "t22": 3,
+    "t24": 6
+   }
+  },
+  "practice": {
+   "rows": [
+    [
+     "t22",
+     "parcel not tracked",
+     "shipping"
+    ],
+    [
+     "t23",
+     "wrong size delivered",
+     "returns"
+    ],
+    [
+     "t24",
+     "app freezes at checkout",
+     "bug"
+    ]
+   ],
+   "report": {
+    "unlabeled": [
+     "t25",
+     "t26"
+    ],
+    "orphans": [
+     "t29"
+    ],
+    "agreeing": [
+     "t24"
+    ],
+    "conflicts": {
+     "t21": [
+      "returns",
+      "shipping"
+     ]
+    }
+   }
+  }
+ },
+ {
+  "tickets": [
+   {
+    "id": "t41",
+    "text": "card was declined",
+    "status": "joined"
+   },
+   {
+    "id": "t42",
+    "text": "two-factor code missing",
+    "status": "unlabeled"
+   },
+   {
+    "id": "t43",
+    "text": "export is very slow",
+    "status": "conflict"
+   },
+   {
+    "id": "t44",
+    "text": "invoice shows old plan",
+    "status": "joined"
+   },
+   {
+    "id": "t45",
+    "text": "dark mode request",
+    "status": "unlabeled"
+   }
+  ],
+  "labels": [
+   {
+    "id": "t43",
+    "label": "outage",
+    "status": "conflict"
+   },
+   {
+    "id": "T42",
+    "label": "account",
+    "status": "orphan"
+   },
+   {
+    "id": "t41",
+    "label": "billing",
+    "status": "used"
+   },
+   {
+    "id": "t47",
+    "label": "outage",
+    "status": "orphan"
+   },
+   {
+    "id": "t44",
+    "label": "billing",
+    "status": "used"
+   },
+   {
+    "id": "t41",
+    "label": "billing",
+    "status": "used"
+   },
+   {
+    "id": "t48",
+    "label": "account",
+    "status": "orphan"
+   },
+   {
+    "id": "t43",
+    "label": "bug",
+    "status": "conflict"
+   }
+  ],
+  "rows": [
+   [
+    "t41",
+    "card was declined",
+    "billing"
+   ],
+   [
+    "t44",
+    "invoice shows old plan",
+    "billing"
+   ]
+  ],
+  "report": {
+   "unlabeled": [
+    "t42",
+    "t45"
+   ],
+   "orphans": [
+    "T42",
+    "t47",
+    "t48"
+   ],
+   "agreeing": [
+    "t41"
+   ],
+   "conflicts": {
+    "t43": [
+     "outage",
+     "bug"
+    ]
+   }
+  },
+  "shipped": {
+   "rows": [
+    [
+     "t41",
+     "card was declined",
+     "billing"
+    ],
+    [
+     "t43",
+     "export is very slow",
+     "bug"
+    ],
+    [
+     "t44",
+     "invoice shows old plan",
+     "billing"
+    ]
+   ],
+   "winners": {
+    "t41": 5,
+    "t43": 7,
+    "t44": 4
+   }
+  },
+  "practice": {
+   "rows": [
+    [
+     "t41",
+     "card was declined",
+     "billing"
+    ],
+    [
+     "t42",
+     "two-factor code missing",
+     "account"
+    ],
+    [
+     "t44",
+     "invoice shows old plan",
+     "billing"
+    ]
+   ],
+   "report": {
+    "unlabeled": [
+     "t45"
+    ],
+    "orphans": [
+     "t47",
+     "t48"
+    ],
+    "agreeing": [
+     "t41"
+    ],
+    "conflicts": {
+     "t43": [
+      "outage",
+      "bug"
+     ]
+    }
+   }
+  }
+ }
+]

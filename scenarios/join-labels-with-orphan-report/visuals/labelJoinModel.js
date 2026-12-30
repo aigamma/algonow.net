@@ -5,12 +5,19 @@
 // reading-pace timeline, and turned into a drawable scene for any moment.
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
+// After each rest the figure replays two further tables
+// (python/fixtures/alternate-inputs.json), each checked the same way against
+// alternate-traces.json; refuse() turns away any table the captions cannot
+// state truthfully or the canvas has no room for.
 
 import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
 
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
+export const EM = 0.62;                // the widest a character of the monospace font is drawn, in ems
+export const PACE = 60;                // the most characters a second a caption may ask a reader to take in
+export const wide = (text, size = 10.5) => text.length * size * EM;
 
 // join_with_report from solution.py: the joined rows, and a report of everything else.
 export function joinWithReport(tickets, labels) {
@@ -59,7 +66,7 @@ export function buildTrace(data) {
   const winners = {};
   for (const [ticketId] of shipped) winners[ticketId] = labels.map(([labelId]) => labelId).lastIndexOf(ticketId);
   const practice = joinWithCleanIds(tickets, labels);
-  return {
+  const out = {
     tickets: tickets.map(([id, text]) => ({ id, text, status: joined.has(id) ? 'joined' : (inConflict(id) ? 'conflict' : 'unlabeled') })),
     labels: labels.map(([id, label]) => ({ id, label, status: joined.has(id) ? 'used' : (inConflict(id) ? 'conflict' : 'orphan') })),
     rows,
@@ -67,6 +74,8 @@ export function buildTrace(data) {
     shipped: { rows: shipped, winners },
     practice: { rows: practice.rows, report: practice.report },
   };
+  refuse(out);
+  return out;
 }
 
 // ---------------------------------------------------------------- timeline
@@ -79,6 +88,18 @@ const DURATION = { intro: 3.4, shipped: 4.0, group: 3.2, join: 3.4, conflict: 3.
 const listed = (values) => (values.length === 1 ? String(values[0]) : `${values.slice(0, -1).join(', ')} and ${values[values.length - 1]}`);
 const count = (items, status) => items.filter((item) => item.status === status).length;
 
+// The ids labeled twice, in the order of the tickets: the one whose labels agree and the one whose labels disagree.
+const twiceOf = (trace) => trace.tickets.map((ticket) => ticket.id)
+  .filter((id) => trace.report.agreeing.includes(id) || Object.hasOwn(trace.report.conflicts, id));
+
+// The two practice lines: the rows the cleaned ids join, and the ids still without a partner.
+export function practiceLines(practice) {
+  const { unlabeled, orphans } = practice.report;
+  const each = (ids) => `only ${listed(ids)} ${ids.length === 1 ? 'has' : 'have'}`;
+  return [`practice: with the ids stripped and lowercased first, ${practice.rows.length} rows are joined: ${practice.rows.map(([id]) => id).join(' ')}`,
+    `${each(unlabeled)} no label then, and ${each(orphans)} no ticket`];
+}
+
 export function buildTimeline(trace) {
   const beats = [];
   let t = 0;
@@ -87,11 +108,11 @@ export function buildTimeline(trace) {
   const conflictIds = Object.keys(report.conflicts);
   const once = rows.map(([id]) => id).filter((id) => !report.agreeing.includes(id));
   const shippedConflict = trace.shipped.rows.find(([id]) => conflictIds.includes(id));
-  const twice = [...report.agreeing, ...conflictIds];
+  const twice = twiceOf(trace);
   push('intro', `${tickets.length} tickets on the left, and ${labels.length} label rows from the vendor on the right. A label row points at a ticket by its id.`);
   push('shipped', `What shipped made a dictionary of the label rows, so a repeated id kept only its last row. It joined ${trace.shipped.rows.length} tickets, ${shippedConflict[0]} with the label ${shippedConflict[2]}, and said nothing else.`);
   push('group', `Now group the label rows by id first. ${listed(twice)} have two rows each. ${listed(report.orphans)} point at no ticket.`);
-  push('join', `${listed(once)} have one label each and are joined. The two labels of ${listed(report.agreeing)} agree, so it is joined once.`);
+  push('join', `${listed(once)} ${once.length === 1 ? 'has one label and is' : 'have one label each and are'} joined. The two labels of ${listed(report.agreeing)} agree, so it is joined once.`);
   push('conflict', `The two labels of ${conflictIds[0]} disagree: ${listed(report.conflicts[conflictIds[0]])}. It is held back for a person to decide, and not joined by the order of the file.`);
   push('missing', `${listed(report.unlabeled)} have no label. ${listed(report.orphans)} have no ticket. The report lists all ${report.unlabeled.length + report.orphans.length}, which puts ${report.unlabeled[0]} next to ${report.orphans[0]}.`);
   push('account', `Every row is accounted for. ${rows.length} joined, ${report.unlabeled.length} without a label and ${conflictIds.length} in conflict make ${tickets.length} tickets. ${count(labels, 'used')} used, ${count(labels, 'conflict')} in conflict and ${count(labels, 'orphan')} without a ticket make ${labels.length} label rows.`);
@@ -246,9 +267,9 @@ export function drawScene(ctx, scene) {
   const shipped = scene.shipped.rows;
   const contested = shipped.filter(([id]) => conflictIds.includes(id)).map(([id, , given]) => `${id} as ${given}`);
   say(scene.shippedLine, `what shipped: ${shipped.length} rows, with ${contested.join(', ')} by its later row, and no report at all`, LEFT, 344, AMBER);
-  const practice = scene.practiceTrace;
-  say(scene.practice, `practice: with the ids stripped and lowercased first, ${practice.rows.length} rows are joined: ${practice.rows.map(([id]) => id).join(' ')}`, LEFT, 372, AMBER);
-  say(scene.practice, `only ${practice.report.unlabeled.join(' ')} has no label then, and only ${practice.report.orphans.join(' ')} has no ticket`, LEFT, 392, AMBER);
+  const [joinedLine, aloneLine] = practiceLines(scene.practiceTrace);
+  say(scene.practice, joinedLine, LEFT, 372, AMBER);
+  say(scene.practice, aloneLine, LEFT, 392, AMBER);
 
   // The key.
   ctx.lineWidth = 1.5;
@@ -262,4 +283,54 @@ export function drawScene(ctx, scene) {
   label(ctx, 'matched by what shipped', LEFT + 26, 465);
   label(ctx, 'no partner on the other side', 326, 465);
   ctx.globalAlpha = 1;
+}
+
+// ------------------------------------------------------------------ limits
+
+// The captions are written for one shape of join: one ticket labeled twice alike, one labeled twice differently, at
+// least one labeled once, and at least two of each kind without a partner, the first of each being one id written two
+// ways, which the practice joins. refuse() turns away, with the reason, any table that does not have it, and any the
+// canvas has no room for.
+const clean = (id) => id.trim().toLowerCase();
+function refuse(trace) {
+  const fail = (why) => { throw new Error(`this input cannot be drawn truthfully: ${why}`); };
+  const { tickets, labels, rows, report } = trace;
+  if (tickets.length > 6) fail(`${tickets.length} tickets: the ticket column has room for 6`);
+  if (labels.length > 8) fail(`${labels.length} label rows: the label column has room for 8, above the line of what shipped`);
+  const ids = [...tickets, ...labels].map((row) => row.id);
+  // An id all of digits would also put itself first among the keys of the trace's objects in JavaScript, which keep
+  // the order of the tickets.
+  const odd = ids.find((id) => !/^[A-Za-z][A-Za-z0-9]{0,2}$/.test(id));
+  if (odd !== undefined) fail(`the id ${JSON.stringify(odd)} is not a letter and up to two more letters or digits: a longer one crowds its row's text, and a space in it would not be seen`);
+  const unprintable = [...tickets.map((row) => row.text), ...labels.map((row) => row.label)].find((text) => !/^[ -~]+$/.test(text));
+  if (unprintable !== undefined) fail(`${JSON.stringify(unprintable)} is not printable ASCII`);
+  const longText = tickets.find((row) => wide(row.text) > TICKET.w - 48);
+  if (longText) fail(`the text of ticket ${longText.id} runs out of its row`);
+  const longLabel = labels.find((row) => wide(row.label) > LABEL.w - 48);
+  if (longLabel) fail(`the label ${longLabel.label} runs out of its row`);
+  const rowsOf = (id) => labels.filter((row) => row.id === id).length;
+  const conflictIds = Object.keys(report.conflicts);
+  if (report.agreeing.length !== 1) fail(`${report.agreeing.length} tickets are labeled twice alike: the captions follow one`);
+  if (rowsOf(report.agreeing[0]) !== 2) fail(`ticket ${report.agreeing[0]} has ${rowsOf(report.agreeing[0])} label rows that agree: the captions say two`);
+  if (conflictIds.length !== 1) fail(`${conflictIds.length} tickets have labels that disagree: the captions follow one`);
+  if (rowsOf(conflictIds[0]) !== 2) fail(`ticket ${conflictIds[0]} has ${rowsOf(conflictIds[0])} label rows that disagree: the captions say two`);
+  if (rows.length - report.agreeing.length < 1) fail('no ticket is labeled once: the join step starts with one');
+  const repeated = report.orphans.find((id) => rowsOf(id) > 1);
+  if (repeated) fail(`the id ${repeated} has ${rowsOf(repeated)} label rows and no ticket: the grouping says only ${listed(twiceOf(trace))} have two rows`);
+  if (report.unlabeled.length < 2) fail('fewer than two tickets have no label: the practice line names those still without one');
+  if (report.orphans.length < 2) fail('fewer than two label rows have no ticket: the practice line names those still without one');
+  const [ticket] = report.unlabeled;
+  const [orphan] = report.orphans;
+  if (clean(orphan) !== clean(ticket)) fail(`${orphan}, first of the ids without a ticket, is not ticket ${ticket}, first without a label, written another way: the captions put the two next to each other, and the practice joins them`);
+  // That pair has one id that is not lowercase; any other would change when cleaned, and the practice line would list
+  // it another way.
+  const messy = ids.filter((id) => id !== clean(id));
+  if (messy.length > 1) fail(`${messy.length} of the ids written are not lowercase: the practice says only ${orphan} and ${ticket} meet once the ids are cleaned`);
+  const disagree = report.conflicts[conflictIds[0]].join(', ');
+  if (PANEL_X + 12 + wide(disagree) > W - 6) fail(`the labels ${disagree} run off the canvas`);
+  // Nothing else needs a check of its own. The limits above leave at most 3 ids in each list of rows without a
+  // partner, ids of at most 3 characters and labels of at most 18, so those lists, the line of what shipped and the
+  // practice lines stay on the canvas, and no caption reads faster than the accounting's 47.8 characters a second,
+  // the conflict's reaching 47.5 with labels of 15 and 18 characters; the tests build every shape of table the limits
+  // allow to show it.
 }

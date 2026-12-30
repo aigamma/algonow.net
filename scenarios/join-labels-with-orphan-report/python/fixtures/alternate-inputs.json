@@ -1,0 +1,118 @@
+[
+ {
+  "tickets": [
+   [
+    "t21",
+    "refund for late parcel"
+   ],
+   [
+    "t22",
+    "parcel not tracked"
+   ],
+   [
+    "T23",
+    "wrong size delivered"
+   ],
+   [
+    "t24",
+    "app freezes at checkout"
+   ],
+   [
+    "t25",
+    "change my address"
+   ],
+   [
+    "t26",
+    "gift card not applied"
+   ]
+  ],
+  "labels": [
+   [
+    "t24",
+    "bug"
+   ],
+   [
+    "t21",
+    "returns"
+   ],
+   [
+    "t23",
+    "returns"
+   ],
+   [
+    "t22",
+    "shipping"
+   ],
+   [
+    "t21",
+    "shipping"
+   ],
+   [
+    "t29",
+    "bug"
+   ],
+   [
+    "t24",
+    "bug"
+   ]
+  ]
+ },
+ {
+  "tickets": [
+   [
+    "t41",
+    "card was declined"
+   ],
+   [
+    "t42",
+    "two-factor code missing"
+   ],
+   [
+    "t43",
+    "export is very slow"
+   ],
+   [
+    "t44",
+    "invoice shows old plan"
+   ],
+   [
+    "t45",
+    "dark mode request"
+   ]
+  ],
+  "labels": [
+   [
+    "t43",
+    "outage"
+   ],
+   [
+    "T42",
+    "account"
+   ],
+   [
+    "t41",
+    "billing"
+   ],
+   [
+    "t47",
+    "outage"
+   ],
+   [
+    "t44",
+    "billing"
+   ],
+   [
+    "t41",
+    "billing"
+   ],
+   [
+    "t48",
+    "account"
+   ],
+   [
+    "t43",
+    "bug"
+   ]
+  ]
+ }
+]

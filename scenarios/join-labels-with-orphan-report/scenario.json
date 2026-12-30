@@ -54,6 +54,16 @@
    "path": "python/fixtures/expected-trace.json",
    "description": "What became of every ticket and of every label row, the joined rows and the report, the rows that shipped with the label row that won for each, and the practice answer's rows and report, all derived from the Python files; the animation must replay it exactly.",
    "sha256": "511d323090994d17e0feb3fadce11caa3aa4c208f27b0db621f62eba3e656345"
+  },
+  {
+    "path": "python/fixtures/alternate-inputs.json",
+    "description": "Two further pairs of tables, each with its tickets and the label rows a vendor sent back for them, which the animation replays after each rest.",
+    "sha256": "9068977888ed081b6f89e3139fe68685955e6ddb33bab74caa2aed02e6720848"
+  },
+  {
+    "path": "python/fixtures/alternate-traces.json",
+    "description": "The trace that join_with_report and join_silently, with the practice answer's join_with_clean_ids, produce for each further pair of tables in alternate-inputs.json. A test derives every trace from the real code; only the tests read this file.",
+    "sha256": "34a28629946f39b61a2f642a8c3253d7daa461a1e24265d273869fa157d438db"
   }
  ],
  "checks": [
@@ -184,6 +194,13 @@
    "function": "test_expected_trace_is_what_the_solution_does"
   },
   {
+    "id": "further-inputs",
+    "kind": "correctness",
+    "description": "alternate-traces.json holds the traces the lesson's functions produce for the two further pairs of tables in alternate-inputs.json. Each join and the practice's are confirmed again by scanning every label row for each ticket, every ticket and label row has one fate, what shipped keeps the last label row of each id, and the practice joins exactly the first ticket without a label to the first id without a ticket, changing nothing else. Each pair fits the figure and its captions: at most 6 tickets and 8 label rows; ids of a letter and up to two more letters or digits; printable ASCII texts that fit their rows; one ticket labeled twice alike and one labeled twice differently, each with two rows; at least one labeled once; every id without a ticket listed once; at least two tickets without a label and two ids without a ticket, the first of each being one id written two ways and the only id that is not lowercase; and the labels that disagree inside the panel. The second is six tickets and seven label rows, where t22 alone is labeled once, the exported ticket T23 has no label because its label row says t23, and what shipped took shipping for t21 over returns; the third is five tickets and eight label rows, where t44 alone is labeled once, the label row T42 points at ticket t42, two more label rows have no ticket, and what shipped took bug for t43 over outage. Each limit is tested at its edge.",
+    "file": "python/tests/test_lesson.py",
+    "function": "test_further_inputs_of_the_animation_are_what_the_solution_does"
+  },
+  {
    "id": "matches-independent-scan",
    "kind": "correctness",
    "description": "On three hundred seeded random tables, the rows and the report equal an independent join that scans the whole label list for each ticket.",
@@ -252,7 +269,7 @@
    "kind": "canvas",
    "path": "visuals/LabelJoinViz.jsx",
    "description": "A short animation of the worked example, a little under half a minute in all. Six ticket boxes appear on the left and eight label row boxes on the right. What shipped plays first: amber lines run from four tickets to the last label row that carries their id, so t4 is tied to its second label, and a line of text states what it returned. Those lines leave and the label rows are grouped by id, with a grey line from each of the six rows that has a ticket. The lines and boxes of t1, t2, and t3 then turn green, the two lines and the boxes of t4 turn red, and tickets t5 and t6 and label rows T5 and t7 get a dashed amber outline. A panel on the right fills in with each step: the three joined rows and the note that t3 was labeled twice with the same label, the conflict with its two labels, the two lists of rows without a partner, and the accounting, 3 + 2 + 1 = 6 tickets and 4 + 2 + 2 = 8 label rows. The last step states the practice variation. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
-   "correctness": "The animation is driven by visuals/labelJoinModel.js, a JavaScript port of join_with_report, join_silently, and the practice answer's join_with_clean_ids that runs on python/fixtures/tables.json. tests/join-labels-with-orphan-report-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that the two tables appear row by row, that what shipped links each of four tickets to the last row carrying its id and marks nothing else, that the rows are decided in the order joined, in conflict, without a partner, with every link joining a ticket and a label row of the same id, that the captions carry the measured results, and that the final scene holds every decision, the report, the accounting, and the practice line. drawScene is exercised against a bare context at sampled moments.",
+   "correctness": "The animation is driven by visuals/labelJoinModel.js, a JavaScript port of join_with_report, join_silently, and the practice answer's join_with_clean_ids that runs on python/fixtures/tables.json. tests/join-labels-with-orphan-report-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that the two tables appear row by row, that what shipped links each of four tickets to the last row carrying its id and marks nothing else, that the rows are decided in the order joined, in conflict, without a partner, with every link joining a ticket and a label row of the same id, that the captions carry the measured results, and that the final scene holds every decision, the report, the accounting, and the practice line. drawScene is exercised against a bare context at sampled moments. After each rest the figure replays the next of two further inputs (python/fixtures/alternate-inputs.json), whose traces (python/fixtures/alternate-traces.json) the further-inputs check derives from the same functions; tests/join-labels-with-orphan-report-viz.test.mjs replays each exactly, pins every caption in order and the lesson's own published captions word for word, writes every caption again from the tables alone, checks that the model refuses what the captions cannot state truthfully and what the figure has no room for, each limit at its edge, that every shape of table the limits allow is drawn with every caption at sixty characters a second or less and every text on the canvas, and checks that each input's tables appear row by row, tickets first, each sliding in from its own side with its own id and text; that what shipped links each ticket to the last row carrying its id, one line after another from the ticket, and leaves when the grouping starts; that the grey and the decided lines grow from the label row, decided in the order the captions explain them; that the outline of a row with no partner grows from its middle; that the final scene holds the input's own report, its accounting, what shipped and its practice lines, each where the lesson's stands; and that every text stays on the canvas and apart from the others at the end of every step.",
    "check": "trace-fixture"
   }
  ]

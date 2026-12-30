@@ -4,7 +4,9 @@
 // out on a reading-pace timeline, and turned into a drawable scene for any
 // moment. Tests compare the trace with python/fixtures/expected-trace.json,
 // which the Python suite derives from the real functions, so the picture
-// cannot drift.
+// cannot drift. After each rest the figure plays two further pairs of
+// deployments (python/fixtures/alternate-inputs.json), so the captions take
+// the deployments' names and counts from the data.
 
 export const W = 900;
 export const H = 486;
@@ -101,6 +103,7 @@ export function ordinal(k) {
 }
 
 const aboveSecond = (samples) => samples.filter((x) => x > 1000).length;
+const samplesWord = (count) => (count === 1 ? 'sample' : 'samples');
 
 export function buildTimeline(trace, data) {
   const beats = [];
@@ -111,8 +114,8 @@ export function buildTimeline(trace, data) {
   const a = trace.deployments[first];
   const b = trace.deployments[second];
   beats.push({ kind: 'intro', start: t, duration: INTRO,
-    caption: `${n} samples per deployment, time to first token in ms, in logged order. ${first}: ${a.sorted[0]} to ${a.sorted[n - 1]} ms. ${second}: ${b.sorted[0]} to ${b.sorted[n - 1]} ms, ${aboveSecond(b.samples)} samples above a second.`,
-    captionLate: `What shipped: the report compared means, ${f2(a.mean)} ms (${first}) versus ${f2(b.mean)} ms (${second}), and called the new deployment faster.` });
+    caption: `${n} samples per deployment, time to first token in ms, in logged order. ${first}: ${a.sorted[0]} to ${a.sorted[n - 1]} ms. ${second}: ${b.sorted[0]} to ${b.sorted[n - 1]} ms, ${aboveSecond(b.samples)} ${samplesWord(aboveSecond(b.samples))} above a second.`,
+    captionLate: `What shipped: the report compared means, ${f2(a.mean)} ms (${first}) versus ${f2(b.mean)} ms (${second}), and called the ${second} deployment faster.` });
   t += INTRO;
   beats.push({ kind: 'sort', start: t, duration: SORT, name: first,
     caption: `sorted(): a new list of the ${first} samples, smallest first, ${a.sorted[0]} to ${a.sorted[n - 1]} ms; the input list is untouched.` });
@@ -131,11 +134,11 @@ export function buildTimeline(trace, data) {
   }
   const diff = trace.differences.nearest;
   beats.push({ kind: 'mean', start: t, duration: MEAN,
-    caption: `Dashed lines: the means, ${first} ${f2(a.mean)} ms and ${second} ${f2(b.mean)} ms. On the mean alone, new is ${f2(-diff.mean)} ms faster.` });
+    caption: `Dashed lines: the means, ${first} ${f2(a.mean)} ms and ${second} ${f2(b.mean)} ms. On the mean alone, ${second} is ${f2(-diff.mean)} ms faster.` });
   t += MEAN;
-  const compare = (key) => `${key}: new is ${key === 'mean' ? f2(Math.abs(diff[key])) : Math.abs(diff[key])} ms ${diff[key] < 0 ? 'faster' : 'slower'}`;
+  const compare = (key) => `${key}: ${second} is ${key === 'mean' ? f2(Math.abs(diff[key])) : Math.abs(diff[key])} ms ${diff[key] < 0 ? 'faster' : 'slower'}`;
   beats.push({ kind: 'outro', start: t, duration: OUTRO,
-    caption: `${KEYS.map(compare).join('. ')}. The mean hid the tail: ${aboveSecond(b.samples)} of the ${n} new samples are above a second.` });
+    caption: `${KEYS.map(compare).join('. ')}. The mean hid the tail: ${aboveSecond(b.samples)} of the ${n} ${second} ${aboveSecond(b.samples) === 1 ? 'samples is' : 'samples are'} above a second.` });
   t += OUTRO;
   beats.push({ kind: 'practice-intro', start: t, duration: PRACTICE_INTRO,
     caption: 'Practice variation: interpolate linearly between the two nearest ranks, the default of most numeric and plotting libraries.' });
@@ -143,7 +146,7 @@ export function buildTimeline(trace, data) {
   const ip = b.interpolated.p95;
   const gap = b.sorted[ip.lower + 1] - b.sorted[ip.lower];
   beats.push({ kind: 'practice', start: t, duration: PRACTICE,
-    caption: `${second} p95 by interpolation: position (${n} - 1) × 95 / 100 = ${ip.position}, between the ${ordinal(ip.lower + 1)} (${b.sorted[ip.lower]} ms) and ${ordinal(ip.lower + 2)} (${b.sorted[ip.lower + 1]} ms) smallest: ${b.sorted[ip.lower]} + ${ip.fraction} × ${gap} = ${f2(ip.value)} ms. Nearest rank said ${b.nearest.p95.value} ms: the methods differ by ${f2(ip.value - b.nearest.p95.value)} ms here; ${first} p95 becomes ${f2(a.interpolated.p95.value)} ms, and the tail story stands.` });
+    caption: `${second} p95 by interpolation: position (${n} - 1) × 95 / 100 = ${ip.position}, between the ${ordinal(ip.lower + 1)} (${b.sorted[ip.lower]} ms) and ${ordinal(ip.lower + 2)} (${b.sorted[ip.lower + 1]} ms) smallest: ${b.sorted[ip.lower]} + ${ip.fraction} × ${gap} = ${f2(ip.value)} ms. Nearest rank said ${b.nearest.p95.value} ms: the methods differ by ${f2(Math.abs(ip.value - b.nearest.p95.value))} ms here; ${first} p95 becomes ${f2(a.interpolated.p95.value)} ms, and the tail story stands.` });
   t += PRACTICE;
   return { beats, duration: t, markers: beats.map((beat) => beat.start) };
 }
@@ -222,13 +225,14 @@ export function sceneAt(timeline, trace, data, elapsed) {
 
 const INK = '#e9edf6', DIM = '#9aa5bd', PANEL = '#1e2740', LINE = '#232c40', BG = '#0d1119';
 const BLUE = '#5da2ff', GREEN = '#62d98a', AMBER = '#f0b94b', BAR = '#3b4a66';
+export const COLOR = { ink: INK, dim: DIM, line: LINE, blue: BLUE, green: GREEN, amber: AMBER, bar: BAR };
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
-const PANEL_X = [78, 492];                 // left edge of each panel, in panel order
-const PANEL_W = 350;
-const PY0 = 96, PY1 = 372;                 // the plot: PY0 is 1500 ms, PY1 is 0 ms
-const TOP_MS = 1500;
+export const PANEL_X = [78, 492];          // left edge of each panel, in panel order
+export const PANEL_W = 350;
+export const PY0 = 96, PY1 = 372;          // the plot: PY0 is 1500 ms, PY1 is 0 ms
+export const TOP_MS = 1500;
 
-const yOf = (ms) => PY1 - (Math.max(0, Math.min(TOP_MS, ms)) / TOP_MS) * (PY1 - PY0);
+export const yOf = (ms) => PY1 - (Math.max(0, Math.min(TOP_MS, ms)) / TOP_MS) * (PY1 - PY0);
 
 function drawPanel(ctx, scene, name, px, practiceAlpha) {
   const panel = scene.panels[name];

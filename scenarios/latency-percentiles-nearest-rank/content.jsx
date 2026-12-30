@@ -102,6 +102,10 @@ export const content = {
       description: 'Runs the three lesson files alone, checks every percentile and mean, the nearest rank against a brute-force definition on both lists and on seeded random lists, the boundaries and rejected inputs, the practice against the statistics module, and measures how the mean and the tail disagree; pins the animation fixtures to the solution.' },
     { path: 'python/fixtures/latencies.json', role: 'fixture', language: 'json',
       description: 'The two deployments and the three percentiles exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further pairs of deployments that the animation compares after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further pair of deployments; only the tests read it.' },
   ],
 
   evidence: (

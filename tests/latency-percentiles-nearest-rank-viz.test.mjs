@@ -5,7 +5,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { buildTrace, buildTimeline, sceneAt, drawScene, percentile, interpolated, ordinal, W, H } from '../scenarios/latency-percentiles-nearest-rank/visuals/percentileModel.js';
+import { buildTrace, buildTimeline, sceneAt, drawScene, percentile, interpolated, ordinal, W, H, COLOR, PANEL_X, PANEL_W, PY0, PY1, yOf } from '../scenarios/latency-percentiles-nearest-rank/visuals/percentileModel.js';
+import { near, motionRecorder } from './helpers/lesson-motion.mjs';
 
 const read = (relative) => JSON.parse(fs.readFileSync(new URL(relative, import.meta.url), 'utf8'));
 const data = read('../scenarios/latency-percentiles-nearest-rank/python/fixtures/latencies.json');
@@ -125,4 +126,211 @@ test('drawScene runs against a bare 2D context at sampled moments', () => {
     drawScene(ctx, sceneAt(timeline, trace, data, t));
   }
   for (const needed of ['fillRect', 'fillText', 'stroke', 'fill', 'beginPath', 'arc', 'setLineDash']) assert.ok(calls.has(needed), needed);
+});
+
+// ---------------------------------------------------------------- further inputs
+
+// After each rest the figure compares two more pairs of deployments. Each must replay what the Python functions do,
+// its captions must state its own deployments, ranks and comparisons, its sort steps must move every bar to its
+// sorted slot, each pick must slide the cursor to its rank and light that bar, the means and the practice mark must
+// sit at their values, and every text must stay on the canvas, apart from other texts, bars and lines.
+const alternateTraces = read('../scenarios/latency-percentiles-nearest-rank/python/fixtures/alternate-traces.json');
+const alternates = read('../scenarios/latency-percentiles-nearest-rank/python/fixtures/alternate-inputs.json').map((input, index) => {
+  const own = buildTrace(input);
+  return { data: input, stored: alternateTraces[index], trace: own, timeline: buildTimeline(own, input), names: Object.keys(input.deployments) };
+});
+const drawnFor = (run, seconds) => {
+  const out = motionRecorder(W, H);
+  drawScene(out.ctx, sceneAt(run.timeline, run.trace, run.data, seconds));
+  return out;
+};
+const sceneFor = (run, seconds) => sceneAt(run.timeline, run.trace, run.data, seconds);
+const f2 = (x) => x.toFixed(2);
+const LESSON_WORDS = /\bold\b|\bnew\b(?! list)/;
+const textAt = (drawn, text, x, y) => drawn.texts.some((item) => item.text === text && item.alpha > 0.999 && near(item.x, x, 1e-6) && near(item.y, y, 1e-6));
+const geometry = (run, panel) => {
+  const px = PANEL_X[panel];
+  const pitch = PANEL_W / run.trace.n;
+  return { px, pitch, center: (slot) => px + slot * pitch + pitch / 2 };
+};
+const FURTHER = [
+  ["20 samples per deployment, time to first token in ms, in logged order. stable: 420 to 750 ms. canary: 145 to 1350 ms, 1 sample above a second.",
+    "What shipped: the report compared means, 546.75 ms (stable) versus 303.50 ms (canary), and called the canary deployment faster.",
+    "sorted(): a new list of the stable samples, smallest first, 420 to 750 ms; the input list is untouched.",
+    "sorted(): the canary samples, smallest first. The two largest, 430 and 1350 ms, land at ranks 19 and 20.",
+    "p50, stable: 50 × 20 / 100 = 10.0, ceil 10: the 10th smallest of 20 is 545 ms (index 9).",
+    "p50, canary: 50 × 20 / 100 = 10.0, ceil 10: the 10th smallest of 20 is 205 ms (index 9).",
+    "p95, stable: 95 × 20 / 100 = 19.0, ceil 19: the 19th smallest of 20 is 590 ms (index 18).",
+    "p95, canary: 95 × 20 / 100 = 19.0, ceil 19: the 19th smallest of 20 is 430 ms (index 18).",
+    "p99, stable: 99 × 20 / 100 = 19.8, ceil 20: the 20th smallest of 20 is 750 ms (index 19), the maximum.",
+    "p99, canary: 99 × 20 / 100 = 19.8, ceil 20: the 20th smallest of 20 is 1350 ms (index 19), the maximum.",
+    "Dashed lines: the means, stable 546.75 ms and canary 303.50 ms. On the mean alone, canary is 243.25 ms faster.",
+    "mean: canary is 243.25 ms faster. p50: canary is 340 ms faster. p95: canary is 160 ms faster. p99: canary is 600 ms slower. The mean hid the tail: 1 of the 20 canary samples is above a second.",
+    "Practice variation: interpolate linearly between the two nearest ranks, the default of most numeric and plotting libraries.",
+    "canary p95 by interpolation: position (20 - 1) × 95 / 100 = 18.05, between the 19th (430 ms) and 20th (1350 ms) smallest: 430 + 0.05 × 920 = 476.00 ms. Nearest rank said 430 ms: the methods differ by 46.00 ms here; stable p95 becomes 598.00 ms, and the tail story stands."],
+  ["10 samples per deployment, time to first token in ms, in logged order. dedicated: 500 to 560 ms. shared: 170 to 1300 ms, 2 samples above a second.",
+    "What shipped: the report compared means, 528.50 ms (dedicated) versus 395.00 ms (shared), and called the shared deployment faster.",
+    "sorted(): a new list of the dedicated samples, smallest first, 500 to 560 ms; the input list is untouched.",
+    "sorted(): the shared samples, smallest first. The two largest, 1150 and 1300 ms, land at ranks 9 and 10.",
+    "p50, dedicated: 50 × 10 / 100 = 5.0, ceil 5: the 5th smallest of 10 is 525 ms (index 4).",
+    "p50, shared: 50 × 10 / 100 = 5.0, ceil 5: the 5th smallest of 10 is 190 ms (index 4).",
+    "p95, dedicated: 95 × 10 / 100 = 9.5, ceil 10: the 10th smallest of 10 is 560 ms (index 9), the maximum.",
+    "p95, shared: 95 × 10 / 100 = 9.5, ceil 10: the 10th smallest of 10 is 1300 ms (index 9), the maximum.",
+    "p99, dedicated: 99 × 10 / 100 = 9.9, ceil 10: the 10th smallest of 10 is 560 ms (index 9), the maximum.",
+    "p99, shared: 99 × 10 / 100 = 9.9, ceil 10: the 10th smallest of 10 is 1300 ms (index 9), the maximum.",
+    "Dashed lines: the means, dedicated 528.50 ms and shared 395.00 ms. On the mean alone, shared is 133.50 ms faster.",
+    "mean: shared is 133.50 ms faster. p50: shared is 335 ms faster. p95: shared is 740 ms slower. p99: shared is 740 ms slower. The mean hid the tail: 2 of the 10 shared samples are above a second.",
+    "Practice variation: interpolate linearly between the two nearest ranks, the default of most numeric and plotting libraries.",
+    "shared p95 by interpolation: position (10 - 1) × 95 / 100 = 8.55, between the 9th (1150 ms) and 10th (1300 ms) smallest: 1150 + 0.55 × 150 = 1232.50 ms. Nearest rank said 1300 ms: the methods differ by 67.50 ms here; dedicated p95 becomes 555.50 ms, and the tail story stands."],
+];
+
+test('the further inputs replay what the Python solution does, and their captions state their own deployments, ranks and comparisons', () => {
+  assert.equal(alternates.length, FURTHER.length);
+  alternates.forEach((alt, index) => {
+    assert.deepEqual(alt.trace, alt.stored);
+    assert.deepEqual(alt.timeline.beats.map((beat) => beat.kind), kinds.slice(0, 3).concat(Array(6).fill('pick'), ['mean', 'outro', 'practice-intro', 'practice']));
+    const captions = alt.timeline.beats.flatMap((beat) => [beat.caption, beat.captionLate].filter(Boolean));
+    assert.deepEqual(captions, FURTHER[index], `input ${index + 2}: every caption, in order`);
+    assert.ok(!LESSON_WORDS.test(captions.join(' ')), `input ${index + 2} borrows no deployment names from the lesson`);
+    for (const beat of alt.timeline.beats) {
+      for (const item of drawnFor(alt, beat.start + beat.duration - 1e-6).texts) assert.ok(!LESSON_WORDS.test(item.text), `input ${index + 2}: "${item.text}" at the end of ${beat.kind}`);
+    }
+    const end = sceneFor(alt, alt.timeline.duration);
+    assert.equal(end.finished, true);
+    assert.equal(end.practice.alpha, 1);
+    assert.equal(end.practice.name, alt.names[1]);
+    assert.equal(end.practice.position, alt.stored.deployments[alt.names[1]].interpolated.p95.position);
+    assert.equal(end.practice.value, alt.stored.deployments[alt.names[1]].interpolated.p95.value);
+    for (const name of alt.names) {
+      assert.equal(end.panels[name].sortProgress, 1);
+      assert.equal(end.panels[name].meanAlpha, 1);
+      assert.deepEqual(end.panels[name].highlights.map((h) => [h.key, h.rank, h.value, h.alpha]),
+        ['p50', 'p95', 'p99'].map((key) => [key, alt.stored.deployments[name].nearest[key].rank, alt.stored.deployments[name].nearest[key].value, 1]));
+    }
+  });
+});
+
+test('each further input: each sort step slides every bar from its logged place to its sorted slot, and each pick slides the cursor to its rank and lights the bar that holds the answer', () => {
+  for (const alt of alternates) {
+    const n = alt.trace.n;
+    alt.names.forEach((name, panel) => {
+      const { px, pitch, center } = geometry(alt, panel);
+      const record = alt.stored.deployments[name];
+      const slots = record.samples.map((value, index) => record.samples.map((v, i) => ({ v, i })).sort((p, q) => p.v - q.v || p.i - q.i).findIndex((entry) => entry.i === index));
+      const beat = alt.timeline.beats.find((item) => item.kind === 'sort' && item.name === name);
+      const tracks = record.samples.map(() => []);
+      for (let local = 0; local <= beat.duration + 1e-9; local += 0.05) {
+        const bars = drawnFor(alt, beat.start + Math.min(local, beat.duration - 1e-6)).rects.filter((item) => item.color === COLOR.bar);
+        assert.equal(bars.length, 2 * n, 'every sample of both deployments is a bar');
+        bars.slice(panel * n, panel * n + n).forEach((bar, index) => {
+          assert.ok(near(bar.y, yOf(record.samples[index])) && near(bar.h, PY1 - yOf(record.samples[index])) && near(bar.w, pitch - 6), `${name}: bar ${index + 1} keeps its height`);
+          tracks[index].push(bar.x);
+        });
+      }
+      tracks.forEach((xs, index) => {
+        const from = px + index * pitch + 3;
+        const to = px + slots[index] * pitch + 3;
+        assert.ok(near(xs[0], from) && near(xs.at(-1), to), `${name}: sample ${index + 1} goes from place ${index + 1} to slot ${slots[index] + 1}`);
+        xs.forEach((x, step) => step === 0 || assert.ok((to - from) * (x - xs[step - 1]) >= -1e-9, `${name}: sample ${index + 1} never slides back`));
+        if (from !== to) assert.ok(new Set(xs.map((x) => x.toFixed(3))).size >= 8, `${name}: sample ${index + 1} is seen sliding`);
+      });
+      const done = [];
+      for (const pickBeat of alt.timeline.beats.filter((item) => item.kind === 'pick' && item.name === name)) {
+        const pick = record.nearest[pickBeat.key];
+        const xs = [];
+        for (let local = 0; local <= pickBeat.duration + 1e-9; local += 0.05) {
+          const cursor = drawnFor(alt, pickBeat.start + Math.min(local, pickBeat.duration - 1e-6)).paths.find((item) => item.kind === 'fill' && item.color === COLOR.amber && near(item.box[1], PY1 + 2) && near(item.box[3], PY1 + 10));
+          assert.ok(cursor, `${pickBeat.key} ${name}: the cursor is under the axis`);
+          xs.push((cursor.box[0] + cursor.box[2]) / 2);
+        }
+        assert.ok(near(xs[0], center(0)) && near(xs.at(-1), center(pick.rank - 1)), `${pickBeat.key} ${name}: the cursor goes from rank 1 to rank ${pick.rank}`);
+        xs.forEach((x, step) => step === 0 || assert.ok(x >= xs[step - 1] - 1e-9, `${pickBeat.key} ${name}: the cursor never slides back`));
+        assert.ok(new Set(xs.map((x) => x.toFixed(3))).size >= 8, `${pickBeat.key} ${name}: the cursor is seen sliding`);
+        const drawn = drawnFor(alt, pickBeat.start + pickBeat.duration - 1e-6);
+        const top = yOf(pick.value);
+        assert.ok(drawn.rects.some((item) => item.color === COLOR.blue && item.alpha > 0.999 && near(item.x, px + pick.index * pitch + 3) && near(item.y, top) && near(item.h, PY1 - top)), `${pickBeat.key} ${name}: rank ${pick.rank} is lit`);
+        assert.ok(drawn.rects.some((item) => item.color === COLOR.bar && near(item.x, px + pick.index * pitch + 3) && near(item.y, top)), `${pickBeat.key} ${name}: the lit slot holds the sample ${pick.value}`);
+        assert.ok(textAt(drawn, String(pick.value), center(pick.index), top - 6 - (pick.rank % 2) * 12), `${pickBeat.key} ${name}: the value ${pick.value} above it`);
+        assert.ok(textAt(drawn, `rank ${pick.rank}`, center(pick.rank - 1), PY1 + 24), `${pickBeat.key} ${name}: the cursor names rank ${pick.rank}`);
+        done.push(`${pickBeat.key} ${pick.value}`);
+        assert.ok(textAt(drawn, `nearest rank: ${done.join('   ')}`, px, PY1 + 46), `${pickBeat.key} ${name}: the results line lists the picks so far`);
+      }
+    });
+  }
+});
+
+test('each further input: the means are dashed amber lines at their values, and the practice marks the interpolated p95 at its fractional position', () => {
+  for (const alt of alternates) {
+    const end = drawnFor(alt, alt.timeline.duration);
+    alt.names.forEach((name, panel) => {
+      const { px, center } = geometry(alt, panel);
+      const record = alt.stored.deployments[name];
+      const y = yOf(record.mean);
+      assert.ok(end.paths.some((item) => item.kind === 'stroke' && item.color === COLOR.amber && near(item.box[0], px) && near(item.box[2], px + PANEL_W) && near(item.box[1], y) && near(item.box[3], y)), `${name}: the dashed mean line at ${f2(record.mean)} ms`);
+      assert.ok(textAt(end, `mean ${f2(record.mean)}`, px + 2, y - 5), `${name}: the mean's label`);
+      const line = `interpolated: ${['p50', 'p95', 'p99'].map((key) => `${key} ${f2(record.interpolated[key].value)}`).join('   ')}`;
+      assert.ok(end.texts.some((item) => item.text === line && item.color === COLOR.green && near(item.x, px) && near(item.y, PY1 + 46)), `${name}: the interpolated results`);
+      assert.ok(!end.texts.some((item) => item.text.startsWith('nearest rank: p50')), 'the nearest-rank results have faded');
+      if (panel === 1) {
+        const ip = record.interpolated.p95;
+        const cx = center(ip.position);
+        const dot = yOf(ip.value);
+        assert.ok(end.paths.some((item) => item.kind === 'fill' && item.color === COLOR.green && near(item.box[0], cx - 4.5) && near(item.box[1], dot - 4.5) && near(item.box[3], dot + 4.5)), `the dot at position ${ip.position}, ${f2(ip.value)} ms`);
+        assert.ok(end.paths.some((item) => item.kind === 'stroke' && item.color === COLOR.green && near(item.box[0], cx) && near(item.box[2], cx) && near(item.box[1], dot) && near(item.box[3], PY1)), 'the dotted line from the axis to the dot');
+        assert.ok(end.texts.some((item) => item.text === `position ${ip.position}: ${f2(ip.value)} ms` && item.align === 'right' && near(item.x, cx - 10) && near(item.y, dot - 26)), 'the dot is labelled');
+        assert.ok(cx > center(ip.lower) && cx < center(ip.lower + 1), `the dot sits between ranks ${ip.lower + 1} and ${ip.lower + 2}`);
+      }
+    });
+  }
+});
+
+// The text audit's box: 0.6 em a character, the top 0.78 em above the baseline, one em tall.
+const boxOf = (item) => {
+  const size = Number(/([\d.]+)px/.exec(item.font)[1]);
+  const width = item.text.length * 0.6 * size;
+  const left = item.align === 'center' ? item.x - width / 2 : item.align === 'right' ? item.x - width : item.x;
+  return { text: item.text, x0: left, x1: left + width, y0: item.y - 0.78 * size, y1: item.y - 0.78 * size + size };
+};
+const apart = (a, b, gap) => a.x1 + gap <= b.x0 || b.x1 + gap <= a.x0 || a.y1 + gap <= b.y0 || b.y1 + gap <= a.y0;
+const layoutProblems = (run) => {
+  const problems = new Set();
+  const moments = [];
+  for (let t = 0; t <= run.timeline.duration + 1e-9; t += 0.25) moments.push(Math.min(t, run.timeline.duration));
+  for (const beat of run.timeline.beats) moments.push(beat.start + beat.duration - 1e-6);
+  for (const t of moments) {
+    const drawn = drawnFor(run, t);
+    const texts = drawn.texts.filter((item) => item.alpha >= 0.6 && item.text.trim()).map(boxOf);
+    for (const box of drawn.texts.filter((item) => item.alpha > 0).map(boxOf)) {
+      if (box.x0 < 0 || box.x1 > W || box.y0 < 0 || box.y1 > H) problems.add(`"${box.text}" leaves the canvas`);
+    }
+    texts.forEach((a, i) => texts.slice(i + 1).forEach((b) => {
+      if (a.text === b.text && near(a.x0, b.x0) && near(a.y0, b.y0)) return;       // one sample picked twice: the same label in place
+      if (!apart(a, b, 1)) problems.add(`"${a.text}" touches "${b.text}"`);
+    }));
+    const inPlot = (item) => item.y >= PY0 - 1e-9 && item.y + item.h <= PY1 + 1e-9;
+    const bars = drawn.rects.filter((item) => (item.color === COLOR.bar || item.color === COLOR.blue) && item.alpha > 0 && inPlot(item)).map((item) => ({ x0: item.x, x1: item.x + item.w, y0: item.y, y1: item.y + item.h }));
+    // The value labels above the picked ranks, the mean labels and the practice text: the marks drawn inside the plot.
+    const marks = drawn.texts.filter((item) => item.alpha >= 0.6 && ((item.align === 'center' && /^\d+$/.test(item.text) && item.y < PY1) || /^mean \d/.test(item.text) || /^position /.test(item.text))).map(boxOf);
+    for (const box of marks) for (const bar of bars) if (!apart(box, bar, 1)) problems.add(`"${box.text}" touches a bar`);
+    for (const grid of drawn.paths.filter((item) => item.kind === 'stroke' && item.color === COLOR.line && near(item.box[1], item.box[3]) && item.box[1] < PY1 - 1)) {
+      for (const box of marks) if (box.x1 > grid.box[0] && box.x0 < grid.box[2] && box.y0 - 1 <= grid.box[1] && grid.box[1] <= box.y1 + 1) problems.add(`a gridline runs through "${box.text}"`);
+    }
+    for (const line of drawn.paths.filter((item) => item.kind === 'stroke' && item.alpha > 0 && item.color === COLOR.amber && near(item.box[1], item.box[3]) && item.box[1] > PY0 && item.box[1] < PY1)) {
+      for (const box of texts) if (box.x1 > line.box[0] && box.x0 < line.box[2] && box.y0 - 2 <= line.box[1] && line.box[1] <= box.y1 + 2) problems.add(`the mean line runs through "${box.text}"`);
+    }
+    for (const mark of drawn.paths.filter((item) => item.color === COLOR.green && item.alpha > 0 && item.box[1] < PY1 && item.box[3] <= PY1 + 1e-9)) {
+      for (const box of texts) if (!apart(box, { x0: mark.box[0], x1: mark.box[2], y0: mark.box[1], y1: mark.box[3] }, 1)) problems.add(`the practice ${mark.kind === 'fill' ? 'dot' : 'line'} touches "${box.text}"`);
+    }
+    for (const dot of drawn.paths.filter((item) => item.kind === 'fill' && item.color === COLOR.green && item.alpha > 0 && item.box[3] <= PY1)) {
+      for (const line of drawn.paths.filter((item) => item.kind === 'stroke' && item.color === COLOR.amber && near(item.box[1], item.box[3]) && item.box[1] < PY1)) {
+        const cx = (dot.box[0] + dot.box[2]) / 2;
+        if (line.box[0] <= cx && cx <= line.box[2] && Math.abs((dot.box[1] + dot.box[3]) / 2 - line.box[1]) < 8) problems.add('the practice dot sits on its panel\'s mean line');
+      }
+    }
+  }
+  return [...problems];
+};
+
+test('each further input: every text stays on the canvas and apart from the others, and no value label, mean label or practice text meets a bar, a gridline, a mean line or the practice mark', () => {
+  for (const alt of alternates) assert.deepEqual(layoutProblems(alt), [], `input ${alternates.indexOf(alt) + 2}`);
 });

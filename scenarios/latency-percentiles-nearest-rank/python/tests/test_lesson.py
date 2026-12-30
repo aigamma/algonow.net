@@ -155,20 +155,21 @@ class PracticeVariation(unittest.TestCase):
         self.assertEqual(segment(answer, "def summarize"), segment(starter, "def summarize"))
 
 
-def derive_trace():
+def derive_trace(deployments=DEPLOYMENTS, percentiles=PERCENTILES):
     """Everything the animation needs, from the real functions: each deployment's
     samples, sorted copy, and mean; the rank, index, and value of every
     nearest-rank percentile; the position, lower index, fraction, and value of
     every interpolated one; and the differences between the deployments under
-    both methods. Floats carry six decimals. The animation's JavaScript port
-    must reproduce this exactly."""
-    deployments = {}
-    for name, latencies in DEPLOYMENTS.items():
+    both methods (the second minus the first). Floats carry six decimals. The
+    animation's JavaScript port must reproduce this exactly. The lesson's two
+    deployments by default; the figure's further inputs pass their own."""
+    records = {}
+    for name, latencies in deployments.items():
         ordered = sorted(latencies)
         n = len(ordered)
         nearest = {}
         interpolated = {}
-        for p in PERCENTILES:
+        for p in percentiles:
             rank = math.ceil(p * n / 100)
             value = percentile(latencies, p)
             assert value == ordered[rank - 1]
@@ -177,14 +178,15 @@ def derive_trace():
             lower = math.floor(position)
             interpolated[f"p{p}"] = {"position": round(position, 6), "lower": lower, "fraction": round(position - lower, 6),
                                      "value": round(practice_answer.percentile(latencies, p), 6)}
-        deployments[name] = {"samples": list(latencies), "sorted": ordered, "mean": round(sum(latencies) / n, 6),
-                             "nearest": nearest, "interpolated": interpolated}
-    old, new = summarize(DEPLOYMENTS["old"]), summarize(DEPLOYMENTS["new"])
-    old_i, new_i = practice_answer.summarize(DEPLOYMENTS["old"]), practice_answer.summarize(DEPLOYMENTS["new"])
+        records[name] = {"samples": list(latencies), "sorted": ordered, "mean": round(sum(latencies) / n, 6),
+                         "nearest": nearest, "interpolated": interpolated}
+    first, second = list(deployments)
+    old, new = summarize(deployments[first]), summarize(deployments[second])
+    old_i, new_i = practice_answer.summarize(deployments[first]), practice_answer.summarize(deployments[second])
     return {
-        "n": len(DEPLOYMENTS["old"]),
-        "percentiles": PERCENTILES,
-        "deployments": deployments,
+        "n": len(deployments[first]),
+        "percentiles": percentiles,
+        "deployments": records,
         "differences": {"nearest": {key: round(new[key] - old[key], 6) for key in KEYS},
                         "interpolated": {key: round(new_i[key] - old_i[key], 6) for key in KEYS}},
     }
@@ -209,6 +211,44 @@ class AnimationFixtures(unittest.TestCase):
         self.assertEqual(trace["deployments"]["old"]["nearest"]["p50"], {"rank": 10, "index": 9, "value": 330})
         self.assertEqual(trace["deployments"]["new"]["interpolated"]["p95"], {"position": 18.05, "lower": 18, "fraction": 0.05, "value": 1210.0})
         self.assertEqual(trace["differences"]["nearest"], {"mean": -40.25, "p50": -150, "p95": 835, "p99": 1030})
+
+    def test_further_inputs_of_the_animation_are_what_the_solution_does(self):
+        """After each rest the figure plays two further pairs of deployments. Each stored
+        trace is what these functions derive, and each pair keeps every caption true:
+        equal counts of ten or twenty (the pick captions print p * n / 100 with one
+        decimal), samples inside the 1500 ms axis, logged orders the sort step changes,
+        a lower mean for the second deployment with a slower p99 and no comparison a tie,
+        the requests above a second only in the second deployment, and the same verdict
+        on every number under interpolation ("the tail story stands")."""
+        inputs = json.loads((FIXTURES / "alternate-inputs.json").read_text(encoding="utf-8"))
+        traces = json.loads((FIXTURES / "alternate-traces.json").read_text(encoding="utf-8"))
+        self.assertEqual((len(inputs), len(traces)), (2, 2))
+        for data, stored in zip(inputs, traces):
+            names = list(data["deployments"])
+            self.assertEqual(len(names), 2)
+            self.assertFalse(set(names) & set(DEPLOYMENTS), "the further inputs borrow no names from the lesson")
+            first, second = (data["deployments"][name] for name in names)
+            self.assertEqual(data["percentiles"], PERCENTILES)
+            self.assertEqual(len(first), len(second))
+            self.assertIn(len(first), (10, 20))
+            for samples in (first, second):
+                self.assertTrue(all(isinstance(x, int) and 0 < x <= 1450 for x in samples), "room for a label above the tallest bar")
+                self.assertNotEqual(samples, sorted(samples))
+            self.assertEqual(stored, derive_trace(data["deployments"]))
+            a, b = summarize(first), summarize(second)
+            a_i, b_i = practice_answer.summarize(first), practice_answer.summarize(second)
+            self.assertLess(b["mean"], a["mean"], "the report called the second deployment faster")
+            self.assertGreater(b["p99"], a["p99"], "the mean hid the tail")
+            for key in KEYS:
+                self.assertNotEqual(b[key], a[key])
+                self.assertEqual(b_i[key] > a_i[key], b[key] > a[key], key)
+            self.assertGreaterEqual(sum(1 for value in second if value > 1000), 1)
+            self.assertTrue(all(value <= 1000 for value in first))
+        canary = traces[0]["deployments"]["canary"]["nearest"]
+        self.assertLess(canary["p95"]["value"], 1000, "the 19th smallest of twenty never reaches the one slow request")
+        self.assertGreater(canary["p99"]["value"], 1000, "the maximum is that request")
+        for record in traces[1]["deployments"].values():
+            self.assertEqual((record["nearest"]["p95"]["rank"], record["nearest"]["p99"]["rank"]), (10, 10), "with ten samples both are the maximum")
 
 
 class MeanVersusTail(unittest.TestCase):

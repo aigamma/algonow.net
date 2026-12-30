@@ -54,6 +54,16 @@
       "path": "python/fixtures/expected-trace.json",
       "description": "Every deployment's samples, sorted copy, and mean; the rank, index, and value of every nearest-rank percentile; the position, lower index, fraction, and value of every interpolated one; and the differences under both methods (six decimals), all derived from the Python files; the animation must replay it exactly.",
       "sha256": "d504bd1632f4a1c158ac2ad092aaed210ab084fba708ab67e1abfa61399d76a1"
+    },
+    {
+      "path": "python/fixtures/alternate-inputs.json",
+      "description": "Two further pairs of deployments, each with its own names and equal sample counts, which the animation compares after each rest.",
+      "sha256": "0db772b0d0f25a72dd78256e079cbc824573a587e2fe89c7bddb7e5166fb0e2c"
+    },
+    {
+      "path": "python/fixtures/alternate-traces.json",
+      "description": "The trace that percentile and the practice answer produce for each further pair of deployments in alternate-inputs.json. A test derives every trace from the real code; only the tests read this file.",
+      "sha256": "c98ae19324253fb6bcc1c099bba2882fb431f4b703b62b6bbe1538a34cdd16e2"
     }
   ],
   "checks": [
@@ -156,6 +166,13 @@
       "function": "test_expected_trace_is_what_the_solution_does"
     },
     {
+      "id": "further-inputs",
+      "kind": "correctness",
+      "description": "alternate-traces.json holds the traces the lesson's functions produce for the two further pairs of deployments in alternate-inputs.json; each pair has its own names, ten or twenty samples a deployment (so p times n over 100 has one decimal), samples inside the 1500 ms axis in a logged order the sort changes, a lower mean for the second deployment with a slower p99 and no comparison a tie, the requests above a second only in the second deployment, and the same verdict on every number under interpolation; in the first pair p95 never reaches the canary's one slow request while p99 is it, and in the second p95 and p99 are both the maximum.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_further_inputs_of_the_animation_are_what_the_solution_does"
+    },
+    {
       "id": "mean-versus-tail",
       "kind": "evaluation",
       "description": "On the same samples the mean ranks new as better by 40.25 ms and p50 by 150 ms, while p95 ranks old as better by 835 ms and p99 by 1030 ms; two of the twenty new samples are above a second and none of the old.",
@@ -182,7 +199,7 @@
       "kind": "canvas",
       "path": "visuals/PercentileViz.jsx",
       "description": "A short animation of the worked example, about half a minute in all: two panels of twenty bars on a shared 0 to 1500 ms scale, one per deployment. The bars appear in logged order while the caption states what shipped (means 332.25 against 292.00); each panel sorts; then six picks of about two and a half seconds alternate between the deployments: an amber cursor slides to the rank ceil(p * 20 / 100), the bar there lights blue with its value, and the caption spells out the arithmetic (p95, new: 95 * 20 / 100 = 19.0, ceil 19, the 19th smallest is 1200 ms at index 18). Dashed amber lines draw the means, the outro states the four comparisons and that two of the twenty new samples are above a second, and the practice variation marks position 18.05 between the 19th and 20th bars of new with a green dot at 1210.00 ms while the results lines switch to interpolated values. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
-      "correctness": "The animation is driven by visuals/percentileModel.js, a JavaScript port of percentile (nearest rank) and of the practice's interpolation that runs on python/fixtures/latencies.json; tests/latency-percentiles-nearest-rank-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that each pick beat ends with its rank lit at the record's value after the cursor has travelled there and the lit slot holds the sample the function returns, that bars always hold exactly the samples with slots in range and the sorted slots equal a stable sort, that lit picks only accumulate at every sampled moment, that captions carry the measured ranks, values, and comparisons, and that the final scene holds the interpolated p95 of 1210 at position 18.05 with both means drawn. drawScene is exercised against a bare context at sampled moments.",
+      "correctness": "The animation is driven by visuals/percentileModel.js, a JavaScript port of percentile (nearest rank) and of the practice's interpolation that runs on python/fixtures/latencies.json; tests/latency-percentiles-nearest-rank-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that each pick beat ends with its rank lit at the record's value after the cursor has travelled there and the lit slot holds the sample the function returns, that bars always hold exactly the samples with slots in range and the sorted slots equal a stable sort, that lit picks only accumulate at every sampled moment, that captions carry the measured ranks, values, and comparisons, and that the final scene holds the interpolated p95 of 1210 at position 18.05 with both means drawn. drawScene is exercised against a bare context at sampled moments. After each rest the figure replays the next of two further inputs (python/fixtures/alternate-inputs.json), whose traces (python/fixtures/alternate-traces.json) the further-inputs check derives from the same functions; tests/latency-percentiles-nearest-rank-viz.test.mjs replays each exactly, pins every caption in order, checks that it borrows no deployment names from the lesson, that each sort step slides every bar from its logged place to its sorted slot, that each pick slides the cursor from rank 1 to its rank and lights the bar that holds the answer with its value above, that the results line lists the picks so far, that the dashed means and the practice's interpolated p95 sit at their values and fractional position, and that every text stays on the canvas, apart from other texts, the bars, the mean lines and the practice mark, and the lesson's own deployments draw exactly as before.",
       "check": "trace-fixture"
     }
   ]

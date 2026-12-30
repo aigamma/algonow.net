@@ -1,0 +1,142 @@
+[
+ {
+  "rows": [
+   [
+    "V1",
+    "refund",
+    36,
+    40
+   ],
+   [
+    "V1",
+    "fraud",
+    21,
+    60
+   ],
+   [
+    "V2",
+    "refund",
+    15,
+    20
+   ],
+   [
+    "V2",
+    "fraud",
+    1,
+    5
+   ]
+  ],
+  "mix": {
+   "refund": 0.7,
+   "fraud": 0.3
+  },
+  "prompts": [
+   {
+    "name": "V1",
+    "overall": 0.57,
+    "slices": {
+     "refund": 0.9,
+     "fraud": 0.35
+    },
+    "sample": {
+     "refund": 0.4,
+     "fraud": 0.6
+    },
+    "tickets": 100,
+    "onMix": 0.735,
+    "onPooled": 0.614
+   },
+   {
+    "name": "V2",
+    "overall": 0.64,
+    "slices": {
+     "refund": 0.75,
+     "fraud": 0.2
+    },
+    "sample": {
+     "refund": 0.8,
+     "fraud": 0.2
+    },
+    "tickets": 25,
+    "onMix": 0.585,
+    "onPooled": 0.464
+   }
+  ],
+  "practice": {
+   "pooled": {
+    "refund": 0.48,
+    "fraud": 0.52
+   }
+  }
+ },
+ {
+  "rows": [
+   [
+    "Old",
+    "crash",
+    6,
+    20
+   ],
+   [
+    "Old",
+    "invoice",
+    4,
+    5
+   ],
+   [
+    "New",
+    "crash",
+    3,
+    30
+   ],
+   [
+    "New",
+    "invoice",
+    42,
+    70
+   ]
+  ],
+  "mix": {
+   "crash": 0.65,
+   "invoice": 0.35
+  },
+  "prompts": [
+   {
+    "name": "Old",
+    "overall": 0.4,
+    "slices": {
+     "crash": 0.3,
+     "invoice": 0.8
+    },
+    "sample": {
+     "crash": 0.8,
+     "invoice": 0.2
+    },
+    "tickets": 25,
+    "onMix": 0.475,
+    "onPooled": 0.6
+   },
+   {
+    "name": "New",
+    "overall": 0.45,
+    "slices": {
+     "crash": 0.1,
+     "invoice": 0.6
+    },
+    "sample": {
+     "crash": 0.3,
+     "invoice": 0.7
+    },
+    "tickets": 100,
+    "onMix": 0.275,
+    "onPooled": 0.4
+   }
+  ],
+  "practice": {
+   "pooled": {
+    "crash": 0.4,
+    "invoice": 0.6
+   }
+  }
+ }
+]

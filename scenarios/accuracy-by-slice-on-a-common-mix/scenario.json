@@ -54,6 +54,16 @@
    "path": "python/fixtures/expected-trace.json",
    "description": "The rows, and for each prompt its overall accuracy, its accuracy in each slice, the mix of the sample it was run on, and its accuracy on the given mix and on the pooled mix, all derived from the Python files; the animation must replay it exactly.",
    "sha256": "0e08c55e60ea9f61c60e94ea7af2ec602c0fc80bd0e1ed4deae7b54233dee6ae"
+  },
+  {
+    "path": "python/fixtures/alternate-inputs.json",
+    "description": "Two further sets of results for two prompts, each with its common mix and the names of the two prompts, which the animation replays after each rest.",
+    "sha256": "59d7abaad41bffc0e112517e6543c9694932772d55df507a1f33000d93ec24b0"
+  },
+  {
+    "path": "python/fixtures/alternate-traces.json",
+    "description": "The trace that overall, by_slice, on_mix and the practice answer's pooled_mix produce for each further set of results in alternate-inputs.json. A test derives every trace from the real code; only the tests read this file.",
+    "sha256": "6bbd364de541822a9a2913bb4d2234d08f7d21e43f35ee352135ae01097eea18"
   }
  ],
  "checks": [
@@ -177,6 +187,13 @@
    "function": "test_expected_trace_is_what_the_solution_does"
   },
   {
+    "id": "further-inputs",
+    "kind": "correctness",
+    "description": "alternate-traces.json holds the traces the lesson's functions produce for the two further sets of results in alternate-inputs.json. Every accuracy, every share of a sample, every value on the mix and every pooled share is confirmed again ticket by ticket in exact fractions, each overall accuracy equals the accuracy on its prompt's own sample, and the first prompt is behind overall while ahead by one gap in every slice, so it is ahead by that gap on every mix from all of the second kind to all of the first in steps of five percent. Each set fits the figure and its captions: two prompts, each named by a capital letter and up to two more letters or digits, with no rows of any other; both run on the same two kinds of ticket, each named by one to eight small letters; whole tickets, no more of them right than were run; a mix over the two kinds in the order the third chart stacks them, each with a share above none; the second prompt ahead overall and the first ahead on both kinds by the same gap, at least the 10 points the measure across it needs; the second prompt's sample mostly the easy kind; every percentage the figure writes exact to a tenth and every share a whole percent; and room in each piece of a strip for its label. The second is prompt V2, run on 25 tickets, 80 percent of them refund requests, ahead of V1, run on 100, 40 percent refunds, by 7 points overall, while V1 is ahead by 15 points on refund and on fraud tickets and on a mix of 70 percent refunds; the third is prompt New, run on 100 tickets, 70 percent of them invoice questions, ahead of Old, run on 25, 20 percent invoices, by 5 points, while Old is ahead by 20 points on crash and on invoice tickets and on a mix of 65 percent crashes, and its easy kind is the second. Each limit is tested at its edge.",
+    "file": "python/tests/test_lesson.py",
+    "function": "test_further_inputs_of_the_animation_are_what_the_solution_does"
+  },
+  {
    "id": "matches-recount",
    "kind": "correctness",
    "description": "On three hundred seeded random tables of results, the overall accuracy, every slice accuracy, and the accuracy on a random mix equal the same numbers recounted ticket by ticket in exact fractions.",
@@ -245,7 +262,7 @@
    "kind": "canvas",
    "path": "visuals/SliceAccuracyViz.jsx",
    "description": "A short animation of the worked example, a little under half a minute in all. Three bar charts stand side by side, each with one bar for prompt A and one for prompt B and the value written on top. The first chart is everything at once, the comparison that shipped: 52.5 percent against 67.5, with the verdict that prompt B is ahead by 15.0 points. The second is slice by slice, one pair of bars growing for billing tickets and then one for outage tickets: 90.0 against 80.0 and 40.0 against 30.0, prompt A ahead by 10.0 points in both. Two strips then appear underneath, one per prompt, divided into the kinds of ticket it was run on: a quarter billing for prompt A and three quarters for prompt B. The third chart puts both prompts on one mix of 60 percent billing and 40 percent outage: 70.0 against 60.0, prompt A ahead. The last step states the practice variation, the pooled mix. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
-   "correctness": "The animation is driven by visuals/sliceAccuracyModel.js, a JavaScript port of overall, by_slice, on_mix, and the practice answer's pooled_mix that runs on python/fixtures/results.json. tests/accuracy-by-slice-on-a-common-mix-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that the three charts grow in the order of the story with the samples drawn between the second and the third, that the bars carry the accuracies of the trace, that the captions carry the measured numbers, and that the final scene holds all three charts, the samples, the verdicts, and the practice line. drawScene is exercised against a bare context at sampled moments.",
+   "correctness": "The animation is driven by visuals/sliceAccuracyModel.js, a JavaScript port of overall, by_slice, on_mix, and the practice answer's pooled_mix that runs on python/fixtures/results.json. tests/accuracy-by-slice-on-a-common-mix-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that the three charts grow in the order of the story with the samples drawn between the second and the third, that the bars carry the accuracies of the trace, that the captions carry the measured numbers, and that the final scene holds all three charts, the samples, the verdicts, and the practice line. drawScene is exercised against a bare context at sampled moments. After each rest the figure replays the next of two further inputs (python/fixtures/alternate-inputs.json), whose traces (python/fixtures/alternate-traces.json) the further-inputs check derives from the same functions; tests/accuracy-by-slice-on-a-common-mix-viz.test.mjs replays each exactly, pins every caption in order and the lesson's own published captions and fixed lines word for word, writes every caption again from the counts alone, checks that the model refuses counts the captions cannot state truthfully and what the figure has no room for, each limit at its edge, that the longest names, kinds and numbers the limits allow are drawn with every caption at sixty characters a second or less and every text on the canvas and apart, and checks that each input's titles drop in, its axes draw across and its key drops in; that each bar grows up from its axis to its accuracy with its value riding the top, the chart that shipped first and then one kind after the other; that the strips sweep out from the left, one prompt after the other, each cut at its sample's shares, every label whole once they are drawn; that for the common mix each slice bar, scaled by the share of its slice, flies over and stacks into a bar of the prompt's value on the mix, one slice after the other, whose value drops in once it is built; that for the verdict the top of each bar of the first prompt is carried over to the second and measured down to it, one measure after the other, the same gap in each slice and on the mix; that in the practice an amber ring closes in on both strips and leaves before the step ends; and that every text stays on the canvas and apart from the others at the end of every step.",
    "check": "trace-fixture"
   }
  ]

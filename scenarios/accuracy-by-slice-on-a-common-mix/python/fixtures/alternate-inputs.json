@@ -1,0 +1,74 @@
+[
+ {
+  "results": [
+   [
+    "V1",
+    "refund",
+    36,
+    40
+   ],
+   [
+    "V1",
+    "fraud",
+    21,
+    60
+   ],
+   [
+    "V2",
+    "refund",
+    15,
+    20
+   ],
+   [
+    "V2",
+    "fraud",
+    1,
+    5
+   ]
+  ],
+  "mix": {
+   "refund": 0.7,
+   "fraud": 0.3
+  },
+  "prompts": [
+   "V1",
+   "V2"
+  ]
+ },
+ {
+  "results": [
+   [
+    "Old",
+    "crash",
+    6,
+    20
+   ],
+   [
+    "Old",
+    "invoice",
+    4,
+    5
+   ],
+   [
+    "New",
+    "crash",
+    3,
+    30
+   ],
+   [
+    "New",
+    "invoice",
+    42,
+    70
+   ]
+  ],
+  "mix": {
+   "crash": 0.65,
+   "invoice": 0.35
+  },
+  "prompts": [
+   "Old",
+   "New"
+  ]
+ }
+]

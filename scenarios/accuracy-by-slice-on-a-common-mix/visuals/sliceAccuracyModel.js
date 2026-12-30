@@ -4,7 +4,10 @@
 // trace, laid out on a reading-pace timeline, and turned into a drawable
 // scene for any moment. Tests compare the trace with
 // python/fixtures/expected-trace.json, which the Python suite derives from the
-// real functions, so the picture cannot drift.
+// real functions, so the picture cannot drift. After each rest the figure
+// replays two further sets of counts (python/fixtures/alternate-inputs.json),
+// traced the same way in alternate-traces.json; refuse() turns away any set
+// of counts the captions cannot state truthfully or the canvas has no room for.
 
 import { clamp01, ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
 
@@ -74,7 +77,7 @@ const rounded = (record) => Object.fromEntries(Object.entries(record).map(([key,
 export function buildTrace(data) {
   const { results, mix } = data;
   const pooled = pooledMix(results);
-  return {
+  const trace = {
     rows: results,
     mix,
     prompts: data.prompts.map((name) => {
@@ -89,6 +92,8 @@ export function buildTrace(data) {
     }),
     practice: { pooled: rounded(pooled) },
   };
+  refuse(trace);
+  return trace;
 }
 
 // ---------------------------------------------------------------- timeline
@@ -311,7 +316,9 @@ export function drawScene(ctx, scene) {
           ctx.fillStyle = SLICE_TINT[index % SLICE_TINT.length];
           ctx.fillRect(x, STRIP_Y[row], shown, STRIP_H);
         }
-        const written = scene.samples * clamp01((reach - x - 6) / 50);
+        // A label fades in over the 50 px the sweep covers past its start, or over what is left of the strip, so each
+        // stands whole once the strip is drawn.
+        const written = scene.samples * clamp01((reach - x - 6) / Math.min(50, STRIP_X + STRIP_W - x - 6));
         if (written > 0) {
           ctx.globalAlpha = written;
           label(ctx, `${part} ${whole(prompt.sample[part])}`, x + 6, STRIP_Y[row] + 11.5, INK);
@@ -346,4 +353,74 @@ export function drawScene(ctx, scene) {
     label(ctx, 'a strip shows which kinds of ticket a prompt was run on: the two samples are not alike', LEFT, 465 - lift);
   }
   ctx.globalAlpha = 1;
+}
+
+// ------------------------------------------------------------------ limits
+
+// The captions state what the lesson's counts show, and the canvas has room for so much: refuse() turns away, with the
+// reason, any set of counts the figure cannot draw truthfully. Two prompts, named so that a sentence can open with the
+// name and the name fits left of its strip, both run on the same two kinds of ticket, with no rows of any other prompt;
+// whole tickets; a mix over the two kinds in the order they are drawn, each with a share above none; the second prompt
+// ahead overall, and the first ahead on both kinds by one gap, large enough that the measure across it clears the value
+// on the second prompt's bar; the second prompt's sample mostly the easy kind; every percentage the figure writes exact
+// to a tenth and every share a whole percent, so each difference it prints is the difference of the values it prints;
+// and in each strip, room to write each kind's label. Then the rest needs no check of its own: with one gap on both
+// kinds, the easy kind is the same for both prompts, and the second can be ahead overall only if its sample holds more
+// of it than the first's, so the key's "the two samples are not alike" holds; kinds of at most eight letters keep the
+// third chart's title on the canvas; and with names of three characters, kinds of eight letters and every number at its
+// longest, no caption reads faster than 53 characters a second while each prompt is run on fewer than a million
+// tickets.
+export const EM = 0.62;                      // a character of the monospace fonts the figure names is at most this wide
+const exact = (value, scale) => Math.abs(value * scale - Math.round(value * scale)) < 1e-6;
+const many = (n, one, more) => `${n} ${n === 1 ? one : more}`;
+
+function refuse(trace) {
+  const fail = (why) => { throw new Error(`these counts cannot be drawn truthfully: ${why}`); };
+  const { rows, mix, prompts } = trace;
+  if (prompts.length !== 2) fail(`${many(prompts.length, 'prompt is', 'prompts are')} compared: the captions compare two`);
+  const odd = prompts.find(({ name }) => !/^[A-Z][A-Za-z0-9]{0,2}$/.test(name));
+  if (odd) fail(`the name ${JSON.stringify(odd.name)} is not a capital letter and up to two more letters or digits: the captions open sentences with it, and a longer one runs into its strip`);
+  const [a, b] = prompts;
+  const stranger = rows.find(([name]) => name !== a.name && name !== b.name);
+  if (stranger) fail(`a row is of prompt ${stranger[0]}, which is not compared: the pooled mix would count tickets the captions leave out`);
+  const parts = Object.keys(a.slices);
+  const others = Object.keys(b.slices);
+  if (parts.length !== 2 || others.length !== 2 || !others.every((part) => parts.includes(part))) fail(`${a.name} was run on ${parts.join(' and ')} tickets and ${b.name} on ${others.join(' and ')}: the captions compare both prompts on the same two kinds`);
+  const kind = parts.find((part) => !/^[a-z]{1,8}$/.test(part));
+  if (kind !== undefined) fail(`the kind ${JSON.stringify(kind)} is not one to eight small letters: a longer one pushes the third chart's title off the canvas`);
+  const count = rows.find(([, , hits, run]) => !(Number.isInteger(hits) && Number.isInteger(run) && hits >= 0 && hits <= run));
+  if (count) fail(`the row ${count.join(' ')} does not count whole tickets, no more of them right than were run`);
+  const order = Object.keys(mix);
+  if (order.length !== 2 || order[0] !== parts[0] || order[1] !== parts[1]) fail(`the mix names ${order.join(' and ')}: the third chart stacks ${parts.join(' and ')}, in that order`);
+  const empty = order.find((part) => !(mix[part] > 0));
+  if (empty !== undefined) fail(`the mix gives ${empty} tickets a share of ${mix[empty]}: the third chart stacks a piece of each bar for each kind`);
+  if (b.overall <= a.overall) fail(`${b.name} scores ${b.overall} overall and ${a.name} ${a.overall}: the captions say ${b.name} looks better overall and shipped`);
+  const behind = parts.find((part) => a.slices[part] <= b.slices[part]);
+  if (behind !== undefined) fail(`${a.name} is not ahead of ${b.name} on ${behind} tickets: the captions say it is better at both`);
+  const gaps = parts.map((part) => Math.round((a.slices[part] - b.slices[part]) * 1000));
+  if (gaps[0] !== gaps[1]) fail(`${a.name} is ahead by ${gaps[0] / 10} points on ${parts[0]} tickets and by ${gaps[1] / 10} on ${parts[1]}: the verdict says it is ahead by the same on every mix`);
+  // The measure across the gap runs at the top of the first prompt's bar, over the value riding the second's: half its
+  // line, the value's 7 px above its bar and its height, and 1.2 px between them.
+  const drawn = (a.slices[parts[0]] - b.slices[parts[0]]) * FULL_H;
+  const needs = 0.75 + 7 + 0.78 * 10.5 + 1.2;
+  if (drawn < needs) fail(`${a.name} is ahead by only ${gaps[0] / 10} points, ${drawn.toFixed(1)} px: the measure across the gap clears the value on ${b.name}'s bar only from ${needs.toFixed(1)}`);
+  const easy = parts.reduce((best, part) => (a.slices[part] > a.slices[best] ? part : best), parts[0]);
+  if (b.sample[easy] <= 0.5) fail(`${b.name} was run on ${whole(b.sample[easy])} ${easy} tickets: the captions say its total is mostly easy tickets`);
+  const written = [[`${a.name} overall`, a.overall], [`${b.name} overall`, b.overall],
+    ...parts.flatMap((part) => [[`${a.name} on ${part}`, a.slices[part]], [`${b.name} on ${part}`, b.slices[part]]]),
+    [`${a.name} on the mix`, a.onMix], [`${b.name} on the mix`, b.onMix], [`${a.name} on the pooled mix`, a.onPooled], [`${b.name} on the pooled mix`, b.onPooled]];
+  const rough = written.find(([, value]) => !exact(value, 1000));
+  if (rough) fail(`${rough[0]} is ${rough[1]}: the figure writes it to a tenth of a percent, so each difference it prints is the difference of the values it prints`);
+  const shares = [...prompts.flatMap((prompt) => parts.map((part) => [`${prompt.name}'s share of ${part}`, prompt.sample[part]])),
+    ...order.map((part) => [`the mix's share of ${part}`, mix[part]]), ...parts.map((part) => [`the pooled share of ${part}`, trace.practice.pooled[part]])];
+  const ragged = shares.find(([, value]) => !exact(value, 100));
+  if (ragged) fail(`${ragged[0]} is ${ragged[1]}: the figure writes it as a whole percent`);
+  for (const prompt of prompts) {
+    for (const part of parts) {
+      const text = `${part} ${whole(prompt.sample[part])}`;
+      const room = prompt.sample[part] * STRIP_W;
+      const needs = 6 + text.length * 10.5 * EM + 2;
+      if (needs > room) fail(`"${text}" on the strip of ${prompt.name} needs ${needs.toFixed(1)} px and its part of the strip is ${room.toFixed(1)}: the share is too small to write`);
+    }
+  }
 }

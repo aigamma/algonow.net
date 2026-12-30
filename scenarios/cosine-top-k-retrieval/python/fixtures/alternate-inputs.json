@@ -1,0 +1,132 @@
+[
+  {
+    "query": [
+      0.1,
+      0.1,
+      0.9,
+      0.2
+    ],
+    "chunks": [
+      {
+        "id": "c1",
+        "title": "Download an invoice",
+        "vector": [
+          0.2,
+          0.1,
+          0.8,
+          0.1
+        ]
+      },
+      {
+        "id": "c2",
+        "title": "Platform overview",
+        "vector": [
+          3.0,
+          3.5,
+          1.5,
+          1.0
+        ]
+      },
+      {
+        "id": "c3",
+        "title": "Payment methods",
+        "vector": [
+          0.3,
+          0.3,
+          1.0,
+          0.5
+        ]
+      },
+      {
+        "id": "c4",
+        "title": "Usage dashboards",
+        "vector": [
+          0.5,
+          2.6,
+          1.2,
+          0.2
+        ]
+      },
+      {
+        "id": "c5",
+        "title": "Key rotation",
+        "vector": [
+          0.9,
+          0.1,
+          0.0,
+          0.4
+        ]
+      }
+    ],
+    "k": 3,
+    "minimum": 0.8,
+    "figure": {
+      "question": "where do I download an invoice?"
+    }
+  },
+  {
+    "query": [
+      0.2,
+      0.9,
+      0.3,
+      0.1
+    ],
+    "chunks": [
+      {
+        "id": "c1",
+        "title": "Failed deploy logs",
+        "vector": [
+          0.3,
+          1.0,
+          0.2,
+          0.2
+        ]
+      },
+      {
+        "id": "c2",
+        "title": "Release handbook",
+        "vector": [
+          4.0,
+          0.5,
+          3.0,
+          3.0
+        ]
+      },
+      {
+        "id": "c3",
+        "title": "Roll back a release",
+        "vector": [
+          0.4,
+          0.8,
+          0.1,
+          0.5
+        ]
+      },
+      {
+        "id": "c4",
+        "title": "Environment variables",
+        "vector": [
+          1.2,
+          0.4,
+          0.2,
+          1.5
+        ]
+      },
+      {
+        "id": "c5",
+        "title": "Invoice downloads",
+        "vector": [
+          0.0,
+          0.1,
+          1.0,
+          0.1
+        ]
+      }
+    ],
+    "k": 3,
+    "minimum": 0.6,
+    "figure": {
+      "question": "why did my deploy fail?"
+    }
+  }
+]

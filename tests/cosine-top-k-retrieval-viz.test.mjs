@@ -96,3 +96,86 @@ test('drawScene runs against a bare 2D context at sampled moments', () => {
   }
   for (const needed of ['fillRect', 'fillText', 'stroke', 'fill', 'beginPath']) assert.ok(calls.has(needed), needed);
 });
+
+// After each rest the figure plays another question with its own five chunks
+// and minimum. Each must replay what the Python functions do, its captions must
+// state its own question, scores and rankings (the needed chunk buried fourth,
+// then second, behind as many long chunks as the outro counts), and its rows
+// must end where its scores put them.
+const alternateTraces = read('../scenarios/cosine-top-k-retrieval/python/fixtures/alternate-traces.json');
+const alternates = read('../scenarios/cosine-top-k-retrieval/python/fixtures/alternate-inputs.json').map((input, index) => {
+  const own = buildTrace(input);
+  return { input, stored: alternateTraces[index], trace: own, timeline: buildTimeline(own, input) };
+});
+const FURTHER = [
+  ['The question: where do I download an invoice? Which chunks should the assistant read?',
+    'c2 Platform overview came first with 2.20, and c1 Download an invoice was fourth with 0.77.',
+    'c1 Download an invoice: dot 0.77, lengths 0.93 and 0.84, cosine 0.987.', 'Sorted by cosine: c1 0.987, c3 0.950, c4 0.526, c2 0.477, c5 0.195.',
+    'Top 3 by cosine: c1, c3, c4. By dot product the top 3 were c2, c4, c3: the runbook the user needed was fourth, behind three long chunks.',
+    'below a minimum of 0.8, even when fewer than 3 remain.', 'With a minimum of 0.8: 2 chunks remain, c1 (0.987) and c3 (0.950). c4 at 0.526 is dropped, and so are c2 and c5.'],
+  ['The question: why did my deploy fail? Which chunks should the assistant read?',
+    'c2 Release handbook came first with 2.45, and c1 Failed deploy logs was second with 1.04.',
+    'c2 Release handbook: dot 2.45, lengths 0.97 and 5.85, cosine 0.430.',
+    'Top 3 by cosine: c1, c3, c2. By dot product the top 3 were c2, c1, c3: the runbook the user needed was second, behind one long chunk.',
+    'With a minimum of 0.6: 2 chunks remain, c1 (0.986) and c3 (0.877). c2 at 0.430 is dropped, and so are c4 and c5.'],
+];
+
+test('the further inputs replay what the Python functions do, and their captions state their own question, scores and rankings', () => {
+  assert.equal(alternates.length, FURTHER.length);
+  alternates.forEach((alt, index) => {
+    assert.deepEqual(alt.trace, alt.stored);
+    const captions = alt.timeline.beats.map((beat) => `${beat.caption} ${beat.captionLate || ''}`).join(' ');
+    for (const phrase of FURTHER[index]) assert.ok(captions.includes(phrase), `input ${index + 2}: ${phrase}`);
+    assert.ok(!/rotate an API key|behind two long chunks/.test(captions), `input ${index + 2} does not borrow the lesson's question or count`);
+  });
+});
+
+test('every further input ends in cosine order with its own kept and dropped rows, and no two rows share a slot outside the sort', () => {
+  for (const alt of alternates) {
+    const end = sceneAt(alt.timeline, alt.trace, alt.input, alt.timeline.duration);
+    assert.deepEqual([...end.rows].sort((a, b) => a.y - b.y).map((row) => row.id), alt.trace.by_cosine);
+    assert.deepEqual(end.rows.filter((row) => row.state === 'kept').map((row) => row.id), alt.trace.practice.kept.map((record) => record.id));
+    assert.deepEqual(end.rows.filter((row) => row.state === 'dropped').map((row) => row.id).sort(), [...alt.trace.practice.dropped].sort());
+    for (const beat of alt.timeline.beats.filter((b) => b.kind === 'chunk')) {
+      const scene = sceneAt(alt.timeline, alt.trace, alt.input, beat.start + beat.duration - 0.01);
+      assert.deepEqual([scene.rows[beat.index].dotProgress, scene.rows[beat.index].cosProgress, scene.readout.id], [1, 1, beat.id]);
+    }
+    for (let t = 0; t <= alt.timeline.duration; t += 0.25) {
+      const scene = sceneAt(alt.timeline, alt.trace, alt.input, t);
+      for (const row of scene.rows) assert.ok(row.dotFrac > 0 && row.dotFrac <= 1 && row.cosFrac > 0 && row.cosFrac <= 1 && row.y >= 60 && row.y <= H - 60);
+      if (scene.beat !== 'sort') assert.equal(new Set(scene.rows.map((row) => Math.round(row.y))).size, scene.rows.length, `no two rows share a slot at ${t}`);
+    }
+  }
+});
+
+// The practice's threshold line is drawn on the cosine scale over every row. On
+// each further input it must fall in a clear gap: never through a score, read
+// from the real drawing at 0.6 em a character with 4 px to spare.
+test('on every further input the dotted line of the minimum runs through no score', () => {
+  for (const alt of alternates) {
+    const texts = [];
+    const lines = [];
+    let from = null;
+    const state = { font: '', strokeStyle: '', globalAlpha: 1 };
+    const ctx = new Proxy(state, {
+      get: (target, key) => {
+        if (key in target) return target[key];
+        if (key === 'fillText') return (text, x, y) => texts.push({ text: String(text), x, y, size: parseFloat(target.font) });
+        if (key === 'moveTo') return (x, y) => { from = [x, y]; };
+        if (key === 'lineTo') return (x, y) => lines.push({ x0: from[0], y0: from[1], x1: x, y1: y, color: target.strokeStyle });
+        return () => {};
+      },
+      set: (target, key, value) => { target[key] = value; return true; },
+    });
+    drawScene(ctx, sceneAt(alt.timeline, alt.trace, alt.input, alt.timeline.duration));
+    const threshold = lines.filter((l) => l.x0 === l.x1 && l.color === '#f0b94b');
+    assert.equal(threshold.length, 1, 'one vertical amber line');
+    const [{ x0: x, y0: top, y1: bottom }] = threshold;
+    const scores = texts.filter((t) => /^\d+\.\d+$/.test(t.text) && t.y >= top && t.y <= bottom + 12);
+    assert.equal(scores.length, 2 * alt.input.chunks.length, 'every dot and cosine score is drawn beside its bar');
+    for (const t of scores) {
+      const width = 0.6 * t.size * t.text.length;
+      assert.ok(x < t.x - 4 || x > t.x + width + 4, `the line at ${x.toFixed(1)} runs through ${t.text} (${t.x.toFixed(1)} to ${(t.x + width).toFixed(1)})`);
+    }
+  }
+});

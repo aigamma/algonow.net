@@ -40,9 +40,9 @@ def expected(name):
     return (FIXTURES / name).read_text(encoding="utf-8")
 
 
-def ordered(score_of):
+def ordered(score_of, chunks=CHUNKS):
     """Ids sorted by a score function, highest first, ties by id."""
-    pairs = [(chunk["id"], score_of(chunk["vector"])) for chunk in CHUNKS]
+    pairs = [(chunk["id"], score_of(chunk["vector"])) for chunk in chunks]
     return [chunk_id for chunk_id, score in sorted(pairs, key=by_score_then_id)]
 
 
@@ -138,26 +138,27 @@ class PracticeVariation(unittest.TestCase):
         self.assertEqual(segment(answer, 'if __name__ == "__main__":'), segment(starter, 'if __name__ == "__main__":'))
 
 
-def derive_trace():
+def derive_trace(query=QUERY, chunks=CHUNKS, k=K, minimum=MINIMUM):
     """Every score of the real run, both rankings, the top k, and the practice
     result, all from the lesson's own functions. The animation's JavaScript port
-    must reproduce this exactly (six decimals)."""
+    must reproduce this exactly (six decimals). The defaults are the lesson's own
+    input; the figure's further inputs pass theirs."""
     rows = []
-    for chunk in CHUNKS:
-        rows.append({"id": chunk["id"], "title": chunk["title"], "dot": round(dot(QUERY, chunk["vector"]), 6),
-                     "norm": round(norm(chunk["vector"]), 6), "cosine": round(cosine(QUERY, chunk["vector"]), 6)})
-    top = rank_chunks(QUERY, CHUNKS, K)
-    kept = practice_answer.rank_chunks(QUERY, CHUNKS, K, minimum=MINIMUM)
-    full = sorted([(chunk["id"], cosine(QUERY, chunk["vector"])) for chunk in CHUNKS], key=by_score_then_id)
+    for chunk in chunks:
+        rows.append({"id": chunk["id"], "title": chunk["title"], "dot": round(dot(query, chunk["vector"]), 6),
+                     "norm": round(norm(chunk["vector"]), 6), "cosine": round(cosine(query, chunk["vector"]), 6)})
+    top = rank_chunks(query, chunks, k)
+    kept = practice_answer.rank_chunks(query, chunks, k, minimum=minimum)
+    full = sorted([(chunk["id"], cosine(query, chunk["vector"])) for chunk in chunks], key=by_score_then_id)
     return {
-        "k": K,
-        "query_norm": round(norm(QUERY), 6),
+        "k": k,
+        "query_norm": round(norm(query), 6),
         "rows": rows,
-        "by_dot": ordered(lambda vector: dot(QUERY, vector)),
-        "by_cosine": ordered(lambda vector: cosine(QUERY, vector)),
+        "by_dot": ordered(lambda vector: dot(query, vector), chunks),
+        "by_cosine": ordered(lambda vector: cosine(query, vector), chunks),
         "top": [{"id": chunk_id, "score": round(score, 6)} for chunk_id, score in top],
-        "practice": {"minimum": MINIMUM, "kept": [{"id": chunk_id, "score": round(score, 6)} for chunk_id, score in kept],
-                     "dropped": [chunk_id for chunk_id, score in full if score < MINIMUM]},
+        "practice": {"minimum": minimum, "kept": [{"id": chunk_id, "score": round(score, 6)} for chunk_id, score in kept],
+                     "dropped": [chunk_id for chunk_id, score in full if score < minimum]},
     }
 
 
@@ -177,6 +178,32 @@ class AnimationFixtures(unittest.TestCase):
         self.assertEqual(trace["by_cosine"], BY_COSINE)
         self.assertEqual([row["cosine"] for row in trace["rows"]], [0.979379, 0.383466, 0.414558, 0.86442, 0.194939])
         self.assertEqual(trace["practice"]["dropped"], ["c3", "c2", "c5"])
+
+    def test_further_inputs_of_the_animation_are_what_the_solution_does(self):
+        """After each rest the figure plays another question with its own five chunks and
+        minimum. Each stored trace is what dot, norm, cosine, rank_chunks and the practice
+        ranking do with it, and each input keeps the captions true: the chunk the user
+        needed is listed first and ranks first by cosine, the dot product buries it behind
+        longer chunks only, and the practice keeps two and drops three."""
+        inputs = json.loads((FIXTURES / "alternate-inputs.json").read_text(encoding="utf-8"))
+        traces = json.loads((FIXTURES / "alternate-traces.json").read_text(encoding="utf-8"))
+        self.assertEqual((len(inputs), len(traces)), (2, 2))
+        for data, stored in zip(inputs, traces):
+            self.assertEqual(stored, derive_trace(data["query"], data["chunks"], data["k"], data["minimum"]))
+            self.assertEqual((len(data["chunks"]), data["k"]), (5, 3), "the rows and the rankings box hold five, the cut three")
+            self.assertTrue(data["figure"]["question"].endswith("?"))
+            rows = {row["id"]: row for row in stored["rows"]}
+            needed = stored["rows"][0]
+            self.assertEqual(stored["by_cosine"][0], needed["id"], "the chunk the user needed comes first by cosine")
+            rank = stored["by_dot"].index(needed["id"]) + 1
+            self.assertGreaterEqual(rank, 2, "and the dot product buries it")
+            for chunk_id in stored["by_dot"][:rank - 1]:
+                self.assertGreater(rows[chunk_id]["norm"], needed["norm"], "behind long chunks, as the outro says")
+            self.assertEqual((len(stored["practice"]["kept"]), len(stored["practice"]["dropped"])), (2, 3))
+            for row in stored["rows"]:
+                self.assertGreater(min(row["dot"], row["cosine"]), 0, "bars that grow rightward")
+            for chunk in data["chunks"]:
+                self.assertLessEqual(len(f"{chunk['id']}  {chunk['title']}"), 25, "labels end before the bars")
 
 
 class DotProductOnTheSameChunks(unittest.TestCase):

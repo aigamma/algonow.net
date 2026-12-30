@@ -100,6 +100,10 @@ export const content = {
       description: 'Runs the three lesson files alone, checks the dot product, the norm, the cosine, the scale invariance, the rejections, the sort order, the practice minimum, and the fixtures, and measures the dot-product ranking that shipped against the cosine ranking on the same chunks.' },
     { path: 'python/fixtures/chunks.json', role: 'fixture', language: 'json',
       description: 'The query, the five chunks, k, and the practice minimum exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further questions that the animation plays after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further question, for the tests.' },
   ],
 
   evidence: (

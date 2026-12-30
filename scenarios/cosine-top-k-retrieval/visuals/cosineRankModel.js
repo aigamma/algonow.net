@@ -4,7 +4,9 @@
 // reading-pace timeline, and turned into a drawable scene for any moment.
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift
-// from the code.
+// from the code. The figure's further inputs (python/fixtures/alternate-inputs.json)
+// bring their own question (input.figure.question), chunks, and minimum; the chunk
+// the user needed is always listed first.
 
 export const W = 900;
 export const H = 486;
@@ -15,6 +17,8 @@ const f2 = (x) => x.toFixed(2);
 const f3 = (x) => x.toFixed(3);
 const lerp = (from, to, p) => from + (to - from) * p;
 const ORDINALS = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth'];
+const COUNTS = ['no', 'one', 'two', 'three', 'four', 'five'];
+const QUESTION = 'how do I rotate an API key?';   // the lesson's own question
 
 // dot, norm, cosine, by_score_then_id, and rank_chunks from solution.py
 // (rank_chunks with a minimum is the practice answer; minimum 0 is the worked run).
@@ -97,7 +101,7 @@ export function buildTimeline(trace, data) {
   const needed = trace.rows[0];
   const neededDotRank = trace.by_dot.indexOf(needed.id) + 1;
   beats.push({ kind: 'intro', start: t, duration: INTRO,
-    caption: `${n} runbook chunks and one question, all as vectors of ${data.query.length} numbers. The question: how do I rotate an API key? Which chunks should the assistant read?`,
+    caption: `${n} runbook chunks and one question, all as vectors of ${data.query.length} numbers. The question: ${(data.figure && data.figure.question) || QUESTION} Which chunks should the assistant read?`,
     captionLate: `What shipped: ranked by the raw dot product. ${first.id} ${first.title} came first with ${f2(first.dot)}, and ${needed.id} ${needed.title} was ${ORDINALS[neededDotRank - 1]} with ${f2(needed.dot)}.` });
   t += INTRO;
   trace.rows.forEach((row, index) => {
@@ -110,7 +114,7 @@ export function buildTimeline(trace, data) {
     caption: `Sorted by cosine: ${sortedList}. The rows move one at a time into cosine order; the dot product bars no longer decide anything.` });
   t += SORT_BEAT;
   beats.push({ kind: 'outro', start: t, duration: OUTRO,
-    caption: `Top ${trace.k} by cosine: ${trace.top.map((record) => record.id).join(', ')}. By dot product the top ${trace.k} were ${trace.by_dot.slice(0, trace.k).join(', ')}: the runbook the user needed was ${ORDINALS[neededDotRank - 1]}, behind two long chunks.` });
+    caption: `Top ${trace.k} by cosine: ${trace.top.map((record) => record.id).join(', ')}. By dot product the top ${trace.k} were ${trace.by_dot.slice(0, trace.k).join(', ')}: the runbook the user needed was ${ORDINALS[neededDotRank - 1]}, behind ${COUNTS[neededDotRank - 1]} long chunk${neededDotRank === 2 ? '' : 's'}.` });
   t += OUTRO;
   beats.push({ kind: 'practice-intro', start: t, duration: PRACTICE_INTRO,
     caption: `Practice variation: drop any chunk whose cosine is below a minimum of ${trace.practice.minimum}, even when fewer than ${trace.k} remain.` });

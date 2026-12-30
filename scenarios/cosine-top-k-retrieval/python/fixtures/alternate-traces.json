@@ -1,0 +1,176 @@
+[
+  {
+    "k": 3,
+    "query_norm": 0.932738,
+    "rows": [
+      {
+        "id": "c1",
+        "title": "Download an invoice",
+        "dot": 0.77,
+        "norm": 0.83666,
+        "cosine": 0.986693
+      },
+      {
+        "id": "c2",
+        "title": "Platform overview",
+        "dot": 2.2,
+        "norm": 4.949747,
+        "cosine": 0.476519
+      },
+      {
+        "id": "c3",
+        "title": "Payment methods",
+        "dot": 1.06,
+        "norm": 1.195826,
+        "cosine": 0.950338
+      },
+      {
+        "id": "c4",
+        "title": "Usage dashboards",
+        "dot": 1.43,
+        "norm": 2.91376,
+        "cosine": 0.526166
+      },
+      {
+        "id": "c5",
+        "title": "Key rotation",
+        "dot": 0.18,
+        "norm": 0.989949,
+        "cosine": 0.194939
+      }
+    ],
+    "by_dot": [
+      "c2",
+      "c4",
+      "c3",
+      "c1",
+      "c5"
+    ],
+    "by_cosine": [
+      "c1",
+      "c3",
+      "c4",
+      "c2",
+      "c5"
+    ],
+    "top": [
+      {
+        "id": "c1",
+        "score": 0.986693
+      },
+      {
+        "id": "c3",
+        "score": 0.950338
+      },
+      {
+        "id": "c4",
+        "score": 0.526166
+      }
+    ],
+    "practice": {
+      "minimum": 0.8,
+      "kept": [
+        {
+          "id": "c1",
+          "score": 0.986693
+        },
+        {
+          "id": "c3",
+          "score": 0.950338
+        }
+      ],
+      "dropped": [
+        "c4",
+        "c2",
+        "c5"
+      ]
+    }
+  },
+  {
+    "k": 3,
+    "query_norm": 0.974679,
+    "rows": [
+      {
+        "id": "c1",
+        "title": "Failed deploy logs",
+        "dot": 1.04,
+        "norm": 1.081665,
+        "cosine": 0.986458
+      },
+      {
+        "id": "c2",
+        "title": "Release handbook",
+        "dot": 2.45,
+        "norm": 5.85235,
+        "cosine": 0.429511
+      },
+      {
+        "id": "c3",
+        "title": "Roll back a release",
+        "dot": 0.88,
+        "norm": 1.029563,
+        "cosine": 0.876936
+      },
+      {
+        "id": "c4",
+        "title": "Environment variables",
+        "dot": 0.81,
+        "norm": 1.972308,
+        "cosine": 0.421355
+      },
+      {
+        "id": "c5",
+        "title": "Invoice downloads",
+        "dot": 0.4,
+        "norm": 1.00995,
+        "cosine": 0.406348
+      }
+    ],
+    "by_dot": [
+      "c2",
+      "c1",
+      "c3",
+      "c4",
+      "c5"
+    ],
+    "by_cosine": [
+      "c1",
+      "c3",
+      "c2",
+      "c4",
+      "c5"
+    ],
+    "top": [
+      {
+        "id": "c1",
+        "score": 0.986458
+      },
+      {
+        "id": "c3",
+        "score": 0.876936
+      },
+      {
+        "id": "c2",
+        "score": 0.429511
+      }
+    ],
+    "practice": {
+      "minimum": 0.6,
+      "kept": [
+        {
+          "id": "c1",
+          "score": 0.986458
+        },
+        {
+          "id": "c3",
+          "score": 0.876936
+        }
+      ],
+      "dropped": [
+        "c2",
+        "c4",
+        "c5"
+      ]
+    }
+  }
+]

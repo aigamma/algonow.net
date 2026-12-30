@@ -54,6 +54,16 @@
       "path": "python/fixtures/expected-trace.json",
       "description": "Every chunk's dot product, length, and cosine (six decimals), both rankings, the top three, and the practice result, all derived from the Python files; the animation must replay it exactly.",
       "sha256": "de13d43a62b7dcb40e0f40a12cba7b0a44506a8cde93ff5a7e55982ca22d1445"
+    },
+    {
+      "path": "python/fixtures/alternate-inputs.json",
+      "description": "Two further questions, each with its own five chunks and minimum, which the animation plays after each rest. Their traces are in alternate-traces.json.",
+      "sha256": "12d49270c77744009d77dc2d1027ec65409a5dd57af27c4e8315b17c9876b686"
+    },
+    {
+      "path": "python/fixtures/alternate-traces.json",
+      "description": "The trace that dot, norm, cosine, rank_chunks and the practice ranking produce for each further question in alternate-inputs.json. A test derives every trace from the real code; only the tests read this file, so the page bundles just the inputs.",
+      "sha256": "ba2190500428549d92326df77583c051bfde89ca1160cb3fe610bb1feba8e5ca"
     }
   ],
   "checks": [
@@ -163,6 +173,13 @@
       "function": "test_expected_trace_is_what_the_solution_does"
     },
     {
+      "id": "further-inputs",
+      "kind": "correctness",
+      "description": "alternate-traces.json holds the traces the lesson's functions produce for the two further questions in alternate-inputs.json; in each, the chunk the user needed is listed first and ranks first by cosine, the dot product buries it behind longer chunks only, and the practice keeps two chunks and drops three.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_further_inputs_of_the_animation_are_what_the_solution_does"
+    },
+    {
       "id": "dot-product-buries-the-runbook",
       "kind": "evaluation",
       "description": "On the same chunks the dot product's top three were c2, c3, c1: the runbook the user needed sat third behind two longer vectors (lengths 4.87 and 2.92 against 0.97).",
@@ -182,7 +199,7 @@
       "kind": "canvas",
       "path": "visuals/CosineRankViz.jsx",
       "description": "A short animation of the worked example, about two and a half seconds per chunk and about twenty six seconds in all: five rows with an amber dot-product bar (scaled to the largest, 1.85) and a blue cosine bar (0 to 1), a readout that shows the dot product, the two lengths, and the cosine as each chunk is scored, the rows moving one at a time into cosine order (c1, c4, c3, c2, c5), a ranking box comparing the order by dot product (c2, c3, c1, c4, c5) with the order by cosine, a dashed cut after the top three, and the practice variation's minimum of 0.5 dropping c3, c2, and c5. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
-      "correctness": "The animation is driven by visuals/cosineRankModel.js, a JavaScript port of dot, norm, cosine, by_score_then_id, and rank_chunks that runs on python/fixtures/chunks.json; tests/cosine-top-k-retrieval-viz.test.mjs (tests/ once integrated) asserts that its trace equals python/fixtures/expected-trace.json (six decimals), which the cited Python check derives from the real solution, that each chunk beat ends with that chunk's bars complete and the readout showing its cosine, that the rows end in cosine order with c1 and c4 kept and c3, c2, c5 dropped, that captions carry the measured numbers, that bars and positions stay within range at every sampled moment, and that drawScene runs against a bare context.",
+      "correctness": "The animation is driven by visuals/cosineRankModel.js, a JavaScript port of dot, norm, cosine, by_score_then_id, and rank_chunks that runs on python/fixtures/chunks.json; tests/cosine-top-k-retrieval-viz.test.mjs (tests/ once integrated) asserts that its trace equals python/fixtures/expected-trace.json (six decimals), which the cited Python check derives from the real solution, that each chunk beat ends with that chunk's bars complete and the readout showing its cosine, that the rows end in cosine order with c1 and c4 kept and c3, c2, c5 dropped, that captions carry the measured numbers, that bars and positions stay within range at every sampled moment, and that drawScene runs against a bare context. After each rest the figure replays the next of two further inputs (python/fixtures/alternate-inputs.json), whose traces (python/fixtures/alternate-traces.json) the further-inputs check derives from the same functions; tests/cosine-top-k-retrieval-viz.test.mjs replays each exactly, checks that its captions state its own question, scores and rankings and how many long chunks buried the one the user needed, that its rows end in cosine order with its own kept and dropped chunks, and that no two rows share a slot outside the sort, and the lesson's own input draws exactly as before.",
       "check": "trace-fixture"
     }
   ]

@@ -222,36 +222,39 @@ def six(value):
     return round(float(value), 6)
 
 
-def derive_trace():
+def derive_trace(labels=LABELS, teachers=NAMES, weights=practice_answer.WEIGHTS, tickets=TICKETS):
     """Everything the animation needs, from the real functions: for every
     ticket its gold label, the three rows, each teacher's top label, the vote,
     the averaged row and its top label, and the practice answer's weighted row
     and top label; then how many answers each method got right. Floats carry
-    six decimals. The animation's JavaScript port must reproduce this exactly."""
-    weights = practice_answer.WEIGHTS
-    right = {"a": 0, "b": 0, "c": 0, "vote": 0, "average": 0, "weighted": 0}
-    tickets = []
-    for ticket in TICKETS:
+    six decimals. The animation's JavaScript port must reproduce this exactly.
+    The defaults are the lesson's own labels, teachers, weights and tickets."""
+    right = {name: 0 for name in teachers}
+    right.update({"vote": 0, "average": 0, "weighted": 0})
+    records = []
+    for ticket in tickets:
         gold = ticket["gold"]
         rows = ticket["teachers"]
-        tops = [top_label(row, LABELS) for row in rows]
+        tops = [top_label(row, labels) for row in rows]
         averaged = average_rows(rows)
         weighted = practice_answer.average_rows(rows, weights=weights)
-        record = {"id": ticket["id"], "gold": gold, "rows": rows, "tops": tops, "vote": vote(rows, LABELS),
-                  "averaged": [six(value) for value in averaged], "top": top_label(averaged, LABELS),
-                  "weighted": [six(value) for value in weighted], "weightedTop": top_label(weighted, LABELS)}
-        for name, label in zip(NAMES, tops):
+        record = {"id": ticket["id"], "gold": gold, "rows": rows, "tops": tops, "vote": vote(rows, labels),
+                  "averaged": [six(value) for value in averaged], "top": top_label(averaged, labels),
+                  "weighted": [six(value) for value in weighted], "weightedTop": top_label(weighted, labels)}
+        for name, label in zip(teachers, tops):
             right[name] += label == gold
         right["vote"] += record["vote"] == gold
         right["average"] += record["top"] == gold
         right["weighted"] += record["weightedTop"] == gold
-        tickets.append(record)
-    return {"labels": LABELS, "teachers": NAMES, "weights": weights, "tickets": tickets, "right": right}
+        records.append(record)
+    return {"labels": labels, "teachers": teachers, "weights": weights, "tickets": records, "right": right}
 
 
 class AnimationFixtures(unittest.TestCase):
     """The page's animation runs on tickets.json and replays expected-trace.json;
-    both are pinned to the lesson files here, so the picture cannot drift."""
+    after each rest it replays the further tickets in alternate-inputs.json,
+    whose traces are alternate-traces.json. All are pinned to the lesson files
+    here, so the picture cannot drift."""
 
     def test_tickets_fixture_is_the_lesson_input(self):
         fixture = json.loads((FIXTURES / "tickets.json").read_text(encoding="utf-8"))
@@ -268,6 +271,111 @@ class AnimationFixtures(unittest.TestCase):
         self.assertEqual((fourth["weighted"], fourth["weightedTop"]), ([0.22, 0.7, 0.08], "cancel"))
         sixth = trace["tickets"][5]
         self.assertEqual((sixth["vote"], sixth["averaged"], sixth["top"]), ("cancel", [0.083333, 0.616667, 0.3], "cancel"))
+
+    def test_further_inputs_of_the_animation_are_what_the_solution_does(self):
+        """Each further input is traced by the real functions and stays inside
+        what the captions state and the canvas has room for, as the model's
+        refuse() holds it: three labels of at most nine characters and three
+        teachers of at most six, two to six tickets with ids of at most five
+        characters, a first weight above one and the others one in a line that
+        clears its score, rows that sum to one with one top each, an average
+        whose top prints apart from the other labels, a first ticket where every
+        teacher and the average say the gold label, every lone mistake
+        outvoted, never every teacher wrong, two wrong teachers on one label
+        leaning at most 0.60 against one sure at least 0.75 where the average
+        is right, or sure at least 0.70 and carrying the average where it is
+        wrong, the averaged rows scoring more than the vote and every teacher,
+        and the weights leaving the score as it is and the moves the practice
+        prints visible. Beyond that, worked in exact fractions: no printed
+        average on a rounding tie, one top to every weighted average, and the
+        weights leaving every answer as it is."""
+        inputs = json.loads((FIXTURES / "alternate-inputs.json").read_text(encoding="utf-8"))
+        stored = json.loads((FIXTURES / "alternate-traces.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(inputs), 2)
+        self.assertEqual(stored, [derive_trace(data["labels"], data["teachers"], data["weights"], data["tickets"]) for data in inputs])
+
+        def tie(value):
+            doubled = value * 200
+            return doubled.denominator == 1 and doubled.numerator % 2 == 1
+
+        def one_top(values):
+            return sorted(values)[-1] != sorted(values)[-2]
+
+        def kind(record, teachers):
+            wrong = [label for label in record["tops"] if label != record["gold"]]
+            if not wrong:
+                return "agree"
+            if len(wrong) == 1:
+                return "alone"
+            if len(set(wrong)) > 1:
+                return "split"
+            return "rescued" if record["top"] == record["gold"] else "shared"
+
+        for data, trace in zip(inputs, stored):
+            labels, teachers, weights = data["labels"], data["teachers"], data["weights"]
+            self.assertEqual((len(labels), len(teachers)), (3, 3))
+            self.assertTrue(2 <= len(data["tickets"]) <= 6)
+            self.assertTrue(all(len(label) <= 9 for label in labels) and all(len(name) <= 6 for name in teachers))
+            self.assertTrue(weights[0] > 1 and all(weight == 1 for weight in weights[1:]))
+            self.assertLessEqual(6.3 * len("practice: weights " + " ".join(str(weight) for weight in weights)), 162)
+            for ticket, record in zip(data["tickets"], trace["tickets"]):
+                self.assertLessEqual(len(ticket["id"]), 5)
+                rows, gold = ticket["teachers"], ticket["gold"]
+                for row in rows:
+                    self.assertEqual(sum(Fraction(str(value)) for value in row), 1)
+                    self.assertTrue(one_top(row), f"{ticket['id']}: one top in each row")
+                exact, weighted = exact_average(rows), exact_average(rows, weights)
+                self.assertFalse(any(tie(value) for value in exact), f"{ticket['id']}: no average on a rounding tie")
+                printed = [f"{float(value):.2f}" for value in exact]
+                self.assertEqual(printed.count(printed[labels.index(record["top"])]), 1, f"{ticket['id']}: the top prints apart")
+                self.assertTrue(one_top(weighted), f"{ticket['id']}: one top in the weighted average")
+                self.assertEqual((record["top"], record["weightedTop"]), (exact_top(exact, labels), exact_top(weighted, labels)))
+                self.assertEqual(record["weightedTop"], record["top"], "the weights leave every answer as it is")
+                wrong = [name for name, label in zip(teachers, record["tops"]) if label != gold]
+                self.assertLess(len(wrong), 3, "never every teacher wrong")
+
+                def given(name, label):
+                    return Fraction(str(rows[teachers.index(name)][labels.index(label)]))
+                if kind(record, teachers) == "alone":
+                    self.assertEqual(record["top"], gold, "a lone mistake is outvoted")
+                if kind(record, teachers) == "rescued":
+                    said = record["tops"][teachers.index(wrong[0])]
+                    sure = next(name for name, label in zip(teachers, record["tops"]) if label == gold)
+                    self.assertTrue(all(given(name, said) <= Fraction(3, 5) for name in wrong) and given(sure, gold) >= Fraction(3, 4))
+                if kind(record, teachers) == "shared":
+                    said = record["tops"][teachers.index(wrong[0])]
+                    self.assertEqual(record["top"], said)
+                    self.assertTrue(all(given(name, said) >= Fraction(7, 10) for name in wrong))
+            first = trace["tickets"][0]
+            self.assertEqual(set(first["tops"]) | {first["top"]}, {first["gold"]})
+            right = trace["right"]
+            self.assertTrue(right["average"] > right["vote"] and all(right["average"] > right[name] for name in teachers))
+            self.assertEqual(right["weighted"], right["average"])
+            helped = next((r for r in trace["tickets"] if kind(r, teachers) == "rescued" and r["tops"][0] == r["gold"]), None)
+            hurt = next((r for r in trace["tickets"] if kind(r, teachers) == "alone" and r["tops"][0] != r["gold"]), None)
+            for record in (helped, hurt):
+                if record:
+                    rows = next(ticket["teachers"] for ticket in data["tickets"] if ticket["id"] == record["id"])
+                    column = labels.index(record["gold"])
+                    self.assertFalse(tie(exact_average(rows, weights)[column]), "no printed weighted average on a rounding tie")
+                    self.assertNotEqual(f"{record['averaged'][column]:.2f}", f"{record['weighted'][column]:.2f}", "the practice's move shows")
+        # What the further inputs show that the lesson's own cannot. In the lesson teacher a, the one that shipped,
+        # rescues the only ticket the vote gets wrong and the average gets right, and every wrong pair agrees. In the
+        # second input teacher c rescues a ticket while a is wrong with b, and b and c share a mistake while a is right,
+        # so the practice follows only a ticket where a is wrong; in the third the teachers split three ways, one label
+        # each, so the vote falls to the earliest label while the average weighs how sure each one is.
+        own = derive_trace()
+        kinds = [[kind(record, trace["teachers"]) for record in trace["tickets"]] for trace in (own, *stored)]
+        self.assertEqual(kinds, [["agree", "alone", "alone", "rescued", "agree", "shared"], ["agree", "rescued", "alone", "shared", "alone"],
+                                 ["agree", "split", "alone", "rescued", "agree", "shared"]])
+        second, third = stored
+        rescue = second["tickets"][1]
+        self.assertEqual((rescue["tops"], rescue["vote"], rescue["top"]), (["billing", "billing", "login"], "billing", "login"))
+        self.assertEqual((second["tickets"][3]["tops"], second["tickets"][3]["top"]), (["billing", "login", "login"], "login"))
+        self.assertEqual(second["right"], {"a": 3, "b": 3, "c": 3, "vote": 3, "average": 4, "weighted": 4})
+        split = third["tickets"][1]
+        self.assertEqual((split["tops"], split["vote"], split["top"], split["gold"]), (["bug", "feature", "question"], "bug", "question", "question"))
+        self.assertEqual(third["right"], {"a": 3, "b": 4, "c": 4, "vote": 3, "average": 5, "weighted": 5})
 
 
 if __name__ == "__main__":

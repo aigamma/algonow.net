@@ -4,6 +4,9 @@
 // a reading-pace timeline, and turned into a drawable scene for any moment.
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
+// After each rest the figure plays further sets of tickets
+// (python/fixtures/alternate-inputs.json), each traced by the same functions,
+// and refuse() turns away any input the captions could not state truthfully.
 
 import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
 
@@ -70,13 +73,65 @@ export function buildTrace(data) {
 }
 
 // How a ticket's teachers stand against its gold label: everyone right, one
-// teacher wrong alone, several wrong but the average still right, or several
-// wrong and the average wrong with them.
+// teacher wrong alone, the wrong ones split between labels (one label each, so
+// a vote falls to the earliest), several wrong on one label but the average
+// still right, or several wrong and the average wrong with them.
 export function ticketKind(ticket) {
-  const wrong = ticket.tops.filter((label) => label !== ticket.gold).length;
-  if (wrong === 0) return 'agree';
-  if (wrong === 1) return 'alone';
+  const wrong = ticket.tops.filter((label) => label !== ticket.gold);
+  if (wrong.length === 0) return 'agree';
+  if (wrong.length === 1) return 'alone';
+  if (new Set(wrong).size > 1) return 'split';
   return ticket.top === ticket.gold ? 'rescued' : 'shared';
+}
+
+// The ticket where the teacher that shipped is right and rescues the average, and the one where it is wrong alone:
+// the two the practice follows when that teacher's weight goes up.
+export const helpedTicket = (trace) => trace.tickets.find((ticket) => ticketKind(ticket) === 'rescued' && ticket.tops[0] === ticket.gold);
+export const hurtTicket = (trace) => trace.tickets.find((ticket) => ticketKind(ticket) === 'alone' && ticket.tops[0] !== ticket.gold);
+
+// What the captions can state truthfully and the canvas has room for. The limits on names leave room for a
+// monospace wider than the 0.6 em the layout is measured in, as Apple's are.
+function refuse(trace) {
+  const { labels, teachers, weights, tickets, right } = trace;
+  if (labels.length !== 3) throw new Error(`${labels.length} labels; each row has room for three cells`);
+  if (teachers.length !== 3) throw new Error(`${teachers.length} teachers; the vote line names three top labels`);
+  if (tickets.length < 2 || tickets.length > 6) throw new Error(`${tickets.length} tickets; the results have room for two to six lines above the key`);
+  for (const label of labels) if (label.length > 9) throw new Error(`the label ${label} would crowd the next column of the results`);
+  for (const name of teachers) if (name.length > 6) throw new Error(`teacher ${name} would run past the left of its row`);
+  if (!(weights[0] > 1) || weights.slice(1).some((weight) => weight !== 1)) {
+    throw new Error(`weights ${weights.join(', ')}; the practice says teacher ${teachers[0]} counts ${weights[0]} times as much as each other teacher`);
+  }
+  if (6.3 * `practice: weights ${weights.join(' ')}`.length > 162) throw new Error(`the weights ${weights.join(' ')} would crowd their score`);
+  const oneTop = (row) => row.filter((value) => value === Math.max(...row)).length === 1;
+  tickets.forEach((ticket, index) => {
+    if (ticket.id.length > 5) throw new Error(`the ticket ${ticket.id} would crowd its gold label`);
+    ticket.rows.forEach((row, r) => { if (!oneTop(row)) throw new Error(`${ticket.id}: teacher ${teachers[r]}'s row ties at its top; its verdict names one label`); });
+    const printed = f2(ticket.averaged[labels.indexOf(ticket.top)]);
+    if (ticket.averaged.filter((value) => f2(value) === printed).length > 1) throw new Error(`${ticket.id}: the average prints ${printed} for two labels; the caption names one top`);
+    const kind = ticketKind(ticket);
+    const wrong = teachers.filter((name, r) => ticket.tops[r] !== ticket.gold);
+    if (index === 0 && kind !== 'agree') throw new Error(`${ticket.id} comes first; its caption says every teacher and the average say one label`);
+    if (kind === 'alone' && ticket.top !== ticket.gold) throw new Error(`${ticket.id}: teacher ${wrong[0]}'s mistake is not outvoted; the caption says a mistake only one teacher makes is outvoted`);
+    if (wrong.length === teachers.length) throw new Error(`every teacher is wrong on ${ticket.id}; the captions have no words for it`);
+    const said = ticket.tops[teachers.indexOf(wrong[0])];
+    const given = (name, label) => ticket.rows[teachers.indexOf(name)][labels.indexOf(label)];
+    if (kind === 'rescued') {
+      for (const name of wrong) if (given(name, said) > 0.6) throw new Error(`${ticket.id}: teacher ${name} gives ${said} ${f2(given(name, said))}; the caption says it leans`);
+      const sure = teachers.find((name, r) => ticket.tops[r] === ticket.gold);
+      if (given(sure, ticket.gold) < 0.75) throw new Error(`${ticket.id}: teacher ${sure} gives ${ticket.gold} ${f2(given(sure, ticket.gold))}; the caption says it is sure`);
+    }
+    if (kind === 'shared') {
+      if (ticket.top !== said) throw new Error(`${ticket.id}: the average says ${ticket.top}, not ${said}; the caption says the mistake the teachers share survives`);
+      for (const name of wrong) if (given(name, said) < 0.7) throw new Error(`${ticket.id}: teacher ${name} gives ${said} ${f2(given(name, said))}; the caption says it is sure`);
+    }
+  });
+  if (!(right.average > right.vote && teachers.every((name) => right.average > right[name]))) throw new Error(`the averaged rows score ${right.average}, not the most; the tally draws them green`);
+  if (right.weighted !== right.average) throw new Error(`the weights take the averaged rows from ${right.average} to ${right.weighted}; the practice says still`);
+  for (const ticket of [helpedTicket(trace), hurtTicket(trace)]) {
+    if (!ticket) continue;
+    const column = labels.indexOf(ticket.gold);
+    if (f2(ticket.averaged[column]) === f2(ticket.weighted[column])) throw new Error(`${ticket.id} prints ${f2(ticket.averaged[column])} before and after the weights; the practice says it moves`);
+  }
 }
 
 // ---------------------------------------------------------------- timeline
@@ -91,7 +146,7 @@ const FAST_COLUMN = 0.3;         // every later ticket: one column
 const VERDICT_GAP = 0.1;         // after the last column: who says what
 const VERDICT_RAMP = 0.3;
 const TABLE_GAP = 0.3;           // then the ticket's line in the results
-const DURATION = { first: 4.2, agree: 2.6, alone: 3.0, rescued: 4.2, shared: 4.0 };
+const DURATION = { first: 4.2, agree: 2.6, alone: 3.0, split: 4.2, rescued: 4.2, shared: 4.0 };
 const TALLY = 3.4;
 const PRACTICE = 3.6;
 
@@ -111,6 +166,10 @@ function ticketCaption(trace, ticket, first, firstAlone) {
     const index = teachers.indexOf(wrong[0]);
     return `${head} Teacher ${wrong[0]} says ${ticket.tops[index]}, alone. The average is ${spaced(ticket.averaged)}: ${ticket.top}.${firstAlone ? ' A mistake only one teacher makes is outvoted.' : ''}`;
   }
+  if (kind === 'split') {
+    const others = labels.filter((label) => label !== ticket.top).map((label) => f2(ticket.averaged[labels.indexOf(label)]));
+    return `${head} Teachers ${nameList(teachers)} split three ways, ${nameList(ticket.tops)}, so a vote falls to the earliest label, ${ticket.vote}. The average weighs how sure each one is and says ${ticket.top} at ${f2(ticket.averaged[labels.indexOf(ticket.top)])}, against ${nameList(others)}.`;
+  }
   const said = ticket.tops[teachers.indexOf(wrong[0])];
   const column = labels.indexOf(said);
   const their = wrong.map((name) => f2(ticket.rows[teachers.indexOf(name)][column]));
@@ -123,6 +182,7 @@ function ticketCaption(trace, ticket, first, firstAlone) {
 }
 
 export function buildTimeline(trace) {
+  refuse(trace);
   const beats = [];
   let t = 0;
   const add = (beat, duration) => { beats.push({ ...beat, start: t, duration }); t += duration; };
@@ -136,14 +196,15 @@ export function buildTimeline(trace) {
   });
   add({ kind: 'tally',
     caption: `Right answers out of ${tickets.length}: each teacher alone ${teachers.map((name) => right[name]).join(', ')}; a vote of top labels ${right.vote}; the averaged rows ${right.average}.` }, TALLY);
-  const helped = tickets.find((ticket) => ticketKind(ticket) === 'rescued' && ticket.tops[0] === ticket.gold);
-  const hurt = tickets.find((ticket) => ticketKind(ticket) === 'alone' && ticket.tops[0] !== ticket.gold);
+  const helped = helpedTicket(trace);
+  const hurt = hurtTicket(trace);
   const move = (ticket) => {
     const column = labels.indexOf(ticket.gold);
     return `${ticket.id} moves from ${f2(ticket.averaged[column])} to ${f2(ticket.weighted[column])} on ${ticket.gold}`;
   };
   let practice = `Practice variation: weights ${weights.join(', ')} make teacher ${teachers[0]} count ${weights[0]} times. Still ${right.weighted} of ${tickets.length}.`;
-  if (helped && hurt) practice += ` Where ${teachers[0]} is right, ${move(helped)}. Where ${teachers[0]} is wrong, ${move(hurt)}.`;
+  if (helped) practice += ` Where ${teachers[0]} is right, ${move(helped)}.`;
+  if (hurt) practice += ` Where ${teachers[0]} is wrong, ${move(hurt)}.`;
   add({ kind: 'practice', caption: practice, helped: helped ? helped.id : null, hurt: hurt ? hurt.id : null }, PRACTICE);
   return { beats, duration: t, markers: beats.map((beat) => beat.start) };
 }
@@ -419,7 +480,7 @@ function drawResults(ctx, scene) {
     const helped = find(scene.practiceTickets.helped);
     const hurt = find(scene.practiceTickets.hurt);
     if (helped) say(scene.practiceLines[1], 108, AMBER, `where ${teachers[0]} is right`, move(helped));
-    if (hurt) say(scene.practiceLines[2], 128, AMBER, `where ${teachers[0]} is wrong`, move(hurt));
+    if (hurt) say(scene.practiceLines[2], helped ? 128 : 108, AMBER, `where ${teachers[0]} is wrong`, move(hurt));     // up a line when there is no rescue to follow
   }
 }
 

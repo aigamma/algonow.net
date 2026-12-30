@@ -54,6 +54,16 @@
       "path": "python/fixtures/expected-trace.json",
       "description": "For every ticket its gold label, the three rows, each teacher's top label, the vote, the averaged row and its top label, and the practice answer's weighted row and top label (six decimals), then how many answers each method got right, all derived from the Python files; the animation must replay it exactly.",
       "sha256": "4f5c169dbf5330f6067d725e468a5a8fd253cbad089a72c795a9d790b6ba7bd7"
+    },
+    {
+      "path": "python/fixtures/alternate-inputs.json",
+      "description": "Two further sets of support tickets, each with its own three labels, three teachers' rows and the practice's weights, which the animation averages after each rest.",
+      "sha256": "40f576f58565ed88ec0a8fc3f60a5bbf5978388fbc3f13231b1c847c3f660f95"
+    },
+    {
+      "path": "python/fixtures/alternate-traces.json",
+      "description": "The trace that average_rows, top_label and vote, with the practice answer's weighted average_rows, produce for each further set of tickets in alternate-inputs.json. A test derives every trace from the real code; only the tests read this file.",
+      "sha256": "aaf78cab94b7e2badf716015e91f52cddb5c2d9d2b82124252206aa8976b9b54"
     }
   ],
   "checks": [
@@ -177,6 +187,13 @@
       "function": "test_expected_trace_is_what_the_solution_does"
     },
     {
+      "id": "further-inputs",
+      "kind": "correctness",
+      "description": "alternate-traces.json holds the traces the lesson's functions produce for the two further sets of tickets in alternate-inputs.json; each has three labels of at most nine characters, three teachers of at most six and two to six tickets with ids of at most five, a first weight above one and the others one in a line that clears its score, rows that sum to one with one top each, and averages whose tops print apart; its first ticket has every teacher and the average say the gold label, every lone mistake is outvoted, and never is every teacher wrong; two wrong teachers on one label lean at most 0.60 against a teacher sure at least 0.75 where the average is right, or are sure at least 0.70 and carry the average where it is wrong; the averaged rows score more than the vote and every teacher; the weights leave every answer as it is, and the moves the practice prints show; and no printed average sits on a rounding tie. In the first, five billing, login and outage tickets with weights 2, 1, 1, teacher c rescues a ticket that teacher a gets wrong with b, b and c share a mistake while a is right, and so the practice follows only the ticket a gets wrong alone; in the second, six bug, feature and question tickets, the teachers split three ways on one, so a vote falls to the earliest label while the average weighs how sure each one is, which the lesson's own tickets cannot show.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_further_inputs_of_the_animation_are_what_the_solution_does"
+    },
+    {
       "id": "matches-exact-fractions",
       "kind": "correctness",
       "description": "On two hundred seeded random sets of rows every average equals the exact mean to twelve decimal places, sums to one, lies between the smallest and largest value of its column, and does not depend on the order of the rows.",
@@ -245,7 +262,7 @@
       "kind": "canvas",
       "path": "visuals/EnsembleViz.jsx",
       "description": "A short animation of the worked example, about half a minute in all. On the left one ticket at a time is shown as a small table: a row per teacher and a column per class, each cell holding a probability with a bar under it, and the averaged row underneath. For the first ticket the columns are averaged one at a time, slowly, the column in hand lit in amber, because that walk is what zip with a star does; the later tickets sweep through it and dwell on the outcome. Beside each row its top label appears, green when it is the gold label and red with a star when it is not, and under the table what a vote of the three top labels says. On the right the results collect ticket by ticket (gold, vote, average), then the counts: 4, 4, 4 for the teachers alone, 4 for the vote, 5 for the averaged rows; the last beat adds the practice variation's weights 3, 1, 1 with the moves on t4 and t2. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
-      "correctness": "The animation is driven by visuals/ensembleModel.js, a JavaScript port of average_rows (with the practice answer's weights), top_label, and vote that runs on python/fixtures/tickets.json; tests/average-teacher-ensemble-soft-labels-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that each ticket's columns are averaged in label order with the averaged cell shown only after its column, that the verdicts appear only after the last column and a ticket's results line only after its verdicts, that the results never show a ticket not yet walked, that the tally appears only after all six tickets, that the captions carry the measured rows, labels, and counts, and that the final scene holds every result, the tally, and the practice line. drawScene is exercised against a bare context at sampled moments.",
+      "correctness": "The animation is driven by visuals/ensembleModel.js, a JavaScript port of average_rows (with the practice answer's weights), top_label, and vote that runs on python/fixtures/tickets.json; tests/average-teacher-ensemble-soft-labels-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that each ticket's columns are averaged in label order with the averaged cell shown only after its column, that the verdicts appear only after the last column and a ticket's results line only after its verdicts, that the results never show a ticket not yet walked, that the tally appears only after all six tickets, that the captions carry the measured rows, labels, and counts, and that the final scene holds every result, the tally, and the practice line. drawScene is exercised against a bare context at sampled moments. After each rest the figure replays the next of two further inputs (python/fixtures/alternate-inputs.json), whose traces (python/fixtures/alternate-traces.json) the further-inputs check derives from the same functions; tests/average-teacher-ensemble-soft-labels-viz.test.mjs replays each exactly, pins every caption in order and the lesson's own published captions word for word, writes every caption again from the tickets alone, checks that the captions refuse what they cannot state truthfully and the canvas what it has no room for, and checks that each input's cells grow one after another with each row's largest lighter, the amber band grows down the first column and slides on, the three values of the column in hand travel straight down as its mean is written and the mean's bar grows, the verdicts and the vote drop in, green or red, beside the table, each ticket's results line drops into place, and the counts and the practice lines drop in one after another to their own places, with no line for a ticket the practice cannot follow; every text stays on the canvas and apart from the others, in motion by the site's audit rule and strictly on every frame a step starts or ends on; and the lesson's own frames draw exactly as before.",
       "check": "trace-fixture"
     }
   ]

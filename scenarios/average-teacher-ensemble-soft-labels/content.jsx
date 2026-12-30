@@ -103,6 +103,10 @@ export const content = {
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks every averaged row against the same mean taken over exact fractions, every top label, vote, and count on the lesson tickets, the tie rules, the rejected inputs, and the practice variation, and pins the animation fixtures to the solution. The seeded property checks and the comparison of one teacher, a vote, and the average are in test_measurements.py, in the project download.' },
     { path: 'python/fixtures/tickets.json', role: 'fixture', language: 'json',
       description: 'The labels, the teacher names, the practice weights, and the six tickets exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further sets of support tickets, each with its own labels and teachers\' rows, that the animation averages after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further set of tickets; only the tests read it.' },
   ],
 
   evidence: (

@@ -1,0 +1,334 @@
+[
+ {
+  "target": 3,
+  "tickets": [
+   [
+    "t01",
+    "moss"
+   ],
+   [
+    "t02",
+    "kite"
+   ],
+   [
+    "t03",
+    "lark"
+   ],
+   [
+    "t04",
+    "moss"
+   ],
+   [
+    "t05",
+    "pine"
+   ],
+   [
+    "t06",
+    "kite"
+   ],
+   [
+    "t07",
+    "moss"
+   ],
+   [
+    "t08",
+    "reed"
+   ],
+   [
+    "t09",
+    "kite"
+   ],
+   [
+    "t10",
+    "moss"
+   ],
+   [
+    "t11",
+    "pine"
+   ],
+   [
+    "t12",
+    "reed"
+   ],
+   [
+    "t13",
+    "kite"
+   ],
+   [
+    "t14",
+    "moss"
+   ]
+  ],
+  "shipped": {
+   "train": [
+    "t04",
+    "t14",
+    "t08",
+    "t06",
+    "t09",
+    "t10",
+    "t07",
+    "t12",
+    "t02",
+    "t11",
+    "t05"
+   ],
+   "valid": [
+    "t03",
+    "t01",
+    "t13"
+   ],
+   "leaked": [
+    "t01",
+    "t13"
+   ],
+   "both": [
+    "kite",
+    "moss"
+   ]
+  },
+  "byCustomer": {
+   "train": [
+    "t05",
+    "t11",
+    "t02",
+    "t06",
+    "t09",
+    "t13",
+    "t01",
+    "t04",
+    "t07",
+    "t10",
+    "t14"
+   ],
+   "valid": [
+    "t08",
+    "t12",
+    "t03"
+   ],
+   "leaked": [],
+   "both": [],
+   "order": [
+    "reed",
+    "lark",
+    "pine",
+    "kite",
+    "moss"
+   ],
+   "walk": [
+    {
+     "customer": "reed",
+     "size": 2,
+     "fits": true,
+     "held": 2
+    },
+    {
+     "customer": "lark",
+     "size": 1,
+     "fits": true,
+     "held": 3
+    },
+    {
+     "customer": "pine",
+     "size": 2,
+     "fits": false,
+     "held": 3
+    },
+    {
+     "customer": "kite",
+     "size": 4,
+     "fits": false,
+     "held": 3
+    },
+    {
+     "customer": "moss",
+     "size": 5,
+     "fits": false,
+     "held": 3
+    }
+   ]
+  },
+  "practice": {
+   "valid": [
+    "lark"
+   ],
+   "tickets": 1,
+   "later": [
+    "lark",
+    "sage"
+   ],
+   "movedByHash": [],
+   "movedBySeed": [
+    "lark",
+    "pine",
+    "reed"
+   ]
+  }
+ },
+ {
+  "target": 4,
+  "tickets": [
+   [
+    "t01",
+    "opal"
+   ],
+   [
+    "t02",
+    "quay"
+   ],
+   [
+    "t03",
+    "vale"
+   ],
+   [
+    "t04",
+    "opal"
+   ],
+   [
+    "t05",
+    "wren"
+   ],
+   [
+    "t06",
+    "quay"
+   ],
+   [
+    "t07",
+    "opal"
+   ],
+   [
+    "t08",
+    "vale"
+   ],
+   [
+    "t09",
+    "wren"
+   ],
+   [
+    "t10",
+    "quay"
+   ],
+   [
+    "t11",
+    "opal"
+   ],
+   [
+    "t12",
+    "vale"
+   ],
+   [
+    "t13",
+    "quay"
+   ],
+   [
+    "t14",
+    "wren"
+   ],
+   [
+    "t15",
+    "opal"
+   ]
+  ],
+  "shipped": {
+   "train": [
+    "t14",
+    "t09",
+    "t03",
+    "t12",
+    "t13",
+    "t01",
+    "t05",
+    "t04",
+    "t07",
+    "t08",
+    "t06"
+   ],
+   "valid": [
+    "t02",
+    "t15",
+    "t10",
+    "t11"
+   ],
+   "leaked": [
+    "t02",
+    "t15",
+    "t10",
+    "t11"
+   ],
+   "both": [
+    "opal",
+    "quay"
+   ]
+  },
+  "byCustomer": {
+   "train": [
+    "t01",
+    "t04",
+    "t07",
+    "t11",
+    "t15",
+    "t02",
+    "t06",
+    "t10",
+    "t13",
+    "t03",
+    "t08",
+    "t12"
+   ],
+   "valid": [
+    "t05",
+    "t09",
+    "t14"
+   ],
+   "leaked": [],
+   "both": [],
+   "order": [
+    "opal",
+    "wren",
+    "quay",
+    "vale"
+   ],
+   "walk": [
+    {
+     "customer": "opal",
+     "size": 5,
+     "fits": false,
+     "held": 0
+    },
+    {
+     "customer": "wren",
+     "size": 3,
+     "fits": true,
+     "held": 3
+    },
+    {
+     "customer": "quay",
+     "size": 4,
+     "fits": false,
+     "held": 3
+    },
+    {
+     "customer": "vale",
+     "size": 3,
+     "fits": false,
+     "held": 3
+    }
+   ]
+  },
+  "practice": {
+   "valid": [
+    "opal"
+   ],
+   "tickets": 5,
+   "later": [
+    "opal",
+    "yew",
+    "zinc"
+   ],
+   "movedByHash": [],
+   "movedBySeed": [
+    "wren"
+   ]
+  }
+ }
+]

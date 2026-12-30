@@ -1,0 +1,277 @@
+[
+ {
+  "tickets": [
+   {
+    "id": "t01",
+    "customer": "moss",
+    "label": "billing"
+   },
+   {
+    "id": "t02",
+    "customer": "kite",
+    "label": "bug"
+   },
+   {
+    "id": "t03",
+    "customer": "lark",
+    "label": "access"
+   },
+   {
+    "id": "t04",
+    "customer": "moss",
+    "label": "billing"
+   },
+   {
+    "id": "t05",
+    "customer": "pine",
+    "label": "bug"
+   },
+   {
+    "id": "t06",
+    "customer": "kite",
+    "label": "bug"
+   },
+   {
+    "id": "t07",
+    "customer": "moss",
+    "label": "billing"
+   },
+   {
+    "id": "t08",
+    "customer": "reed",
+    "label": "billing"
+   },
+   {
+    "id": "t09",
+    "customer": "kite",
+    "label": "bug"
+   },
+   {
+    "id": "t10",
+    "customer": "moss",
+    "label": "billing"
+   },
+   {
+    "id": "t11",
+    "customer": "pine",
+    "label": "bug"
+   },
+   {
+    "id": "t12",
+    "customer": "reed",
+    "label": "billing"
+   },
+   {
+    "id": "t13",
+    "customer": "kite",
+    "label": "bug"
+   },
+   {
+    "id": "t14",
+    "customer": "moss",
+    "label": "billing"
+   }
+  ],
+  "share": 0.2,
+  "seed": 1214,
+  "shuffledTickets": [
+   "t03",
+   "t01",
+   "t13",
+   "t04",
+   "t14",
+   "t08",
+   "t06",
+   "t09",
+   "t10",
+   "t07",
+   "t12",
+   "t02",
+   "t11",
+   "t05"
+  ],
+  "shuffledCustomers": [
+   "reed",
+   "lark",
+   "pine",
+   "kite",
+   "moss"
+  ],
+  "practice": {
+   "arrived": [
+    {
+     "id": "t15",
+     "customer": "sage",
+     "label": "access"
+    },
+    {
+     "id": "t16",
+     "customer": "tern",
+     "label": "bug"
+    },
+    {
+     "id": "t17",
+     "customer": "sage",
+     "label": "access"
+    }
+   ],
+   "shuffledCustomers": [
+    "pine",
+    "tern",
+    "lark",
+    "reed",
+    "kite",
+    "sage",
+    "moss"
+   ],
+   "numbers": {
+    "kite": 39,
+    "lark": 13,
+    "moss": 87,
+    "pine": 45,
+    "reed": 25,
+    "sage": 9,
+    "tern": 48
+   }
+  }
+ },
+ {
+  "tickets": [
+   {
+    "id": "t01",
+    "customer": "opal",
+    "label": "billing"
+   },
+   {
+    "id": "t02",
+    "customer": "quay",
+    "label": "bug"
+   },
+   {
+    "id": "t03",
+    "customer": "vale",
+    "label": "access"
+   },
+   {
+    "id": "t04",
+    "customer": "opal",
+    "label": "billing"
+   },
+   {
+    "id": "t05",
+    "customer": "wren",
+    "label": "billing"
+   },
+   {
+    "id": "t06",
+    "customer": "quay",
+    "label": "bug"
+   },
+   {
+    "id": "t07",
+    "customer": "opal",
+    "label": "billing"
+   },
+   {
+    "id": "t08",
+    "customer": "vale",
+    "label": "access"
+   },
+   {
+    "id": "t09",
+    "customer": "wren",
+    "label": "billing"
+   },
+   {
+    "id": "t10",
+    "customer": "quay",
+    "label": "bug"
+   },
+   {
+    "id": "t11",
+    "customer": "opal",
+    "label": "billing"
+   },
+   {
+    "id": "t12",
+    "customer": "vale",
+    "label": "access"
+   },
+   {
+    "id": "t13",
+    "customer": "quay",
+    "label": "bug"
+   },
+   {
+    "id": "t14",
+    "customer": "wren",
+    "label": "billing"
+   },
+   {
+    "id": "t15",
+    "customer": "opal",
+    "label": "billing"
+   }
+  ],
+  "share": 0.25,
+  "seed": 76,
+  "shuffledTickets": [
+   "t02",
+   "t15",
+   "t10",
+   "t11",
+   "t14",
+   "t09",
+   "t03",
+   "t12",
+   "t13",
+   "t01",
+   "t05",
+   "t04",
+   "t07",
+   "t08",
+   "t06"
+  ],
+  "shuffledCustomers": [
+   "opal",
+   "wren",
+   "quay",
+   "vale"
+  ],
+  "practice": {
+   "arrived": [
+    {
+     "id": "t16",
+     "customer": "yew",
+     "label": "bug"
+    },
+    {
+     "id": "t17",
+     "customer": "zinc",
+     "label": "access"
+    },
+    {
+     "id": "t18",
+     "customer": "yew",
+     "label": "bug"
+    }
+   ],
+   "shuffledCustomers": [
+    "zinc",
+    "quay",
+    "opal",
+    "yew",
+    "wren",
+    "vale"
+   ],
+   "numbers": {
+    "opal": 8,
+    "quay": 85,
+    "vale": 27,
+    "wren": 80,
+    "yew": 18,
+    "zinc": 19
+   }
+  }
+ }
+]

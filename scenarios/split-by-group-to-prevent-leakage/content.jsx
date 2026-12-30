@@ -105,6 +105,10 @@ export const content = {
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks both splits, the walk of the customers against an independent one, the leaked tickets against an independent count, the refusal of an empty side, and the practice variation, and pins the animation fixtures to the solution. The seeded property checks and the measurement of what shipped are in test_measurements.py, in the project download.' },
     { path: 'python/fixtures/tickets.json', role: 'fixture', language: 'json',
       description: 'The sixteen tickets, the share, and the seed exactly as the lesson files define them, with the orders the seeded shuffles produce and each customer\'s number from the hash; the animation runs on this copy and a test pins it to the files.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further files of tickets that the animation replays after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further file of tickets; only the tests read it.' },
   ],
 
   evidence: (

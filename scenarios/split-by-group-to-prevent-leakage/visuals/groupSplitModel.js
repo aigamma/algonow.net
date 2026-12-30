@@ -8,6 +8,12 @@
 // Two honest shortcuts: the orders that random.Random(seed).shuffle produces
 // and each customer's number from sha256 come from the fixture, where Python
 // tests pin them to the standard library (neither is reimplemented here).
+//
+// After each rest the figure replays further files of tickets
+// (python/fixtures/alternate-inputs.json), each traced the same way by the
+// Python suite in alternate-traces.json. refuseInput() and refuse() turn away
+// files the captions cannot state truthfully or the canvas has no room for;
+// the lesson's own tickets pass every check.
 
 import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
 
@@ -81,13 +87,14 @@ export function sides({ train, valid }) {
 export const moved = (before, after) => Object.keys(before).sort().filter((name) => after[name] !== before[name]);
 
 export function buildTrace(data) {
+  refuseInput(data);
   const { tickets, share } = data;
   const side = ({ train, valid }) => ({ train: ids(train), valid: ids(valid), leaked: ids(leaked(train, valid)), both: onBothSides(train, valid) });
   const byCustomer = splitByCustomer(tickets, share, data.shuffledCustomers);
   const later = tickets.concat(data.practice.arrived);
   const hashed = splitByHash(tickets, share, data.practice.numbers);
   const hashedLater = splitByHash(later, share, data.practice.numbers);
-  return {
+  const trace = {
     target: pyRound(share * tickets.length),
     tickets: tickets.map((ticket) => [ticket.id, ticket.customer]),
     shipped: side(splitByRow(tickets, share, data.shuffledTickets)),
@@ -96,6 +103,8 @@ export function buildTrace(data) {
       movedByHash: moved(sides(hashed), sides(hashedLater)),
       movedBySeed: moved(sides(byCustomer), sides(splitByCustomer(later, share, data.practice.shuffledCustomers))) },
   };
+  refuse(trace, data);
+  return trace;
 }
 
 // ---------------------------------------------------------------- timeline
@@ -108,16 +117,19 @@ const DURATION = { intro: 3.8, shipped: 4.6, leak: 4.6, groups: 4.4, walk: 5.0, 
 const listed = (values) => (values.length === 1 ? String(values[0]) : `${values.slice(0, -1).join(', ')} and ${values[values.length - 1]}`);
 
 // The walk in words, up to the customer that fills validation: "fig fits, acme and birch do not, cedar fits and fills it".
+// The customer that fills it has a clause of its own, so that two that fit in a row read "reed fits, lark fits and
+// fills it". A walk that never fills validation is told to its end: "opal does not, wren fits, quay and vale do not".
 function walkInWords(walk, target) {
   const last = walk.findIndex((step) => step.held === target);
-  const steps = last < 0 ? walk : walk.slice(0, last + 1);
+  const steps = last < 0 ? walk : walk.slice(0, last);
   const runs = [];
   for (const step of steps) {
     const run = runs[runs.length - 1];
     if (run && run.fits === step.fits) run.names.push(step.customer); else runs.push({ fits: step.fits, names: [step.customer] });
   }
   const words = runs.map((run) => `${listed(run.names)} ${run.fits ? (run.names.length === 1 ? 'fits' : 'fit') : (run.names.length === 1 ? 'does not' : 'do not')}`);
-  return `${words.join(', ')}${last < 0 ? '' : ' and fills it'}`;
+  if (last >= 0) words.push(`${walk[last].customer} fits and fills it`);
+  return words.join(', ');
 }
 
 export function buildTimeline(trace) {
@@ -327,4 +339,67 @@ export function drawScene(ctx, scene) {
   label(ctx, 'held out with every other ticket of its customer', LEFT + 30, 457);
   label(ctx, 'each box is one ticket, marked with its customer', 486, 457);
   ctx.globalAlpha = 1;
+}
+
+// ------------------------------------------------------------------ limits
+
+// refuseInput() and refuse() turn away a file of tickets the figure cannot draw truthfully: the captions would say what
+// is not so, or the canvas has no room for it. refuseInput() looks at the file before the splits run on it, and refuse()
+// at what the splits give. The lesson's own tickets pass every check, and so do the further inputs.
+export const ROW_TO = W - 8;                  // a row of tickets ends here, clear of the edge
+const plural = (count, one, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
+const sameItems = (order, items) => order.length === items.length && [...order].sort().every((item, place) => item === [...items].sort()[place]);
+
+export function refuseInput(data) {
+  const why = (text) => { throw new Error(`these tickets cannot be drawn truthfully: ${text}`); };
+  const { tickets, share, practice } = data;
+  // A customer is written inside each of its boxes, 44 px wide: five letters of 10.5 px, at 0.62 em, end 40.6 px in.
+  tickets.forEach((ticket, index) => {
+    if (!/^[a-z]{1,5}$/.test(ticket.customer)) why(`ticket ${index} is from ${JSON.stringify(ticket.customer)}: the figure writes each customer inside its box, in one to five small letters`);
+  });
+  const ids = tickets.map((ticket) => ticket.id).concat(practice.arrived.map((ticket) => ticket.id));
+  ids.forEach((id, index) => {
+    if (typeof id !== 'string' || !id || ids.indexOf(id) !== index) why(`the id ${JSON.stringify(id)} is not one ticket's own: every ticket, and every one that arrives later, needs an id of its own`);
+  });
+  // The step of what shipped sets one ticket down every 0.24 s, and the step of groups gathers one customer every 0.6 s.
+  if (tickets.length > 16) why(`these are ${tickets.length} tickets: the figure sets down sixteen at most, as many as its step of what shipped has time for`);
+  const customers = [...new Set(tickets.map((ticket) => ticket.customer))];
+  if (customers.length > 6) why(`these tickets are from ${customers.length} customers: the figure gathers six at most, as many as its step of groups has time for`);
+  if (!(typeof share === 'number' && share > 0 && share < 1)) why(`the share ${share} is not a part between 0 and 1`);
+  const target = pyRound(share * tickets.length);
+  if (target > 4) why(`a share of ${share} of ${tickets.length} tickets holds out ${target}: four fit in validation, before the train column at ${TRAIN_X}`);
+  if (target < 3) why(`a share of ${share} of ${tickets.length} tickets holds out ${target}: two that leak would be "All 2", and the figure holds out three or four`);
+  if (!sameItems(data.shuffledTickets, ids.slice(0, tickets.length))) why(`the shuffled tickets are not an order of the ${tickets.length} tickets, each once`);
+  if (!sameItems(data.shuffledCustomers, customers)) why(`the shuffled customers are not an order of the ${customers.length} customers, each once`);
+  if (!practice.arrived.length) why('no tickets arrive later: the practice moves customers when new ones arrive');
+  const known = new Set(customers);
+  for (const ticket of practice.arrived) if (known.has(ticket.customer)) why(`ticket ${ticket.id} arrives from ${ticket.customer}, who is already in the file: the captions say new customers arrive`);
+  const everyone = [...new Set(customers.concat(practice.arrived.map((ticket) => ticket.customer)))];
+  if (!sameItems(practice.shuffledCustomers, everyone)) why(`the practice's shuffled customers are not an order of the ${everyone.length} customers, each once`);
+  if (!sameItems(Object.keys(practice.numbers), everyone)) why(`the practice numbers ${Object.keys(practice.numbers).length} customers: a hash numbers each of the ${everyone.length} once`);
+  for (const name of everyone) {
+    const number = practice.numbers[name];
+    if (!Number.isInteger(number) || number < 0 || number > 99) why(`customer ${name} has the number ${number}: a hash gives each customer a whole number from 0 to 99`);
+  }
+}
+
+export function refuse(trace, data) {
+  const why = (text) => { throw new Error(`these tickets cannot be drawn truthfully: ${text}`); };
+  const { target, tickets, shipped, byCustomer, practice } = trace;
+  const customerOf = Object.fromEntries(tickets);
+  const customers = new Set(tickets.map(([, customer]) => customer));
+  // The captions and the counts under the rows speak in the plural: "2 of those 3 are", "from customers ... kite and moss".
+  if (shipped.leaked.length < 2) why(`what shipped holds out ${target} tickets, and only ${shipped.leaked.length} of them leak: the captions count two or more`);
+  if (shipped.both.length < 2) why(`the tickets of what shipped that leak are all from ${shipped.both[0]}: the captions name customers on both sides, two or more`);
+  const heldOut = new Set(byCustomer.valid.map((id) => customerOf[id]));
+  if (byCustomer.valid.length < 2) why(`split by customer, validation holds ${plural(byCustomer.valid.length, 'ticket')}: the captions count two or more`);
+  if (customers.size - heldOut.size < 2) why(`split by customer, train holds ${plural(customers.size - heldOut.size, 'customer')}: the captions count the other customers, two or more`);
+  // A row of train tickets starts at the train column; the row of groups always fits, since 16 tickets of 6 customers end at 857 px.
+  const rowEnd = (count) => TRAIN_X + (count - 1) * PITCH + CHIP_W;
+  if (rowEnd(shipped.train.length) > ROW_TO) why(`the ${shipped.train.length} train tickets of what shipped reach ${rowEnd(shipped.train.length)} px: a row ends by ${ROW_TO}`);
+  if (rowEnd(byCustomer.train.length) > ROW_TO) why(`split by customer, the ${byCustomer.train.length} train tickets reach ${rowEnd(byCustomer.train.length)} px: a row ends by ${ROW_TO}`);
+  if (!practice.movedBySeed.length) why(`with seed ${data.seed} the shuffle moves no customer when the new ones arrive: the captions name those it moves`);
+  // A hash decides each customer from its number alone, so the practice never moves anyone (movedByHash is empty by
+  // construction), and no caption can be read faster than sixty characters a second under these limits: a test builds
+  // the longest captions they allow and measures them.
 }

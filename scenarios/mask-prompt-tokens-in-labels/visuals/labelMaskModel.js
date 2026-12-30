@@ -4,6 +4,9 @@
 // on a reading-pace timeline, and turned into a drawable scene for any moment.
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
+// After each rest the figure plays two further batches
+// (python/fixtures/alternate-inputs.json), so which example is the longest and
+// how many tokens each row drops come from the input.
 
 import { clamp01, ease, ramp } from '../../../src/viz/lessonMotion.js';
 
@@ -122,10 +125,12 @@ export function buildTimeline(trace) {
     caption: `What shipped, on the same batch: every real token trained, ${trace.shipped.trained} of ${trace.real}. The ${trace.shipped.prompt_tokens} prompt tokens pulled the loss down just as well as the answers did, and the model learned to produce questions.` });
   t += SHIPPED;
   beats.push({ kind: 'outro', start: t, duration: OUTRO,
-    caption: `Two lists of the same length, ids and labels, with ${trace.ignore} over every prompt position and over every pad: the loss sees only the ${trace.trained} answer tokens and the ${n} end-of-sequence tokens that teach the model to stop.` });
+    caption: `Two lists of the same length, ids and labels, with ${trace.ignore} over every prompt position and over every pad: the loss sees only the ${trace.trained - n} answer tokens and the ${n} end-of-sequence tokens that teach the model to stop.` });
   t += OUTRO;
+  // The longest example, the first of them if two tie, is the one the practice names.
+  const longest = trace.examples.findIndex((example) => example.ids.length === trace.longest);
   beats.push({ kind: 'practice-intro', start: t, duration: PRACTICE_INTRO,
-    caption: `Practice variation: the trainer accepts at most ${trace.practice.max_len} positions, and example 1 has ${trace.examples[0].ids.length}. Rows that are too long lose prompt tokens from the left.` });
+    caption: `Practice variation: the trainer accepts at most ${trace.practice.max_len} positions, and example ${longest + 1} has ${trace.longest}. Rows that are too long lose prompt tokens from the left.` });
   t += PRACTICE_INTRO;
   const dropped = trace.practice.rows.map((row, index) => `example ${index + 1} drops ${row.dropped}`).join(', ');
   beats.push({ kind: 'practice', start: t, duration: PRACTICE,

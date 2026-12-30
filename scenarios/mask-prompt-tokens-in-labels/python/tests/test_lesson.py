@@ -37,9 +37,9 @@ def expected(name):
     return (FIXTURES / name).read_text(encoding="utf-8")
 
 
-def build_rows():
+def build_rows(examples=EXAMPLES):
     vocab = {}
-    rows = [build_labels(example, vocab) for example in EXAMPLES]
+    rows = [build_labels(example, vocab) for example in examples]
     return vocab, rows
 
 
@@ -165,32 +165,34 @@ class PracticeVariation(unittest.TestCase):
         self.assertEqual(segment(answer, "def pad_batch"), segment(starter, "def pad_batch"))
 
 
-def derive_trace():
+def derive_trace(examples=EXAMPLES, max_len=practice_answer.MAX_LEN):
     """Every id, label, and mask of the real functions, the counts, what
     training on every token would have counted, and the practice truncation.
-    The animation's JavaScript port must reproduce this exactly."""
-    vocab, rows = build_rows()
+    The animation's JavaScript port must reproduce this exactly. The lesson's
+    examples and maximum length by default; the figure's further inputs pass
+    their own."""
+    vocab, rows = build_rows(examples)
     batch = pad_batch(rows)
     id_to_word = {value: key for key, value in vocab.items()}
     id_to_word[EOS] = "<eos>"
     id_to_word[PAD] = "<pad>"
-    examples = []
-    for example, (ids, labels) in zip(EXAMPLES, rows):
-        examples.append({"prompt": example["prompt"], "completion": example["completion"],
-                         "prompt_tokens": len(example["prompt"].split()), "completion_tokens": len(example["completion"].split()),
-                         "ids": ids, "labels": labels, "words": [id_to_word[i] for i in ids]})
-    fitted = [practice_answer.fit(ids, labels, practice_answer.MAX_LEN) for ids, labels in rows]
+    traced = []
+    for example, (ids, labels) in zip(examples, rows):
+        traced.append({"prompt": example["prompt"], "completion": example["completion"],
+                       "prompt_tokens": len(example["prompt"].split()), "completion_tokens": len(example["completion"].split()),
+                       "ids": ids, "labels": labels, "words": [id_to_word[i] for i in ids]})
+    fitted = [practice_answer.fit(ids, labels, max_len) for ids, labels in rows]
     practice_batch = practice_answer.pad_batch(fitted)
     return {
         "pad": PAD, "eos": EOS, "ignore": IGNORE,
         "vocabulary": len(vocab),
-        "examples": examples,
+        "examples": traced,
         "longest": len(batch[0][0]),
         "batch": [{"ids": ids, "labels": labels, "mask": mask} for ids, labels, mask in batch],
         "trained": count_trained(batch),
         "real": sum(sum(mask) for ids, labels, mask in batch),
-        "shipped": {"trained": sum(sum(mask) for ids, labels, mask in batch), "prompt_tokens": sum(len(e["prompt"].split()) for e in EXAMPLES)},
-        "practice": {"max_len": practice_answer.MAX_LEN,
+        "shipped": {"trained": sum(sum(mask) for ids, labels, mask in batch), "prompt_tokens": sum(len(e["prompt"].split()) for e in examples)},
+        "practice": {"max_len": max_len,
                      "rows": [{"ids": ids, "labels": labels, "dropped": len(raw[0]) - len(ids)} for (ids, labels), raw in zip(fitted, rows)],
                      "longest": len(practice_batch[0][0]), "trained": count_trained(practice_batch),
                      "real": sum(sum(mask) for ids, labels, mask in practice_batch)},
@@ -199,7 +201,9 @@ def derive_trace():
 
 class AnimationFixtures(unittest.TestCase):
     """The page's animation runs on examples.json and replays expected-trace.json;
-    both are pinned to the lesson files here, so the picture cannot drift."""
+    both are pinned to the lesson files here, so the picture cannot drift. After
+    each rest it plays two further batches (alternate-inputs.json), whose traces
+    (alternate-traces.json) are pinned the same way."""
 
     def test_examples_fixture_is_the_lesson_input(self):
         fixture = json.loads((FIXTURES / "examples.json").read_text(encoding="utf-8"))
@@ -216,6 +220,57 @@ class AnimationFixtures(unittest.TestCase):
         self.assertEqual(trace["shipped"]["trained"], 33)
         self.assertEqual([row["dropped"] for row in trace["practice"]["rows"]], [2, 0, 1])
         self.assertEqual((trace["practice"]["trained"], trace["practice"]["real"]), (20, 30))
+
+    def test_further_inputs_of_the_animation_are_what_the_solution_does(self):
+        """Three order questions under a maximum of eight positions, where every
+        row drops prompt tokens, then three sign-in questions under a maximum of
+        nine, where only the twelve-position third row drops and the first keeps
+        a pad. Each stored trace is what the lesson's functions give, every
+        claim the captions make on it holds, and so do the limits of the layout."""
+        inputs = json.loads((FIXTURES / "alternate-inputs.json").read_text(encoding="utf-8"))
+        traces = json.loads((FIXTURES / "alternate-traces.json").read_text(encoding="utf-8"))
+        self.assertEqual((len(inputs), len(traces)), (2, 2))
+        lesson = derive_trace()
+        # The outro counts the answer tokens and the end-of-sequence tokens apart: 17 and 3 make the lesson's 20.
+        self.assertEqual(sum(example["completion_tokens"] for example in lesson["examples"]), 17)
+        self.assertEqual(lesson["trained"], 17 + len(lesson["examples"]))
+        for data, stored in zip(inputs, traces):
+            self.assertEqual((data["pad"], data["eos"], data["ignore"]), (PAD, EOS, IGNORE))
+            trace = derive_trace(data["examples"], data["max_len"])
+            self.assertEqual(stored, trace)
+            examples = trace["examples"]
+            self.assertEqual(len(examples), 3, "the figure has three rows")
+            for example in examples:
+                for word in (example["prompt"] + " " + example["completion"]).split():
+                    self.assertTrue(word.isalpha() and word.islower() and len(word) <= 8, f"{word} is drawn whole above its box")
+            lengths = [len(example["ids"]) for example in examples]
+            self.assertLessEqual(max(lengths), 12, "twelve columns, and the last pad slides in from inside the canvas")
+            self.assertEqual(lengths.count(max(lengths)), 1, "the practice names one longest example")
+            self.assertEqual(trace["longest"], max(lengths))
+            self.assertLess(min(lengths), max(lengths), "the batch has pads to slide in")
+            self.assertEqual(trace["trained"], sum(example["completion_tokens"] for example in examples) + len(examples), "answer tokens plus one eos a row")
+            self.assertEqual(trace["real"] - trace["trained"], trace["shipped"]["prompt_tokens"], "the other tokens are the prompt tokens")
+            self.assertEqual(trace["shipped"]["trained"], trace["real"])
+            self.assertNotEqual((200 * trace["trained"]) % (2 * trace["real"]), trace["real"], "no half percent, so JavaScript and Python round alike")
+            prompt_ids = [i for example in examples for i, label in zip(example["ids"], example["labels"]) if label == IGNORE]
+            self.assertLessEqual(max(prompt_ids.count(i) for i in prompt_ids), 3, "what shipped glides one prompt id over itself at most three times")
+            practice = trace["practice"]
+            self.assertEqual(practice["max_len"], data["max_len"])
+            self.assertTrue(any(n > data["max_len"] for n in lengths), "a row too long for the practice")
+            for example, row in zip(examples, practice["rows"]):
+                self.assertEqual(len(row["ids"]), min(len(example["ids"]), data["max_len"]))
+                self.assertEqual(row["dropped"], len(example["ids"]) - len(row["ids"]))
+                self.assertEqual((row["ids"], row["labels"]), (example["ids"][row["dropped"]:], example["labels"][row["dropped"]:]), "the leftmost go")
+                self.assertTrue(all(label == IGNORE for label in example["labels"][:row["dropped"]]), "only prompt tokens go")
+            self.assertEqual(practice["trained"], trace["trained"], "every completion and eos intact")
+            self.assertEqual(practice["longest"], max(len(row["ids"]) for row in practice["rows"]))
+            self.assertEqual(practice["real"], sum(len(row["ids"]) for row in practice["rows"]))
+        # What makes them further inputs: other maximums, another longest example, other drops, a practice pad kept.
+        self.assertEqual([trace["practice"]["max_len"] for trace in traces], [8, 9])
+        self.assertNotIn(lesson["practice"]["max_len"], [8, 9])
+        self.assertEqual([[len(example["ids"]) for example in trace["examples"]].index(trace["longest"]) for trace in traces], [1, 2], "examples 2 and 3, never the lesson's example 1")
+        self.assertEqual([[row["dropped"] for row in trace["practice"]["rows"]] for trace in traces], [[1, 3, 2], [0, 0, 3]])
+        self.assertEqual([trace["practice"]["longest"] - len(row["ids"]) for trace in traces for row in trace["practice"]["rows"]], [0, 0, 0, 1, 0, 0], "the sign-in batch's first row keeps one pad")
 
 
 class WhatShippedOnTheSameExamples(unittest.TestCase):

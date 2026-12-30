@@ -53,6 +53,16 @@
       "path": "python/fixtures/expected-trace.json",
       "description": "Every row's ids, labels, and words, the padded batch with masks, the trained and real counts, what training on every token counts, and the practice truncation, all derived from the Python files; the animation must replay it exactly.",
       "sha256": "bfb81ed378729770fa380706a0339cf52e0af7570fa7d9a60dd72f30b44be06d"
+    },
+    {
+      "path": "python/fixtures/alternate-inputs.json",
+      "description": "Two further batches of three customer examples, each with a maximum length of its own for the practice, which the animation labels after each rest.",
+      "sha256": "7dafa8e26daf3a3e15f1320e6b0ce87f5380d4e5889b6f389ae7d526faa70998"
+    },
+    {
+      "path": "python/fixtures/alternate-traces.json",
+      "description": "The trace that encode, build_labels, pad_batch and the practice answer's fit produce for each further batch in alternate-inputs.json. A test derives every trace from the real code; only the tests read this file.",
+      "sha256": "bf0f2751e771d0a1d07162d5fe84cbb5578b4777dfea8b1f8106d47c779a9f3a"
     }
   ],
   "checks": [
@@ -148,6 +158,13 @@
       "function": "test_expected_trace_is_what_the_solution_does"
     },
     {
+      "id": "further-inputs",
+      "kind": "correctness",
+      "description": "alternate-traces.json holds the traces the lesson's functions produce for the two further batches in alternate-inputs.json; each batch has three examples of lowercase words of at most eight letters, rows of at most twelve positions with one longest row and at least one pad, a trained count equal to the answer tokens plus one end-of-sequence token a row, the other real tokens being the prompt tokens, a trained share with no half percent, and no prompt id more than three times; in the practice a row too long loses only prompt tokens and only from the left, every completion and eos stays, and the trained count is unchanged. The first batch, at a maximum of eight, drops prompt tokens from every row; the second, at a maximum of nine, drops three from its twelve-position third row and keeps one pad in its first.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_further_inputs_of_the_animation_are_what_the_solution_does"
+    },
+    {
       "id": "shipped-trains-the-prompt",
       "kind": "evaluation",
       "description": "Labels equal to the ids train 33 of 33 real tokens against 20 with the mask; the difference is exactly the 13 prompt tokens.",
@@ -174,7 +191,7 @@
       "kind": "canvas",
       "path": "visuals/LabelMaskViz.jsx",
       "description": "A short animation of the worked example, three seconds per example and under half a minute in all: three rows of token boxes with the word above, the id inside, and the label below, grey where the label is -100, blue where the completion id is trained, green for eos; the pads appear hatched with ignore labels and a mask line of ones and zeros; the count totals 20 trained of 33 real tokens; a beat shows what shipped by turning every prompt label red and counting 33; the practice variation fades the dropped prompt boxes and slides the rows left to ten positions. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
-      "correctness": "The animation is driven by visuals/labelMaskModel.js, a JavaScript port of encode, build_labels, pad_batch, and fit that runs on python/fixtures/examples.json; tests/mask-prompt-tokens-in-labels-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that each example beat ends with its ids and labels shown and the running count including it, that the pads and masks appear in the pad beat, that the shipped beat shows every prompt label trained and then reverts, that the practice drops exactly the fixture's counts, that counts only accumulate at every sampled moment, that captions carry the measured counts, and that drawScene runs against a bare context at sampled moments.",
+      "correctness": "The animation is driven by visuals/labelMaskModel.js, a JavaScript port of encode, build_labels, pad_batch, and fit that runs on python/fixtures/examples.json; tests/mask-prompt-tokens-in-labels-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that each example beat ends with its ids and labels shown and the running count including it, that the pads and masks appear in the pad beat, that the shipped beat shows every prompt label trained and then reverts, that the practice drops exactly the fixture's counts, that counts only accumulate at every sampled moment, that captions carry the measured counts, and that drawScene runs against a bare context at sampled moments. After each rest the figure replays the next of two further inputs (python/fixtures/alternate-inputs.json), whose traces (python/fixtures/alternate-traces.json) the further-inputs check derives from the same functions; tests/mask-prompt-tokens-in-labels-viz.test.mjs replays each exactly, pins every caption in order and the lesson's own published captions word for word but the outro, which now counts the 17 answer tokens and the 3 end-of-sequence tokens apart instead of the 20 trained tokens and the 3 again, and checks that each input's cells drop in row after row with their words, that each id comes down out of its word and each label is copied down or drops in, in the colour of its kind, that the pads slide in from the right and the mask digits drop in left to right, that each trained label sends a token to the count, that what shipped carries each prompt id down into its label and back up, and that in the practice the dropped boxes and the pads no longer needed fall away while the rest slide left and a pad still needed stays; every text stays on the canvas and apart from the others, in motion by the site's audit rule and strictly on every frame a step starts or ends on, and the lesson's own frames draw exactly as before.",
       "check": "trace-fixture"
     }
   ]

@@ -1,0 +1,42 @@
+[
+ {
+  "examples": [
+   {
+    "prompt": "track my order",
+    "completion": "open orders and choose track"
+   },
+   {
+    "prompt": "my order arrived broken",
+    "completion": "start a return from your orders"
+   },
+   {
+    "prompt": "change my delivery address",
+    "completion": "edit it under account settings"
+   }
+  ],
+  "pad": 0,
+  "eos": 1,
+  "ignore": -100,
+  "max_len": 8
+ },
+ {
+  "examples": [
+   {
+    "prompt": "reset my password",
+    "completion": "use the reset link"
+   },
+   {
+    "prompt": "i forgot my username",
+    "completion": "check your welcome email"
+   },
+   {
+    "prompt": "why was my card declined today",
+    "completion": "your bank flagged the charge"
+   }
+  ],
+  "pad": 0,
+  "eos": 1,
+  "ignore": -100,
+  "max_len": 9
+ }
+]

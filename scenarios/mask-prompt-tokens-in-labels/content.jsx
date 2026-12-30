@@ -98,6 +98,10 @@ export const content = {
       description: 'Runs the three lesson files alone, checks the vocabulary, every label position against the prompt length, the padding and masks, the rejected inputs, the practice truncation and its guard, and what training on every token counted; pins the animation fixtures to the solution.' },
     { path: 'python/fixtures/examples.json', role: 'fixture', language: 'json',
       description: 'The three examples and the pad, eos, ignore, and maximum-length settings exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further batches of customer examples that the animation labels after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further batch of customer examples; only the tests read it.' },
   ],
 
   evidence: (

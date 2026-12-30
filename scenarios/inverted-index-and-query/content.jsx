@@ -103,6 +103,10 @@ export const content = {
       description: 'Runs the three lesson files alone, checks the tokenizer, the postings, and the queries at their edges, the rejected empty query, the practice ranking, pins the animation fixtures to the solution, and measures the linear scan that shipped against the index on the same documents.' },
     { path: 'python/fixtures/docs.json', role: 'fixture', language: 'json',
       description: 'The five documents, the three queries, and the practice query exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files. The trace fixture it replays ships in the project download.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further document sets that the animation plays after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further document set, for the tests.' },
   ],
 
   evidence: (

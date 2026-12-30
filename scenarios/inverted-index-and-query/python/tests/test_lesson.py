@@ -134,14 +134,15 @@ class PracticeVariation(unittest.TestCase):
         self.assertEqual(segment(answer, 'if __name__ == "__main__":'), segment(starter, 'if __name__ == "__main__":'))
 
 
-def derive_trace():
+def derive_trace(docs=DOCS, queries_in=QUERIES, or_terms=OR_QUERY):
     """Every step of the real build, the three queries, and the practice ranking,
     all from the lesson's own functions. The animation's JavaScript port must
-    reproduce this exactly."""
-    index = build_index(DOCS)
+    reproduce this exactly. The defaults are the lesson's own input; the figure's
+    further inputs pass theirs."""
+    index = build_index(docs)
     steps = []
     order = []
-    for doc in DOCS:
+    for doc in docs:
         tokens = tokenize(doc["text"])
         distinct = sorted(set(tokens))
         new_terms = []
@@ -152,18 +153,18 @@ def derive_trace():
         steps.append({"doc": doc["id"], "tokens": tokens, "distinct": distinct,
                       "repeated": sorted(term for term in distinct if tokens.count(term) > 1), "new_terms": new_terms})
     queries = []
-    for terms in QUERIES:
+    for terms in queries_in:
         queries.append({"terms": terms, "postings": {term: index.get(term, []) for term in terms},
                         "result": and_query(index, terms), "postings_read": postings_read(index, terms)})
-    ranked = practice_answer.or_query(index, OR_QUERY)
+    ranked = practice_answer.or_query(index, or_terms)
     return {
         "index": index,
         "order": order,
         "steps": steps,
         "shared_terms": sorted(term for term in index if len(index[term]) >= 2),
         "queries": queries,
-        "or_query": {"terms": OR_QUERY, "counts": {doc_id: count for doc_id, count in ranked}, "ranked": [list(pair) for pair in ranked]},
-        "scan_reads": len(DOCS) * len(QUERIES),
+        "or_query": {"terms": or_terms, "counts": {doc_id: count for doc_id, count in ranked}, "ranked": [list(pair) for pair in ranked]},
+        "scan_reads": len(docs) * len(queries_in),
         "index_reads": sum(query["postings_read"] for query in queries),
     }
 
@@ -186,6 +187,53 @@ class AnimationFixtures(unittest.TestCase):
         self.assertEqual([len(step["new_terms"]) for step in trace["steps"]], [7, 5, 7, 4, 8])
         self.assertEqual([query["result"] for query in trace["queries"]], [["d1"], ["d4"], []])
         self.assertEqual((trace["index_reads"], trace["scan_reads"]), (11, 15))
+
+    def test_further_inputs_of_the_animation_are_what_the_solution_does(self):
+        """After each rest the figure plays another five documents with their own queries.
+        Each stored trace is what tokenize, build_index, and_query, postings_read and the
+        practice or_query do with them, and each input keeps the captions and the grid
+        true: five documents whose texts wrap into two card lines, at most 32 terms of up
+        to 15 characters, never exactly one new chip, three two-term queries that each
+        read 2 to 4 postings (fewer than the 5 documents a scan reads), an OR ranking of at
+        most four in one or two groups of two or more, and the scan agreeing with the index."""
+        def wrap(text, width):   # wrapText from the model: the card shows two lines
+            lines, line = [], ""
+            for word in text.split(" "):
+                candidate = f"{line} {word}" if line else word
+                if len(candidate) > width and line:
+                    lines.append(line)
+                    line = word
+                else:
+                    line = candidate
+            return lines + ([line] if line else [])
+        inputs = json.loads((FIXTURES / "alternate-inputs.json").read_text(encoding="utf-8"))
+        traces = json.loads((FIXTURES / "alternate-traces.json").read_text(encoding="utf-8"))
+        self.assertEqual((len(inputs), len(traces)), (2, 2))
+        for data, stored in zip(inputs, traces):
+            self.assertEqual(stored, derive_trace(data["docs"], data["queries"], data["or_query"]))
+            self.assertEqual(len(data["docs"]), 5, "the caption says 5 documents scanned; five cards fit")
+            self.assertLessEqual(len(stored["order"]), 32, "the grid holds eight rows of four")
+            self.assertTrue(all(len(term) <= 15 for term in stored["order"]), "a term fits its chip")
+            self.assertTrue(all(len(step["new_terms"]) != 1 for step in stored["steps"]), "never '1 new chips'")
+            self.assertEqual(len(stored["queries"]), 3)
+            index = build_index(data["docs"])
+            for query in stored["queries"]:
+                self.assertEqual(len(query["terms"]), 2, "the empty case says 'no document has both'")
+                self.assertTrue(2 <= query["postings_read"] <= 4, "fewer postings than the 5 documents scanned")
+                self.assertEqual(query["result"], scan_query(data["docs"], query["terms"]), "the scan that shipped agrees")
+                self.assertEqual(query["result"], and_query(index, query["terms"]))
+            ranked = stored["or_query"]["ranked"]
+            levels = sorted({count for _, count in ranked}, reverse=True)
+            self.assertLessEqual(len(ranked), 4, "four ranked lines fit the panel above its note")
+            self.assertLessEqual(len(levels), 2)
+            for level in levels:
+                self.assertGreaterEqual(sum(1 for _, count in ranked if count == level), 2, "'d3 and d4 contain'")
+            ranked_ids = {doc_id for doc_id, _ in ranked}
+            for doc in data["docs"]:
+                lines = wrap(doc["text"], 40)
+                self.assertLessEqual(len(lines), 2, f"{doc['id']} fits its card")
+                if doc["id"] in ranked_ids and len(lines) == 2:
+                    self.assertLessEqual(len(lines[1]), 30, f"{doc['id']}'s second line clears its count")
 
 
 class LinearScanOnTheSameDocuments(unittest.TestCase):

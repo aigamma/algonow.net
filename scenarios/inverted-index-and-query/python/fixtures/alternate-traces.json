@@ -1,0 +1,770 @@
+[
+  {
+    "index": {
+      "a": [
+        "d1",
+        "d2",
+        "d4"
+      ],
+      "back": [
+        "d1",
+        "d3",
+        "d4"
+      ],
+      "deploys": [
+        "d1",
+        "d5"
+      ],
+      "from": [
+        "d1"
+      ],
+      "page": [
+        "d1"
+      ],
+      "release": [
+        "d1",
+        "d2",
+        "d4"
+      ],
+      "roll": [
+        "d1"
+      ],
+      "the": [
+        "d1",
+        "d2"
+      ],
+      "deploy": [
+        "d2"
+      ],
+      "failed": [
+        "d2"
+      ],
+      "keeps": [
+        "d2"
+      ],
+      "live": [
+        "d2"
+      ],
+      "old": [
+        "d2"
+      ],
+      "build": [
+        "d3",
+        "d4"
+      ],
+      "days": [
+        "d3"
+      ],
+      "for": [
+        "d3"
+      ],
+      "logs": [
+        "d3"
+      ],
+      "look": [
+        "d3"
+      ],
+      "thirty": [
+        "d3"
+      ],
+      "through": [
+        "d3"
+      ],
+      "pin": [
+        "d4"
+      ],
+      "rolling": [
+        "d4"
+      ],
+      "stop": [
+        "d4"
+      ],
+      "to": [
+        "d4"
+      ],
+      "canary": [
+        "d5"
+      ],
+      "of": [
+        "d5"
+      ],
+      "one": [
+        "d5"
+      ],
+      "percent": [
+        "d5"
+      ],
+      "send": [
+        "d5"
+      ],
+      "traffic": [
+        "d5"
+      ]
+    },
+    "order": [
+      "a",
+      "back",
+      "deploys",
+      "from",
+      "page",
+      "release",
+      "roll",
+      "the",
+      "deploy",
+      "failed",
+      "keeps",
+      "live",
+      "old",
+      "build",
+      "days",
+      "for",
+      "logs",
+      "look",
+      "thirty",
+      "through",
+      "pin",
+      "rolling",
+      "stop",
+      "to",
+      "canary",
+      "of",
+      "one",
+      "percent",
+      "send",
+      "traffic"
+    ],
+    "steps": [
+      {
+        "doc": "d1",
+        "tokens": [
+          "roll",
+          "back",
+          "a",
+          "release",
+          "from",
+          "the",
+          "deploys",
+          "page"
+        ],
+        "distinct": [
+          "a",
+          "back",
+          "deploys",
+          "from",
+          "page",
+          "release",
+          "roll",
+          "the"
+        ],
+        "repeated": [],
+        "new_terms": [
+          "a",
+          "back",
+          "deploys",
+          "from",
+          "page",
+          "release",
+          "roll",
+          "the"
+        ]
+      },
+      {
+        "doc": "d2",
+        "tokens": [
+          "a",
+          "failed",
+          "deploy",
+          "keeps",
+          "the",
+          "old",
+          "release",
+          "live"
+        ],
+        "distinct": [
+          "a",
+          "deploy",
+          "failed",
+          "keeps",
+          "live",
+          "old",
+          "release",
+          "the"
+        ],
+        "repeated": [],
+        "new_terms": [
+          "deploy",
+          "failed",
+          "keeps",
+          "live",
+          "old"
+        ]
+      },
+      {
+        "doc": "d3",
+        "tokens": [
+          "look",
+          "back",
+          "through",
+          "build",
+          "logs",
+          "for",
+          "thirty",
+          "days"
+        ],
+        "distinct": [
+          "back",
+          "build",
+          "days",
+          "for",
+          "logs",
+          "look",
+          "thirty",
+          "through"
+        ],
+        "repeated": [],
+        "new_terms": [
+          "build",
+          "days",
+          "for",
+          "logs",
+          "look",
+          "thirty",
+          "through"
+        ]
+      },
+      {
+        "doc": "d4",
+        "tokens": [
+          "pin",
+          "a",
+          "build",
+          "to",
+          "stop",
+          "a",
+          "release",
+          "rolling",
+          "back"
+        ],
+        "distinct": [
+          "a",
+          "back",
+          "build",
+          "pin",
+          "release",
+          "rolling",
+          "stop",
+          "to"
+        ],
+        "repeated": [
+          "a"
+        ],
+        "new_terms": [
+          "pin",
+          "rolling",
+          "stop",
+          "to"
+        ]
+      },
+      {
+        "doc": "d5",
+        "tokens": [
+          "canary",
+          "deploys",
+          "send",
+          "one",
+          "percent",
+          "of",
+          "traffic"
+        ],
+        "distinct": [
+          "canary",
+          "deploys",
+          "of",
+          "one",
+          "percent",
+          "send",
+          "traffic"
+        ],
+        "repeated": [],
+        "new_terms": [
+          "canary",
+          "of",
+          "one",
+          "percent",
+          "send",
+          "traffic"
+        ]
+      }
+    ],
+    "shared_terms": [
+      "a",
+      "back",
+      "build",
+      "deploys",
+      "release",
+      "the"
+    ],
+    "queries": [
+      {
+        "terms": [
+          "build",
+          "logs"
+        ],
+        "postings": {
+          "build": [
+            "d3",
+            "d4"
+          ],
+          "logs": [
+            "d3"
+          ]
+        },
+        "result": [
+          "d3"
+        ],
+        "postings_read": 3
+      },
+      {
+        "terms": [
+          "release",
+          "pin"
+        ],
+        "postings": {
+          "release": [
+            "d1",
+            "d2",
+            "d4"
+          ],
+          "pin": [
+            "d4"
+          ]
+        },
+        "result": [
+          "d4"
+        ],
+        "postings_read": 4
+      },
+      {
+        "terms": [
+          "deploy",
+          "canary"
+        ],
+        "postings": {
+          "deploy": [
+            "d2"
+          ],
+          "canary": [
+            "d5"
+          ]
+        },
+        "result": [],
+        "postings_read": 2
+      }
+    ],
+    "or_query": {
+      "terms": [
+        "release",
+        "back"
+      ],
+      "counts": {
+        "d1": 2,
+        "d4": 2,
+        "d2": 1,
+        "d3": 1
+      },
+      "ranked": [
+        [
+          "d1",
+          2
+        ],
+        [
+          "d4",
+          2
+        ],
+        [
+          "d2",
+          1
+        ],
+        [
+          "d3",
+          1
+        ]
+      ]
+    },
+    "scan_reads": 15,
+    "index_reads": 9
+  },
+  {
+    "index": {
+      "charge": [
+        "d1",
+        "d2"
+      ],
+      "every": [
+        "d1",
+        "d5"
+      ],
+      "for": [
+        "d1"
+      ],
+      "invoices": [
+        "d1"
+      ],
+      "list": [
+        "d1"
+      ],
+      "month": [
+        "d1",
+        "d4"
+      ],
+      "the": [
+        "d1",
+        "d2",
+        "d3"
+      ],
+      "a": [
+        "d2"
+      ],
+      "card": [
+        "d2",
+        "d3"
+      ],
+      "refund": [
+        "d2"
+      ],
+      "returns": [
+        "d2"
+      ],
+      "to": [
+        "d2"
+      ],
+      "before": [
+        "d3"
+      ],
+      "next": [
+        "d3"
+      ],
+      "renewal": [
+        "d3",
+        "d4"
+      ],
+      "update": [
+        "d3"
+      ],
+      "are": [
+        "d4"
+      ],
+      "billed": [
+        "d4"
+      ],
+      "on": [
+        "d4"
+      ],
+      "per": [
+        "d4"
+      ],
+      "seats": [
+        "d4"
+      ],
+      "as": [
+        "d5"
+      ],
+      "can": [
+        "d5"
+      ],
+      "download": [
+        "d5"
+      ],
+      "invoice": [
+        "d5"
+      ],
+      "owners": [
+        "d5"
+      ],
+      "pdf": [
+        "d5"
+      ]
+    },
+    "order": [
+      "charge",
+      "every",
+      "for",
+      "invoices",
+      "list",
+      "month",
+      "the",
+      "a",
+      "card",
+      "refund",
+      "returns",
+      "to",
+      "before",
+      "next",
+      "renewal",
+      "update",
+      "are",
+      "billed",
+      "on",
+      "per",
+      "seats",
+      "as",
+      "can",
+      "download",
+      "invoice",
+      "owners",
+      "pdf"
+    ],
+    "steps": [
+      {
+        "doc": "d1",
+        "tokens": [
+          "invoices",
+          "list",
+          "every",
+          "charge",
+          "for",
+          "the",
+          "month"
+        ],
+        "distinct": [
+          "charge",
+          "every",
+          "for",
+          "invoices",
+          "list",
+          "month",
+          "the"
+        ],
+        "repeated": [],
+        "new_terms": [
+          "charge",
+          "every",
+          "for",
+          "invoices",
+          "list",
+          "month",
+          "the"
+        ]
+      },
+      {
+        "doc": "d2",
+        "tokens": [
+          "a",
+          "refund",
+          "returns",
+          "the",
+          "charge",
+          "to",
+          "the",
+          "card"
+        ],
+        "distinct": [
+          "a",
+          "card",
+          "charge",
+          "refund",
+          "returns",
+          "the",
+          "to"
+        ],
+        "repeated": [
+          "the"
+        ],
+        "new_terms": [
+          "a",
+          "card",
+          "refund",
+          "returns",
+          "to"
+        ]
+      },
+      {
+        "doc": "d3",
+        "tokens": [
+          "update",
+          "the",
+          "card",
+          "before",
+          "the",
+          "next",
+          "renewal"
+        ],
+        "distinct": [
+          "before",
+          "card",
+          "next",
+          "renewal",
+          "the",
+          "update"
+        ],
+        "repeated": [
+          "the"
+        ],
+        "new_terms": [
+          "before",
+          "next",
+          "renewal",
+          "update"
+        ]
+      },
+      {
+        "doc": "d4",
+        "tokens": [
+          "seats",
+          "are",
+          "billed",
+          "per",
+          "month",
+          "on",
+          "renewal"
+        ],
+        "distinct": [
+          "are",
+          "billed",
+          "month",
+          "on",
+          "per",
+          "renewal",
+          "seats"
+        ],
+        "repeated": [],
+        "new_terms": [
+          "are",
+          "billed",
+          "on",
+          "per",
+          "seats"
+        ]
+      },
+      {
+        "doc": "d5",
+        "tokens": [
+          "owners",
+          "can",
+          "download",
+          "every",
+          "invoice",
+          "as",
+          "pdf"
+        ],
+        "distinct": [
+          "as",
+          "can",
+          "download",
+          "every",
+          "invoice",
+          "owners",
+          "pdf"
+        ],
+        "repeated": [],
+        "new_terms": [
+          "as",
+          "can",
+          "download",
+          "invoice",
+          "owners",
+          "pdf"
+        ]
+      }
+    ],
+    "shared_terms": [
+      "card",
+      "charge",
+      "every",
+      "month",
+      "renewal",
+      "the"
+    ],
+    "queries": [
+      {
+        "terms": [
+          "card",
+          "refund"
+        ],
+        "postings": {
+          "card": [
+            "d2",
+            "d3"
+          ],
+          "refund": [
+            "d2"
+          ]
+        },
+        "result": [
+          "d2"
+        ],
+        "postings_read": 3
+      },
+      {
+        "terms": [
+          "month",
+          "renewal"
+        ],
+        "postings": {
+          "month": [
+            "d1",
+            "d4"
+          ],
+          "renewal": [
+            "d3",
+            "d4"
+          ]
+        },
+        "result": [
+          "d4"
+        ],
+        "postings_read": 4
+      },
+      {
+        "terms": [
+          "invoice",
+          "charge"
+        ],
+        "postings": {
+          "invoice": [
+            "d5"
+          ],
+          "charge": [
+            "d1",
+            "d2"
+          ]
+        },
+        "result": [],
+        "postings_read": 3
+      }
+    ],
+    "or_query": {
+      "terms": [
+        "card",
+        "renewal",
+        "charge"
+      ],
+      "counts": {
+        "d2": 2,
+        "d3": 2,
+        "d1": 1,
+        "d4": 1
+      },
+      "ranked": [
+        [
+          "d2",
+          2
+        ],
+        [
+          "d3",
+          2
+        ],
+        [
+          "d1",
+          1
+        ],
+        [
+          "d4",
+          1
+        ]
+      ]
+    },
+    "scan_reads": 15,
+    "index_reads": 10
+  }
+]

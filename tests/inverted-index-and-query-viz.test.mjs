@@ -106,3 +106,67 @@ test('drawScene runs against a bare 2D context at sampled moments', () => {
   }
   for (const needed of ['fillRect', 'fillText', 'stroke', 'fill', 'beginPath']) assert.ok(calls.has(needed), needed);
 });
+
+// After each rest the figure plays another five documents with their own
+// queries. Each must replay what the Python functions do, its captions must
+// state its own documents, queries and ranking, and its index must grow and
+// answer exactly as its trace says.
+const alternateTraces = read('../scenarios/inverted-index-and-query/python/fixtures/alternate-traces.json');
+const alternates = read('../scenarios/inverted-index-and-query/python/fixtures/alternate-inputs.json').map((input, index) => {
+  const own = buildTrace(input);
+  return { input, stored: alternateTraces[index], trace: own, timeline: buildTimeline(own, input) };
+});
+const FURTHER = [
+  ['d4 "Pin a build to stop a release rolling back." has 9 tokens and 8 distinct terms (a repeats and is listed once); a, back, build, release already indexed, so d4 joins their lists: 4 new chips. Index: 24 terms.',
+    'build AND logs: build is in d3, d4; logs is in d3. The intersection is d3: 3 postings read instead of 5 documents scanned.',
+    'deploy AND canary: deploy is in d2; canary is in d5. The intersection is empty: no document has both, 2 postings read.',
+    '30 distinct terms, 6 of them (a, back, build, deploys, release, the) in two or more documents. The 3 queries read 9 posting entries in all; the scan that shipped read 15 documents.',
+    'release OR back: d1 and d4 contain 2 of the 2 terms, d2 and d3 contain 1. Ranked: d1, d4, d2, d3. The AND query for the same terms finds a match.'],
+  ['d2 "A refund returns the charge to the card." has 8 tokens and 7 distinct terms (the repeats and is listed once); charge, the already indexed, so d2 joins their lists: 5 new chips. Index: 12 terms.',
+    'month AND renewal: month is in d1, d4; renewal is in d3, d4. The intersection is d4: 4 postings read instead of 5 documents scanned.',
+    'invoice AND charge: invoice is in d5; charge is in d1, d2. The intersection is empty: no document has both, 3 postings read.',
+    '27 distinct terms, 6 of them (card, charge, every, month, renewal, the) in two or more documents. The 3 queries read 10 posting entries in all; the scan that shipped read 15 documents.',
+    'card OR renewal OR charge: d2 and d3 contain 2 of the 3 terms, d1 and d4 contain 1. Ranked: d2, d3, d1, d4. The AND query for the same terms finds nothing.'],
+];
+
+test('the further inputs replay what the Python functions do, and their captions state their own documents, queries and ranking', () => {
+  assert.equal(alternates.length, FURTHER.length);
+  alternates.forEach((alt, index) => {
+    assert.deepEqual(alt.trace, alt.stored);
+    const captions = alt.timeline.beats.map((beat) => `${beat.caption} ${beat.captionLate || ''}`).join(' ');
+    for (const phrase of FURTHER[index]) assert.ok(captions.includes(phrase), `input ${index + 2}: ${phrase}`);
+    assert.ok(!/revoke|Billing overview/.test(captions), `input ${index + 2} borrows nothing from the lesson's documents`);
+  });
+});
+
+test('each further input: the index grows document by document, queries light their own chips and hits, and the practice ranks its own documents', () => {
+  alternates.forEach((alt, number) => {
+    let indexedSoFar = 0;
+    for (const beat of alt.timeline.beats.filter((b) => b.kind === 'doc')) {
+      indexedSoFar += beat.step.new_terms.length;
+      const scene = sceneAt(alt.timeline, alt.trace, alt.input, beat.start + beat.duration - 0.01);
+      const visible = scene.chips.filter((chip) => chip.alpha > 0);
+      assert.deepEqual(visible.map((chip) => chip.term), alt.trace.order.slice(0, indexedSoFar), `input ${number + 2}, document ${beat.index + 1}`);
+      const docsSoFar = alt.trace.steps.slice(0, beat.index + 1).map((step) => step.doc);
+      for (const chip of visible) assert.deepEqual(chip.ids, alt.trace.index[chip.term].filter((id) => docsSoFar.includes(id)), chip.term);
+      assert.equal(scene.glides.length, 0, 'every term has landed by the end of its beat');
+    }
+    for (const beat of alt.timeline.beats.filter((b) => b.kind === 'query')) {
+      const scene = sceneAt(alt.timeline, alt.trace, alt.input, beat.start + beat.duration - 0.01);
+      assert.deepEqual(scene.cards.filter((card) => card.state === 'hit').map((card) => card.id), beat.query.result);
+      assert.deepEqual(scene.chips.filter((chip) => chip.state === 'query').map((chip) => chip.term).sort(), [...beat.query.terms].sort());
+    }
+    const end = sceneAt(alt.timeline, alt.trace, alt.input, alt.timeline.duration);
+    assert.deepEqual(end.cards.filter((card) => card.count !== null).map((card) => [card.id, card.count]).sort(), [...alt.trace.or_query.ranked].sort());
+    assert.ok(end.chips.every((chip) => chip.alpha === 1), 'the whole index stands at the end');
+    let lastVisible = 0;
+    for (let t = 0; t <= alt.timeline.duration; t += 0.25) {
+      const scene = sceneAt(alt.timeline, alt.trace, alt.input, t);
+      const visible = scene.chips.filter((chip) => chip.alpha > 0).length;
+      assert.ok(visible >= lastVisible, `input ${number + 2}: chips shrank at ${t}`);
+      lastVisible = visible;
+      for (const chip of scene.chips) assert.ok(chipPosition(chip.slot).y + 34 <= 400, `input ${number + 2}: chip ${chip.term} above the status panel`);
+      for (const card of scene.cards) assert.ok(card.lines.length <= 2, `input ${number + 2}: ${card.id} fits its card`);
+    }
+  });
+});

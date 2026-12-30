@@ -1,0 +1,87 @@
+[
+  {
+    "docs": [
+      {
+        "id": "d1",
+        "text": "Roll back a release from the deploys page."
+      },
+      {
+        "id": "d2",
+        "text": "A failed deploy keeps the old release live."
+      },
+      {
+        "id": "d3",
+        "text": "Look back through build logs for thirty days."
+      },
+      {
+        "id": "d4",
+        "text": "Pin a build to stop a release rolling back."
+      },
+      {
+        "id": "d5",
+        "text": "Canary deploys send one percent of traffic."
+      }
+    ],
+    "queries": [
+      [
+        "build",
+        "logs"
+      ],
+      [
+        "release",
+        "pin"
+      ],
+      [
+        "deploy",
+        "canary"
+      ]
+    ],
+    "or_query": [
+      "release",
+      "back"
+    ]
+  },
+  {
+    "docs": [
+      {
+        "id": "d1",
+        "text": "Invoices list every charge for the month."
+      },
+      {
+        "id": "d2",
+        "text": "A refund returns the charge to the card."
+      },
+      {
+        "id": "d3",
+        "text": "Update the card before the next renewal."
+      },
+      {
+        "id": "d4",
+        "text": "Seats are billed per month on renewal."
+      },
+      {
+        "id": "d5",
+        "text": "Owners can download every invoice as PDF."
+      }
+    ],
+    "queries": [
+      [
+        "card",
+        "refund"
+      ],
+      [
+        "month",
+        "renewal"
+      ],
+      [
+        "invoice",
+        "charge"
+      ]
+    ],
+    "or_query": [
+      "card",
+      "renewal",
+      "charge"
+    ]
+  }
+]

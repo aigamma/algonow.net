@@ -55,6 +55,16 @@
       "path": "python/fixtures/expected-trace.json",
       "description": "The index, the insertion order of its 31 terms, one step per document (tokens, distinct terms, repeated terms, new terms), the shared terms, each query's postings, result, and entries read, the practice ranking, and the scan and index read totals, all derived from the Python files; the animation must replay it exactly.",
       "sha256": "90c5ab258bd10a1c6a18c5861b7f0eea77eed2bec33a437f424fe2d8c2be3e70"
+    },
+    {
+      "path": "python/fixtures/alternate-inputs.json",
+      "description": "Two further sets of five documents, each with its own three AND queries and an OR query, which the animation plays after each rest. Their traces are in alternate-traces.json.",
+      "sha256": "3502a5dc152280fa8f102602ea7c8855fcb99bd10cc67d6bd7d078286ab16432"
+    },
+    {
+      "path": "python/fixtures/alternate-traces.json",
+      "description": "The trace that tokenize, build_index, and_query, postings_read and the practice or_query produce for each further document set in alternate-inputs.json. A test derives every trace from the real code; only the tests read this file, so the page bundles just the inputs.",
+      "sha256": "e6d084d88aaa0ad70c918181748da09992da975afdfcb7970038b9d7dfa4088c"
     }
   ],
   "checks": [
@@ -157,6 +167,13 @@
       "function": "test_expected_trace_is_what_the_solution_does"
     },
     {
+      "id": "further-inputs",
+      "kind": "correctness",
+      "description": "alternate-traces.json holds the traces the lesson's functions produce for the two further document sets in alternate-inputs.json; in each, five documents wrap into two card lines, at most 32 terms fit the grid, no document adds exactly one chip, three two-term queries each read 2 to 4 postings and agree with the scan that shipped, and the OR ranking has at most four documents in one or two groups of two or more.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_further_inputs_of_the_animation_are_what_the_solution_does"
+    },
+    {
       "id": "scan-agrees",
       "kind": "evaluation",
       "description": "A linear scan that reads every document and keeps those containing every term returns exactly the index's answers on the three lesson queries and five more.",
@@ -176,7 +193,7 @@
       "kind": "canvas",
       "path": "visuals/InvertedIndexViz.jsx",
       "description": "A short animation of the worked example, about three seconds per document and per query and about half a minute in all: the five documents as cards on the left, the index as a grid of term chips on the right that fills one document at a time as each document's distinct terms glide into place (a new term lands as a new chip, a known term appends the document's id, repeated terms collapse on the way), then the three AND queries light their terms, list their postings in the panel below the cards, and show the intersection (d1, d4, none) while a status strip counts the 11 posting entries read against the 15 documents a scan reads; the practice variation ranks the OR query d3, d4, d1, d2. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
-      "correctness": "The animation is driven by visuals/invertedIndexModel.js, a JavaScript port of tokenize, build_index, and_query, postings_read, and or_query that runs on python/fixtures/docs.json; tests/inverted-index-and-query-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that at the end of each document beat the visible chips equal the index built from the documents so far, that each query beat ends with the right cards marked as hits and the right chips highlighted, that chips and postings only accumulate across every sampled moment, that every chip and glide stays inside the canvas, that captions carry the measured numbers, and that the final scene holds all 31 chips with their full posting lists and the ranked practice result.",
+      "correctness": "The animation is driven by visuals/invertedIndexModel.js, a JavaScript port of tokenize, build_index, and_query, postings_read, and or_query that runs on python/fixtures/docs.json; tests/inverted-index-and-query-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that at the end of each document beat the visible chips equal the index built from the documents so far, that each query beat ends with the right cards marked as hits and the right chips highlighted, that chips and postings only accumulate across every sampled moment, that every chip and glide stays inside the canvas, that captions carry the measured numbers, and that the final scene holds all 31 chips with their full posting lists and the ranked practice result. After each rest the figure replays the next of two further inputs (python/fixtures/alternate-inputs.json), whose traces (python/fixtures/alternate-traces.json) the further-inputs check derives from the same functions; tests/inverted-index-and-query-viz.test.mjs replays each exactly, checks that its captions state its own documents, queries and ranking, that its index grows document by document to the index built so far, that each query lights its own chips and hits, that the practice ranks its own documents, and that every chip stays above the status panel, and the lesson's own input draws exactly as before.",
       "check": "trace-fixture"
     }
   ]

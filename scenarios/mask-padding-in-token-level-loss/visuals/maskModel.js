@@ -4,13 +4,16 @@
 // trace, laid out on a reading-pace timeline, and turned into a drawable scene
 // for any moment. Tests compare the trace with
 // python/fixtures/expected-trace.json, which the Python suite derives from the
-// real functions, so the picture cannot drift.
+// real functions, so the picture cannot drift. After each rest the figure pads
+// further batches (python/fixtures/alternate-inputs.json); refuse() turns away
+// any batch the captions cannot state truthfully or the canvas has no room for.
 
 import { ease, ramp } from '../../../src/viz/lessonMotion.js';
 
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
+export const EM = 0.62;                // a character's width in Apple's monospace, for the limits below
 
 const six = (x) => Number(x.toFixed(6));
 const f1 = (x) => x.toFixed(1);
@@ -83,13 +86,52 @@ export function buildTrace(data) {
   };
   const { losses, mask } = padBatch(data.sequences, data.widths[0], data.junk);
   const practice = meanOfRowMeans(losses, mask);
-  return {
+  const trace = {
     rows: data.sequences.map((row) => ({ length: row.length, sum: six(add(row)), mean: six(add(row) / row.length) })),
     total: six(add(data.sequences.map(add))),
     narrow: at(data.widths[0]),
     wide: at(data.widths[1]),
     practice: { rowMeans: losses.map((row, r) => six(maskedMean([row], [mask[r]]).mean)), value: six(practice.mean), rows: practice.rows },
   };
+  refuse(trace, data);
+  return trace;
+}
+
+// The limits a batch must keep to be drawn and told truthfully. Rows: the third row's cells end at 216 and the readouts
+// start at 248, so a fourth would run into them. (A row of no tokens never gets here: the masked mean of that row
+// alone, taken for the practice's row means, throws first.) The first width is the longest row and some row is shorter,
+// so "the short rows are padded" holds; the second width is wider, so what shipped falls, and its last column must stop
+// 4 px short of the counts' heading "real" (at 604, 0.62 em): eight columns end at 571, nine at 632. Each loss and the
+// padding is a whole number of tenths that prints in three characters (0.0 to 9.9): its cell shows one decimal, and a
+// fourth character would meet the mask's digit in the cell's corner. The padding is no real loss, so the fill cannot be
+// mistaken for one. The losses add to more than nothing, or what shipped would not fall. Each row's mean is a whole
+// number of hundredths, so the practice line adds the very means it shows; its value is then a whole number of
+// hundredths over two or three rows, never a tie at four decimals. What shipped and the masked mean are a whole number
+// of tenths over a count, and up to 24 only a count of 16 puts one on a tie at four decimals (an odd number of tenths);
+// so the masked mean (the same at both widths: the same additions in the same order) and what shipped at the second
+// width are checked, and what shipped at the first never can be (its positions, at most 3 times 7, are never 16). The
+// masked mean's bar stops 10 px short of the wider batch's bars at 560. Every line of the table then fits: the longest,
+// 31 characters at 12 px, ends at 481 in the first column and at 791 in the second, and every caption reads at under
+// sixty characters a second.
+export function refuse(trace, data) {
+  const fail = (why) => { throw new Error(`this input cannot be drawn truthfully: ${why}`); };
+  const { rows, narrow, wide } = trace;
+  if (rows.length > 3) fail(`${rows.length} sequences; the figure has room for 3 rows above its readouts`);
+  const longest = Math.max(...rows.map((row) => row.length));
+  if (narrow.width !== longest) fail(`the batch is padded first to ${narrow.width}, not to its longest row of ${longest}; the caption pads only the short rows`);
+  if (rows.every((row) => row.length === longest)) fail(`every row has ${longest} ${longest === 1 ? 'token' : 'tokens'}; the caption pads the short rows`);
+  if (wide.width <= narrow.width) fail(`the second width, ${wide.width}, is no wider than the first, ${narrow.width}; the caption says what shipped falls`);
+  if (GRID_X + (wide.width - 1) * PITCH_X + CELL_W + 4 > INFO_X[0] - 'real'.length * EM * 10.5) fail(`${wide.width} columns would run into the counts beside the grid`);
+  const named = [...data.sequences.flatMap((row, r) => row.map((value) => [`a loss in row ${r + 1}`, value])), ['the padding', data.junk]];
+  for (const [name, value] of named) if (Math.abs(value * 10 - Math.round(value * 10)) > 1e-9) fail(`${name} is ${value}, not a whole number of tenths; its cell shows one decimal`);
+  for (const [name, value] of named) if (f1(value).length > 3) fail(`${name} prints as ${f1(value)}, too wide for its cell beside its mask`);
+  data.sequences.forEach((row, r) => { if (row.includes(data.junk)) fail(`the padding, ${f1(data.junk)}, is also a real loss in row ${r + 1}; the fill must not be mistaken for one`); });
+  if (trace.total <= 0) fail(`the losses add to ${f2(trace.total)}, so what shipped does not fall when the batch is padded wider`);
+  rows.forEach((row, r) => { if (Math.abs(row.mean * 100 - Math.round(row.mean * 100)) > 1e-6) fail(`row ${r + 1}'s mean, ${row.mean}, is not a whole number of hundredths; the practice line adds the means it shows`); });
+  for (const [what, value] of [['the masked mean', narrow.masked], [`what shipped at a width of ${wide.width}`, wide.shipped]]) {
+    if (Math.abs(((value * 10000) % 1) - 0.5) < 1e-6) fail(`${what}, ${value}, sits on a rounding tie at four decimals`);
+  }
+  if (TABLE_X[0] + narrow.masked * MEAN_BAR.per > TABLE_X[1] - 10) fail(`the masked mean, ${f4(narrow.masked)}, draws a bar that would reach the wider batch's bars`);
 }
 
 // ---------------------------------------------------------------- timeline

@@ -54,6 +54,16 @@
    "path": "python/fixtures/expected-trace.json",
    "description": "Each sequence's length, sum, and mean, the mask and both means with their counts at both widths, and the practice answer's row means and their mean, all derived from the Python files; the animation must replay it exactly.",
    "sha256": "ef9958dfd7fbd3fb686830c74b0b73189490d7aa8594f07865f99bbbda84786a"
+  },
+  {
+    "path": "python/fixtures/alternate-inputs.json",
+    "description": "Two further batches of sequences, each with its losses, its padding value and the two widths it is padded to, which the animation replays after each rest.",
+    "sha256": "61d55a5b4f4492911f46786e98989b3d1d646b620fb953ad48b789754a6052f2"
+  },
+  {
+    "path": "python/fixtures/alternate-traces.json",
+    "description": "The trace that pad_batch, masked_mean and diluted_mean, with the practice answer's mean_of_row_means, produce for each further batch in alternate-inputs.json. A test derives every trace from the real code; only the tests read this file.",
+    "sha256": "46c2b9b053ea551635882ef49260e11463d46f5cad4dd15471ba52962bcc0741"
   }
  ],
  "checks": [
@@ -170,6 +180,13 @@
    "function": "test_expected_trace_is_what_the_solution_does"
   },
   {
+    "id": "further-inputs",
+    "kind": "correctness",
+    "description": "alternate-traces.json holds the traces the lesson's functions produce for the two further batches in alternate-inputs.json. Every sum, row mean, count, mean and practice number the figure prints is confirmed against exact fractions and rounded as JavaScript's toFixed rounds, both masks are checked cell by cell, and the masked mean is the same at both widths. Each batch fits the figure: three rows at most, a first width that is its longest row with some row shorter, a second width that is wider and leaves the counts beside the grid clear, losses and padding in whole tenths that print in three characters, a padding value no real loss shares, losses that add to more than nothing, row means in whole hundredths, the masked mean and what shipped at the second width off a rounding tie at four decimals, and a masked-mean bar that stops 10 px short of the wider batch's. The second is two sequences of 6 and 2 tokens padded with 0.0 to 6 and then 8, where what shipped falls from 0.5500 to 0.4125 and counting every sequence the same gives 0.6500, below the masked mean of 0.8250; the third is three sequences of 4, 1 and 2 tokens padded with 1.0 to 4 and then 7, where what shipped falls from 0.4583 to 0.2619 and the one-token row lifts the practice to 1.1167, above a masked mean of 0.7857. Each limit is tested at its edge, and a width too narrow for a row or a row with no tokens is rejected with the solution's own error.",
+    "file": "python/tests/test_lesson.py",
+    "function": "test_further_inputs_of_the_animation_are_what_the_solution_does"
+  },
+  {
    "id": "masked-mean-matches-fractions",
    "kind": "correctness",
    "description": "On three hundred seeded random batches of rows with different lengths, masked_mean counts exactly the real tokens and equals the mean of the unpadded values in exact fractions to twelve decimal places; a batch with no real token is rejected.",
@@ -238,7 +255,7 @@
    "kind": "canvas",
    "path": "visuals/MaskViz.jsx",
    "description": "A short animation of the worked example, a little under half a minute in all. Three rows of cells are the three sequences, each cell showing the loss at one token, with the number of real tokens and the sum of their losses at the right of each row. The short rows are then padded to a width of 5 with dashed cells that hold a number with no meaning, and a small 1 or 0 in the corner of each cell is its mask. An amber outline marks every cell, which is what shipped divides by, and its result is written below: 7.00 / 15 positions = 0.4667. A green outline then marks the ten real tokens, which is what the masked mean divides by: 7.00 / 10 real tokens = 0.7000. The batch grows to a width of 8; what shipped becomes 7.00 / 24 positions = 0.2917 and the masked mean is unchanged. A line states that padding alone moved what shipped, and the last step writes each row's mean at its right and the practice variation's mean of the row means. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
-   "correctness": "The animation is driven by visuals/maskModel.js, a JavaScript port of pad_batch, masked_mean, diluted_mean, and the practice answer's mean_of_row_means that runs on python/fixtures/batch.json. tests/mask-padding-in-token-level-loss-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that the sequences appear one at a time, the padding in its own step and the wider columns in theirs, that the amber outline marks exactly 15 and then 24 cells and the green outline exactly the 10 real tokens, that the results are written in the order they are explained, that the captions carry the measured numbers, and that the final scene holds the wide batch, both means at both widths, and the practice line. drawScene is exercised against a bare context at sampled moments.",
+   "correctness": "The animation is driven by visuals/maskModel.js, a JavaScript port of pad_batch, masked_mean, diluted_mean, and the practice answer's mean_of_row_means that runs on python/fixtures/batch.json. tests/mask-padding-in-token-level-loss-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that the sequences appear one at a time, the padding in its own step and the wider columns in theirs, that the amber outline marks exactly 15 and then 24 cells and the green outline exactly the 10 real tokens, that the results are written in the order they are explained, that the captions carry the measured numbers, and that the final scene holds the wide batch, both means at both widths, and the practice line. drawScene is exercised against a bare context at sampled moments. After each rest the figure replays the next of two further inputs (python/fixtures/alternate-inputs.json), whose traces (python/fixtures/alternate-traces.json) the further-inputs check derives from the same functions; tests/mask-padding-in-token-level-loss-viz.test.mjs replays each exactly, pins every caption in order and the lesson's own published captions word for word, writes every caption again from the losses alone in whole tenths, checks that the model refuses what the captions cannot state truthfully and what the figure has no room for, each limit at its edge, that every caption reads at sixty characters a second or less, even for the widest batch the limits let through, and checks that each input's sequences appear one at a time, the padding in its own step and the wider columns in theirs; that every real token slides in from the left and every padding cell from the right, each seen on its way and ending in its place; that each mean's outline grows out of the middle of exactly the cells it divides by, one cell after another in reading order; that the results are written in the order they are explained and the row means slide in one after another; that each mean grows as a bar, padding shortening what shipped and leaving the masked mean as it was; that the grid, the row facts, the readouts and the lines under them say the input's own numbers; and that every text stays on the canvas and apart from the others.",
    "check": "trace-fixture"
   }
  ]

@@ -100,6 +100,10 @@ export const content = {
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks the padding, the mask, and both means on the lesson batch against the same arithmetic over exact fractions, the rejected inputs, and the practice variation, and pins the animation fixtures to the solution. The seeded property checks and the measurement of what shipped are in test_measurements.py, in the project download.' },
     { path: 'python/fixtures/batch.json', role: 'fixture', language: 'json',
       description: 'The three sequences, the fill value, and the two widths exactly as the lesson files use them; the animation runs on this copy and a test pins it to the files.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further batches that the animation replays after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further batch; only the tests read it.' },
   ],
 
   evidence: (

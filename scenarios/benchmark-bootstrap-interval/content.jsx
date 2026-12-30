@@ -97,6 +97,8 @@ export const content = {
       description: 'The two result lists, the resample count, and the seed exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files.' },
     { path: 'python/fixtures/expected-trace.json', role: 'fixture', language: 'json',
       description: 'The drawn indices and scores of the first twelve resamples, all two hundred differences, the interval, and the better share, derived from the Python files; the animation rescores the shown resamples and recomputes the interval from this and must match it exactly.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further benchmarks, with the draws Python made for them, that the animation plays after each rest.' },
   ],
 
   evidence: (

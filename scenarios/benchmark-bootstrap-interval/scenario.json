@@ -54,6 +54,11 @@
       "path": "python/fixtures/expected-trace.json",
       "description": "The drawn indices and scores of the first twelve resamples, all 200 differences, the interval, the includes-zero verdict, and the better share, derived from the Python files; the animation rescores the shown resamples from the indices, recomputes the interval and the better share from the differences, and must match this exactly.",
       "sha256": "1560c072cc0e7be1db940286dd2c5f67462740cfd8805277e537521a22c4bf39"
+    },
+    {
+      "path": "python/fixtures/alternate-inputs.json",
+      "description": "Two further benchmarks of twenty-five paired results, each with its own resample count and seed, which the animation plays after each rest. The browser cannot replay Python's generator, so each travels with the indices of its first twelve resamples and every difference, derived by a test from the real code.",
+      "sha256": "94fc9f4e9698e9669a15124f6b3cc79ef1ef893d4f8fe07b21a60c704d07934f"
     }
   ],
   "checks": [
@@ -189,6 +194,13 @@
       "description": "expected-trace.json equals the trace derived from the real functions: the first twelve resamples with their indices and scores, all 200 differences, the interval -0.12 to 0.2, includes-zero true, and the better share 0.595.",
       "file": "python/tests/test_lesson.py",
       "function": "test_expected_trace_is_what_the_solution_does"
+    },
+    {
+      "id": "further-inputs",
+      "kind": "correctness",
+      "description": "alternate-inputs.json holds two further benchmarks of twenty-five items with the indices and differences bootstrap_differences draws for each seed; each gain sits inside its interval, the first interval excludes zero with nearly every resample above it, and the second includes zero with the new model more likely better than not.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_further_inputs_of_the_animation_are_what_the_solution_does"
     }
   ],
   "visuals": [
@@ -196,7 +208,7 @@
       "kind": "canvas",
       "path": "visuals/BootstrapViz.jsx",
       "description": "A short animation of the worked example, about two and a half seconds per shown resample and under half a minute in all: the 25 items as split squares (old and new, right or wrong), the first four resamples laid out one at a time as 25 tiles with repeats and scored (-8.0, +4.0, +8.0, +12.0 points), eight more resamples passing quickly, the remaining 188 filling the histogram of differences as a counter, the zero line and the 95% interval bracket (-12.0 to +20.0 points) with the not-established verdict, and the practice variation shading the 119 of 200 resamples above zero. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
-      "correctness": "The animation is driven by visuals/bootstrapModel.js, which rescores the shown resamples from the indices the Python file drew (python/fixtures/expected-trace.json), recomputes the 2.5th and 97.5th percentiles with a round-half-to-even port of the solution's percentile rule, and recomputes the better share from the 200 Python differences; tests/benchmark-bootstrap-interval-viz.test.mjs asserts that result deep-equals expected-trace.json, which the cited Python check derives from the real solution. Python's seeded generator itself is not replayed in the browser, and the figure's counter says the remaining resamples are computed by the Python file. The test also checks the pace (each shown resample 2.4 to 3 seconds, the run 25 to 45 seconds), that the histogram total never exceeds the resamples completed, that the drawn tiles match the shown resample, and that the final scene shows the interval and the 119 above zero. Rendered frames were inspected at several moments.",
+      "correctness": "The animation is driven by visuals/bootstrapModel.js, which rescores the shown resamples from the indices the Python file drew (python/fixtures/expected-trace.json), recomputes the 2.5th and 97.5th percentiles with a round-half-to-even port of the solution's percentile rule, and recomputes the better share from the 200 Python differences; tests/benchmark-bootstrap-interval-viz.test.mjs asserts that result deep-equals expected-trace.json, which the cited Python check derives from the real solution. Python's seeded generator itself is not replayed in the browser, and the figure's counter says the remaining resamples are computed by the Python file. The test also checks the pace (each shown resample 2.4 to 3 seconds, the run 25 to 45 seconds), that the histogram total never exceeds the resamples completed, that the drawn tiles match the shown resample, and that the final scene shows the interval and the 119 above zero. Rendered frames were inspected at several moments. After each rest the figure replays the next of two further inputs (python/fixtures/alternate-inputs.json), whose drawn indices and differences the further-inputs check derives from the same functions; tests/benchmark-bootstrap-interval-viz.test.mjs replays each exactly, checks that its captions state its own numbers and the verdict its interval gives (one established, one not yet), that its zero line, bracket and zero ring stand where its numbers put them, zero left of the bracket when the interval excludes it, and that every step ends without a ring, and the lesson's own input draws exactly as before.",
       "check": "trace-fixture"
     }
   ]

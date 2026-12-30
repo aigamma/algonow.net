@@ -189,23 +189,24 @@ class PracticeVariation(unittest.TestCase):
         self.assertEqual(segment(answer, 'if __name__ == "__main__":'), segment(starter, 'if __name__ == "__main__":'))
 
 
-def derive_trace():
+def derive_trace(old=OLD, new=NEW, resamples=RESAMPLES, seed=SEED):
     """Everything the page's animation replays, derived from the real functions.
     The browser cannot reproduce Python's generator, so the drawn indices and the
     differences travel in the fixture; the browser rescores the shown resamples
-    and recomputes the percentiles from them."""
-    draws = replay_indices(OLD, NEW, RESAMPLES, SEED)
-    differences = bootstrap_differences(OLD, NEW, RESAMPLES, SEED)
-    resamples = []
+    and recomputes the percentiles from them. The defaults are the lesson's own
+    input; the figure's further inputs pass theirs."""
+    draws = replay_indices(old, new, resamples, seed)
+    differences = bootstrap_differences(old, new, resamples, seed)
+    shown = []
     for indices, difference in zip(draws, differences, strict=True):
-        old_right = sum(OLD[index] for index in indices)
-        new_right = sum(NEW[index] for index in indices)
-        assert difference == (new_right - old_right) / len(OLD)
-        resamples.append({"indices": indices, "old": old_right, "new": new_right, "difference": round(difference, 4)})
+        old_right = sum(old[index] for index in indices)
+        new_right = sum(new[index] for index in indices)
+        assert difference == (new_right - old_right) / len(old)
+        shown.append({"indices": indices, "old": old_right, "new": new_right, "difference": round(difference, 4)})
     low, high = interval(differences)
     return {
-        "accuracy": {"old": accuracy(OLD), "new": accuracy(NEW), "difference": accuracy(NEW) - accuracy(OLD)},
-        "resamples": resamples[:12],
+        "accuracy": {"old": accuracy(old), "new": accuracy(new), "difference": accuracy(new) - accuracy(old)},
+        "resamples": shown[:12],
         "differences": [round(difference, 4) for difference in differences],
         "interval": {"low": low, "high": high},
         "includes_zero": low <= 0 <= high,
@@ -233,6 +234,31 @@ class AnimationFixtures(unittest.TestCase):
         self.assertTrue(trace["includes_zero"])
         self.assertEqual(trace["better_fraction"], 0.595)
         self.assertEqual(trace["accuracy"], {"old": 0.68, "new": 0.72, "difference": 0.72 - 0.68})
+
+    def test_further_inputs_of_the_animation_are_what_the_solution_does(self):
+        """After each rest the figure plays another benchmark of twenty-five items. The page
+        cannot replay Python's generator, so each input travels with its drawn indices and
+        differences: each must be what bootstrap_differences draws for that input and seed,
+        and each keeps its captions true, a gain inside its interval, one established by the
+        interval and one not."""
+        alternates = json.loads((FIXTURES / "alternate-inputs.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(alternates), 2)
+        verdicts = []
+        for entry in alternates:
+            data, stored = entry["input"], entry["trace"]
+            self.assertEqual(stored, derive_trace(data["old"], data["new"], data["resamples"], data["seed"]))
+            self.assertEqual(len(data["old"]), 25, "a five by five grid and four-point bins")
+            gain, low, high = stored["accuracy"]["difference"], stored["interval"]["low"], stored["interval"]["high"]
+            self.assertGreater(gain, 0, "a gain, as every caption calls it")
+            self.assertTrue(low <= gain <= high, "the gain sits inside its interval")
+            self.assertEqual(data["figure"]["lead"], "The tempting call", "only the lesson's own result shipped")
+            if stored["includes_zero"]:
+                self.assertTrue(0.6 <= stored["better_fraction"] <= 0.85, "more likely better than not, and far from certain")
+            else:
+                self.assertGreater(low, 0, "all of the interval above zero")
+                self.assertGreaterEqual(stored["better_fraction"], 0.97, "better on nearly every resample")
+            verdicts.append(stored["includes_zero"])
+        self.assertEqual(verdicts, [False, True], "one gain the interval establishes, then one it does not")
 
 
 if __name__ == "__main__":

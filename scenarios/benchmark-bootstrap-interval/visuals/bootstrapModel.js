@@ -6,6 +6,10 @@
 // and the model rescores the shown resamples from their indices and recomputes
 // the percentiles and the better share from the list. Tests compare the result
 // with that fixture, which the Python suite derives from the real solution.
+// The figure's further inputs (python/fixtures/alternate-inputs.json) carry the
+// same Python-drawn parts for two other benchmarks of twenty-five items; one of
+// them is a gain the interval establishes, so the verdict sentences follow the
+// interval instead of assuming the lesson's "not yet".
 
 import { ease, ramp } from '../../../src/viz/lessonMotion.js';
 
@@ -84,7 +88,7 @@ const SHOWN = 4;             // resamples shown one at a time
 const QUICK_COUNT = 8;       // resamples shown quickly
 
 export const pct = (value) => `${(value * 100).toFixed(1)}%`;
-export const points = (value) => `${value >= 0 ? '+' : ''}${(value * 100).toFixed(1)}`;
+export const points = (value) => `${value > 0 ? '+' : ''}${(value * 100).toFixed(1)}`;   // a tie is 0.0, not +0.0
 
 function describeDraw(resample) {
   const counts = {};
@@ -102,9 +106,13 @@ export function buildTimeline(trace, data) {
   let t = 0;
   const push = (beat) => { beats.push({ ...beat, start: t }); t += beat.duration; };
   const gain = points(trace.accuracy.difference);
+  // Only the lesson's own result shipped; a further input names the call it tempts (input.figure.lead).
+  const lead = (data.figure && data.figure.lead) || 'What shipped';
+  const settle = trace.includes_zero ? `${n} items cannot settle ${gain.replace('+', '')} points on their own.`
+    : `Whether ${n} items settle ${gain.replace('+', '')} points is for the resamples to say.`;
   push({ kind: 'intro', duration: INTRO,
     caption: `${n} benchmark items, each answered by the old model and the new one. Old right ${sum(data.old)} of ${n} (${pct(trace.accuracy.old)}), new right ${sum(data.new)} of ${n} (${pct(trace.accuracy.new)}).`,
-    captionLate: `What shipped: ${pct(trace.accuracy.new)} beats ${pct(trace.accuracy.old)}, a ${gain}-point gain, so ship it. ${n} items cannot settle ${gain.replace('+', '')} points on their own.` });
+    captionLate: `${lead}: ${pct(trace.accuracy.new)} beats ${pct(trace.accuracy.old)}, a ${gain}-point gain, so ship it. ${settle}` });
   trace.resamples.slice(0, SHOWN).forEach((resample, index) => push({ kind: 'resample', duration: RESAMPLE, number: index + 1, resample,
     caption: `Resample ${index + 1}: ${n} items drawn with replacement, ${describeDraw(resample)}: old right ${resample.old}, new right ${resample.new}, difference ${points(resample.difference)} points.` }));
   push({ kind: 'quick', duration: QUICK,
@@ -114,13 +122,16 @@ export function buildTimeline(trace, data) {
   const { low, high } = trace.interval;
   push({ kind: 'interval', duration: INTERVAL,
     caption: `Sorted, the 2.5th and 97.5th percentiles are ${points(low)} and ${points(high)} points: the 95% interval ${trace.includes_zero ? 'includes' : 'excludes'} zero, so the ${gain.replace('+', '')}-point gain is ${trace.includes_zero ? 'not established' : 'established'}.` });
+  const wide = `A ${gain}-point gain sits inside an interval ${((high - low) * 100).toFixed(0)} points wide (${points(low)} to ${points(high)})`;
   push({ kind: 'outro', duration: OUTRO,
-    caption: `A ${gain}-point gain sits inside an interval ${((high - low) * 100).toFixed(0)} points wide (${points(low)} to ${points(high)}). The point estimate said ship; the interval says not yet.` });
+    caption: trace.includes_zero ? `${wide}. The point estimate said ship; the interval says not yet.`
+      : `${wide}, all of it above zero. The point estimate said ship, and the interval agrees.` });
   push({ kind: 'practice-intro', duration: PRACTICE_INTRO,
     caption: 'Practice: the probability that the new model is better is the share of resamples with a difference above zero.' });
   const better = trace.differences.filter((difference) => difference > 0).length;
   push({ kind: 'practice', duration: PRACTICE,
-    caption: `${better} of ${total} resamples are above zero: ${pct(trace.better_fraction)}. More likely better than not, and far from certain.` });
+    caption: `${better} of ${total} resamples are above zero: ${pct(trace.better_fraction)}. ${trace.includes_zero
+      ? 'More likely better than not, and far from certain.' : 'Better on nearly every resample, as the interval said.'}` });
   return { beats, duration: t, markers: beats.map((beat) => beat.start) };
 }
 
@@ -133,8 +144,9 @@ const BIN_STEP = 0.04;   // every difference is a multiple of one item over twen
 
 export function binsFor(differences) {
   const values = differences.map((difference) => Math.round(difference * 100));
-  const low = Math.min(...values);
-  const high = Math.max(...values);
+  // The range always takes in zero, so the zero line has a bin even when every resample favours the new model.
+  const low = Math.min(...values, 0);
+  const high = Math.max(...values, 0);
   const step = Math.round(BIN_STEP * 100);
   const bins = [];
   for (let value = low; value <= high; value += step) bins.push({ points: value, count: 0 });
@@ -225,7 +237,7 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const aboveSoFar = Math.round(above.reduce((total, bin) => total + bin.count * shades[bin.points], 0));
 
   // The rings. Intro: once what shipped is named, the two accuracies, then the gain. A shown resample: its bar, in
-  // the colour of its sign. Interval: zero, inside the bracket. Outro: the gain, then the interval it sits in.
+  // the colour of its sign. Interval: zero, inside the bracket or left of it. Outro: the gain, then the interval it sits in.
   // Practice: the bars above zero.
   const summary = summaryLines(sum(data.old), sum(data.new), data.old.length, trace.accuracy);
   const indexOf = (value) => finalBins.findIndex((bin) => bin.points === Math.round(value * 100));

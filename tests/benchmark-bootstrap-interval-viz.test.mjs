@@ -279,3 +279,85 @@ test('every step ends on its own picture: no ring, every bar and shading whole, 
     assert.ok(Object.values(scene.shades).every((share) => share === 0 || share === 1), `the shading whole or absent at the end of ${beat.kind}`);
   }
 });
+
+// After each rest the figure plays another benchmark of twenty-five items,
+// carrying the indices and differences Python drew for it. Each must replay
+// what the Python solution does; its captions must state its own numbers and a
+// verdict that follows its interval, and its zero line, bracket and rings must
+// stand where its numbers put them, even when every resample favours the new model.
+const alternates = read('../scenarios/benchmark-bootstrap-interval/python/fixtures/alternate-inputs.json').map(({ input, trace: stored }) => {
+  const own = buildTrace(input, { resamples: stored.resamples, differences: stored.differences });
+  return { input, stored, trace: own, timeline: buildTimeline(own, input) };
+});
+const FURTHER = [
+  { phrases: ['Old right 14 of 25 (56.0%), new right 21 of 25 (84.0%).',
+    'The tempting call: 84.0% beats 56.0%, a +28.0-point gain, so ship it. Whether 25 items settle 28.0 points is for the resamples to say.',
+    'old right 14, new right 23, difference +36.0 points.', 'old right 19, new right 19, difference 0.0 points.', 'The remaining 188 resamples',
+    'percentiles are +8.0 and +48.0 points: the 95% interval excludes zero, so the 28.0-point gain is established.',
+    'A +28.0-point gain sits inside an interval 40 points wide (+8.0 to +48.0), all of it above zero. The point estimate said ship, and the interval agrees.',
+    '199 of 200 resamples are above zero: 99.5%. Better on nearly every resample, as the interval said.'],
+    absent: /What shipped|not yet|far from certain|cannot settle|\+0\.0/ },
+  { phrases: ['Old right 16 of 25 (64.0%), new right 18 of 25 (72.0%).',
+    'The tempting call: 72.0% beats 64.0%, a +8.0-point gain, so ship it. 25 items cannot settle 8.0 points on their own.',
+    'old right 18, new right 16, difference -8.0 points.', 'old right 17, new right 17, difference 0.0 points.',
+    'The remaining 288 resamples, computed by the Python file, fill the histogram: 300 differences in all.',
+    'percentiles are -12.0 and +28.0 points: the 95% interval includes zero, so the 8.0-point gain is not established.',
+    'The point estimate said ship; the interval says not yet.', '207 of 300 resamples are above zero: 69.0%. More likely better than not, and far from certain.'],
+    absent: /What shipped|agrees|nearly every|\+0\.0/ },
+];
+
+test('the further inputs replay what the Python solution does, and their captions state their own numbers and the verdict their interval gives', () => {
+  assert.equal(alternates.length, FURTHER.length);
+  alternates.forEach((alt, index) => {
+    assert.deepEqual(alt.trace, alt.stored);
+    const captions = alt.timeline.beats.map((beat) => `${beat.caption} ${beat.captionLate || ''}`).join(' ');
+    for (const phrase of FURTHER[index].phrases) assert.ok(captions.includes(phrase), `input ${index + 2}: ${phrase}`);
+    assert.ok(!FURTHER[index].absent.test(captions), `input ${index + 2} says nothing its interval does not`);
+    assert.deepEqual(alt.timeline.beats.map((beat) => beat.kind), timeline.beats.map((beat) => beat.kind));
+    const end = sceneAt(alt.timeline, alt.trace, alt.input, alt.timeline.duration);
+    assert.deepEqual([end.completed, end.total, end.better], [alt.input.resamples, alt.input.resamples, Math.round(alt.trace.better_fraction * alt.input.resamples)]);
+  });
+});
+
+test('every further input draws its zero line, bracket and rings where its numbers put them, zero left of the bracket when the interval excludes it', () => {
+  alternates.forEach((alt, index) => {
+    const at = (seconds) => frame(W, H, (moment) => sceneAt(alt.timeline, alt.trace, alt.input, moment), drawScene, seconds);
+    const bins = binsFor(alt.trace.differences);
+    const binW = HIST_W / bins.length;
+    const binAt = (value) => bins.findIndex((bin) => bin.points === Math.round(value * 100));
+    assert.ok(binAt(0) >= 0, `input ${index + 2} has a zero bin`);
+    const zeroX = HIST_X + (binAt(0) + 0.5) * binW;
+    const x0 = HIST_X + (binAt(alt.trace.interval.low) + 0.5) * binW;
+    const x1 = HIST_X + (binAt(alt.trace.interval.high) + 0.5) * binW;
+    const interval = alt.timeline.beats.find((beat) => beat.kind === 'interval');
+    const frames = [];
+    for (let t = interval.start; t < interval.start + interval.duration - 1e-6; t += 0.02) frames.push([t, at(t)]);
+    const last = at(interval.start + interval.duration - 1e-6);
+    frames.push([interval.start + interval.duration - 1e-6, last]);
+    assert.ok(last.paths.some((item) => item.kind === 'stroke' && item.color === COLOR.ink && within(item.box[0], zeroX) && within(item.box[3], HIST_BASE + 22)), 'the zero line reaches the base');
+    const bracket = last.paths.find((item) => item.kind === 'stroke' && item.color === COLOR.amber && within(item.box[3], HIST_BASE + 46));
+    assert.ok(bracket && within(bracket.box[0], x0) && within(bracket.box[2], x1), 'the bracket spans the two percentiles');
+    assert.equal(x0 < zeroX && zeroX < x1, alt.trace.includes_zero, `input ${index + 2}: zero ${alt.trace.includes_zero ? 'inside' : 'outside'} the bracket`);
+    if (!alt.trace.includes_zero) assert.ok(zeroX < x0, 'zero lies left of the whole interval');
+    closesOn(frames, COLOR.ink, zeroBox(bins.length, binAt(0)), `input ${index + 2}'s zero`);
+    const label = `95% interval ${points(alt.trace.interval.low)} to ${points(alt.trace.interval.high)}`;
+    const text = last.texts.find((item) => item.text === label);
+    assert.ok(text && text.x + label.length * 3.3 <= W && text.x - label.length * 3.3 >= HIST_X - 40, `input ${index + 2}'s interval label stays on the canvas`);
+    for (const beat of alt.timeline.beats) {
+      const end = sceneAt(alt.timeline, alt.trace, alt.input, beat.start + beat.duration - 1e-6);
+      assert.equal(end.rings.filter((ring) => ring.gone < 1).length, 0, `no ring left at the end of ${beat.kind}`);
+    }
+    for (let t = 0; t <= alt.timeline.duration; t += 0.25) {
+      const scene = sceneAt(alt.timeline, alt.trace, alt.input, t);
+      const counted = scene.bins.reduce((total, bin) => total + bin.count, 0);
+      assert.equal(counted, scene.completed, `the histogram holds exactly the resamples completed at ${t}`);
+      if (scene.current) for (const item of scene.current.indices) assert.ok(item >= 0 && item < 25);
+    }
+  });
+});
+
+test('the histogram range always takes in zero, so the zero line has a bin even when every resample favours the new model', () => {
+  assert.deepEqual(binsFor([0.08, 0.2, 0.12]).map((bin) => bin.points), [0, 4, 8, 12, 16, 20]);
+  assert.deepEqual(binsFor([-0.12, -0.04]).map((bin) => bin.points), [-12, -8, -4, 0]);
+  assert.deepEqual(binsFor(trace.differences).map((bin) => bin.points), binsFor([...trace.differences, 0]).map((bin) => bin.points));
+});

@@ -106,7 +106,7 @@ test('drawScene runs against a bare 2D context at sampled moments', () => {
 
 // The recorder, with the canvas state that save and restore keep, rounded rectangles recorded as rectangles, and
 // every straight segment recorded with its two ends, colour and alpha.
-const drawnAt = (seconds) => {
+const drawnWith = (run, seconds) => {
   const out = motionRecorder(W, H);
   const state = { globalAlpha: 1, fillStyle: '#000', strokeStyle: '#000', lineWidth: 1, font: '', textAlign: 'start' };
   const stack = [];
@@ -123,10 +123,11 @@ const drawnAt = (seconds) => {
     },
     set: (target, key, value) => { state[key] = value; target[key] = value; return true; },
   });
-  const scene = sceneAt(timeline, trace, data, seconds);
+  const scene = sceneAt(run.timeline, run.trace, run.data, seconds);
   drawScene(ctx, scene);
   return { ...out, segments, scene };
 };
+const drawnAt = (seconds) => drawnWith({ timeline, trace, data }, seconds);
 const rising = (values, what) => values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, `${what} only goes one way`));
 const distinct = (values) => new Set(values.map((value) => value.toFixed(2))).size;
 const momentsIn = (beat) => { const out = []; for (let t = beat.start; t < beat.start + beat.duration - 1e-6; t += 0.02) out.push(t); return out; };
@@ -328,4 +329,103 @@ test('every step ends on its own picture: no ring, every line, chip and link in 
       for (const item of drawn.texts.filter((text) => near(text.x, x))) assert.ok(allowed.some((y) => near(item.y, y, 1e-9)), `"${item.text}" in place at the end of ${beat.kind}`);
     }
   }
+});
+
+// After each rest the figure plays another five pairs with their own acceptable
+// gold answers. Each must replay what the Python functions do, its captions must
+// state its own tokens, scores and practice, and its picture must stay whole.
+const alternateTraces = read('../scenarios/exact-match-and-token-f1/python/fixtures/alternate-traces.json');
+const alternates = read('../scenarios/exact-match-and-token-f1/python/fixtures/alternate-inputs.json').map((input, index) => {
+  const own = buildTrace(input);
+  return { data: input, stored: alternateTraces[index], trace: own, timeline: buildTimeline(own, input) };
+});
+const FURTHER = [
+  { phrases: ['e1: "Roll back, then redeploy the last build" against "roll back the release and redeploy the last good build": 6 tokens against 8 after normalization, 5 shared: precision 0.833, recall 0.625, F1 0.714; exact match 0.',
+    'e3: "a day" against "24 hours": no shared token, so the overlap is 0 and F1 is 0.000, without dividing by zero.',
+    'e4: "It deploys from main" against "main": 4 tokens against 1 after normalization, 1 shared: precision 0.250, recall 1.000, F1 0.400; exact match 0.',
+    'Means over the 5 pairs: exact match 0.400 (2 of 5) and F1 0.623. String equality scored 0 of 5; normalization rescued e2 and e5, and F1 gave e1 and e4 partial credit.',
+    'e3 gains the gold answer "one day": exact match 0, F1 0.667. e1\'s second gold answer scores 0.500, so its 0.714 stands. Means: exact match 0.400, F1 0.756.'],
+    firstGold: 'first gold: "24 hours" scored F1 0.000; the best acceptable answer counts', exact: 2, rescued: [1, 4], partial: [0, 3], several: [0, 2], changed: 2 },
+  { phrases: ['e1: "Two-factor authentication" against "two factor authentication": 2 tokens against 3 after normalization, 1 shared: precision 0.500, recall 0.333, F1 0.400; exact match 0.',
+    'e3: "Ask an admin" against "an admin": 2 tokens against 1 after normalization, 1 shared: precision 0.500, recall 1.000, F1 0.667; exact match 0.',
+    'e5: "by email" against "SMS": no shared token',
+    'Means over the 5 pairs: exact match 0.400 (2 of 5) and F1 0.613. String equality scored 0 of 5; normalization rescued e2 and e4, and F1 gave e1 and e3 partial credit.',
+    'e3 gains the gold answer "ask an admin": exact match 1, F1 1.000. e1\'s second gold answer scores 0.000, so its 0.400 stands. Means: exact match 0.600, F1 0.680.'],
+    firstGold: 'first gold: "an admin" scored F1 0.667; the best acceptable answer counts', exact: 3, rescued: [1, 3], partial: [0, 2], several: [0, 2], changed: 2 },
+];
+const rowBox = (index) => ringBox({}, { pairs: [] }, { kind: 'row', index });
+const ringsOn = (drawn, color) => [0, 1, 2, 3, 4].filter((index) => drawn.paths.some((item) => item.kind === 'stroke' && item.alpha > 0 && item.color === color && centred(item, rowBox(index))));
+
+test('the further inputs replay what the Python functions do, and their captions state their own tokens, scores and practice', () => {
+  assert.equal(alternates.length, FURTHER.length);
+  alternates.forEach((alt, index) => {
+    assert.deepEqual(alt.trace, alt.stored);
+    const captions = alt.timeline.beats.map((beat) => `${beat.caption} ${beat.captionLate || ''}`).join(' ');
+    for (const phrase of FURTHER[index].phrases) assert.ok(captions.includes(phrase), `input ${index + 2}: ${phrase}`);
+    assert.ok(!/7 days|seven days|read scope/.test(captions), `input ${index + 2} borrows nothing from the lesson's pairs`);
+  });
+  // The hyphen is punctuation, so normalization glues "Two-factor" into one token, and the chips show it.
+  const accounts = alternates[1];
+  const [first] = accounts.timeline.beats.filter((beat) => beat.kind === 'pair');
+  const { pair } = drawnWith(accounts, first.start + first.duration - 1e-6).scene;
+  assert.deepEqual([pair.predictionChips.map((chip) => chip.text), pair.goldChips.map((chip) => chip.text)], [['twofactor', 'authentication'], ['two', 'factor', 'authentication']]);
+});
+
+test('each further input: chips stay in the left area, the first-gold line ends before the right column, and the outro and practice ring their own pairs', () => {
+  alternates.forEach((alt, index) => {
+    const expect = FURTHER[index];
+    for (const beat of alt.timeline.beats.filter((b) => b.kind === 'pair' || b.kind === 'practice')) {
+      const { pair } = drawnWith(alt, beat.start + beat.duration - 1e-6).scene;
+      for (const chips of [pair.predictionChips, pair.goldChips]) {
+        const boxes = chipBoxes(chips);
+        assert.ok(boxes[boxes.length - 1].x + boxes[boxes.length - 1].w <= RX - 20, `input ${index + 2}: ${pair.id}'s chips end before the right column`);
+      }
+    }
+    const practice = alt.timeline.beats.find((beat) => beat.kind === 'practice');
+    const end = drawnWith(alt, alt.timeline.duration);
+    const line = end.texts.find((item) => item.text === expect.firstGold);
+    assert.ok(line && near(line.x, LX + 36) && line.x + 0.6 * 11 * line.text.length <= RX - 8, `input ${index + 2}: ${expect.firstGold} ends before the right column`);
+    assert.ok(end.texts.some((item) => item.text === `exact matches  ${expect.exact}` && near(item.x, RX + 12)), `input ${index + 2} ends on ${expect.exact} exact matches`);
+    assert.equal(end.scene.pair.id, alt.trace.rows[expect.changed].id);
+    const outro = alt.timeline.beats.find((beat) => beat.kind === 'outro');
+    const seen = (beat, at, color) => ringsOn(drawnWith(alt, beat.start + at), color);
+    assert.deepEqual([seen(outro, 1.05, COLOR.green), seen(outro, 1.35, COLOR.blue)], [expect.rescued, expect.partial], `input ${index + 2}: the outro rings its rescued pairs, then its partial credit`);
+    const intro = alt.timeline.beats.find((beat) => beat.kind === 'practice-intro');
+    assert.deepEqual(seen(intro, 0.55, COLOR.amber), expect.several, `input ${index + 2}: the practice intro rings its two-gold pairs`);
+    const bar = (t) => drawnWith(alt, t).paths.find((item) => item.kind === 'fill' && item.alpha > 0 && near(item.box[0], RX + 44) && near(item.box[1], 248 + expect.changed * 30) && [COLOR.green, COLOR.blue, COLOR.red].includes(item.color));
+    const before = bar(practice.start + 0.05), after = bar(practice.start + practice.duration - 1e-6);
+    assert.ok(near((before ? before.box[2] - before.box[0] : 0), 120 * alt.trace.rows[expect.changed].f1, 1e-9), `input ${index + 2}: the changed bar starts at its first F1`);
+    assert.ok(near(after.box[2] - after.box[0], 120 * alt.trace.practice.rows[expect.changed].f1, 1e-9), `input ${index + 2}: and ends at its practice F1`);
+  });
+});
+
+test('every step of every further input ends without a ring and with every bar at its F1', () => {
+  for (const alt of alternates) {
+    for (const beat of alt.timeline.beats) {
+      const drawn = drawnWith(alt, beat.start + beat.duration - 1e-6);
+      for (const color of [COLOR.red, COLOR.green, COLOR.blue, COLOR.amber]) assert.deepEqual(ringsOn(drawn, color), [], `no ring at the end of ${beat.kind}`);
+      drawn.scene.running.perPair.forEach((entry, index) => {
+        if (entry.alpha <= 0) return;
+        const bar = drawn.paths.find((item) => item.kind === 'fill' && near(item.box[0], RX + 44) && near(item.box[1], 248 + index * 30) && [COLOR.green, COLOR.blue, COLOR.red].includes(item.color));
+        assert.ok(entry.f1 === 0 || (bar && near(bar.box[2] - bar.box[0], 120 * entry.f1, 1e-9)), `the bar of ${entry.id} at its F1 at the end of ${beat.kind}`);
+      });
+    }
+    for (let t = 0; t <= alt.timeline.duration; t += 0.25) {
+      const scene = sceneAt(alt.timeline, alt.trace, alt.data, t);
+      assert.ok(scene.caption.length > 20 && scene.running.meanF1 >= 0 && scene.running.meanF1 <= 1, `consistent at ${t}`);
+    }
+  }
+});
+
+// The means add the unrounded scores and round once, as score_all does. Adding
+// six-decimal roundings would give 0.756191 here, where Python's score_all gives
+// 0.75619 (derive_trace on these pairs, run 2026-12-29): the deploys pairs with
+// e3's gold answer "one day", whose worked scores are those of its practice.
+test('the worked and practice means round once, after adding the unrounded scores, as score_all does', () => {
+  const pairs = alternates[0].data.pairs.map((pair) => (pair.id === 'e3' ? { ...pair, gold: 'one day' } : pair));
+  const golds = Object.fromEntries(pairs.map((pair) => [pair.id, [pair.gold]]));
+  const own = buildTrace({ pairs, articles: alternates[0].data.articles, practice_golds: golds });
+  assert.deepEqual(own.rows.map((row) => row.f1), [0.714286, 1, 0.666667, 0.4, 1]);
+  assert.equal(own.mean_f1, 0.75619);
+  assert.equal(own.practice.mean_f1, 0.75619);
 });

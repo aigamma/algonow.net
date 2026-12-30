@@ -97,6 +97,10 @@ export const content = {
       description: 'Runs the three lesson files alone, checks the normalizer and both metrics at their edges, the rejected pair, the practice maximum, and pins the animation fixtures to the solution; measures the string equality that shipped against the normalized metrics on the same pairs.' },
     { path: 'python/fixtures/answers.json', role: 'fixture', language: 'json',
       description: 'The five pairs, the article list, and the practice gold answers exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files. The trace fixture it replays ships in the project download.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further answer sets that the animation plays after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further answer set, for the tests.' },
   ],
 
   evidence: (

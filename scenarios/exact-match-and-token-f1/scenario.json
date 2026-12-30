@@ -54,6 +54,16 @@
       "path": "python/fixtures/expected-trace.json",
       "description": "Every pair's words, tokens, match flags, and scores (six decimals), the means, what string equality scored, and the practice run, all derived from the Python files; the animation must replay it exactly.",
       "sha256": "32aac950983ffe2e5cc9e7170bf872097d869fe6f45d63e17addf68c6c4970df"
+    },
+    {
+      "path": "python/fixtures/alternate-inputs.json",
+      "description": "Two further sets of five answer pairs, each with its own acceptable gold answers, which the animation plays after each rest. Their traces are in alternate-traces.json.",
+      "sha256": "975b054c68a251cb06cd2366cc6fd89101d9ce45790f73a5eca64a1cad599fc0"
+    },
+    {
+      "path": "python/fixtures/alternate-traces.json",
+      "description": "The trace that normalize, exact_match, token_f1, score_all and the practice score_pair produce for each further set in alternate-inputs.json. A test derives every trace from the real code; only the tests read this file, so the page bundles just the inputs.",
+      "sha256": "30a0806c06fbafee68558c53d9114204119609ada10a9d90b640b63fac800edf"
     }
   ],
   "checks": [
@@ -163,6 +173,13 @@
       "function": "test_expected_trace_is_what_the_solution_does"
     },
     {
+      "id": "further-inputs",
+      "kind": "correctness",
+      "description": "alternate-traces.json holds the traces the lesson's functions produce for the two further sets in alternate-inputs.json; in each, no pair is equal as a string, one or two pairs are rescued and one or two get partial credit below one, exactly one practice row gains a later gold answer, and one other two-gold row keeps its first score.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_further_inputs_of_the_animation_are_what_the_solution_does"
+    },
+    {
       "id": "string-equality-scores-nothing",
       "kind": "evaluation",
       "description": "On the same pairs, string equality finds zero equal pairs while normalized exact match rescues e1 and e4.",
@@ -182,7 +199,7 @@
       "kind": "canvas",
       "path": "visuals/AnswerScoreViz.jsx",
       "description": "A short animation of the worked example, about three seconds per pair and under half a minute in all: each pair's model tokens above and gold tokens below after normalization, the dropped articles struck through, green links joining the tokens that match, and three meters filling to that pair's precision, recall, and F1 (e1 1.000, e2 0.833/0.556/0.667, e3 0.500, e4 1.000, e5 0.000) while a running means panel and an F1-by-pair chart build on the right; the intro lists the five raw pairs and names what shipped (string equality, 0 of 5 equal); the outro gives the means 0.400 and 0.633 and names the rescued and partially credited pairs; the practice variation lets e3 match its second gold answer and lifts the means to 0.600 and 0.733. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
-      "correctness": "The animation is driven by visuals/answerScoreModel.js, a JavaScript port of normalize, exact_match, token_f1, and the practice score_pair that runs on python/fixtures/answers.json; tests/exact-match-and-token-f1-viz.test.mjs (tests/ once integrated) asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real solution, that each pair beat ends on that pair's own precision, recall, and F1 with exactly overlap-many links and the right number of struck articles, that the running means at the outro equal the worked means and at the end equal the practice means, that meters and alphas stay inside the unit interval at every sampled moment, that captions carry the measured numbers, and that drawScene runs against a bare context.",
+      "correctness": "The animation is driven by visuals/answerScoreModel.js, a JavaScript port of normalize, exact_match, token_f1, and the practice score_pair that runs on python/fixtures/answers.json; tests/exact-match-and-token-f1-viz.test.mjs (tests/ once integrated) asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real solution, that each pair beat ends on that pair's own precision, recall, and F1 with exactly overlap-many links and the right number of struck articles, that the running means at the outro equal the worked means and at the end equal the practice means, that meters and alphas stay inside the unit interval at every sampled moment, that captions carry the measured numbers, and that drawScene runs against a bare context. After each rest the figure replays the next of two further inputs (python/fixtures/alternate-inputs.json), whose traces (python/fixtures/alternate-traces.json) the further-inputs check derives from the same functions; tests/exact-match-and-token-f1-viz.test.mjs replays each exactly, checks that its captions state its own tokens, scores and practice, that its chips and first-gold line stay clear of the right column, that the outro and practice ring its own pairs, that the changed bar grows from its first F1 to its practice F1, and that every step ends without a ring. The means add unrounded scores and round once, as score_all does, and the lesson's own input draws exactly as before.",
       "check": "trace-fixture"
     }
   ]

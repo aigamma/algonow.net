@@ -151,12 +151,13 @@ def scored(prediction, gold):
             "recall": round(recall, 6), "f1": round(f1, 6)}
 
 
-def derive_trace():
+def derive_trace(pairs=PAIRS, practice_pairs=practice_answer.PAIRS):
     """Every pair's tokens, matches, and scores, the means, what string equality
     scored, and the practice run, all from the lesson's own functions. The
-    animation's JavaScript port must reproduce this exactly (six decimals)."""
+    animation's JavaScript port must reproduce this exactly (six decimals). The
+    defaults are the lesson's own pairs; the figure's further inputs pass theirs."""
     rows = []
-    for pair in PAIRS:
+    for pair in pairs:
         predicted, gold = normalize(pair["prediction"]), normalize(pair["gold"])
         assert [word for word in words_of(pair["prediction"]) if word not in ARTICLES] == predicted
         rows.append({"id": pair["id"], "prediction": pair["prediction"], "gold": pair["gold"],
@@ -164,9 +165,9 @@ def derive_trace():
                      "prediction_tokens": predicted, "gold_tokens": gold,
                      "prediction_matched": match_flags(predicted, gold), "gold_matched": match_flags(gold, predicted),
                      "string_equal": pair["prediction"] == pair["gold"], **scored(pair["prediction"], pair["gold"])})
-    worked_rows, mean_em, mean_f1 = score_all(PAIRS)
+    worked_rows, mean_em, mean_f1 = score_all(pairs)
     practice_rows = []
-    for pair in practice_answer.PAIRS:
+    for pair in practice_pairs:
         per_gold = [scored(pair["prediction"], gold) for gold in pair["gold"]]
         best = 0
         for index, entry in enumerate(per_gold):
@@ -179,7 +180,7 @@ def derive_trace():
                               "best_gold_tokens": gold_tokens, "prediction_matched": match_flags(normalize(pair["prediction"]), gold_tokens),
                               "gold_matched": match_flags(gold_tokens, normalize(pair["prediction"])),
                               "em": em, "overlap": overlap, "precision": round(precision, 6), "recall": round(recall, 6), "f1": round(f1, 6)})
-    practice_scored, practice_em, practice_f1 = practice_answer.score_all(practice_answer.PAIRS)
+    practice_scored, practice_em, practice_f1 = practice_answer.score_all(practice_pairs)
     return {"rows": rows, "mean_em": round(mean_em, 6), "mean_f1": round(mean_f1, 6),
             "shipped": {"string_equal_count": sum(1 for row in rows if row["string_equal"]),
                         "exact_match_count": sum(row["em"] for row in rows)},
@@ -203,6 +204,43 @@ class AnimationFixtures(unittest.TestCase):
         self.assertEqual((trace["mean_em"], trace["mean_f1"]), (0.4, 0.633333))
         self.assertEqual(trace["practice"]["rows"][2]["best_gold"], 1)
         self.assertEqual((trace["practice"]["mean_em"], trace["practice"]["mean_f1"]), (0.6, 0.733333))
+
+    def test_further_inputs_of_the_animation_are_what_the_solution_does(self):
+        """After each rest the figure plays another five pairs with their own acceptable
+        gold answers. Each stored trace is what normalize, exact_match, token_f1, score_all
+        and the practice score_pair do with them, and each input keeps the captions true:
+        no pair equal as a string, one or two pairs rescued and one or two given partial
+        credit below one, exactly one practice row gaining a later gold answer, and one
+        other two-gold row whose second gold scores lower, so its first score stands."""
+        inputs = json.loads((FIXTURES / "alternate-inputs.json").read_text(encoding="utf-8"))
+        traces = json.loads((FIXTURES / "alternate-traces.json").read_text(encoding="utf-8"))
+        self.assertEqual((len(inputs), len(traces)), (2, 2))
+        for data, stored in zip(inputs, traces):
+            practice_pairs = [{"id": pair["id"], "prediction": pair["prediction"], "gold": data["practice_golds"][pair["id"]]}
+                              for pair in data["pairs"]]
+            self.assertEqual(stored, derive_trace(data["pairs"], practice_pairs))
+            self.assertEqual(data["articles"], list(ARTICLES))
+            rows = stored["rows"]
+            self.assertEqual(len(rows), 5, "the chart on the right holds five pairs")
+            self.assertEqual(stored["shipped"]["string_equal_count"], 0, "capitals, punctuation, and articles differ")
+            rescued = [row["id"] for row in rows if row["em"] == 1 and not row["string_equal"]]
+            partial = [row["id"] for row in rows if row["em"] == 0 and row["f1"] > 0]
+            self.assertIn(len(rescued), (1, 2), "the outro joins them with 'and'")
+            self.assertIn(len(partial), (1, 2))
+            for row in rows:
+                if row["em"] == 0:
+                    self.assertLess(row["f1"], 1.0, "partial credit is below one")
+            practice = stored["practice"]["rows"]
+            self.assertTrue(all(len(entry["golds"]) <= 2 for entry in practice), "the caption names a second gold answer")
+            changed = [entry for entry, row in zip(practice, rows) if entry["f1"] != row["f1"]]
+            self.assertEqual(len(changed), 1)
+            self.assertGreaterEqual(changed[0]["best_gold"], 1, "it gains a later gold answer")
+            others = [entry for entry in practice if len(entry["golds"]) > 1 and entry is not changed[0]]
+            self.assertEqual(len(others), 1)
+            self.assertEqual(others[0]["best_gold"], 0)
+            self.assertLess(others[0]["per_gold"][1]["f1"], others[0]["per_gold"][0]["f1"], "so its first score stands")
+            first_gold = next(row["gold"] for row in rows if row["id"] == changed[0]["id"])
+            self.assertLessEqual(len(first_gold), 21, "the first-gold line ends before the right column")
 
 
 class StringEqualityOnTheSamePairs(unittest.TestCase):

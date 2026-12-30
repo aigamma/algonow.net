@@ -1,0 +1,108 @@
+[
+  {
+    "pairs": [
+      {
+        "id": "e1",
+        "prediction": "Roll back, then redeploy the last build",
+        "gold": "roll back the release and redeploy the last good build"
+      },
+      {
+        "id": "e2",
+        "prediction": "The staging branch.",
+        "gold": "staging branch"
+      },
+      {
+        "id": "e3",
+        "prediction": "a day",
+        "gold": "24 hours"
+      },
+      {
+        "id": "e4",
+        "prediction": "It deploys from main",
+        "gold": "main"
+      },
+      {
+        "id": "e5",
+        "prediction": "Logs, then Deploys",
+        "gold": "logs then deploys"
+      }
+    ],
+    "articles": [
+      "a",
+      "an",
+      "the"
+    ],
+    "practice_golds": {
+      "e1": [
+        "roll back the release and redeploy the last good build",
+        "roll back"
+      ],
+      "e2": [
+        "staging branch"
+      ],
+      "e3": [
+        "24 hours",
+        "one day"
+      ],
+      "e4": [
+        "main"
+      ],
+      "e5": [
+        "logs then deploys"
+      ]
+    }
+  },
+  {
+    "pairs": [
+      {
+        "id": "e1",
+        "prediction": "Two-factor authentication",
+        "gold": "two factor authentication"
+      },
+      {
+        "id": "e2",
+        "prediction": "The account owner.",
+        "gold": "account owner"
+      },
+      {
+        "id": "e3",
+        "prediction": "Ask an admin",
+        "gold": "an admin"
+      },
+      {
+        "id": "e4",
+        "prediction": "Profile, then Sessions",
+        "gold": "profile then sessions"
+      },
+      {
+        "id": "e5",
+        "prediction": "by email",
+        "gold": "SMS"
+      }
+    ],
+    "articles": [
+      "a",
+      "an",
+      "the"
+    ],
+    "practice_golds": {
+      "e1": [
+        "two factor authentication",
+        "2FA"
+      ],
+      "e2": [
+        "account owner"
+      ],
+      "e3": [
+        "an admin",
+        "ask an admin"
+      ],
+      "e4": [
+        "profile then sessions"
+      ],
+      "e5": [
+        "SMS"
+      ]
+    }
+  }
+]

@@ -1,0 +1,814 @@
+[
+  {
+    "rows": [
+      {
+        "id": "e1",
+        "prediction": "Roll back, then redeploy the last build",
+        "gold": "roll back the release and redeploy the last good build",
+        "prediction_words": [
+          "roll",
+          "back",
+          "then",
+          "redeploy",
+          "the",
+          "last",
+          "build"
+        ],
+        "gold_words": [
+          "roll",
+          "back",
+          "the",
+          "release",
+          "and",
+          "redeploy",
+          "the",
+          "last",
+          "good",
+          "build"
+        ],
+        "prediction_tokens": [
+          "roll",
+          "back",
+          "then",
+          "redeploy",
+          "last",
+          "build"
+        ],
+        "gold_tokens": [
+          "roll",
+          "back",
+          "release",
+          "and",
+          "redeploy",
+          "last",
+          "good",
+          "build"
+        ],
+        "prediction_matched": [
+          true,
+          true,
+          false,
+          true,
+          true,
+          true
+        ],
+        "gold_matched": [
+          true,
+          true,
+          false,
+          false,
+          true,
+          true,
+          false,
+          true
+        ],
+        "string_equal": false,
+        "em": 0,
+        "overlap": 5,
+        "precision": 0.833333,
+        "recall": 0.625,
+        "f1": 0.714286
+      },
+      {
+        "id": "e2",
+        "prediction": "The staging branch.",
+        "gold": "staging branch",
+        "prediction_words": [
+          "the",
+          "staging",
+          "branch"
+        ],
+        "gold_words": [
+          "staging",
+          "branch"
+        ],
+        "prediction_tokens": [
+          "staging",
+          "branch"
+        ],
+        "gold_tokens": [
+          "staging",
+          "branch"
+        ],
+        "prediction_matched": [
+          true,
+          true
+        ],
+        "gold_matched": [
+          true,
+          true
+        ],
+        "string_equal": false,
+        "em": 1,
+        "overlap": 2,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      {
+        "id": "e3",
+        "prediction": "a day",
+        "gold": "24 hours",
+        "prediction_words": [
+          "a",
+          "day"
+        ],
+        "gold_words": [
+          "24",
+          "hours"
+        ],
+        "prediction_tokens": [
+          "day"
+        ],
+        "gold_tokens": [
+          "24",
+          "hours"
+        ],
+        "prediction_matched": [
+          false
+        ],
+        "gold_matched": [
+          false,
+          false
+        ],
+        "string_equal": false,
+        "em": 0,
+        "overlap": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      {
+        "id": "e4",
+        "prediction": "It deploys from main",
+        "gold": "main",
+        "prediction_words": [
+          "it",
+          "deploys",
+          "from",
+          "main"
+        ],
+        "gold_words": [
+          "main"
+        ],
+        "prediction_tokens": [
+          "it",
+          "deploys",
+          "from",
+          "main"
+        ],
+        "gold_tokens": [
+          "main"
+        ],
+        "prediction_matched": [
+          false,
+          false,
+          false,
+          true
+        ],
+        "gold_matched": [
+          true
+        ],
+        "string_equal": false,
+        "em": 0,
+        "overlap": 1,
+        "precision": 0.25,
+        "recall": 1.0,
+        "f1": 0.4
+      },
+      {
+        "id": "e5",
+        "prediction": "Logs, then Deploys",
+        "gold": "logs then deploys",
+        "prediction_words": [
+          "logs",
+          "then",
+          "deploys"
+        ],
+        "gold_words": [
+          "logs",
+          "then",
+          "deploys"
+        ],
+        "prediction_tokens": [
+          "logs",
+          "then",
+          "deploys"
+        ],
+        "gold_tokens": [
+          "logs",
+          "then",
+          "deploys"
+        ],
+        "prediction_matched": [
+          true,
+          true,
+          true
+        ],
+        "gold_matched": [
+          true,
+          true,
+          true
+        ],
+        "string_equal": false,
+        "em": 1,
+        "overlap": 3,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    ],
+    "mean_em": 0.4,
+    "mean_f1": 0.622857,
+    "shipped": {
+      "string_equal_count": 0,
+      "exact_match_count": 2
+    },
+    "practice": {
+      "rows": [
+        {
+          "id": "e1",
+          "golds": [
+            "roll back the release and redeploy the last good build",
+            "roll back"
+          ],
+          "per_gold": [
+            {
+              "em": 0,
+              "overlap": 5,
+              "precision": 0.833333,
+              "recall": 0.625,
+              "f1": 0.714286
+            },
+            {
+              "em": 0,
+              "overlap": 2,
+              "precision": 0.333333,
+              "recall": 1.0,
+              "f1": 0.5
+            }
+          ],
+          "best_gold": 0,
+          "best_gold_tokens": [
+            "roll",
+            "back",
+            "release",
+            "and",
+            "redeploy",
+            "last",
+            "good",
+            "build"
+          ],
+          "prediction_matched": [
+            true,
+            true,
+            false,
+            true,
+            true,
+            true
+          ],
+          "gold_matched": [
+            true,
+            true,
+            false,
+            false,
+            true,
+            true,
+            false,
+            true
+          ],
+          "em": 0,
+          "overlap": 5,
+          "precision": 0.833333,
+          "recall": 0.625,
+          "f1": 0.714286
+        },
+        {
+          "id": "e2",
+          "golds": [
+            "staging branch"
+          ],
+          "per_gold": [
+            {
+              "em": 1,
+              "overlap": 2,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            }
+          ],
+          "best_gold": 0,
+          "best_gold_tokens": [
+            "staging",
+            "branch"
+          ],
+          "prediction_matched": [
+            true,
+            true
+          ],
+          "gold_matched": [
+            true,
+            true
+          ],
+          "em": 1,
+          "overlap": 2,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "e3",
+          "golds": [
+            "24 hours",
+            "one day"
+          ],
+          "per_gold": [
+            {
+              "em": 0,
+              "overlap": 0,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            {
+              "em": 0,
+              "overlap": 1,
+              "precision": 1.0,
+              "recall": 0.5,
+              "f1": 0.666667
+            }
+          ],
+          "best_gold": 1,
+          "best_gold_tokens": [
+            "one",
+            "day"
+          ],
+          "prediction_matched": [
+            true
+          ],
+          "gold_matched": [
+            false,
+            true
+          ],
+          "em": 0,
+          "overlap": 1,
+          "precision": 1.0,
+          "recall": 0.5,
+          "f1": 0.666667
+        },
+        {
+          "id": "e4",
+          "golds": [
+            "main"
+          ],
+          "per_gold": [
+            {
+              "em": 0,
+              "overlap": 1,
+              "precision": 0.25,
+              "recall": 1.0,
+              "f1": 0.4
+            }
+          ],
+          "best_gold": 0,
+          "best_gold_tokens": [
+            "main"
+          ],
+          "prediction_matched": [
+            false,
+            false,
+            false,
+            true
+          ],
+          "gold_matched": [
+            true
+          ],
+          "em": 0,
+          "overlap": 1,
+          "precision": 0.25,
+          "recall": 1.0,
+          "f1": 0.4
+        },
+        {
+          "id": "e5",
+          "golds": [
+            "logs then deploys"
+          ],
+          "per_gold": [
+            {
+              "em": 1,
+              "overlap": 3,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            }
+          ],
+          "best_gold": 0,
+          "best_gold_tokens": [
+            "logs",
+            "then",
+            "deploys"
+          ],
+          "prediction_matched": [
+            true,
+            true,
+            true
+          ],
+          "gold_matched": [
+            true,
+            true,
+            true
+          ],
+          "em": 1,
+          "overlap": 3,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      ],
+      "mean_em": 0.4,
+      "mean_f1": 0.75619
+    }
+  },
+  {
+    "rows": [
+      {
+        "id": "e1",
+        "prediction": "Two-factor authentication",
+        "gold": "two factor authentication",
+        "prediction_words": [
+          "twofactor",
+          "authentication"
+        ],
+        "gold_words": [
+          "two",
+          "factor",
+          "authentication"
+        ],
+        "prediction_tokens": [
+          "twofactor",
+          "authentication"
+        ],
+        "gold_tokens": [
+          "two",
+          "factor",
+          "authentication"
+        ],
+        "prediction_matched": [
+          false,
+          true
+        ],
+        "gold_matched": [
+          false,
+          false,
+          true
+        ],
+        "string_equal": false,
+        "em": 0,
+        "overlap": 1,
+        "precision": 0.5,
+        "recall": 0.333333,
+        "f1": 0.4
+      },
+      {
+        "id": "e2",
+        "prediction": "The account owner.",
+        "gold": "account owner",
+        "prediction_words": [
+          "the",
+          "account",
+          "owner"
+        ],
+        "gold_words": [
+          "account",
+          "owner"
+        ],
+        "prediction_tokens": [
+          "account",
+          "owner"
+        ],
+        "gold_tokens": [
+          "account",
+          "owner"
+        ],
+        "prediction_matched": [
+          true,
+          true
+        ],
+        "gold_matched": [
+          true,
+          true
+        ],
+        "string_equal": false,
+        "em": 1,
+        "overlap": 2,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      {
+        "id": "e3",
+        "prediction": "Ask an admin",
+        "gold": "an admin",
+        "prediction_words": [
+          "ask",
+          "an",
+          "admin"
+        ],
+        "gold_words": [
+          "an",
+          "admin"
+        ],
+        "prediction_tokens": [
+          "ask",
+          "admin"
+        ],
+        "gold_tokens": [
+          "admin"
+        ],
+        "prediction_matched": [
+          false,
+          true
+        ],
+        "gold_matched": [
+          true
+        ],
+        "string_equal": false,
+        "em": 0,
+        "overlap": 1,
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.666667
+      },
+      {
+        "id": "e4",
+        "prediction": "Profile, then Sessions",
+        "gold": "profile then sessions",
+        "prediction_words": [
+          "profile",
+          "then",
+          "sessions"
+        ],
+        "gold_words": [
+          "profile",
+          "then",
+          "sessions"
+        ],
+        "prediction_tokens": [
+          "profile",
+          "then",
+          "sessions"
+        ],
+        "gold_tokens": [
+          "profile",
+          "then",
+          "sessions"
+        ],
+        "prediction_matched": [
+          true,
+          true,
+          true
+        ],
+        "gold_matched": [
+          true,
+          true,
+          true
+        ],
+        "string_equal": false,
+        "em": 1,
+        "overlap": 3,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      {
+        "id": "e5",
+        "prediction": "by email",
+        "gold": "SMS",
+        "prediction_words": [
+          "by",
+          "email"
+        ],
+        "gold_words": [
+          "sms"
+        ],
+        "prediction_tokens": [
+          "by",
+          "email"
+        ],
+        "gold_tokens": [
+          "sms"
+        ],
+        "prediction_matched": [
+          false,
+          false
+        ],
+        "gold_matched": [
+          false
+        ],
+        "string_equal": false,
+        "em": 0,
+        "overlap": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      }
+    ],
+    "mean_em": 0.4,
+    "mean_f1": 0.613333,
+    "shipped": {
+      "string_equal_count": 0,
+      "exact_match_count": 2
+    },
+    "practice": {
+      "rows": [
+        {
+          "id": "e1",
+          "golds": [
+            "two factor authentication",
+            "2FA"
+          ],
+          "per_gold": [
+            {
+              "em": 0,
+              "overlap": 1,
+              "precision": 0.5,
+              "recall": 0.333333,
+              "f1": 0.4
+            },
+            {
+              "em": 0,
+              "overlap": 0,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            }
+          ],
+          "best_gold": 0,
+          "best_gold_tokens": [
+            "two",
+            "factor",
+            "authentication"
+          ],
+          "prediction_matched": [
+            false,
+            true
+          ],
+          "gold_matched": [
+            false,
+            false,
+            true
+          ],
+          "em": 0,
+          "overlap": 1,
+          "precision": 0.5,
+          "recall": 0.333333,
+          "f1": 0.4
+        },
+        {
+          "id": "e2",
+          "golds": [
+            "account owner"
+          ],
+          "per_gold": [
+            {
+              "em": 1,
+              "overlap": 2,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            }
+          ],
+          "best_gold": 0,
+          "best_gold_tokens": [
+            "account",
+            "owner"
+          ],
+          "prediction_matched": [
+            true,
+            true
+          ],
+          "gold_matched": [
+            true,
+            true
+          ],
+          "em": 1,
+          "overlap": 2,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "e3",
+          "golds": [
+            "an admin",
+            "ask an admin"
+          ],
+          "per_gold": [
+            {
+              "em": 0,
+              "overlap": 1,
+              "precision": 0.5,
+              "recall": 1.0,
+              "f1": 0.666667
+            },
+            {
+              "em": 1,
+              "overlap": 2,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            }
+          ],
+          "best_gold": 1,
+          "best_gold_tokens": [
+            "ask",
+            "admin"
+          ],
+          "prediction_matched": [
+            true,
+            true
+          ],
+          "gold_matched": [
+            true,
+            true
+          ],
+          "em": 1,
+          "overlap": 2,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "e4",
+          "golds": [
+            "profile then sessions"
+          ],
+          "per_gold": [
+            {
+              "em": 1,
+              "overlap": 3,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            }
+          ],
+          "best_gold": 0,
+          "best_gold_tokens": [
+            "profile",
+            "then",
+            "sessions"
+          ],
+          "prediction_matched": [
+            true,
+            true,
+            true
+          ],
+          "gold_matched": [
+            true,
+            true,
+            true
+          ],
+          "em": 1,
+          "overlap": 3,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        {
+          "id": "e5",
+          "golds": [
+            "SMS"
+          ],
+          "per_gold": [
+            {
+              "em": 0,
+              "overlap": 0,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            }
+          ],
+          "best_gold": 0,
+          "best_gold_tokens": [
+            "sms"
+          ],
+          "prediction_matched": [
+            false,
+            false
+          ],
+          "gold_matched": [
+            false
+          ],
+          "em": 0,
+          "overlap": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0
+        }
+      ],
+      "mean_em": 0.6,
+      "mean_f1": 0.68
+    }
+  }
+]

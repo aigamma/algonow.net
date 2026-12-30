@@ -4,6 +4,8 @@
 // reading-pace timeline, and turned into a drawable scene for any moment.
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
+// The figure's further inputs (python/fixtures/alternate-inputs.json) bring
+// their own pairs and acceptable gold answers.
 
 import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
 
@@ -85,8 +87,10 @@ export function buildTrace(data) {
       string_equal: pair.prediction === pair.gold, ...scored(pair.prediction, pair.gold, articles),
     };
   });
+  // The means add the unrounded scores in pair order, as score_all does, and
+  // round once: adding six-decimal roundings can move the sixth decimal.
   const meanEm = rows.reduce((sum, row) => sum + row.em, 0) / rows.length;
-  const meanF1 = rows.reduce((sum, row) => sum + row.f1, 0) / rows.length;
+  const meanF1 = data.pairs.reduce((sum, pair) => sum + tokenF1(pair.prediction, pair.gold, articles)[3], 0) / rows.length;
   const practiceRows = data.pairs.map((pair) => {
     const golds = data.practice_golds[pair.id];
     const perGold = golds.map((gold) => scored(pair.prediction, gold, articles));
@@ -100,7 +104,7 @@ export function buildTrace(data) {
     };
   });
   const practiceEm = practiceRows.reduce((sum, row) => sum + row.em, 0) / practiceRows.length;
-  const practiceF1 = practiceRows.reduce((sum, row) => sum + row.f1, 0) / practiceRows.length;
+  const practiceF1 = data.pairs.reduce((sum, pair) => sum + scorePair(pair.prediction, data.practice_golds[pair.id], articles).f1, 0) / practiceRows.length;
   return {
     rows,
     mean_em: round6(meanEm), mean_f1: round6(meanF1),

@@ -106,6 +106,10 @@ export const content = {
       description: 'Runs the three lesson files alone, checks the brace walk at its edges (nesting, braces inside strings, escaped quotes, truncation), every validation reason, the repair, and pins the animation fixtures to the solution; measures the whole-reply parse that shipped against the extractor on the same six replies.' },
     { path: 'python/fixtures/replies.json', role: 'fixture', language: 'json',
       description: 'The six replies, the required keys, and the priority range exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files. The trace fixture it replays ships in the project download.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further batches of replies that the animation reads after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further batch, for the tests.' },
   ],
 
   evidence: (

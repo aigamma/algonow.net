@@ -54,6 +54,16 @@
       "path": "python/fixtures/expected-trace.json",
       "description": "For every reply the depth and string flag after each character, the braces ignored inside strings, the span, the outcome, the reason, and the record; the tally and the reasons; the practice repair (the comma position, the repaired candidate, the note, the record, the tally); and what the whole-reply parse does (which replies it parses, which raise, which parsed record fails validation), all derived from the Python files; the animation must replay it exactly.",
       "sha256": "48f67f2f18cd0ea62a17551aa0d82b0882d3d33b377c41a89c59a7d52e609848"
+    },
+    {
+      "path": "python/fixtures/alternate-inputs.json",
+      "description": "Two further batches of six model replies, each with the lesson's six kinds of reply in another order, which the animation reads after each rest. Their traces are in alternate-traces.json.",
+      "sha256": "142507d5ce82751dcff2f60bc1600c097112087bb472a7001c6496748fcd5ded"
+    },
+    {
+      "path": "python/fixtures/alternate-traces.json",
+      "description": "The trace that find_json_span, parse_reply and the practice's repair produce for each further batch in alternate-inputs.json. A test derives every trace from the real code; only the tests read this file, so the page bundles just the inputs.",
+      "sha256": "40316ffb67c29a83097992e2230af34f7fb213566f95533c7268ea6d01f5cc15"
     }
   ],
   "checks": [
@@ -149,6 +159,13 @@
       "function": "test_expected_trace_is_what_the_solution_does"
     },
     {
+      "id": "further-inputs",
+      "kind": "correctness",
+      "description": "alternate-traces.json holds the traces the lesson's functions produce for the two further batches in alternate-inputs.json; each batch holds a clean object, a code fence, prose around an object with two braces inside a string, a reply that stops before the object closes, a text priority, and a comma before the closing brace that the practice repairs.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_further_inputs_of_the_animation_are_what_the_solution_does"
+    },
+    {
       "id": "naive-parse-crashes",
       "kind": "evaluation",
       "description": "json.loads on the whole reply, what shipped, raises on r2, r3, r4, and r6 and parses r1 and r5, and the parsed r5 fails validation on its text priority.",
@@ -168,7 +185,7 @@
       "kind": "canvas",
       "path": "visuals/JsonExtractViz.jsx",
       "description": "A short animation of the worked example, about three and a half seconds per reply and about half a minute in all: each reply laid out one character per cell, an amber cursor walking it while a depth meter counts open braces, cells inside a string shaded, a brace that did not count marked in amber, the span underlined in blue once the object closes, then the five checks ticking in order and the verdict with its reason, and a tally with one chip per reply; the intro lists the six replies and names what shipped (the whole-reply parse that parses two and raises on four); the practice variation drops the trailing comma at position 79 of r6 and accepts it. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
-      "correctness": "The animation is driven by visuals/jsonExtractModel.js, a JavaScript port of find_json_span (recording the depth and string flag after every character), validate, parse_reply, and repair_trailing_commas that runs on python/fixtures/replies.json; tests/extract-json-from-model-output-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real solution, that every reply beat walks to the last character, ticks the checks in order with nothing passing after a failure, and stamps the recorded verdict, that the tally chips match the outcomes at the outro and the practice ends at 4 accepted and 2 rejected, that captions carry the measured positions and reasons, that the cursor and depth stay within the walk at every sampled moment, and that drawScene runs against a bare context. The JavaScript parses the extracted span with JSON.parse in place of json.loads; the fixture pins every outcome and record.",
+      "correctness": "The animation is driven by visuals/jsonExtractModel.js, a JavaScript port of find_json_span (recording the depth and string flag after every character), validate, parse_reply, and repair_trailing_commas that runs on python/fixtures/replies.json; tests/extract-json-from-model-output-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real solution, that every reply beat walks to the last character, ticks the checks in order with nothing passing after a failure, and stamps the recorded verdict, that the tally chips match the outcomes at the outro and the practice ends at 4 accepted and 2 rejected, that captions carry the measured positions and reasons, that the cursor and depth stay within the walk at every sampled moment, and that drawScene runs against a bare context. The JavaScript parses the extracted span with JSON.parse in place of json.loads; the fixture pins every outcome and record. After each rest the figure replays the next of two further inputs (python/fixtures/alternate-inputs.json), whose traces (python/fixtures/alternate-traces.json) the further-inputs check derives from the same functions; tests/extract-json-from-model-output-viz.test.mjs replays each exactly, pins its captions, checks that it borrows no words from the lesson's replies, that every reply beat walks the reply's own characters with the depth meter following the walk, shades exactly its strings, boxes exactly the braces that do not count, underlines exactly its span and stamps its verdict, that the practice lights and drops the comma of its own reply, and that every text stays on the canvas, clear of the panels at the right, and the lesson's own replies draw exactly as before.",
       "check": "trace-fixture"
     }
   ]

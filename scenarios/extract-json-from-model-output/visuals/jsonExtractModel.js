@@ -119,7 +119,8 @@ export function buildTrace(data) {
       if (validate(whole, keys, range) !== null) naive.schema_invalid_parsed.push(reply.id);
     }
   }
-  const six = data.replies.find((reply) => reply.id === 'r6');
+  // The practice repairs the first reply rejected as invalid json.
+  const six = data.replies[replies.findIndex((entry) => entry.reason === 'invalid json')];
   const span = findJsonSpan(six.text);
   const candidate = six.text.slice(span[0], span[1] + 1);
   let commaIndex = null;
@@ -135,7 +136,7 @@ export function buildTrace(data) {
     replies,
     counts: { accepted, rejected: replies.length - accepted },
     reasons,
-    practice: { id: 'r6', comma_index: commaIndex, repaired_candidate: repairTrailingCommas(candidate), note: practiced.reason, record: practiced.record,
+    practice: { id: six.id, comma_index: commaIndex, repaired_candidate: repairTrailingCommas(candidate), note: practiced.reason, record: practiced.record,
       counts: { accepted: practiceAccepted, rejected: replies.length - practiceAccepted } },
     naive,
   };
@@ -160,16 +161,18 @@ const PRACTICE = 3.5;
 
 export const CHECK_LABELS = ['object closes', 'json parses', 'intent is text', 'priority 1 to 3', 'tags is a list'];
 
-function captionFor(entry) {
+// What each reply is comes from the reply itself: a clean object spans the whole text, a fenced one starts with the
+// fence, and any other accepted one has prose around it.
+function captionFor(entry, text) {
   const [start, end] = entry.span || [null, null];
   if (entry.outcome === 'accepted') {
-    if (entry.id === 'r1') return `${entry.id}: a clean object; the first brace opens at ${start} and the object closes at ${end} (${entry.length} characters, depth never above 1): json parses, every check passes, accepted.`;
-    if (entry.id === 'r2') return `${entry.id}: a code fence; the fence characters before position ${start} are skipped, the object closes at ${end}: parses, passes, accepted.`;
+    if (start === 0 && end === entry.length - 1) return `${entry.id}: a clean object; the first brace opens at ${start} and the object closes at ${end} (${entry.length} characters, depth never above 1): json parses, every check passes, accepted.`;
+    if (text.startsWith('```')) return `${entry.id}: a code fence; the fence characters before position ${start} are skipped, the object closes at ${end}: parses, passes, accepted.`;
     return `${entry.id}: prose before and after; the object opens at ${start}, the braces at ${entry.ignored_braces.join(' and ')} sit inside a string and do not count, it closes at ${end}: parses, passes, accepted.`;
   }
   if (entry.reason === 'no object') return `${entry.id}: the reply stops at ${entry.length - 1} before the object closes; depth never returns to 0, so there is no object: rejected (no object).`;
   if (entry.reason === 'invalid json') return `${entry.id}: the object closes at ${end}, but the comma before the closing brace is not valid JSON: rejected (invalid json).`;
-  return `${entry.id}: the object closes at ${end} and parses, but priority is the text high, not an integer from 1 to 3: rejected (${entry.reason}).`;
+  return `${entry.id}: the object closes at ${end} and parses, but priority is the text ${JSON.parse(text.slice(start, end + 1)).priority}, not an integer from 1 to 3: rejected (${entry.reason}).`;
 }
 
 export function buildTimeline(trace, data) {
@@ -181,7 +184,7 @@ export function buildTimeline(trace, data) {
     captionLate: `What shipped: json.loads on the whole reply parses ${trace.naive.parses.length} of the ${n} (${trace.naive.parses.join(', ')}), raises on ${trace.naive.raises.length}, and passes ${trace.naive.schema_invalid_parsed.join(', ')}'s text priority downstream.` });
   t += INTRO;
   trace.replies.forEach((entry, index) => {
-    beats.push({ kind: 'reply', start: t, duration: REPLY_BEAT, index, caption: captionFor(entry) });
+    beats.push({ kind: 'reply', start: t, duration: REPLY_BEAT, index, caption: captionFor(entry, data.replies[index].text) });
     t += REPLY_BEAT;
   });
   const acceptedIds = trace.replies.filter((entry) => entry.outcome === 'accepted').map((entry) => entry.id);
@@ -243,6 +246,7 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const firstReply = kinds.indexOf('reply');
   const lastReply = kinds.lastIndexOf('reply');
   const practiceBeat = kinds.indexOf('practice');
+  const practiceIndex = trace.replies.findIndex((entry) => entry.id === trace.practice.id);
 
   // Outcomes settled so far, for the tally chips.
   const settled = trace.replies.map((entry, index) => {
@@ -251,7 +255,7 @@ export function sceneAt(timeline, trace, data, elapsed) {
     if (beatIndex === replyBeatIndex && local >= STAMP_AT) return entry.outcome;
     return 'pending';
   });
-  if (beatIndex >= practiceBeat && local >= (beat.kind === 'practice' ? 2.4 : 0)) settled[5] = 'accepted';
+  if (beatIndex >= practiceBeat && local >= (beat.kind === 'practice' ? 2.4 : 0)) settled[practiceIndex] = 'accepted';
   const tally = {
     accepted: settled.filter((state) => state === 'accepted').length,
     rejected: settled.filter((state) => state === 'rejected').length,
@@ -283,7 +287,7 @@ export function sceneAt(timeline, trace, data, elapsed) {
     checklist = checkStates(entry, CHECK_LABELS.length);
     stamp = { kind: 'summary', text: `${trace.counts.accepted} accepted, ${trace.counts.rejected} rejected`, detail: 'every rejection names its reason' };
   } else {
-    const entry = trace.replies[5];
+    const entry = trace.replies[practiceIndex];
     reply = replyView(entry, textOf(entry.id), entry.length);
     const removed = local >= 1.2;
     practice = { commaIndex: trace.practice.comma_index, commaAlpha: removed ? 1 - ramp(local, 1.2, 0.5) : ramp(local, 0.3, 0.4), removed };

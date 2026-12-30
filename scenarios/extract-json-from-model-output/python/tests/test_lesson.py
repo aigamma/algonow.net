@@ -158,16 +158,18 @@ def walk_trace(text):
     return {"depths": depths, "in_string": flags, "ignored_braces": ignored, "span": span}
 
 
-def derive_trace():
+def derive_trace(replies=REPLIES):
     """Every reply's walk, outcome, and record, the practice repair, and what the
-    whole-reply parse that shipped does; the animation's JavaScript port must match."""
-    replies, reasons, naive_parses, naive_raises, bad_parsed = [], {}, [], [], []
-    for reply in REPLIES:
+    whole-reply parse that shipped does; the animation's JavaScript port must match.
+    The default is the lesson's own six replies; the figure's further inputs pass
+    theirs. The practice repairs the first reply rejected as invalid json."""
+    entries, reasons, naive_parses, naive_raises, bad_parsed = [], {}, [], [], []
+    for reply in replies:
         text = reply["text"]
         walk = walk_trace(text)
         assert (tuple(walk["span"]) if walk["span"] else None) == find_json_span(text), "the recorded walk and the real function agree"
         record, reason = parse_reply(text)
-        replies.append({"id": reply["id"], "length": len(text), **walk,
+        entries.append({"id": reply["id"], "length": len(text), **walk,
                         "outcome": "accepted" if record is not None else "rejected", "reason": reason, "record": record})
         if record is None:
             reasons.setdefault(reason, []).append(reply["id"])
@@ -178,7 +180,8 @@ def derive_trace():
                 bad_parsed.append(reply["id"])
         except json.JSONDecodeError:
             naive_raises.append(reply["id"])
-    text = TEXT["r6"]
+    repaired = next(reply for reply, entry in zip(replies, entries) if entry["reason"] == "invalid json")
+    text = repaired["text"]
     start, end = find_json_span(text)
     candidate = text[start:end + 1]
     comma_index = None
@@ -187,16 +190,16 @@ def derive_trace():
             comma_index = start + index
     record, note = practice_answer.parse_reply(text)
     practice_accepted = 0
-    for reply in REPLIES:
+    for reply in replies:
         if practice_answer.parse_reply(reply["text"])[0] is not None:
             practice_accepted += 1
-    accepted = len([entry for entry in replies if entry["outcome"] == "accepted"])
+    accepted = len([entry for entry in entries if entry["outcome"] == "accepted"])
     return {
-        "replies": replies,
-        "counts": {"accepted": accepted, "rejected": len(replies) - accepted},
+        "replies": entries,
+        "counts": {"accepted": accepted, "rejected": len(entries) - accepted},
         "reasons": reasons,
-        "practice": {"id": "r6", "comma_index": comma_index, "repaired_candidate": practice_answer.repair_trailing_commas(candidate),
-                     "note": note, "record": record, "counts": {"accepted": practice_accepted, "rejected": len(replies) - practice_accepted}},
+        "practice": {"id": repaired["id"], "comma_index": comma_index, "repaired_candidate": practice_answer.repair_trailing_commas(candidate),
+                     "note": note, "record": record, "counts": {"accepted": practice_accepted, "rejected": len(entries) - practice_accepted}},
         "naive": {"parses": naive_parses, "raises": naive_raises, "schema_invalid_parsed": bad_parsed},
     }
 
@@ -221,6 +224,55 @@ class AnimationFixtures(unittest.TestCase):
         self.assertEqual(trace["counts"], {"accepted": 3, "rejected": 3})
         self.assertEqual(trace["practice"]["comma_index"], 79)
         self.assertEqual(trace["practice"]["counts"], {"accepted": 4, "rejected": 2})
+
+    def test_further_inputs_of_the_animation_are_what_the_solution_does(self):
+        """After each rest the figure reads another six replies. Each stored
+        trace is what find_json_span, parse_reply and the practice's repair
+        produce, and each batch holds the lesson's six kinds in another order,
+        so the captions' fixed words stay true: a clean object spanning the
+        whole reply ("depth never above 1"), a code fence, prose before and
+        after with two braces inside a string, a reply that stops before the
+        object closes, a text priority, and a comma before the closing brace,
+        which the practice repairs."""
+        inputs = json.loads((FIXTURES / "alternate-inputs.json").read_text(encoding="utf-8"))
+        traces = json.loads((FIXTURES / "alternate-traces.json").read_text(encoding="utf-8"))
+        self.assertEqual((len(inputs), len(traces)), (2, 2))
+        for data, stored in zip(inputs, traces):
+            self.assertEqual(stored, derive_trace(data["replies"]))
+            self.assertEqual((data["required_keys"], data["priority_range"]), (REQUIRED_KEYS, [1, 3]))
+            text = {reply["id"]: reply["text"] for reply in data["replies"]}
+            entries = {entry["id"]: entry for entry in stored["replies"]}
+            self.assertEqual(len(text), 6)
+            self.assertFalse(set(text) & set(TEXT), "its own replies")
+            self.assertTrue(all(len(value) <= 160 for value in text.values()), "two strip rows at most")
+            self.assertTrue(all(max(entry["depths"]) <= 1 for entry in entries.values()), "depth never above 1")
+            self.assertEqual(stored["counts"], {"accepted": 3, "rejected": 3})
+            self.assertEqual(sorted(stored["reasons"]), ["invalid json", "no object", "priority must be an integer from 1 to 3"])
+            self.assertTrue(all(len(ids) == 1 for ids in stored["reasons"].values()))
+            kinds = []
+            for reply_id, entry in entries.items():
+                if entry["outcome"] != "accepted":
+                    continue
+                start, end = entry["span"]
+                if (start, end) == (0, entry["length"] - 1):
+                    kinds.append("clean")
+                elif text[reply_id].startswith("```"):
+                    kinds.append("fence")
+                    self.assertEqual((text[reply_id][:start], text[reply_id][end + 1:]), ("```json\n", "\n```"))
+                else:
+                    kinds.append("prose")
+                    self.assertTrue(text[reply_id][:start].strip() and text[reply_id][end + 1:].strip(), "prose before and after")
+                    self.assertEqual(len(entry["ignored_braces"]), 2, "the braces at X and Y")
+            self.assertEqual(sorted(kinds), ["clean", "fence", "prose"])
+            bad = stored["reasons"]["priority must be an integer from 1 to 3"][0]
+            start, end = entries[bad]["span"]
+            self.assertIsInstance(json.loads(text[bad][start:end + 1])["priority"], str, "priority is the text")
+            comma = stored["reasons"]["invalid json"][0]
+            start, end = entries[comma]["span"]
+            self.assertTrue(text[comma][start:end].rstrip().endswith(","), "the comma before the closing brace")
+            self.assertEqual((stored["practice"]["id"], stored["practice"]["note"]), (comma, "repaired a trailing comma"))
+            self.assertEqual(stored["practice"]["counts"], {"accepted": 4, "rejected": 2})
+            self.assertEqual((len(stored["naive"]["parses"]), len(stored["naive"]["raises"]), stored["naive"]["schema_invalid_parsed"]), (2, 4, [bad]))
 
 
 class WholeReplyParseOnTheSameReplies(unittest.TestCase):

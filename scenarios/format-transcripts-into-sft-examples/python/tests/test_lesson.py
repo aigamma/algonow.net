@@ -9,6 +9,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from sft_examples import practice_answer
 from sft_examples.solution import MAX_HISTORY, ROWS, build_examples, group_turns, position_of
@@ -140,10 +141,13 @@ class PracticeVariation(unittest.TestCase):
         self.assertEqual(segment(answer, "def position_of"), segment(starter, "def position_of"))
 
 
-def derive_trace():
+def derive_trace(rows=ROWS, max_history=MAX_HISTORY, system=SYSTEM, min_target_words=MIN_TARGET_WORDS):
     """The walk, examples, practice, and shipped baseline from the lesson's own
-    functions; the animation's JavaScript port must reproduce this exactly."""
-    conversations = group_turns(ROWS)
+    functions; the animation's JavaScript port must reproduce this exactly.
+    The defaults are the lesson's rows; the animation's further exports pass
+    their own, and the practice answer runs with their system message and
+    minimum target length in place of its constants."""
+    conversations = group_turns(rows)
 
     def walk(builder, skip_reason):
         rows, examples = [], []
@@ -154,7 +158,7 @@ def derive_trace():
                 words = len(turn["text"].split())
                 skipped = skip_reason(turn["text"], words)
                 record = {"conversation": conversation_id, "position": position, "turn": turn["turn"], "words": words,
-                          "decision": skipped if skipped else "example", "start": max(0, position - MAX_HISTORY),
+                          "decision": skipped if skipped else "example", "start": max(0, position - max_history),
                           "context_size": 0, "dropped": 0}
                 if not skipped:
                     record["context_size"] = position - record["start"]
@@ -163,15 +167,16 @@ def derive_trace():
         return rows
 
     worked_walk = walk(build_examples, lambda text, words: "skipped-empty" if text == "" else None)
-    practice_walk = walk(practice_answer.build_examples, lambda text, words: ("skipped-empty" if text == "" else "skipped-short") if words < MIN_TARGET_WORDS else None)
-    examples, skipped = build_examples(ROWS, max_history=MAX_HISTORY)
-    practice_examples, practice_skipped = practice_answer.build_examples(ROWS, max_history=MAX_HISTORY)
-    shipped = last_turn_examples(ROWS)
+    practice_walk = walk(practice_answer.build_examples, lambda text, words: ("skipped-empty" if text == "" else "skipped-short") if words < min_target_words else None)
+    examples, skipped = build_examples(rows, max_history=max_history)
+    with mock.patch.multiple(practice_answer, SYSTEM=system, MIN_TARGET_WORDS=min_target_words):
+        practice_examples, practice_skipped = practice_answer.build_examples(rows, max_history=max_history)
+    shipped = last_turn_examples(rows)
     return {
-        "max_history": MAX_HISTORY,
+        "max_history": max_history,
         "conversations": {cid: [{"turn": t["turn"], "role": t["role"], "text": t["text"]} for t in turns] for cid, turns in conversations.items()},
         "walk": worked_walk, "examples": examples, "skipped": skipped,
-        "practice": {"system": SYSTEM, "min_target_words": MIN_TARGET_WORDS, "walk": practice_walk,
+        "practice": {"system": system, "min_target_words": min_target_words, "walk": practice_walk,
                      "examples": practice_examples, "skipped": practice_skipped},
         "shipped": {"examples": [{"conversation": e["conversation"], "turn": e["turn"], "context_size": len(e["context"])} for e in shipped],
                     "max_context": max(len(e["context"]) for e in shipped)},
@@ -193,6 +198,63 @@ class AnimationFixtures(unittest.TestCase):
                          [(2, "example", 1, 0), (4, "skipped-empty", 0, 0), (6, "example", 4, 1), (2, "example", 1, 0)])
         self.assertEqual([w["decision"] for w in trace["practice"]["walk"]], ["example", "skipped-empty", "example", "skipped-short"])
         self.assertEqual(trace["shipped"]["max_context"], 5)
+
+    def test_further_inputs_of_the_animation_are_what_the_solution_does(self):
+        """After each rest the figure formats another export. Each stored trace
+        is re-derived from the real functions, and each export keeps what the
+        figure's captions say and what its layout holds: two interleaved
+        conversations with one row out of turn order (the intro names it), at
+        most nine rows (the list stays above the lanes), two to six turns a
+        conversation (a lane's chips), a window of two to four (with the
+        practice's system chip a context still fits a card), at most three
+        examples (cards), one empty turn (one note), at most one turn outside
+        any window (a card's title), one longest context, at the window (the
+        outro's outline), one shipped context over the window with one answer
+        it never made a target (the late intro), one short answer of several
+        words for the practice to skip, and, with three cards, at most five
+        turns in the second conversation (the empty turn's note rests beside
+        that lane, clear of its fifth chip)."""
+        inputs = json.loads((FIXTURES / "alternate-inputs.json").read_text(encoding="utf-8"))
+        traces = json.loads((FIXTURES / "alternate-traces.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(inputs), 2)
+        self.assertEqual(len(traces), len(inputs))
+        for data, stored in zip(inputs, traces):
+            window = data["max_history"]
+            trace = derive_trace(data["rows"], window, data["system"], data["min_target_words"])
+            self.assertEqual(stored, trace)
+            conversations = group_turns(data["rows"])
+            self.assertEqual(len(conversations), 2)
+            order = [row["conversation"] for row in data["rows"]]
+            self.assertGreaterEqual(sum(1 for a, b in zip(order, order[1:]) if a != b), 2, "the two conversations are interleaved")
+            latest, late = {}, []
+            for row in data["rows"]:
+                if row["conversation"] in latest and row["turn"] < latest[row["conversation"]]:
+                    late.append(row)
+                latest[row["conversation"]] = max(latest.get(row["conversation"], row["turn"]), row["turn"])
+            self.assertEqual(len(late), 1, "one row arrives after a later turn of its conversation")
+            self.assertLessEqual(len(data["rows"]), 9)
+            self.assertTrue(all(2 <= len(turns) <= 6 for turns in conversations.values()))
+            self.assertTrue(2 <= window <= 4)
+            self.assertLessEqual(len(trace["examples"]), 3)
+            self.assertEqual([w["decision"] for w in trace["walk"]].count("skipped-empty"), 1)
+            self.assertTrue(all(w["dropped"] <= 1 for w in trace["walk"]))
+            sizes = [len(e["context"]) for e in trace["examples"]]
+            self.assertEqual((max(sizes), sizes.count(window)), (window, 1), "one longest context, at the window")
+            shipped = [e["context_size"] for e in trace["shipped"]["examples"]]
+            self.assertGreater(max(shipped), window)
+            self.assertEqual(shipped.count(max(shipped)), 1)
+            top = trace["shipped"]["examples"][shipped.index(max(shipped))]
+            targets = {(e["conversation"], e["turn"]) for e in trace["shipped"]["examples"]}
+            missed = [(name, t["turn"]) for name, turns in conversations.items() for t in turns
+                      if t["role"] == "assistant" and t["text"] != "" and (name, t["turn"]) not in targets]
+            self.assertEqual([name for name, _ in missed], [top["conversation"]], "one answer never a target, in the conversation that overran")
+            short = [w for w in trace["practice"]["walk"] if w["decision"] == "skipped-short"]
+            self.assertEqual(len(short), 1)
+            self.assertGreaterEqual(short[0]["words"], 2)
+            if len(trace["examples"]) == 3:
+                self.assertLessEqual(len(conversations[list(conversations)[1]]), 5, "under three cards the empty turn's note rests beside the second lane")
+            for example in trace["practice"]["examples"]:
+                self.assertEqual(example["context"][0], {"role": "system", "text": data["system"]}, "the practice ran with this export's system message")
 
 
 class LastTurnOnlyOnTheSameRows(unittest.TestCase):

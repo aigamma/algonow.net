@@ -104,6 +104,10 @@ export const content = {
       description: 'Runs the three lesson files alone, checks the grouping and the sort, the duplicate rejection, the window at every size, the skip rule, the practice, pins the animation fixtures to the solution, and measures the one-example-per-conversation builder that shipped on the same rows.' },
     { path: 'python/fixtures/turns.json', role: 'fixture', language: 'json',
       description: 'The nine rows, the window, the system message, and the minimum word count exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files. The trace fixture it replays ships in the project download.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further transcript exports that the animation formats after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further export; only the tests read it.' },
   ],
 
   evidence: (

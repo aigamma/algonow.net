@@ -1,0 +1,485 @@
+[
+ {
+  "max_history": 3,
+  "conversations": {
+   "s1": [
+    {
+     "turn": 1,
+     "role": "user",
+     "text": "My Wi-Fi keeps dropping every evening."
+    },
+    {
+     "turn": 2,
+     "role": "user",
+     "text": "It is the mesh router in the hallway."
+    },
+    {
+     "turn": 3,
+     "role": "assistant",
+     "text": "Evening drops usually mean a crowded channel; set the 5 GHz band to a fixed channel."
+    },
+    {
+     "turn": 4,
+     "role": "user",
+     "text": "Which channel should I pick?"
+    },
+    {
+     "turn": 5,
+     "role": "assistant",
+     "text": "Pick 36 or 149, whichever the scan shows as least crowded, then restart the router."
+    }
+   ],
+   "s2": [
+    {
+     "turn": 1,
+     "role": "user",
+     "text": "Where do I see the firmware version?"
+    },
+    {
+     "turn": 2,
+     "role": "assistant",
+     "text": ""
+    },
+    {
+     "turn": 3,
+     "role": "assistant",
+     "text": "Like this."
+    },
+    {
+     "turn": 4,
+     "role": "user",
+     "text": "Got it, thank you."
+    }
+   ]
+  },
+  "walk": [
+   {
+    "conversation": "s1",
+    "position": 2,
+    "turn": 3,
+    "words": 16,
+    "decision": "example",
+    "start": 0,
+    "context_size": 2,
+    "dropped": 0
+   },
+   {
+    "conversation": "s1",
+    "position": 4,
+    "turn": 5,
+    "words": 15,
+    "decision": "example",
+    "start": 1,
+    "context_size": 3,
+    "dropped": 1
+   },
+   {
+    "conversation": "s2",
+    "position": 1,
+    "turn": 2,
+    "words": 0,
+    "decision": "skipped-empty",
+    "start": 0,
+    "context_size": 0,
+    "dropped": 0
+   },
+   {
+    "conversation": "s2",
+    "position": 2,
+    "turn": 3,
+    "words": 2,
+    "decision": "example",
+    "start": 0,
+    "context_size": 2,
+    "dropped": 0
+   }
+  ],
+  "examples": [
+   {
+    "conversation": "s1",
+    "turn": 3,
+    "context": [
+     {
+      "role": "user",
+      "text": "My Wi-Fi keeps dropping every evening."
+     },
+     {
+      "role": "user",
+      "text": "It is the mesh router in the hallway."
+     }
+    ],
+    "target": "Evening drops usually mean a crowded channel; set the 5 GHz band to a fixed channel."
+   },
+   {
+    "conversation": "s1",
+    "turn": 5,
+    "context": [
+     {
+      "role": "user",
+      "text": "It is the mesh router in the hallway."
+     },
+     {
+      "role": "assistant",
+      "text": "Evening drops usually mean a crowded channel; set the 5 GHz band to a fixed channel."
+     },
+     {
+      "role": "user",
+      "text": "Which channel should I pick?"
+     }
+    ],
+    "target": "Pick 36 or 149, whichever the scan shows as least crowded, then restart the router."
+   },
+   {
+    "conversation": "s2",
+    "turn": 3,
+    "context": [
+     {
+      "role": "user",
+      "text": "Where do I see the firmware version?"
+     },
+     {
+      "role": "assistant",
+      "text": ""
+     }
+    ],
+    "target": "Like this."
+   }
+  ],
+  "skipped": 1,
+  "practice": {
+   "system": "You are the home network help desk. Answer in short, plain steps.",
+   "min_target_words": 3,
+   "walk": [
+    {
+     "conversation": "s1",
+     "position": 2,
+     "turn": 3,
+     "words": 16,
+     "decision": "example",
+     "start": 0,
+     "context_size": 2,
+     "dropped": 0
+    },
+    {
+     "conversation": "s1",
+     "position": 4,
+     "turn": 5,
+     "words": 15,
+     "decision": "example",
+     "start": 1,
+     "context_size": 3,
+     "dropped": 1
+    },
+    {
+     "conversation": "s2",
+     "position": 1,
+     "turn": 2,
+     "words": 0,
+     "decision": "skipped-empty",
+     "start": 0,
+     "context_size": 0,
+     "dropped": 0
+    },
+    {
+     "conversation": "s2",
+     "position": 2,
+     "turn": 3,
+     "words": 2,
+     "decision": "skipped-short",
+     "start": 0,
+     "context_size": 0,
+     "dropped": 0
+    }
+   ],
+   "examples": [
+    {
+     "conversation": "s1",
+     "turn": 3,
+     "context": [
+      {
+       "role": "system",
+       "text": "You are the home network help desk. Answer in short, plain steps."
+      },
+      {
+       "role": "user",
+       "text": "My Wi-Fi keeps dropping every evening."
+      },
+      {
+       "role": "user",
+       "text": "It is the mesh router in the hallway."
+      }
+     ],
+     "target": "Evening drops usually mean a crowded channel; set the 5 GHz band to a fixed channel."
+    },
+    {
+     "conversation": "s1",
+     "turn": 5,
+     "context": [
+      {
+       "role": "system",
+       "text": "You are the home network help desk. Answer in short, plain steps."
+      },
+      {
+       "role": "user",
+       "text": "It is the mesh router in the hallway."
+      },
+      {
+       "role": "assistant",
+       "text": "Evening drops usually mean a crowded channel; set the 5 GHz band to a fixed channel."
+      },
+      {
+       "role": "user",
+       "text": "Which channel should I pick?"
+      }
+     ],
+     "target": "Pick 36 or 149, whichever the scan shows as least crowded, then restart the router."
+    }
+   ],
+   "skipped": 2
+  },
+  "shipped": {
+   "examples": [
+    {
+     "conversation": "s1",
+     "turn": 5,
+     "context_size": 4
+    },
+    {
+     "conversation": "s2",
+     "turn": 3,
+     "context_size": 2
+    }
+   ],
+   "max_context": 4
+  }
+ },
+ {
+  "max_history": 2,
+  "conversations": {
+   "m4": [
+    {
+     "turn": 1,
+     "role": "user",
+     "text": "Can I get a refund for a duplicate charge?"
+    },
+    {
+     "turn": 2,
+     "role": "assistant",
+     "text": "Yes, under Disputes."
+    },
+    {
+     "turn": 3,
+     "role": "user",
+     "text": "Done, thank you."
+    }
+   ],
+   "m7": [
+    {
+     "turn": 1,
+     "role": "user",
+     "text": "My card was declined at checkout."
+    },
+    {
+     "turn": 2,
+     "role": "assistant",
+     "text": "Was it an online purchase?"
+    },
+    {
+     "turn": 3,
+     "role": "user",
+     "text": "Yes, on a travel booking site."
+    },
+    {
+     "turn": 4,
+     "role": "assistant",
+     "text": "Online travel payments need 3-D Secure: approve the prompt in the app, then retry the payment."
+    },
+    {
+     "turn": 5,
+     "role": "assistant",
+     "text": ""
+    }
+   ]
+  },
+  "walk": [
+   {
+    "conversation": "m4",
+    "position": 1,
+    "turn": 2,
+    "words": 3,
+    "decision": "example",
+    "start": 0,
+    "context_size": 1,
+    "dropped": 0
+   },
+   {
+    "conversation": "m7",
+    "position": 1,
+    "turn": 2,
+    "words": 5,
+    "decision": "example",
+    "start": 0,
+    "context_size": 1,
+    "dropped": 0
+   },
+   {
+    "conversation": "m7",
+    "position": 3,
+    "turn": 4,
+    "words": 16,
+    "decision": "example",
+    "start": 1,
+    "context_size": 2,
+    "dropped": 1
+   },
+   {
+    "conversation": "m7",
+    "position": 4,
+    "turn": 5,
+    "words": 0,
+    "decision": "skipped-empty",
+    "start": 2,
+    "context_size": 0,
+    "dropped": 0
+   }
+  ],
+  "examples": [
+   {
+    "conversation": "m4",
+    "turn": 2,
+    "context": [
+     {
+      "role": "user",
+      "text": "Can I get a refund for a duplicate charge?"
+     }
+    ],
+    "target": "Yes, under Disputes."
+   },
+   {
+    "conversation": "m7",
+    "turn": 2,
+    "context": [
+     {
+      "role": "user",
+      "text": "My card was declined at checkout."
+     }
+    ],
+    "target": "Was it an online purchase?"
+   },
+   {
+    "conversation": "m7",
+    "turn": 4,
+    "context": [
+     {
+      "role": "assistant",
+      "text": "Was it an online purchase?"
+     },
+     {
+      "role": "user",
+      "text": "Yes, on a travel booking site."
+     }
+    ],
+    "target": "Online travel payments need 3-D Secure: approve the prompt in the app, then retry the payment."
+   }
+  ],
+  "skipped": 1,
+  "practice": {
+   "system": "You are the card payments assistant. Never ask for a full card number.",
+   "min_target_words": 4,
+   "walk": [
+    {
+     "conversation": "m4",
+     "position": 1,
+     "turn": 2,
+     "words": 3,
+     "decision": "skipped-short",
+     "start": 0,
+     "context_size": 0,
+     "dropped": 0
+    },
+    {
+     "conversation": "m7",
+     "position": 1,
+     "turn": 2,
+     "words": 5,
+     "decision": "example",
+     "start": 0,
+     "context_size": 1,
+     "dropped": 0
+    },
+    {
+     "conversation": "m7",
+     "position": 3,
+     "turn": 4,
+     "words": 16,
+     "decision": "example",
+     "start": 1,
+     "context_size": 2,
+     "dropped": 1
+    },
+    {
+     "conversation": "m7",
+     "position": 4,
+     "turn": 5,
+     "words": 0,
+     "decision": "skipped-empty",
+     "start": 2,
+     "context_size": 0,
+     "dropped": 0
+    }
+   ],
+   "examples": [
+    {
+     "conversation": "m7",
+     "turn": 2,
+     "context": [
+      {
+       "role": "system",
+       "text": "You are the card payments assistant. Never ask for a full card number."
+      },
+      {
+       "role": "user",
+       "text": "My card was declined at checkout."
+      }
+     ],
+     "target": "Was it an online purchase?"
+    },
+    {
+     "conversation": "m7",
+     "turn": 4,
+     "context": [
+      {
+       "role": "system",
+       "text": "You are the card payments assistant. Never ask for a full card number."
+      },
+      {
+       "role": "assistant",
+       "text": "Was it an online purchase?"
+      },
+      {
+       "role": "user",
+       "text": "Yes, on a travel booking site."
+      }
+     ],
+     "target": "Online travel payments need 3-D Secure: approve the prompt in the app, then retry the payment."
+    }
+   ],
+   "skipped": 2
+  },
+  "shipped": {
+   "examples": [
+    {
+     "conversation": "m4",
+     "turn": 2,
+     "context_size": 1
+    },
+    {
+     "conversation": "m7",
+     "turn": 4,
+     "context_size": 3
+    }
+   ],
+   "max_context": 3
+  }
+ }
+]

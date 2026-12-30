@@ -54,6 +54,16 @@
       "path": "python/fixtures/expected-trace.json",
       "description": "The sorted conversations, the walk over the four assistant turns (position, start, context size, dropped turns, decision), the examples, the practice walk and examples, and the one-per-conversation baseline that shipped, all derived from the Python files; the animation must replay it exactly.",
       "sha256": "32f5d7eaa6c6a883417824f428e65e484fe813a43540ba05ea42de47f97f10d9"
+    },
+    {
+      "path": "python/fixtures/alternate-inputs.json",
+      "description": "Two further transcript exports, each with its rows, window, system message and minimum target length, which the animation formats after each rest.",
+      "sha256": "65efda36204d90d40ac93479e2919238ab294408aa581efa4c42d76576c58d14"
+    },
+    {
+      "path": "python/fixtures/alternate-traces.json",
+      "description": "The trace that group_turns, build_examples, the practice answer and the shipped last-turn builder produce for each further export in alternate-inputs.json. A test derives every trace from the real code; only the tests read this file.",
+      "sha256": "3647d21b4b1c6a5038a25f215840ed814427c693eccde62af3b50aaafa368be8"
     }
   ],
   "checks": [
@@ -156,6 +166,13 @@
       "function": "test_expected_trace_is_what_the_solution_does"
     },
     {
+      "id": "further-inputs",
+      "kind": "correctness",
+      "description": "alternate-traces.json holds the traces the lesson's functions produce for the two further exports in alternate-inputs.json; each has two interleaved conversations with one row out of turn order, at most nine rows, at most three examples and one empty turn, one longest context at the window, one shipped context over it with one answer never a target, and one short answer for the practice to skip.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_further_inputs_of_the_animation_are_what_the_solution_does"
+    },
+    {
       "id": "shipped-overruns-window",
       "kind": "evaluation",
       "description": "On the same rows the one-per-conversation builder that shipped makes two examples, c1's context holding five turns, over the window, and never targets the answer at c1 turn 2.",
@@ -175,7 +192,7 @@
       "kind": "canvas",
       "path": "visuals/TranscriptWindowViz.jsx",
       "description": "A short animation of the worked example, about three seconds per assistant turn and about twenty-five seconds in all: the nine rows appear in export order, glide into two lanes in turn order, then each assistant turn is visited with a dashed window bracket over the turns that become the context (at most four), a green target chip and an example card on the right, or a red chip and a skip note for the empty turn; the outro states three examples, one skipped, and the two-example baseline that shipped with a five-turn context; the practice variation adds a system entry to every card and fades the two-word answer as skipped. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
-      "correctness": "The animation is driven by visuals/transcriptWindowModel.js, a JavaScript port of group_turns, build_examples, and the one-per-conversation baseline that runs on python/fixtures/turns.json; tests/format-transcripts-into-sft-examples-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real solution, that each walk beat ends with the window bracket at the record's start and position and the card count at the example number, that the outro counts read three and one and the end of the practice reads two and two with the short answer's card faded, that rows stay on the canvas and counts never exceed the totals at every sampled moment, and that drawScene runs against a bare context. Frames rendered with headless Edge at several moments were inspected at 900 pixels.",
+      "correctness": "The animation is driven by visuals/transcriptWindowModel.js, a JavaScript port of group_turns, build_examples, and the one-per-conversation baseline that runs on python/fixtures/turns.json; tests/format-transcripts-into-sft-examples-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real solution, that each walk beat ends with the window bracket at the record's start and position and the card count at the example number, that the outro counts read three and one and the end of the practice reads two and two with the short answer's card faded, that rows stay on the canvas and counts never exceed the totals at every sampled moment, and that drawScene runs against a bare context. Frames rendered with headless Edge at several moments were inspected at 900 pixels. After each rest the figure replays the next of two further inputs (python/fixtures/alternate-inputs.json), whose traces (python/fixtures/alternate-traces.json) the further-inputs check derives from the same functions; tests/format-transcripts-into-sft-examples-viz.test.mjs replays each exactly, pins every caption in order, checks that it borrows nothing from the lesson's rows, that each row glides into its own lane, that each assistant turn rings its own chip and brackets its own window, that each card fills from its own lane, that the empty turn's note sits under the cards decided so far, that the outro outlines the one longest context, that the practice fades the one short answer's card with the export's own minimum, and that everything stays on the canvas, and the lesson's own rows draw exactly as before.",
       "check": "trace-fixture"
     }
   ]

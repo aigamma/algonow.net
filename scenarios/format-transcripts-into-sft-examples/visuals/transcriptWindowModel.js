@@ -3,7 +3,9 @@
 // recorded as a trace, laid out on a reading-pace timeline, and turned into a
 // drawable scene for any moment. Tests compare the trace with
 // python/fixtures/expected-trace.json, which the Python suite derives from the
-// real functions, so the picture cannot drift from the code.
+// real functions, so the picture cannot drift from the code. After each rest
+// the figure replays another export (python/fixtures/alternate-inputs.json),
+// whose traces the Python suite derives the same way.
 
 import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
 
@@ -111,17 +113,35 @@ const PRACTICE_INTRO = 1.0;
 const PRACTICE = 3.5;
 
 const short = (text, n) => (text.length > n ? `${text.slice(0, n - 1)}…` : text);
+// The earliest turns of a conversation, which a window that drops `dropped` of them leaves out: "turn 1", "turns 1, 2".
+export function outsideTurns(trace, conversation, dropped) {
+  const numbers = trace.conversations[conversation].slice(0, dropped).map((turn) => turn.turn);
+  return `${numbers.length === 1 ? 'turn' : 'turns'} ${numbers.join(', ')}`;
+}
+// The first row of the export that arrives after a later turn of its own conversation.
+export function firstOutOfOrder(rows) {
+  const latest = {};
+  for (const row of rows) {
+    if (latest[row.conversation] !== undefined && row.turn < latest[row.conversation]) return { conversation: row.conversation, before: latest[row.conversation], turn: row.turn };
+    latest[row.conversation] = Math.max(latest[row.conversation] ?? row.turn, row.turn);
+  }
+  return null;
+}
 
 export function buildTimeline(trace, data) {
   const beats = [];
   let t = 0;
-  const shippedC1 = trace.shipped.examples.find((e) => e.conversation === 'c1');
+  // What shipped overran the window most in one conversation, and never made one of its answers a target.
+  const top = trace.shipped.examples.reduce((best, e) => (e.context_size > best.context_size ? e : best));
+  const missed = trace.conversations[top.conversation].find((turn) => turn.role === 'assistant' && turn.text !== '' && turn.turn !== top.turn);
+  const late = firstOutOfOrder(data.rows);
+  const lanes = Object.keys(trace.conversations);
   beats.push({ kind: 'intro', start: t, duration: INTRO,
-    caption: `${data.rows.length} rows from the export: conversation, turn, role, text. Two conversations are interleaved and c1 arrives with turn 5 before turn 4.`,
-    captionLate: `What shipped: one example per conversation, the whole transcript as context. ${trace.shipped.examples.length} examples, and c1's context held ${shippedC1.context_size} turns, over the window of ${trace.max_history}; the answer at turn 2 was never a target.` });
+    caption: `${data.rows.length} rows from the export: conversation, turn, role, text. Two conversations are interleaved and ${late.conversation} arrives with turn ${late.before} before turn ${late.turn}.`,
+    captionLate: `What shipped: one example per conversation, the whole transcript as context. ${trace.shipped.examples.length} examples, and ${top.conversation}'s context held ${top.context_size} turns, over the window of ${trace.max_history}; the answer at turn ${missed.turn} was never a target.` });
   t += INTRO;
   beats.push({ kind: 'sort', start: t, duration: SORT,
-    caption: `group_turns: a dictionary of lists, one per conversation, each sorted by turn index with a key function. c1 has ${trace.conversations.c1.length} turns, c2 has ${trace.conversations.c2.length}.` });
+    caption: `group_turns: a dictionary of lists, one per conversation, each sorted by turn index with a key function. ${lanes[0]} has ${trace.conversations[lanes[0]].length} turns, ${lanes[1]} has ${trace.conversations[lanes[1]].length}.` });
   t += SORT;
   let number = 0;
   trace.walk.forEach((record, index) => {
@@ -130,9 +150,11 @@ export function buildTimeline(trace, data) {
       number += 1;
       const example = trace.examples[number - 1];
       const earlier = record.position;
-      caption = `${record.conversation} turn ${record.turn}: ${earlier} earlier turn${earlier === 1 ? '' : 's'}, window ${trace.max_history}, so the context holds ${record.context_size}${record.dropped ? ` and turn 1 falls outside the window` : ''}. Target: "${short(example.target, 52)}". Example ${number}.`;
+      caption = `${record.conversation} turn ${record.turn}: ${earlier} earlier turn${earlier === 1 ? '' : 's'}, window ${trace.max_history}, so the context holds ${record.context_size}${record.dropped ? ` and ${outsideTurns(trace, record.conversation, record.dropped)} ${record.dropped === 1 ? 'falls' : 'fall'} outside the window` : ''}. Target: "${short(example.target, 52)}". Example ${number}.`;
     } else {
-      caption = `${record.conversation} turn ${record.turn}: the assistant text is empty, so it is skipped as a target. It stays in later contexts as the conversation happened.`;
+      // An empty turn stays in the context of a later example whose window reaches it; past every window it is in none.
+      const kept = trace.walk.some((later) => later.conversation === record.conversation && later.decision === 'example' && later.start <= record.position && record.position < later.position);
+      caption = `${record.conversation} turn ${record.turn}: the assistant text is empty, so it is skipped as a target. ${kept ? 'It stays in later contexts as the conversation happened.' : 'No later window reaches it, so it appears in no example.'}`;
     }
     beats.push({ kind: 'walk', start: t, duration: WALK, record, number: record.decision === 'example' ? number : null, index, caption });
     t += WALK;
@@ -164,15 +186,16 @@ const RING_FOR = 0.4, FLY_AT = 1.0, FLY_STEP = 0.1, FLY_FOR = 0.6, TARGET_FOR = 
 const SHIFT_AT = 0.3, SHIFT_FOR = 0.5, SYSTEM_AT = 0.7, SYSTEM_FOR = 0.5, FADE_AT = 1.3, FADE_FOR = 0.8;
 
 export const LIST_X = 28, LIST_Y0 = 78, LIST_H = 21;        // the flat rows in export order
-export const LANE_X = 92, LANE_Y = { c1: 318, c2: 404 }, CHIP_W = 56, CHIP_GAP = 8, CHIP_H = 30;
+export const LANE_X = 92, LANE_Y0 = 318, LANE_PITCH = 86, CHIP_W = 56, CHIP_GAP = 8, CHIP_H = 30;   // a lane per conversation
 export const CARD_X = 470, CARD_Y0 = 74, CARD_W = 402, CARD_H = 96, CARD_GAP = 10;
 export const ROLE_W = 64, ROLE_H = 18, ROLE_GAP = 6;        // a role chip on an example card
 
-export const laneSlot = (conversation, position) => ({ x: LANE_X + position * (CHIP_W + CHIP_GAP), y: LANE_Y[conversation] });
+// The chip of a conversation's turn: `lane` is the conversation's place in the export's first-seen order.
+export const laneSlot = (lane, position) => ({ x: LANE_X + position * (CHIP_W + CHIP_GAP), y: LANE_Y0 + lane * LANE_PITCH });
 // Where the window's turn `index` flies, in a straight line: from its chip in the lane up to its role chip on the card
 // (the tops left of a role chip).
 export function chipPath(card, index) {
-  const slot = laneSlot(card.conversation, card.dropped + index);
+  const slot = laneSlot(card.lane, card.dropped + index);
   return { from: { x: slot.x + CHIP_W / 2 - ROLE_W / 2, y: slot.y + CHIP_H / 2 - ROLE_H / 2 },
     to: { x: CARD_X + 12 + index * (ROLE_W + ROLE_GAP), y: CARD_Y0 + card.slotIndex * (CARD_H + CARD_GAP) + 32 } };
 }
@@ -190,11 +213,12 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const practiceBeat = kinds.indexOf('practice');
   const positionIn = {};
   for (const [id, turns] of Object.entries(trace.conversations)) turns.forEach((turn, position) => { positionIn[`${id}:${turn.turn}`] = position; });
+  const lanes = Object.keys(trace.conversations);
 
   // Rows: a list in export order, gliding into their lane slots during the sort.
   const rows = data.rows.map((row, index) => {
     const listPos = { x: LIST_X, y: LIST_Y0 + index * LIST_H };
-    const slot = laneSlot(row.conversation, positionIn[`${row.conversation}:${row.turn}`]);
+    const slot = laneSlot(lanes.indexOf(row.conversation), positionIn[`${row.conversation}:${row.turn}`]);
     let p = 0;
     if (beatIndex > sortBeat) p = 1;
     else if (beat.kind === 'sort') p = ease(ramp(local, 0.2 + index * 0.15, 0.8));
@@ -222,15 +246,16 @@ export function sceneAt(timeline, trace, data, elapsed) {
       // The window's turns fly up into the card one after another, and the target drops in after them.
       const chips = example.context.map((m, i) => (active ? ramp(local, FLY_AT + i * FLY_STEP, FLY_FOR) : 1));
       const landed = FLY_AT + Math.max(0, example.context.length - 1) * FLY_STEP + FLY_FOR;
-      cards.push({ number: wb.number, conversation: r.conversation, turn: r.turn, contextSize: r.context_size, dropped: r.dropped,
+      cards.push({ number: wb.number, conversation: r.conversation, lane: lanes.indexOf(r.conversation), turn: r.turn, contextSize: r.context_size, dropped: r.dropped,
+        outside: r.dropped ? outsideTurns(trace, r.conversation, r.dropped) : null,
         roles: example.context.map((m) => m.role), target: example.target, alpha: cardReveal, slotIndex: cards.length,
         reveal: cardReveal, chips, targetIn: active ? ramp(local, landed, TARGET_FOR) : 1 });
       if (active) {
-        window = { conversation: r.conversation, start: r.start, end: r.position, alpha: reveal };
+        window = { conversation: r.conversation, lane: lanes.indexOf(r.conversation), start: r.start, end: r.position, alpha: reveal };
         target = { conversation: r.conversation, position: r.position, kind: 'example', alpha: reveal, ring: ramp(local, 0, RING_FOR) };
       }
     } else {
-      if (done || reveal > 0) counts.skipped = 1;
+      if (done || reveal > 0) counts.skipped += 1;
       if (active) {
         target = { conversation: r.conversation, position: r.position, kind: 'skip', alpha: reveal, ring: ramp(local, 0, RING_FOR) };
         skipNote = { text: `${r.conversation} turn ${r.turn}: empty, skipped as a target`, alpha: ramp(local, 0.9, 0.6) };
@@ -246,7 +271,7 @@ export function sceneAt(timeline, trace, data, elapsed) {
     const p = during ? ramp(local, FADE_AT, FADE_FOR) : 1;
     const shortOne = trace.practice.walk.find((r) => r.decision === 'skipped-short');
     practice = { systemAlpha: during ? ramp(local, SYSTEM_AT, SYSTEM_FOR) : 1, shift: during ? ramp(local, SHIFT_AT, SHIFT_FOR) : 1,
-      shortConversation: shortOne.conversation, shortTurn: shortOne.turn, shortWords: shortOne.words, fade: p,
+      shortConversation: shortOne.conversation, shortTurn: shortOne.turn, shortWords: shortOne.words, minWords: trace.practice.min_target_words, fade: p,
       examples: trace.practice.examples.length, skipped: trace.practice.skipped };
     for (const card of cards) if (card.conversation === shortOne.conversation && card.turn === shortOne.turn) card.alpha = 1 - 0.65 * p;
     counts.examples = Math.round(lerp(trace.examples.length, trace.practice.examples.length, p));
@@ -313,8 +338,8 @@ export function drawScene(ctx, scene) {
     ctx.globalAlpha = scene.lanesIn;
     ctx.font = `11px ${MONO}`;
     ctx.fillStyle = DIM;
-    ctx.fillText('conversations in turn order', LIST_X, LANE_Y.c1 - 28 - fall);
-    for (const id of scene.lanes) { ctx.fillStyle = INK; ctx.fillText(id, LIST_X + 4, LANE_Y[id] + 19 - fall); }
+    ctx.fillText('conversations in turn order', LIST_X, LANE_Y0 - 28 - fall);
+    scene.lanes.forEach((id, lane) => { ctx.fillStyle = INK; ctx.fillText(id, LIST_X + 4, laneSlot(lane, 0).y + 19 - fall); });
     ctx.globalAlpha = 1;
   } else {
     ctx.font = `11px ${MONO}`;
@@ -324,8 +349,8 @@ export function drawScene(ctx, scene) {
 
   // The window bracket under the chips it covers.
   if (scene.window && scene.window.alpha > 0) {
-    const a = laneSlot(scene.window.conversation, scene.window.start);
-    const b = laneSlot(scene.window.conversation, scene.window.end - 1);
+    const a = laneSlot(scene.window.lane, scene.window.start);
+    const b = laneSlot(scene.window.lane, scene.window.end - 1);
     const out = CLOSE_IN * (1 - ease(scene.window.alpha));       // it closes around the window
     ctx.save();
     ctx.globalAlpha = scene.window.alpha;
@@ -397,7 +422,7 @@ export function drawScene(ctx, scene) {
     ctx.font = `11.5px ${MONO}`;
     ctx.fillStyle = INK;
     const extra = scene.practice && scene.practice.systemAlpha > 0 ? 1 : 0;
-    ctx.fillText(`example ${card.number}: ${card.conversation} turn ${card.turn}, context ${card.contextSize + extra}${card.dropped ? ` (turn 1 outside the window)` : ''}`, CARD_X + 12, y + 20);
+    ctx.fillText(`example ${card.number}: ${card.conversation} turn ${card.turn}, context ${card.contextSize + extra}${card.dropped ? ` (${card.outside} outside the window)` : ''}`, CARD_X + 12, y + 20);
     // The context's chips, each once it has flown up from the lane; in the practice they slide over to make room
     // for the system chip, which drops in at the front.
     const shift = scene.practice ? (ROLE_W + ROLE_GAP) * ease(scene.practice.shift) : 0;
@@ -418,7 +443,7 @@ export function drawScene(ctx, scene) {
       ctx.globalAlpha = scene.practice.fade;
       ctx.fillStyle = RED;
       ctx.font = `10.5px ${MONO}`;
-      ctx.fillText(`skipped: ${scene.practice.shortWords} words, under ${3}`, CARD_X + 12, y + 86 - DROP * (1 - ease(scene.practice.fade)));
+      ctx.fillText(`skipped: ${scene.practice.shortWords} words, under ${scene.practice.minWords}`, CARD_X + 12, y + 86 - DROP * (1 - ease(scene.practice.fade)));
     }
   }
   // The window's turns on their way up from the lane to the card.

@@ -1,0 +1,118 @@
+[
+ {
+  "rows": [
+   {
+    "conversation": "s1",
+    "turn": 1,
+    "role": "user",
+    "text": "My Wi-Fi keeps dropping every evening."
+   },
+   {
+    "conversation": "s2",
+    "turn": 1,
+    "role": "user",
+    "text": "Where do I see the firmware version?"
+   },
+   {
+    "conversation": "s1",
+    "turn": 2,
+    "role": "user",
+    "text": "It is the mesh router in the hallway."
+   },
+   {
+    "conversation": "s2",
+    "turn": 3,
+    "role": "assistant",
+    "text": "Like this."
+   },
+   {
+    "conversation": "s2",
+    "turn": 2,
+    "role": "assistant",
+    "text": ""
+   },
+   {
+    "conversation": "s1",
+    "turn": 3,
+    "role": "assistant",
+    "text": "Evening drops usually mean a crowded channel; set the 5 GHz band to a fixed channel."
+   },
+   {
+    "conversation": "s1",
+    "turn": 4,
+    "role": "user",
+    "text": "Which channel should I pick?"
+   },
+   {
+    "conversation": "s2",
+    "turn": 4,
+    "role": "user",
+    "text": "Got it, thank you."
+   },
+   {
+    "conversation": "s1",
+    "turn": 5,
+    "role": "assistant",
+    "text": "Pick 36 or 149, whichever the scan shows as least crowded, then restart the router."
+   }
+  ],
+  "max_history": 3,
+  "system": "You are the home network help desk. Answer in short, plain steps.",
+  "min_target_words": 3
+ },
+ {
+  "rows": [
+   {
+    "conversation": "m4",
+    "turn": 1,
+    "role": "user",
+    "text": "Can I get a refund for a duplicate charge?"
+   },
+   {
+    "conversation": "m7",
+    "turn": 1,
+    "role": "user",
+    "text": "My card was declined at checkout."
+   },
+   {
+    "conversation": "m4",
+    "turn": 2,
+    "role": "assistant",
+    "text": "Yes, under Disputes."
+   },
+   {
+    "conversation": "m7",
+    "turn": 2,
+    "role": "assistant",
+    "text": "Was it an online purchase?"
+   },
+   {
+    "conversation": "m4",
+    "turn": 3,
+    "role": "user",
+    "text": "Done, thank you."
+   },
+   {
+    "conversation": "m7",
+    "turn": 4,
+    "role": "assistant",
+    "text": "Online travel payments need 3-D Secure: approve the prompt in the app, then retry the payment."
+   },
+   {
+    "conversation": "m7",
+    "turn": 3,
+    "role": "user",
+    "text": "Yes, on a travel booking site."
+   },
+   {
+    "conversation": "m7",
+    "turn": 5,
+    "role": "assistant",
+    "text": ""
+   }
+  ],
+  "max_history": 2,
+  "system": "You are the card payments assistant. Never ask for a full card number.",
+  "min_target_words": 4
+ }
+]

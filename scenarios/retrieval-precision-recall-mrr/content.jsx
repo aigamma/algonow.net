@@ -101,6 +101,10 @@ export const content = {
       description: 'Runs the three lesson files alone, checks the metrics against hand-computed rankings and their guards, pins the animation fixtures to the real functions, and measures what the two rankings share and where they differ.' },
     { path: 'python/fixtures/queries.json', role: 'fixture', language: 'json',
       description: 'The four queries and k exactly as the lesson files define them, with each relevant set written as a sorted list; the animation runs on this copy and a test pins it to the files.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further sets of questions that the animation scores after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further set of questions, for the tests.' },
   ],
 
   evidence: (

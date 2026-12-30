@@ -54,6 +54,16 @@
       "path": "python/fixtures/expected-trace.json",
       "description": "Every row (precision, recall, reciprocal rank, nDCG, hit positions, hits in the top k) and the means for both rankings, the differences, and whether the top-three hits coincide, all derived from the Python files at six decimals; the animation must replay it exactly.",
       "sha256": "cea7b5c72503b31210082f23249e414949d336b627c6203dfa22a9b9b38eb759"
+    },
+    {
+      "path": "python/fixtures/alternate-inputs.json",
+      "description": "Two further sets of questions, each with its relevant chunks and the old and new top 5, which the animation scores after each rest. Their traces are in alternate-traces.json.",
+      "sha256": "aac382267e9f50c538d04fe706d939bb0968bcb1081d4bb3b5fa06d5ea342b87"
+    },
+    {
+      "path": "python/fixtures/alternate-traces.json",
+      "description": "The trace that precision_at_k, recall_at_k, reciprocal_rank and the practice ndcg_at_k produce for each further set of questions in alternate-inputs.json. A test derives every trace from the real code; only the tests read this file, so the page bundles just the inputs.",
+      "sha256": "db9af736f8e262f423b87bd37e9a35bd607d41c75d6a363f02979946357aed6c"
     }
   ],
   "checks": [
@@ -156,6 +166,13 @@
       "function": "test_expected_trace_is_what_the_solution_does"
     },
     {
+      "id": "further-inputs",
+      "kind": "correctness",
+      "description": "alternate-traces.json holds the traces the lesson's functions produce for the two further sets of questions in alternate-inputs.json; in each, the new model finds the same relevant chunks in the top k and puts them earlier on average, every ranking is a top 5 of distinct ids, each question holds one or two relevant chunks found the same in both rankings, a slip is one hit one place, and the practice question's hits all sit in the top k.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_further_inputs_of_the_animation_are_what_the_solution_does"
+    },
+    {
       "id": "same-hits-in-top-three",
       "kind": "evaluation",
       "description": "For every query the old and the new ranking put the same relevant chunks inside the top three, so mean precision and mean recall tie exactly (recall 0.75): the new model finds nothing the old one missed.",
@@ -175,7 +192,7 @@
       "kind": "canvas",
       "path": "visuals/RetrievalMetricsViz.jsx",
       "description": "A short animation of the worked example, about two and a half seconds per ranking and about half a minute in all: for each of the four questions the old ranking's five returned ids light up as slots (relevant chunks green, a bright border on the first relevant hit, an amber box around the three judged results) while meters for precision at 3, recall at 3, and the reciprocal rank fill to their values, then the new ranking does the same underneath; a table on the right collects every row (q1 old 0.333, 1.000, 0.333; q1 new 0.333, 1.000, 1.000; and so on), the outro shows the means (0.333, 0.750, 0.458 against 0.333, 0.750, 0.625) and the difference (+0.167 MRR), and the practice variation adds the nDCG column (means 0.548 against 0.658) with a plot of the per-position discounts for q2. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
-      "correctness": "The animation is driven by visuals/retrievalMetricsModel.js, a JavaScript port of hits_in_top, precision_at_k, recall_at_k, reciprocal_rank, evaluate, and ndcg_at_k that runs on python/fixtures/queries.json; tests/retrieval-precision-recall-mrr-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json (six decimals), which the cited Python check derives from the real functions, that every ranking beat starts unlit and ends with all five slots lit, the readout filled, the first-hit marker on the recorded position, and its table row shown, that captions carry the measured numbers, that the final scene holds the complete table with means and the nDCG column, and that alphas stay in range and the table only grows at every sampled moment. Rendered frames are inspected after publication at 900 pixels.",
+      "correctness": "The animation is driven by visuals/retrievalMetricsModel.js, a JavaScript port of hits_in_top, precision_at_k, recall_at_k, reciprocal_rank, evaluate, and ndcg_at_k that runs on python/fixtures/queries.json; tests/retrieval-precision-recall-mrr-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json (six decimals), which the cited Python check derives from the real functions, that every ranking beat starts unlit and ends with all five slots lit, the readout filled, the first-hit marker on the recorded position, and its table row shown, that captions carry the measured numbers, that the final scene holds the complete table with means and the nDCG column, and that alphas stay in range and the table only grows at every sampled moment. Rendered frames are inspected after publication at 900 pixels. After each rest the figure replays the next of two further inputs (python/fixtures/alternate-inputs.json), whose traces (python/fixtures/alternate-traces.json) the further-inputs check derives from the same functions; tests/retrieval-precision-recall-mrr-viz.test.mjs replays each exactly, checks that its captions state its own rankings and numbers, pins every comparison sentence (all hits earlier together, only the first earlier, an unchanged first hit with the second moved, a one-place slip, and no change), checks that every relevant chunk travels from its old slot to its new one and every practice outline to its new position with nothing left in flight at any step's end, and that the table, the difference line and the relevant list stay inside their places, and the lesson's own questions draw exactly as before.",
       "check": "trace-fixture"
     }
   ]

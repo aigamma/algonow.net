@@ -1,0 +1,161 @@
+[
+ {
+  "k": 3,
+  "queries": [
+   {
+    "id": "q1",
+    "question": "why did my deploy fail?",
+    "relevant": [
+     "c2"
+    ],
+    "old": [
+     "c5",
+     "c7",
+     "c2",
+     "c1",
+     "c9"
+    ],
+    "new": [
+     "c2",
+     "c5",
+     "c7",
+     "c1",
+     "c9"
+    ]
+   },
+   {
+    "id": "q2",
+    "question": "how do I roll back a release?",
+    "relevant": [
+     "c4",
+     "c6"
+    ],
+    "old": [
+     "c1",
+     "c4",
+     "c6",
+     "c3",
+     "c8"
+    ],
+    "new": [
+     "c4",
+     "c1",
+     "c6",
+     "c3",
+     "c8"
+    ]
+   },
+   {
+    "id": "q3",
+    "question": "where are the build logs?",
+    "relevant": [
+     "c8"
+    ],
+    "old": [
+     "c8",
+     "c3",
+     "c5",
+     "c2",
+     "c7"
+    ],
+    "new": [
+     "c3",
+     "c8",
+     "c5",
+     "c2",
+     "c7"
+    ]
+   },
+   {
+    "id": "q4",
+    "question": "can I pin a deploy?",
+    "relevant": [
+     "c10"
+    ],
+    "old": [
+     "c3",
+     "c1",
+     "c5",
+     "c2",
+     "c10"
+    ],
+    "new": [
+     "c1",
+     "c3",
+     "c5",
+     "c10",
+     "c2"
+    ]
+   }
+  ]
+ },
+ {
+  "k": 3,
+  "queries": [
+   {
+    "id": "q1",
+    "question": "where do I download an invoice?",
+    "relevant": [
+     "c4"
+    ],
+    "old": [
+     "c7",
+     "c2",
+     "c4",
+     "c1",
+     "c8"
+    ],
+    "new": [
+     "c4",
+     "c7",
+     "c2",
+     "c1",
+     "c8"
+    ]
+   },
+   {
+    "id": "q2",
+    "question": "why was I charged twice?",
+    "relevant": [
+     "c1",
+     "c6"
+    ],
+    "old": [
+     "c6",
+     "c5",
+     "c1",
+     "c2",
+     "c9"
+    ],
+    "new": [
+     "c6",
+     "c1",
+     "c5",
+     "c2",
+     "c9"
+    ]
+   },
+   {
+    "id": "q3",
+    "question": "can I get a refund?",
+    "relevant": [
+     "c10"
+    ],
+    "old": [
+     "c10",
+     "c3",
+     "c5",
+     "c1",
+     "c2"
+    ],
+    "new": [
+     "c3",
+     "c10",
+     "c5",
+     "c1",
+     "c2"
+    ]
+   }
+  ]
+ }
+]

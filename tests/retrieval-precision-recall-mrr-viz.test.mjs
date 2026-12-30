@@ -115,7 +115,7 @@ test('drawScene runs against a bare 2D context at sampled moments', () => {
 const sceneAtTime = (seconds) => sceneAt(timeline, trace, data, seconds);
 const beatsOf = (kind) => timeline.beats.filter((beat) => beat.kind === kind);
 // The recorder, with the canvas state that save and restore keep, and rounded rectangles recorded as rectangles.
-const drawnAt = (seconds) => {
+const drawnAt = (seconds, run = null) => {      // the lesson's own input unless another is given
   const out = motionRecorder(W, H);
   const state = { globalAlpha: 1, fillStyle: '#000', strokeStyle: '#000', lineWidth: 1, font: '', textAlign: 'start' };
   const stack = [];
@@ -128,7 +128,7 @@ const drawnAt = (seconds) => {
     },
     set: (target, key, value) => { state[key] = value; target[key] = value; return true; },
   });
-  drawScene(ctx, sceneAtTime(seconds));
+  drawScene(ctx, run ? sceneAt(run.timeline, run.trace, run.data, seconds) : sceneAtTime(seconds));
   return out;
 };
 const rising = (values, what) => values.forEach((value, step) => step === 0 || assert.ok(value >= values[step - 1] - 1e-9, `${what} only goes one way`));
@@ -301,4 +301,92 @@ test('the finished picture holds none of the passing marks', () => {
   assert.deepEqual(borders.map((item) => [item.box[0], item.box[1], item.box[2] - item.box[0]]),
     [[slotX(trace.rankings.old.rows[1].hit_positions[0]), ROW_Y.old, SLOT_W], [slotX(trace.rankings.new.rows[1].hit_positions[0]), ROW_Y.new, SLOT_W]], 'the two bright borders, on their slots');
   assert.ok(!drawn.paths.some((item) => item.kind === 'fill' && item.color === COLOR.green && item.box[1] > ROW_Y.old + 1e-6 && item.box[1] < ROW_Y.new - 1e-6), 'no chunk on its way');
+});
+
+// After each rest the figure scores another set of questions. Each must replay
+// what the Python functions do, its captions must state its own rankings and
+// numbers, its comparisons must say exactly what moved, and its chunks and
+// outlines must travel to where its new ranking put them.
+const alternateTraces = read('../scenarios/retrieval-precision-recall-mrr/python/fixtures/alternate-traces.json');
+const alternates = read('../scenarios/retrieval-precision-recall-mrr/python/fixtures/alternate-inputs.json').map((input, index) => {
+  const own = buildTrace(input);
+  return { data: input, stored: alternateTraces[index], trace: own, timeline: buildTimeline(own, input) };
+});
+const FURTHER = [
+  ['q2 new ranking: the relevant chunks c4 and c6 sit at positions 1 and 3. P@3 0.667 (2 of 3 results relevant), R@3 1.000 (2 of 2 relevant found), RR 1.000 (first hit at position 1). The same hits; the first is 1 place earlier.',
+    'q4 “can I pin a deploy?”, old ranking: the relevant chunk c10 sits at position 5. P@3 0.000 (0 of 3 results relevant), R@3 0.000 (0 of 1 relevant found), RR 0.200 (first hit at position 5).',
+    'q4 new ranking: the relevant chunk c10 sits at position 4. P@3 0.000 (0 of 3 results relevant), R@3 0.000 (0 of 1 relevant found), RR 0.250 (first hit at position 4). The same hit, 1 place earlier.',
+    'Means: P@3 0.333 against 0.333, R@3 0.750 against 0.750, MRR 0.508 against 0.688.',
+    'nDCG@3: q2 old hits at positions 2 and 3 earn 0.631 and 0.500 of a possible 1.631, so 0.693; new hits at positions 1 and 3 earn 1.500, so 0.920. Means 0.548 old against 0.638 new.'],
+  ['3 questions, each with the chunks a reviewer marked relevant',
+    'q2 new ranking: the relevant chunks c6 and c1 sit at positions 1 and 2. P@3 0.667 (2 of 3 results relevant), R@3 1.000 (2 of 2 relevant found), RR 1.000 (first hit at position 1). The first hit stays at position 1, so RR does not change; the second hit moves from position 3 to 2.',
+    'q3 new ranking: the relevant chunk c10 sits at position 2. P@3 0.333 (1 of 3 results relevant), R@3 1.000 (1 of 1 relevant found), RR 0.500 (first hit at position 2). The same hit, 1 place later: a small regression the mean would hide.',
+    'Means: P@3 0.444 against 0.444, R@3 1.000 against 1.000, MRR 0.778 against 0.833.',
+    'nDCG@3: q2 old hits at positions 1 and 3 earn 1.000 and 0.500 of a possible 1.631, so 0.920; new hits at positions 1 and 2 earn 1.631, so 1.000. Means 0.807 old against 0.877 new.'],
+];
+
+test('the further inputs replay what the Python functions do, and their captions state their own rankings and numbers', () => {
+  assert.equal(alternates.length, FURTHER.length);
+  alternates.forEach((alt, index) => {
+    assert.deepEqual(alt.trace, alt.stored);
+    const captions = alt.timeline.beats.map((beat) => `${beat.caption} ${beat.captionLate || ''}`).join(' ');
+    for (const phrase of FURTHER[index]) assert.ok(captions.includes(phrase), `input ${index + 2}: ${phrase}`);
+    assert.ok(!/rotate an API key|c3 and c8|No change|Nothing found/.test(captions), `input ${index + 2} borrows nothing from the lesson's queries`);
+  });
+});
+
+test('each comparison says exactly what moved: all hits together, only the first, only the second, a one-place slip, or nothing', () => {
+  const compareOf = (old, fresh, relevant) => {
+    const input = { k: 3, queries: [{ id: 'q1', question: 'a question?', relevant, old, new: fresh }] };
+    return buildTimeline(buildTrace(input), input).beats.find((beat) => beat.kind === 'new').caption.replace(/^.*\(first hit at position \d\)\. /, '');
+  };
+  assert.equal(compareOf(['c9', 'c1', 'c2', 'c7', 'c8'], ['c1', 'c2', 'c9', 'c7', 'c8'], ['c1', 'c2']), 'The same hits, 1 place earlier.');
+  assert.equal(compareOf(['c9', 'c1', 'c2', 'c7', 'c8'], ['c1', 'c9', 'c2', 'c7', 'c8'], ['c1', 'c2']), 'The same hits; the first is 1 place earlier.');
+  assert.equal(compareOf(['c1', 'c9', 'c2', 'c7', 'c8'], ['c1', 'c2', 'c9', 'c7', 'c8'], ['c1', 'c2']), 'The first hit stays at position 1, so RR does not change; the second hit moves from position 3 to 2.');
+  assert.equal(compareOf(['c1', 'c9', 'c2', 'c7', 'c8'], ['c1', 'c7', 'c2', 'c9', 'c8'], ['c1', 'c2']), 'No change.');
+  assert.equal(compareOf(['c1', 'c9', 'c3', 'c7', 'c8'], ['c9', 'c1', 'c3', 'c7', 'c8'], ['c1']), 'The same hit, 1 place later: a small regression the mean would hide.');
+  assert.ok(timeline.beats.filter((beat) => beat.kind === 'new').map((beat) => beat.caption).join(' ').includes('The same hits, 1 place earlier.'), 'the lesson\'s own q2 keeps its sentence');
+});
+
+test('each further input: every relevant chunk travels from its old slot to its new one, the practice outlines travel to the new positions, and every step ends with nothing in flight', () => {
+  const seen = alternates.map((alt) => {
+    const out = [];
+    for (const beat of alt.timeline.beats) {
+      const scene = sceneAt(alt.timeline, alt.trace, alt.data, beat.start + beat.duration - 1e-6);
+      if (beat.kind === 'new') {
+        const query = alt.data.queries[beat.query];
+        const want = query.new.map((id, to) => ({ id, to, from: query.old.indexOf(id) })).filter((move) => query.relevant.includes(move.id) && move.from >= 0);
+        assert.deepEqual(scene.flights.map((flight) => [flight.id, flight.from, flight.to]), want.map((move) => [move.id, move.from, move.to]));
+        assert.ok(scene.flights.every((flight) => flight.p === 1), 'every chunk has landed');
+        out.push(...scene.flights.map((flight) => `${query.id} ${flight.id} ${flight.from + 1} to ${flight.to + 1}`));
+      }
+      if (beat.kind === 'practice') {
+        assert.ok(scene.discount.moves.length >= 2 && scene.discount.moves.every((move) => move.p === 1));
+        out.push(...scene.discount.moves.map((move) => `nDCG ${move.id} ${move.from} to ${move.to}`));
+      }
+      const drawn = drawnAt(beat.start + beat.duration - 1e-6, alt);
+      assert.equal(drawn.paths.filter((item) => item.kind === 'stroke' && item.color === COLOR.blue).length, 0, `no travelling outline at the end of ${beat.kind}`);
+      assert.ok(!drawn.paths.some((item) => item.kind === 'fill' && item.color === COLOR.green && item.box[1] > ROW_Y.old + 1e-6 && item.box[1] < ROW_Y.new - 1e-6), `no chunk on its way at the end of ${beat.kind}`);
+      assert.equal(drawn.paths.filter((item) => item.kind === 'stroke' && item.color === COLOR.amber).length, 2, `the two judged boxes and no ring at the end of ${beat.kind}`);
+    }
+    return out;
+  });
+  assert.deepEqual(seen, [
+    ['q1 c2 3 to 1', 'q2 c4 2 to 1', 'q2 c6 3 to 3', 'q3 c8 1 to 2', 'q4 c10 5 to 4', 'nDCG c4 2 to 1', 'nDCG c6 3 to 3'],
+    ['q1 c4 3 to 1', 'q2 c6 1 to 1', 'q2 c1 3 to 2', 'q3 c10 1 to 2', 'nDCG c6 1 to 1', 'nDCG c1 3 to 2'],
+  ]);
+});
+
+test('each further input: the score table holds a row per ranking, the means and the difference line, inside its panel', () => {
+  alternates.forEach((alt, number) => {
+    const end = sceneAt(alt.timeline, alt.trace, alt.data, alt.timeline.duration);
+    assert.equal(end.table.rows.length, 2 * alt.data.queries.length);
+    assert.ok(end.table.rows.every((row) => row.alpha === 1));
+    const drawn = drawnAt(alt.timeline.duration, alt);
+    const delta = drawn.texts.find((item) => item.text.startsWith('nDCG@3 '));
+    assert.equal(delta.text, `nDCG@3 +${alt.trace.delta.ndcg.toFixed(3)}`);
+    assert.ok(delta.y + 3 <= RY + 384, `input ${number + 2}: the difference line sits inside the panel`);
+    const relevant = drawn.texts.find((item) => item.text.startsWith('relevant: '));
+    assert.ok(relevant.x + relevant.text.length * 6.6 <= RX - 8, `input ${number + 2}: the relevant list ends before the score table`);
+  });
 });

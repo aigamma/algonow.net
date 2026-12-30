@@ -146,28 +146,31 @@ def hit_positions(ranked, relevant):
     return positions
 
 
-def derive_trace():
+def derive_trace(queries=QUERIES, k=K):
     """Every row, mean, hit position, and nDCG for both rankings, from the
     lesson's own functions. The animation's JavaScript port must reproduce this
-    exactly (six decimals)."""
+    exactly (six decimals). The defaults are the lesson's own input; the
+    figure's further inputs pass theirs (a fixture's relevant list becomes the
+    set the lesson's queries hold)."""
+    queries = [{**query, "relevant": set(query["relevant"])} for query in queries]
     rankings = {}
     for key in KEYS:
-        rows, means = evaluate(QUERIES, key, K)
-        _, with_ndcg = practice_answer.evaluate(QUERIES, key, K)
+        rows, means = evaluate(queries, key, k)
+        _, with_ndcg = practice_answer.evaluate(queries, key, k)
         records = []
-        for query, row in zip(QUERIES, rows, strict=True):
+        for query, row in zip(queries, rows, strict=True):
             records.append({"id": query["id"], "precision": rounded(row[1]), "recall": rounded(row[2]), "rr": rounded(row[3]),
-                            "ndcg": rounded(practice_answer.ndcg_at_k(query[key], query["relevant"], K)),
+                            "ndcg": rounded(practice_answer.ndcg_at_k(query[key], query["relevant"], k)),
                             "hit_positions": hit_positions(query[key], query["relevant"]),
-                            "hits_in_top_k": hits_in_top(query[key], query["relevant"], K)})
+                            "hits_in_top_k": hits_in_top(query[key], query["relevant"], k)})
         rankings[key] = {"rows": records, "means": {"precision": rounded(means["precision"]), "recall": rounded(means["recall"]),
                                                      "mrr": rounded(means["mrr"]), "ndcg": rounded(with_ndcg["ndcg"])}}
     old, new = rankings["old"]["means"], rankings["new"]["means"]
     same_hits = True
-    for query in QUERIES:
-        if set(query["old"][:K]) & query["relevant"] != set(query["new"][:K]) & query["relevant"]:
+    for query in queries:
+        if set(query["old"][:k]) & query["relevant"] != set(query["new"][:k]) & query["relevant"]:
             same_hits = False
-    return {"k": K, "rankings": rankings,
+    return {"k": k, "rankings": rankings,
             "delta": {name: rounded(new[name] - old[name]) for name in ["precision", "recall", "mrr", "ndcg"]},
             "same_hits_in_top_k": same_hits}
 
@@ -189,6 +192,42 @@ class AnimationFixtures(unittest.TestCase):
         self.assertEqual(trace["rankings"]["new"]["rows"][1]["hit_positions"], [1, 2])
         self.assertEqual(trace["delta"], {"precision": 0.0, "recall": 0.0, "mrr": 0.166667, "ndcg": 0.109375})
         self.assertTrue(trace["same_hits_in_top_k"])
+
+    def test_further_inputs_of_the_animation_are_what_the_solution_does(self):
+        """After each rest the figure scores another set of questions. Each stored
+        trace is what precision_at_k, recall_at_k, reciprocal_rank and the practice
+        ndcg_at_k produce, and each input keeps the captions true: the new model
+        finds the same relevant chunks in the top k and puts them earlier on
+        average (the outro says so), every ranking is a top 5 of distinct ids, a
+        query holds one or two relevant chunks and finds the same ones in both
+        rankings, a slip is one hit one place, an unchanged first hit with a moved
+        second names both, and the practice query's hits all sit in the top k."""
+        inputs = json.loads((FIXTURES / "alternate-inputs.json").read_text(encoding="utf-8"))
+        traces = json.loads((FIXTURES / "alternate-traces.json").read_text(encoding="utf-8"))
+        self.assertEqual((len(inputs), len(traces)), (2, 2))
+        for data, stored in zip(inputs, traces):
+            self.assertEqual(stored, derive_trace(data["queries"], data["k"]))
+            old, new = stored["rankings"]["old"], stored["rankings"]["new"]
+            self.assertTrue(stored["same_hits_in_top_k"])
+            self.assertGreater(new["means"]["mrr"], old["means"]["mrr"])
+            self.assertLessEqual(len(data["queries"]), 5, "the score table holds five queries")
+            practice = next(index for index, query in enumerate(data["queries"]) if len(query["relevant"]) > 1)
+            for index, query in enumerate(data["queries"]):
+                before, after = old["rows"][index], new["rows"][index]
+                for key in KEYS:
+                    self.assertEqual((len(query[key]), len(set(query[key]))), (5, 5), "the top 5, distinct")
+                self.assertIn(len(query["relevant"]), (1, 2))
+                self.assertEqual(set(query["old"]) & set(query["relevant"]), set(query["new"]) & set(query["relevant"]), "the same hits")
+                if not before["hit_positions"] and not after["hit_positions"]:
+                    self.assertEqual(len(query["relevant"]), 1, "'the relevant chunk may not be indexed'")
+                if after["rr"] < before["rr"]:
+                    self.assertEqual(len(after["hit_positions"]), 1)
+                    self.assertEqual(after["hit_positions"][0] - before["hit_positions"][0], 1, "'1 place later'")
+                if after["rr"] == before["rr"] and before["hit_positions"] != after["hit_positions"]:
+                    self.assertEqual((len(before["hit_positions"]), len(after["hit_positions"])), (2, 2), "'the second hit moves'")
+                if index == practice:
+                    for row in (before, after):
+                        self.assertEqual(row["hits_in_top_k"], len(row["hit_positions"]), "the practice query's hits sit in the top k")
 
 
 class TwoRankingsOnTheSameQueries(unittest.TestCase):

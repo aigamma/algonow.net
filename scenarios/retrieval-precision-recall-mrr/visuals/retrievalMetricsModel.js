@@ -143,9 +143,15 @@ export function buildTimeline(trace, data) {
     t += RANKING_BEAT;
     let compare;
     if (!oldRow.hit_positions.length && !newRow.hit_positions.length) compare = 'Nothing found by either model: the relevant chunk may not be indexed at all.';
-    else if (newRow.rr > oldRow.rr) compare = `The same hit${newRow.hits_in_top_k > 1 ? 's' : ''}, ${oldRow.hit_positions[0] - newRow.hit_positions[0]} place${oldRow.hit_positions[0] - newRow.hit_positions[0] > 1 ? 's' : ''} earlier.`;
-    else if (newRow.rr < oldRow.rr) compare = `The same hit, ${newRow.hit_positions[0] - oldRow.hit_positions[0]} place later: a small regression the mean would hide.`;
-    else compare = 'No change.';
+    else if (newRow.rr > oldRow.rr) {
+      const d = oldRow.hit_positions[0] - newRow.hit_positions[0];
+      const together = newRow.hit_positions.length === oldRow.hit_positions.length && newRow.hit_positions.every((p, i) => oldRow.hit_positions[i] - p === d);
+      compare = together || newRow.hits_in_top_k < 2
+        ? `The same hit${newRow.hits_in_top_k > 1 ? 's' : ''}, ${d} place${d > 1 ? 's' : ''} earlier.`
+        : `The same hits; the first is ${d} place${d > 1 ? 's' : ''} earlier.`;      // only the first moved
+    } else if (newRow.rr < oldRow.rr) compare = `The same hit, ${newRow.hit_positions[0] - oldRow.hit_positions[0]} place later: a small regression the mean would hide.`;
+    else if (oldRow.hit_positions.join() === newRow.hit_positions.join()) compare = 'No change.';
+    else compare = `The first hit stays at position ${newRow.hit_positions[0]}, so RR does not change; the second hit moves from position ${oldRow.hit_positions[1]} to ${newRow.hit_positions[1]}.`;
     beats.push({ kind: 'new', start: t, duration: RANKING_BEAT, query: index,
       caption: `${query.id} new ranking: ${describeHits(query, newRow)}. ${detail(newRow)} ${compare}` });
     t += RANKING_BEAT;

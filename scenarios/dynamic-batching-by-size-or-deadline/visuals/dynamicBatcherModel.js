@@ -4,6 +4,8 @@
 // reading-pace timeline, and turned into a drawable scene for any moment.
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
+// After each rest the figure replays another set of arrivals
+// (python/fixtures/alternate-inputs.json), traced the same way.
 
 export const W = 900;
 export const H = 486;
@@ -117,6 +119,25 @@ const JOIN = 0.3;               // the new request fades into the tray
 const POST_FLUSH_AT = 1.5;      // the arrival filled the batch: it slides out
 
 const ids = (record) => record.ids.join(', ');
+const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
+const listOf = (items) => (items.length < 3 ? items.join(' and ') : `${items.slice(0, -1).join(', ')}, and ${items[items.length - 1]}`);
+
+// The arrivals told in the groups the batches will take, as the lesson tells
+// its own: "four inside the first half second, two more at 0.50 and 0.90,
+// three late ones at 1.70, 2.00, and 2.20".
+export function arrivalsPhrase(plain, batches) {
+  const timeOf = {};
+  for (const request of plain) timeOf[request.id] = request.t;
+  return batches.map((record, index) => {
+    const times = record.ids.map((id) => timeOf[id]);
+    const count = WORDS[times.length];
+    if (index === 0 && times[times.length - 1] < 0.5 && plain.filter((request) => request.t < 0.5).length === times.length) return `${count} inside the first half second`;
+    const at = listOf(times.map(f2));
+    if (index === 0) return `${count} at ${at}`;
+    if (index === batches.length - 1) return times.length === 1 ? `a late one at ${at}` : `${count} late ones at ${at}`;
+    return `${count} more at ${at}`;
+  }).join(', ');
+}
 
 export function buildTimeline(trace, data) {
   const plain = data.requests.map((request) => ({ id: request.id, t: request.t }));
@@ -126,7 +147,7 @@ export function buildTimeline(trace, data) {
   const beats = [];
   let t = 0;
   beats.push({ kind: 'intro', start: t, duration: INTRO,
-    caption: `${n} requests arrive within ${f2(plain[n - 1].t)} seconds: four inside the first half second, two more at 0.50 and 0.90, three late ones at 1.70, 2.00, and 2.20. A batch is sent when it holds ${trace.max_batch} requests or when its oldest request has waited ${f2(trace.max_wait)} s, whichever comes first.`,
+    caption: `${n} requests arrive within ${f2(plain[n - 1].t)} seconds: ${arrivalsPhrase(plain, trace.batches)}. A batch is sent when it holds ${trace.max_batch} requests or when its oldest request has waited ${f2(trace.max_wait)} s, whichever comes first.`,
     captionLate: `What shipped: one model call per request, ${trace.shipped.model_calls} calls for ${n} requests, ${trace.shipped.busiest_window} of them inside one second.` });
   t += INTRO;
   const waitsOf = (record) => record.ids.map((id) => f2(trace.waits.find((w) => w.id === id).wait)).join(', ');
@@ -260,15 +281,16 @@ export function sceneAt(timeline, trace, data, elapsed) {
 
 const INK = '#e9edf6', DIM = '#9aa5bd', PANEL = '#1e2740', LINE = '#232c40', BG = '#0d1119';
 const BLUE = '#5da2ff', AMBER = '#f0b94b';
+export const COLOR = { ink: INK, dim: DIM, panel: PANEL, line: LINE, bg: BG, blue: BLUE, amber: AMBER };
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
-const AX0 = 70, AX1 = 560, AY = 104, AXIS_END = 3.5;      // the time axis
-const TX = 70, TW = 490, TY = 162, TH = 96;               // the pending tray
-const SLOT_X = TX + 14, SLOT_PITCH = 64, BOX_W = 52, BOX_H = 34, BOX_Y = TY + 28;
-const CX = 600, CW = 280, CY = 96, ROW_Y = CY + 46, ROW_PITCH = 72;   // the model-call column
-const COL_BOX_W = 40, COL_BOX_H = 28, COL_GAP = 6, COL_X = CX + 12, BUDGET_W = 200;
-const WX = 70, WY = 296, WW = 490;                        // the waits panel
+export const AX0 = 70, AX1 = 560, AY = 104, AXIS_END = 3.5;      // the time axis
+export const TX = 70, TW = 490, TY = 162, TH = 96;               // the pending tray
+export const SLOT_X = TX + 14, SLOT_PITCH = 64, BOX_W = 52, BOX_H = 34, BOX_Y = TY + 28;
+export const CX = 600, CW = 280, CY = 96, ROW_Y = CY + 46, ROW_PITCH = 72;   // the model-call column
+export const COL_BOX_W = 40, COL_BOX_H = 28, COL_GAP = 6, COL_X = CX + 12, BUDGET_W = 200;
+export const WX = 70, WY = 296, WW = 490;                        // the waits panel
 
-const xOf = (seconds) => AX0 + (seconds / AXIS_END) * (AX1 - AX0);
+export const xOf = (seconds) => AX0 + (seconds / AXIS_END) * (AX1 - AX0);
 const reasonColor = (reason) => (reason === 'full' ? BLUE : reason === 'deadline' ? AMBER : INK);
 
 function rounded(ctx, x, y, w, h, r) {

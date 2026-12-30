@@ -177,10 +177,13 @@ class PracticeVariation(unittest.TestCase):
         self.assertEqual(segment(answer, 'if __name__ == "__main__":'), segment(starter, 'if __name__ == "__main__":'))
 
 
-def derive_trace():
+def derive_trace(requests=practice_answer.REQUESTS, max_batch=MAX_BATCH, max_wait=MAX_WAIT,
+                 max_tokens=practice_answer.MAX_TOKENS, window_seconds=WINDOW_SECONDS):
     """Every batch and wait of the real functions, the practice replay, and the
     evaluation numbers, all from the lesson's own code. The animation's
-    JavaScript port must reproduce this exactly (six decimals)."""
+    JavaScript port must reproduce this exactly (six decimals). The defaults
+    are the lesson's arrivals and settings (the worked run sees only each
+    request's id and time); the animation's further inputs pass their own."""
     def describe(batches, requests, with_tokens):
         tokens_of = {request["id"]: request.get("tokens") for request in requests}
         records = []
@@ -194,18 +197,18 @@ def derive_trace():
                  for record in batches for i in record["ids"]]
         raw = [record["at"] - arrival[i] for record in batches for i in record["ids"]]
         return {"batches": records, "waits": waits, "longest_wait": round(max(raw), 6), "average_wait": round(sum(raw) / len(raw), 6),
-                "busiest_window": busiest_window([record["at"] for record in batches], WINDOW_SECONDS)}
+                "busiest_window": busiest_window([record["at"] for record in batches], window_seconds)}
 
-    worked = describe(batch(REQUESTS, MAX_BATCH, MAX_WAIT), REQUESTS, False)
-    practice = describe(practice_answer.batch(practice_answer.REQUESTS, MAX_BATCH, MAX_WAIT, practice_answer.MAX_TOKENS),
-                        practice_answer.REQUESTS, True)
+    plain = [{"id": request["id"], "t": request["t"]} for request in requests]
+    worked = describe(batch(plain, max_batch, max_wait), plain, False)
+    practice = describe(practice_answer.batch(requests, max_batch, max_wait, max_tokens), requests, True)
     return {
-        "max_batch": MAX_BATCH,
-        "max_wait": MAX_WAIT,
-        "max_tokens": practice_answer.MAX_TOKENS,
-        "window_seconds": WINDOW_SECONDS,
+        "max_batch": max_batch,
+        "max_wait": max_wait,
+        "max_tokens": max_tokens,
+        "window_seconds": window_seconds,
         **worked,
-        "shipped": {"model_calls": len(REQUESTS), "busiest_window": busiest_window([request["t"] for request in REQUESTS], WINDOW_SECONDS)},
+        "shipped": {"model_calls": len(plain), "busiest_window": busiest_window([request["t"] for request in plain], window_seconds)},
         "practice": practice,
     }
 
@@ -233,6 +236,57 @@ class AnimationFixtures(unittest.TestCase):
         self.assertEqual(trace["average_wait"], 0.511111)
         self.assertEqual([record["reason"] for record in trace["practice"]["batches"]], ["tokens", "deadline", "tokens", "deadline"])
         self.assertEqual([record["tokens"] for record in trace["practice"]["batches"]], [500, 450, 490, 60])
+
+    def test_further_inputs_of_the_animation_are_what_the_solution_does(self):
+        """After each rest the figure batches another set of arrivals. Each
+        stored trace is re-derived from the real functions, and each set keeps
+        what the figure's captions say and what its layout holds: nine requests
+        (three columns of waits, and a clock that moves in nine of fourteen
+        steps, the motion floor) with their own short ids, the first at zero, arrivals
+        on the 3.5 s axis with ticks 0.1 s and labels two apart 0.2 s apart, a
+        cap of two to six (the tray), one-second windows (the captions), every
+        token box wide enough for its label, at most four batches in either run
+        (the column), the last batch sent by the final deadline on the axis,
+        the longest wait the cap in both runs, at least one token push in the
+        practice, the first batch exactly the arrivals inside the first half
+        second (the intro), and no arrival within 0.05 s of a pending deadline."""
+        inputs = json.loads((FIXTURES / "alternate-inputs.json").read_text(encoding="utf-8"))
+        traces = json.loads((FIXTURES / "alternate-traces.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(inputs), 2)
+        self.assertEqual(len(traces), len(inputs))
+        for data, stored in zip(inputs, traces):
+            script = data["requests"]
+            trace = derive_trace(script, data["max_batch"], data["max_wait"], data["max_tokens"], data["window_seconds"])
+            self.assertEqual(stored, trace)
+            times = [request["t"] for request in script]
+            ids = [request["id"] for request in script]
+            self.assertEqual(len(script), 9)
+            self.assertEqual(times[0], 0.0)
+            self.assertTrue(all(not request_id.startswith("r") and len(request_id) <= 3 for request_id in ids))
+            self.assertEqual(times, sorted(times))
+            self.assertTrue(0 <= times[0] and times[-1] <= 3.5)
+            self.assertTrue(all(b - a >= 0.1 - 1e-9 for a, b in zip(times, times[1:])))
+            self.assertTrue(all(b - a >= 0.2 - 1e-9 for a, b in zip(times, times[2:])))
+            self.assertTrue(2 <= data["max_batch"] <= 6)
+            self.assertEqual(data["window_seconds"], 1.0)
+            self.assertTrue(all(request["tokens"] * 200 / data["max_tokens"] >= 20 for request in script))
+            worked, practice = trace["batches"], trace["practice"]["batches"]
+            self.assertLessEqual(len(worked), 4)
+            self.assertLessEqual(len(practice), 4)
+            self.assertEqual((worked[-1]["reason"], worked[-1]["ids"][-1]), ("deadline", ids[-1]))
+            self.assertLessEqual(worked[-1]["at"], 3.5)
+            self.assertEqual(trace["longest_wait"], data["max_wait"])
+            self.assertEqual(trace["practice"]["longest_wait"], data["max_wait"])
+            self.assertIn("tokens", [record["reason"] for record in practice])
+            self.assertEqual([request["id"] for request in script if request["t"] < 0.5], worked[0]["ids"])
+            runs = (lambda prefix: batch([{"id": r["id"], "t": r["t"]} for r in prefix], data["max_batch"], data["max_wait"]),
+                    lambda prefix: practice_answer.batch(prefix, data["max_batch"], data["max_wait"], data["max_tokens"]))
+            for run in runs:
+                for index, request in enumerate(script[1:], start=1):
+                    sent = run(script[:index])
+                    if sent[-1]["reason"] == "deadline" and sent[-1]["ids"][-1] == script[index - 1]["id"]:
+                        oldest = next(r for r in script if r["id"] == sent[-1]["ids"][0])
+                        self.assertGreater(abs(request["t"] - oldest["t"] - data["max_wait"]), 0.05, f"{request['id']} near a deadline")
 
 
 class OneCallPerRequestOnTheSameArrivals(unittest.TestCase):

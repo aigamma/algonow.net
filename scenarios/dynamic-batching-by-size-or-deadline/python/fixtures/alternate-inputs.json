@@ -1,0 +1,108 @@
+[
+ {
+  "max_batch": 3,
+  "max_wait": 0.8,
+  "max_tokens": 300,
+  "window_seconds": 1.0,
+  "requests": [
+   {
+    "id": "q1",
+    "t": 0.0,
+    "tokens": 100
+   },
+   {
+    "id": "q2",
+    "t": 0.1,
+    "tokens": 60
+   },
+   {
+    "id": "q3",
+    "t": 0.3,
+    "tokens": 120
+   },
+   {
+    "id": "q4",
+    "t": 0.5,
+    "tokens": 90
+   },
+   {
+    "id": "q5",
+    "t": 0.7,
+    "tokens": 150
+   },
+   {
+    "id": "q6",
+    "t": 0.8,
+    "tokens": 80
+   },
+   {
+    "id": "q7",
+    "t": 1.3,
+    "tokens": 110
+   },
+   {
+    "id": "q8",
+    "t": 1.7,
+    "tokens": 70
+   },
+   {
+    "id": "q9",
+    "t": 2.3,
+    "tokens": 130
+   }
+  ]
+ },
+ {
+  "max_batch": 5,
+  "max_wait": 0.6,
+  "max_tokens": 400,
+  "window_seconds": 1.0,
+  "requests": [
+   {
+    "id": "p1",
+    "t": 0.0,
+    "tokens": 150
+   },
+   {
+    "id": "p2",
+    "t": 0.2,
+    "tokens": 120
+   },
+   {
+    "id": "p3",
+    "t": 0.4,
+    "tokens": 90
+   },
+   {
+    "id": "p4",
+    "t": 0.8,
+    "tokens": 200
+   },
+   {
+    "id": "p5",
+    "t": 1.0,
+    "tokens": 130
+   },
+   {
+    "id": "p6",
+    "t": 1.2,
+    "tokens": 100
+   },
+   {
+    "id": "p7",
+    "t": 1.3,
+    "tokens": 160
+   },
+   {
+    "id": "p8",
+    "t": 2.0,
+    "tokens": 80
+   },
+   {
+    "id": "p9",
+    "t": 2.3,
+    "tokens": 180
+   }
+  ]
+ }
+]

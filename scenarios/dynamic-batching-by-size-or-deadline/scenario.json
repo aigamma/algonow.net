@@ -54,6 +54,16 @@
       "path": "python/fixtures/expected-trace.json",
       "description": "Every batch and wait of the worked run and of the practice run (times to six decimals), the longest and average waits, the busiest one-second window of calls, and the shipped measurement, all derived from the Python files; the animation must replay it exactly.",
       "sha256": "4c31411f73dc3e19864f0f5f257956a122efd4ec3ad1cd2b1d39bd1a4824bdab"
+    },
+    {
+      "path": "python/fixtures/alternate-inputs.json",
+      "description": "Two further sets of arrivals, each with its cap, longest wait, token budget and window, which the animation batches after each rest.",
+      "sha256": "0162fec222914d88e5320ac2de7dc8e8faddefab3550955e0533f0c49846cd1d"
+    },
+    {
+      "path": "python/fixtures/alternate-traces.json",
+      "description": "The trace that batch and the practice answer produce for each further set of arrivals in alternate-inputs.json. A test derives every trace from the real code; only the tests read this file.",
+      "sha256": "501199f2945e78ebfe2afdb77cb8c9cdbeb56a2043eb9b4601a2d5507fd60d35"
     }
   ],
   "checks": [
@@ -177,6 +187,13 @@
       "function": "test_expected_trace_is_what_the_solution_does"
     },
     {
+      "id": "further-inputs",
+      "kind": "correctness",
+      "description": "alternate-traces.json holds the traces the lesson's functions produce for the two further sets of arrivals in alternate-inputs.json; each has at most nine requests with their own short ids on the 3.5 second axis, a cap of two to six, one-second windows, at most four batches in either run, the last batch sent by the final deadline, the longest wait the cap in both runs, at least one token push in the practice, the first batch exactly the arrivals inside the first half second, and no arrival within 0.05 seconds of a pending deadline.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_further_inputs_of_the_animation_are_what_the_solution_does"
+    },
+    {
       "id": "shipped-calls",
       "kind": "evaluation",
       "description": "One call per request makes 9 model calls on the nine arrivals, 6 of them inside the busiest one-second window.",
@@ -203,7 +220,7 @@
       "kind": "canvas",
       "path": "visuals/DynamicBatcherViz.jsx",
       "description": "A short animation of the worked example, about two and a half seconds per arrival and about half a minute in all: the nine arrivals as ticks on a time axis with an amber clock marker, a tray for the pending list with a bar that fills as its oldest request waits toward the deadline, and a column of model calls at right. Each beat advances the clock to the arrival, slides out a batch whose deadline already passed (labeled deadline in amber), adds the request to the tray, and slides out a batch that reached the cap (labeled full in blue); a final beat sends the last batch at its deadline; the waits appear below as batches go out; the outro gives 3 calls instead of 9, the longest wait 1.00 s and the average 0.51 s; the practice variation redraws the column with box widths proportional to tokens, the budget line at 500, and four batches. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
-      "correctness": "The animation is driven by visuals/dynamicBatcherModel.js, a JavaScript port of batch (with and without the token budget) and of the window count that runs on python/fixtures/arrivals.json; tests/dynamic-batching-by-size-or-deadline-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real solution, that each arrival beat ends with the tray holding exactly the pending count after that arrival and the column holding exactly the batches sent so far with the clock at the arrival, that the deadline bar reaches the cap before a deadline batch slides out and the clock never runs backwards, that at every sampled moment the tray never exceeds the cap, batches only accumulate, and every id is in exactly one place, that captions carry the measured joins, flushes, waits, and counts, and that the final scene holds the four practice batches with their token totals. drawScene is exercised against a bare context at sampled moments, and frames were rendered in headless Chromium and inspected.",
+      "correctness": "The animation is driven by visuals/dynamicBatcherModel.js, a JavaScript port of batch (with and without the token budget) and of the window count that runs on python/fixtures/arrivals.json; tests/dynamic-batching-by-size-or-deadline-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real solution, that each arrival beat ends with the tray holding exactly the pending count after that arrival and the column holding exactly the batches sent so far with the clock at the arrival, that the deadline bar reaches the cap before a deadline batch slides out and the clock never runs backwards, that at every sampled moment the tray never exceeds the cap, batches only accumulate, and every id is in exactly one place, that captions carry the measured joins, flushes, waits, and counts, and that the final scene holds the four practice batches with their token totals. drawScene is exercised against a bare context at sampled moments, and frames were rendered in headless Chromium and inspected. After each rest the figure replays the next of two further inputs (python/fixtures/alternate-inputs.json), whose traces (python/fixtures/alternate-traces.json) the further-inputs check derives from the same functions; tests/dynamic-batching-by-size-or-deadline-viz.test.mjs replays each exactly, pins every caption in order, checks that it borrows nothing from the lesson's requests, that each arrival's step ends on its own state (the tray's boxes and count, the deadline bar and note, the clock, every batch sent with its reason and members, and the waits), that every batch slides from the tray to its own row along straight lines while its boxes shrink, a deadline batch only once its bar is full, that the practice draws box widths in proportion to tokens against the dashed budget with the practice waits, and that everything stays on the canvas and apart, and the lesson's own arrivals draw exactly as before.",
       "check": "trace-fixture"
     }
   ]

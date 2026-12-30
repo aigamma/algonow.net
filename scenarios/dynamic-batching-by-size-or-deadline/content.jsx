@@ -102,6 +102,10 @@ export const content = {
       description: 'Runs the three lesson files alone, checks every batch and wait, the deadline boundary, the rejected settings and arrivals, the token budget, and measures one call per request against the batcher on the same arrivals; pins the animation fixtures to the solution.' },
     { path: 'python/fixtures/arrivals.json', role: 'fixture', language: 'json',
       description: 'The nine arrivals with their tokens, the cap, the wait, the token budget, and the evaluation window exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further sets of arrivals that the animation batches after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further set of arrivals; only the tests read it.' },
   ],
 
   evidence: (

@@ -1,0 +1,404 @@
+[
+ {
+  "max_batch": 3,
+  "max_wait": 0.8,
+  "max_tokens": 300,
+  "window_seconds": 1.0,
+  "batches": [
+   {
+    "ids": [
+     "q1",
+     "q2",
+     "q3"
+    ],
+    "at": 0.3,
+    "reason": "full"
+   },
+   {
+    "ids": [
+     "q4",
+     "q5",
+     "q6"
+    ],
+    "at": 0.8,
+    "reason": "full"
+   },
+   {
+    "ids": [
+     "q7",
+     "q8"
+    ],
+    "at": 2.1,
+    "reason": "deadline"
+   },
+   {
+    "ids": [
+     "q9"
+    ],
+    "at": 3.1,
+    "reason": "deadline"
+   }
+  ],
+  "waits": [
+   {
+    "id": "q1",
+    "t": 0.0,
+    "at": 0.3,
+    "wait": 0.3
+   },
+   {
+    "id": "q2",
+    "t": 0.1,
+    "at": 0.3,
+    "wait": 0.2
+   },
+   {
+    "id": "q3",
+    "t": 0.3,
+    "at": 0.3,
+    "wait": 0.0
+   },
+   {
+    "id": "q4",
+    "t": 0.5,
+    "at": 0.8,
+    "wait": 0.3
+   },
+   {
+    "id": "q5",
+    "t": 0.7,
+    "at": 0.8,
+    "wait": 0.1
+   },
+   {
+    "id": "q6",
+    "t": 0.8,
+    "at": 0.8,
+    "wait": 0.0
+   },
+   {
+    "id": "q7",
+    "t": 1.3,
+    "at": 2.1,
+    "wait": 0.8
+   },
+   {
+    "id": "q8",
+    "t": 1.7,
+    "at": 2.1,
+    "wait": 0.4
+   },
+   {
+    "id": "q9",
+    "t": 2.3,
+    "at": 3.1,
+    "wait": 0.8
+   }
+  ],
+  "longest_wait": 0.8,
+  "average_wait": 0.322222,
+  "busiest_window": 2,
+  "shipped": {
+   "model_calls": 9,
+   "busiest_window": 6
+  },
+  "practice": {
+   "batches": [
+    {
+     "ids": [
+      "q1",
+      "q2",
+      "q3"
+     ],
+     "at": 0.3,
+     "reason": "full",
+     "tokens": 280
+    },
+    {
+     "ids": [
+      "q4",
+      "q5"
+     ],
+     "at": 0.8,
+     "reason": "tokens",
+     "tokens": 240
+    },
+    {
+     "ids": [
+      "q6",
+      "q7"
+     ],
+     "at": 1.6,
+     "reason": "deadline",
+     "tokens": 190
+    },
+    {
+     "ids": [
+      "q8",
+      "q9"
+     ],
+     "at": 2.5,
+     "reason": "deadline",
+     "tokens": 200
+    }
+   ],
+   "waits": [
+    {
+     "id": "q1",
+     "t": 0.0,
+     "at": 0.3,
+     "wait": 0.3
+    },
+    {
+     "id": "q2",
+     "t": 0.1,
+     "at": 0.3,
+     "wait": 0.2
+    },
+    {
+     "id": "q3",
+     "t": 0.3,
+     "at": 0.3,
+     "wait": 0.0
+    },
+    {
+     "id": "q4",
+     "t": 0.5,
+     "at": 0.8,
+     "wait": 0.3
+    },
+    {
+     "id": "q5",
+     "t": 0.7,
+     "at": 0.8,
+     "wait": 0.1
+    },
+    {
+     "id": "q6",
+     "t": 0.8,
+     "at": 1.6,
+     "wait": 0.8
+    },
+    {
+     "id": "q7",
+     "t": 1.3,
+     "at": 1.6,
+     "wait": 0.3
+    },
+    {
+     "id": "q8",
+     "t": 1.7,
+     "at": 2.5,
+     "wait": 0.8
+    },
+    {
+     "id": "q9",
+     "t": 2.3,
+     "at": 2.5,
+     "wait": 0.2
+    }
+   ],
+   "longest_wait": 0.8,
+   "average_wait": 0.333333,
+   "busiest_window": 2
+  }
+ },
+ {
+  "max_batch": 5,
+  "max_wait": 0.6,
+  "max_tokens": 400,
+  "window_seconds": 1.0,
+  "batches": [
+   {
+    "ids": [
+     "p1",
+     "p2",
+     "p3"
+    ],
+    "at": 0.6,
+    "reason": "deadline"
+   },
+   {
+    "ids": [
+     "p4",
+     "p5",
+     "p6",
+     "p7"
+    ],
+    "at": 1.4,
+    "reason": "deadline"
+   },
+   {
+    "ids": [
+     "p8",
+     "p9"
+    ],
+    "at": 2.6,
+    "reason": "deadline"
+   }
+  ],
+  "waits": [
+   {
+    "id": "p1",
+    "t": 0.0,
+    "at": 0.6,
+    "wait": 0.6
+   },
+   {
+    "id": "p2",
+    "t": 0.2,
+    "at": 0.6,
+    "wait": 0.4
+   },
+   {
+    "id": "p3",
+    "t": 0.4,
+    "at": 0.6,
+    "wait": 0.2
+   },
+   {
+    "id": "p4",
+    "t": 0.8,
+    "at": 1.4,
+    "wait": 0.6
+   },
+   {
+    "id": "p5",
+    "t": 1.0,
+    "at": 1.4,
+    "wait": 0.4
+   },
+   {
+    "id": "p6",
+    "t": 1.2,
+    "at": 1.4,
+    "wait": 0.2
+   },
+   {
+    "id": "p7",
+    "t": 1.3,
+    "at": 1.4,
+    "wait": 0.1
+   },
+   {
+    "id": "p8",
+    "t": 2.0,
+    "at": 2.6,
+    "wait": 0.6
+   },
+   {
+    "id": "p9",
+    "t": 2.3,
+    "at": 2.6,
+    "wait": 0.3
+   }
+  ],
+  "longest_wait": 0.6,
+  "average_wait": 0.377778,
+  "busiest_window": 2,
+  "shipped": {
+   "model_calls": 9,
+   "busiest_window": 5
+  },
+  "practice": {
+   "batches": [
+    {
+     "ids": [
+      "p1",
+      "p2",
+      "p3"
+     ],
+     "at": 0.6,
+     "reason": "deadline",
+     "tokens": 360
+    },
+    {
+     "ids": [
+      "p4",
+      "p5"
+     ],
+     "at": 1.2,
+     "reason": "tokens",
+     "tokens": 330
+    },
+    {
+     "ids": [
+      "p6",
+      "p7"
+     ],
+     "at": 1.8,
+     "reason": "deadline",
+     "tokens": 260
+    },
+    {
+     "ids": [
+      "p8",
+      "p9"
+     ],
+     "at": 2.6,
+     "reason": "deadline",
+     "tokens": 260
+    }
+   ],
+   "waits": [
+    {
+     "id": "p1",
+     "t": 0.0,
+     "at": 0.6,
+     "wait": 0.6
+    },
+    {
+     "id": "p2",
+     "t": 0.2,
+     "at": 0.6,
+     "wait": 0.4
+    },
+    {
+     "id": "p3",
+     "t": 0.4,
+     "at": 0.6,
+     "wait": 0.2
+    },
+    {
+     "id": "p4",
+     "t": 0.8,
+     "at": 1.2,
+     "wait": 0.4
+    },
+    {
+     "id": "p5",
+     "t": 1.0,
+     "at": 1.2,
+     "wait": 0.2
+    },
+    {
+     "id": "p6",
+     "t": 1.2,
+     "at": 1.8,
+     "wait": 0.6
+    },
+    {
+     "id": "p7",
+     "t": 1.3,
+     "at": 1.8,
+     "wait": 0.5
+    },
+    {
+     "id": "p8",
+     "t": 2.0,
+     "at": 2.6,
+     "wait": 0.6
+    },
+    {
+     "id": "p9",
+     "t": 2.3,
+     "at": 2.6,
+     "wait": 0.3
+    }
+   ],
+   "longest_wait": 0.6,
+   "average_wait": 0.422222,
+   "busiest_window": 2
+  }
+ }
+]

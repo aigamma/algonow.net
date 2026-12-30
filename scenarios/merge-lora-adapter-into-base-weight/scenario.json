@@ -54,6 +54,16 @@
       "path": "python/fixtures/expected-trace.json",
       "description": "The rank, alpha, and scale, the product B A, the scaled update, the merged weight, the input vector with the base output and the adapter's two steps, the outputs of the adapter, of the merged weight, and of the merge that shipped, the size counts, and the practice answer's recovered weight, all derived from the Python files; the animation must replay it exactly.",
       "sha256": "9ade0b35b829d7ab0ef27994e657c51e4e6aaaed7145806c7035e5ee955a1a3c"
+    },
+    {
+      "path": "python/fixtures/alternate-inputs.json",
+      "description": "Two further LoRA adapters, each with its frozen weight W, its B and A, its alpha and an input x, which the animation replays after each rest.",
+      "sha256": "8ae1633849e8f4a21ab2b3bcbb99348f506195b20746b05867c85fdab6e7bf4d"
+    },
+    {
+      "path": "python/fixtures/alternate-traces.json",
+      "description": "The trace that matmul, merge, apply and adapter_forward, with the practice answer's unmerge, produce for each further adapter in alternate-inputs.json. A test derives every trace from the real code; only the tests read this file.",
+      "sha256": "8c2fdb99064a3b7117a7f5dcbf21f42f182277a14a73b10267f88bc64920788a"
     }
   ],
   "checks": [
@@ -191,6 +201,13 @@
       "function": "test_expected_trace_is_what_the_solution_does"
     },
     {
+      "id": "further-inputs",
+      "kind": "correctness",
+      "description": "alternate-traces.json holds the traces the lesson's functions produce for the two further adapters in alternate-inputs.json; each weight has two or three rows and columns and six cells or more, each adapter a rank of 1 or 2 and a scale of 0.5, 2.0 or 4.0, the scales whose part of the adapter the caption names; every number is a whole number of quarters, so floats hold it exactly, two decimals print it exactly, the merged weight gives the adapter's outputs exactly and taking the adapter back out gives W back exactly, all confirmed in exact fractions; every number fits its cell and every line on the right fits the canvas, at 0.62 em for Apple's monospace; and what shipped, which adds B A without the scale, gives other outputs than were evaluated, applying one part in the scale of the adapter. The second is an adapter of rank 1 on a 3 by 3 weight with alpha 4.0, so the scale is 4.0, what shipped applies a quarter of the adapter, every row of B A is a multiple of A's one row, and it trains 6 numbers against 9; the third is an adapter of rank 2 on a weight of two outputs and three inputs with alpha 1.0, so the scale is 0.5, what shipped applies twice the adapter, and it trains 10 numbers against the weight's 6. Each limit is tested at its edge.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_further_inputs_of_the_animation_are_what_the_solution_does"
+    },
+    {
       "id": "products-match-fractions",
       "kind": "correctness",
       "description": "On two hundred seeded random pairs of matrices with entries in quarters the product equals the exact product and has the right shape.",
@@ -252,7 +269,7 @@
       "kind": "canvas",
       "path": "visuals/LoraViz.jsx",
       "description": "A short animation of the worked example, about half a minute in all. The top row holds three grids: B, A, and their product B A. For the first cell the row of B in hand is lit blue and the column of A amber, and the cell's value is written; the other eight cells follow at a steady quick pace with the same lighting. The second row then appears: the frozen weight W, the product scaled by 2.0, and the merged weight, written one row at a time in green. A panel on the right lists the outputs for the input 1, 2, 3 three ways: the adapter during training (11.0, -0.5, 2.0), the merged weight (the same), and the merge that shipped, W + B A, in red (9.0, -0.75, 3.5). The last beats state that B all zeros leaves the weight unchanged and what a rank 8 adapter trains on a 4096 by 4096 layer, and the practice variation. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
-      "correctness": "The animation is driven by visuals/loraModel.js, a JavaScript port of matmul, apply, merge, and adapter_forward (and of the practice answer's unmerge) that runs on python/fixtures/matrices.json; tests/merge-lora-adapter-into-base-weight-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that the cells of the product are written one at a time in reading order with the lit row and column those of the cell in hand, that the merged weight appears only after the whole product and is written a row at a time, that the merged weight's outputs appear after the adapter's and the shipped outputs only in their own beat, that the captions carry the measured numbers, and that the final scene holds every cell, every output line, and the practice line. drawScene is exercised against a bare context at sampled moments.",
+      "correctness": "The animation is driven by visuals/loraModel.js, a JavaScript port of matmul, apply, merge, and adapter_forward (and of the practice answer's unmerge) that runs on python/fixtures/matrices.json; tests/merge-lora-adapter-into-base-weight-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that the cells of the product are written one at a time in reading order with the lit row and column those of the cell in hand, that the merged weight appears only after the whole product and is written a row at a time, that the merged weight's outputs appear after the adapter's and the shipped outputs only in their own beat, that the captions carry the measured numbers, and that the final scene holds every cell, every output line, and the practice line. drawScene is exercised against a bare context at sampled moments. After each rest the figure replays the next of two further inputs (python/fixtures/alternate-inputs.json), whose traces (python/fixtures/alternate-traces.json) the further-inputs check derives from the same functions; tests/merge-lora-adapter-into-base-weight-viz.test.mjs replays each exactly, pins every caption in order and the lesson's own published captions word for word, writes every caption again from the matrices alone, checks that the captions refuse what they cannot state truthfully and the canvas what it has no room for, each limit at its edge, and checks that each input's grids drop in one after another carrying their numbers; that for the first cell the row of B and the column of A light up from their starts and a token from each of their numbers travels to it before it is written; that the light slides from each cell to the next while a token from each number of its row and column travels to it, in reading order; that a copy of B A comes down and is scaled as it lands, and a token from each number of W and of the scaled product travels into each row of the merged weight in turn; that the outputs of the adapter and of the merged weight, the line of what shipped, the two facts and the practice line drop into place with the input's own numbers; that the signs stand level with the middle of the grids beside them; and that every text stays on the canvas and apart from the others.",
       "check": "trace-fixture"
     }
   ]

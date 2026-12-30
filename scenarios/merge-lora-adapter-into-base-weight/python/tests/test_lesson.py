@@ -11,6 +11,8 @@ test_measurements.py."""
 import copy
 import json
 import unittest
+from decimal import ROUND_HALF_UP, Decimal
+from fractions import Fraction
 
 from lesson_support import FIXTURES, PACKAGE, as_floats, exact_apply, exact_merge, exact_product, expected, run_alone, run_source_alone
 from lora_merge import practice_answer
@@ -176,36 +178,80 @@ class PracticeVariation(unittest.TestCase):
                          "and with the same matmul, apply, and merge")
 
 
-def derive_trace():
+def derive_trace(weight=W, lora_b=B, lora_a=A, alpha=ALPHA, x=X):
     """Everything the animation needs, from the real functions: the shapes,
     the scale, the product B A, the scaled update, the merged weight, the
     input vector with the base output, the two steps of the adapter and its
     output, the merged weight's output, the output of what shipped, the
     adapter's size against the weight's, and the practice answer's recovered
     weight. Every number is a half or a quarter, so no rounding is involved.
-    The animation's JavaScript port must reproduce this exactly."""
-    rank = len(A)
-    scale = ALPHA / rank
-    product = matmul(B, A)
-    merged = merge(W, B, A, ALPHA)
-    low = apply(A, X)
+    The animation's JavaScript port must reproduce this exactly. The defaults
+    are the lesson's own matrices; the further inputs pass their own."""
+    rank = len(lora_a)
+    scale = alpha / rank
+    product = matmul(lora_b, lora_a)
+    merged = merge(weight, lora_b, lora_a, alpha)
+    low = apply(lora_a, x)
     return {
-        "rank": rank, "alpha": ALPHA, "scale": scale,
+        "rank": rank, "alpha": alpha, "scale": scale,
         "product": product,
         "delta": [[scale * value for value in row] for row in product],
         "merged": merged,
-        "x": X, "base": apply(W, X), "low": low, "up": apply(B, low),
-        "trained": adapter_forward(W, B, A, ALPHA, X),
-        "served": apply(merged, X),
-        "shipped": apply(merge(W, B, A, alpha=rank), X),
-        "counts": {"adapter": rank * (len(W) + len(W[0])), "weight": len(W) * len(W[0]), "realAdapter": 8 * (4096 + 4096), "realWeight": 4096 * 4096},
-        "practice": {"recovered": practice_answer.unmerge(merged, B, A, ALPHA)},
+        "x": x, "base": apply(weight, x), "low": low, "up": apply(lora_b, low),
+        "trained": adapter_forward(weight, lora_b, lora_a, alpha, x),
+        "served": apply(merged, x),
+        "shipped": apply(merge(weight, lora_b, lora_a, alpha=rank), x),
+        "counts": {"adapter": rank * (len(weight) + len(weight[0])), "weight": len(weight) * len(weight[0]), "realAdapter": 8 * (4096 + 4096), "realWeight": 4096 * 4096},
+        "practice": {"recovered": practice_answer.unmerge(merged, lora_b, lora_a, alpha)},
     }
+
+
+# The figure's limits, as refuse() in visuals/loraModel.js states them: what its captions can state truthfully and what
+# its canvas has room for. Text is measured at 0.62 em a character, with room for Apple's monospace (about 0.617).
+CELL_W, PANEL_X, CANVAS_W, EM = 46, 650, 900, 0.62
+PARTS = {0.5: "twice", 2.0: "half of", 4.0: "a quarter of"}     # what leaving the scale out applies of the adapter
+
+
+def two_decimals(value):
+    """A float the way JavaScript's toFixed(2) prints it: half away from zero on the exact double."""
+    return str(Decimal(value).quantize(Decimal("0.01"), ROUND_HALF_UP))
+
+
+def py_list(values):
+    return ", ".join(repr(value) for value in values)
+
+
+def limits_broken(trace, data):
+    """The limits an input breaks, by name: a 2 or 3 by 2 or 3 weight of 6 cells or more, a rank of 1 or 2, a scale
+    whose part the caption can name, every number a whole number of quarters (so floats hold it exactly and two
+    decimals print it exactly), every number in a cell no wider than the cell, what shipped differing from what was
+    evaluated for this input, and the lines on the right inside the canvas."""
+    broken = []
+    rows, columns = len(data["W"]), len(data["W"][0])
+    if rows not in (2, 3) or columns not in (2, 3) or rows * columns < 6:
+        broken.append("shape")
+    if trace["rank"] not in (1, 2):
+        broken.append("rank")
+    if trace["scale"] not in PARTS:
+        broken.append("scale")
+    drawn = [data["W"], data["B"], data["A"], trace["product"], trace["delta"], trace["merged"]]
+    if any((value * 4) % 1 for matrix in [*drawn, [data["x"]]] for row in matrix for value in row):
+        broken.append("quarters")
+    if any(len(two_decimals(value)) * EM * 11 > CELL_W - 4 for matrix in drawn for row in matrix for value in row):
+        broken.append("cell width")
+    if trace["shipped"] == trace["served"]:
+        broken.append("shipped")
+    for text in [f"outputs for x = {py_list(trace['x'])}", py_list(trace["trained"]), py_list(trace["shipped"])]:
+        if len(text) * EM * 12 > CANVAS_W - 8 - PANEL_X:
+            broken.append("line")
+    return broken
 
 
 class AnimationFixtures(unittest.TestCase):
     """The page's animation runs on matrices.json and replays expected-trace.json;
-    both are pinned to the lesson files here, so the picture cannot drift."""
+    both are pinned to the lesson files here, so the picture cannot drift. After
+    each rest it replays the further inputs in alternate-inputs.json, whose
+    traces in alternate-traces.json are derived here from the same functions."""
 
     def test_matrices_fixture_is_the_lesson_input(self):
         fixture = json.loads((FIXTURES / "matrices.json").read_text(encoding="utf-8"))
@@ -222,6 +268,65 @@ class AnimationFixtures(unittest.TestCase):
         self.assertEqual((trace["trained"], trace["served"], trace["shipped"]), ([11.0, -0.5, 2.0], [11.0, -0.5, 2.0], [9.0, -0.75, 3.5]))
         self.assertEqual(trace["counts"], {"adapter": 12, "weight": 9, "realAdapter": 65536, "realWeight": 16777216})
         self.assertEqual(trace["practice"]["recovered"], W)
+
+    def test_further_inputs_of_the_animation_are_what_the_solution_does(self):
+        inputs = json.loads((FIXTURES / "alternate-inputs.json").read_text(encoding="utf-8"))
+        traces = json.loads((FIXTURES / "alternate-traces.json").read_text(encoding="utf-8"))
+        own = {"W": W, "A": A, "B": B, "alpha": ALPHA, "x": X}
+        self.assertEqual(limits_broken(derive_trace(), own), [], "the lesson's own matrices keep every limit")
+        self.assertEqual((len(inputs), len(traces)), (2, 2))
+        for data, stored in zip(inputs, traces, strict=True):
+            trace = derive_trace(weight=data["W"], lora_b=data["B"], lora_a=data["A"], alpha=data["alpha"], x=data["x"])
+            self.assertEqual(stored, trace)
+            self.assertEqual(limits_broken(trace, data), [])
+            # Every number the figure prints, against the same arithmetic over exact fractions.
+            self.assertEqual(trace["product"], as_floats(exact_product(data["B"], data["A"])))
+            self.assertEqual(trace["merged"], as_floats(exact_merge(data["W"], data["B"], data["A"], data["alpha"])))
+            exact = [float(value) for value in exact_apply(exact_merge(data["W"], data["B"], data["A"], data["alpha"]), data["x"])]
+            self.assertEqual((trace["trained"], trace["served"]), (exact, exact), "the same outputs, exactly")
+            self.assertEqual(trace["practice"]["recovered"], data["W"], "W comes back exactly")
+            scale = Fraction(str(data["alpha"])) / len(data["A"])
+            for base, trained, shipped in zip(trace["base"], trace["trained"], trace["shipped"], strict=True):
+                self.assertEqual((Fraction(shipped) - Fraction(base)) * scale, Fraction(trained) - Fraction(base), "what shipped applies one part in the scale of the adapter")
+        second, third = traces
+        # Each further input varies what the lesson's own cannot show: a rank of 1, a scale above 2 and one below 1,
+        # a weight of two outputs, a product of six cells, and an adapter smaller than its weight.
+        shape = lambda data: (len(data["W"]), len(data["W"][0]))
+        self.assertEqual([(shape(data), trace["rank"], trace["scale"]) for data, trace in zip([own, *inputs], [derive_trace(), *traces])],
+                         [((3, 3), 2, 2.0), ((3, 3), 1, 4.0), ((2, 3), 2, 0.5)])
+        self.assertEqual([PARTS[trace["scale"]] for trace in traces], ["a quarter of", "twice"])
+        self.assertEqual(second["product"], [[0.25, 0.5, -0.25], [-0.5, -1.0, 0.5], [0.5, 1.0, -0.5]])
+        self.assertEqual(second["merged"], [[3.0, 1.0, -1.0], [-2.0, -3.0, 3.0], [3.0, 4.0, -4.0]])
+        self.assertEqual((second["trained"], second["shipped"]), ([8.0, -10.0, 14.0], [4.25, -2.5, 6.5]))
+        self.assertEqual(third["product"], [[1.0, 2.0, 1.0], [0.0, -2.0, -2.0]])
+        self.assertEqual(third["merged"], [[1.5, 3.0, 0.5], [-1.0, -1.0, 2.0]])
+        self.assertEqual((third["trained"], third["shipped"]), ([-0.5, 4.0], [0.0, 3.0]))
+        self.assertEqual([(trace["counts"]["adapter"], trace["counts"]["weight"]) for trace in traces], [(6, 9), (10, 6)])
+        for row in second["product"]:
+            self.assertEqual([value / inputs[0]["B"][second["product"].index(row)][0] for value in row], inputs[0]["A"][0], "rank 1: each row of B A is a multiple of the one row of A")
+        # The limits hold at their edges: each case just fits or just breaks one.
+        def edited(data, change):
+            out = copy.deepcopy(data)
+            change(out)
+            return out, derive_trace(weight=out["W"], lora_b=out["B"], lora_a=out["A"], alpha=out["alpha"], x=out["x"])
+        for change, broken in [
+            (lambda d: d.update(alpha=1.0), ["scale", "shipped"]),                        # a scale of 1.0: what shipped is right
+            (lambda d: d.update(alpha=8.0), ["scale"]),                                   # 8.0 has no part named
+            (lambda d: d["W"][0].__setitem__(0, -99.75), []),                             # six characters fit a cell
+            (lambda d: d["W"][0].__setitem__(0, -100.0), ["cell width"]),                 # seven do not
+            (lambda d: d["W"][0].__setitem__(0, 0.125), ["quarters"]),
+            (lambda d: d["x"].__setitem__(1, 1.125), ["quarters"]),                       # an eighth, in a line of 32
+            (lambda d: d.update(x=[1.0, 0.0, 1.0]), ["shipped"]),                         # A x is 0: the adapter adds nothing here
+            (lambda d: d.update(x=[2.25, 1.25, -1.0]), []),                               # outputs for x = ... in 32 characters
+            (lambda d: d.update(x=[2.25, 1.25, -1.25]), ["line"]),                        # in 33
+        ]:
+            self.assertEqual(limits_broken(*reversed(edited(inputs[0], change))), broken)
+        for change, broken in [
+            (lambda d: d.update(W=[row[:2] for row in d["W"]], A=[row[:2] for row in d["A"]], x=d["x"][:2]), ["shape"]),   # 2 by 2: four cells
+            (lambda d: d["B"][1].__setitem__(1, -0.5), []),                               # the scaled product in quarters
+            (lambda d: d["A"][1].__setitem__(2, 0.5), ["quarters"]),                      # 0.5 x 0.25 is an eighth
+        ]:
+            self.assertEqual(limits_broken(*reversed(edited(inputs[1], change))), broken)
 
 
 if __name__ == "__main__":

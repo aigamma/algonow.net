@@ -4,7 +4,10 @@
 // out on a reading-pace timeline, and turned into a drawable scene for any
 // moment. Tests compare the trace with python/fixtures/expected-trace.json,
 // which the Python suite derives from the real functions, so the picture
-// cannot drift.
+// cannot drift. After each rest the figure replays further inputs
+// (python/fixtures/alternate-inputs.json), whose traces the Python suite
+// derives the same way (alternate-traces.json); refuse() turns away any input
+// the captions could not state truthfully or the canvas has no room for.
 
 import { clamp01, ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
 
@@ -16,6 +19,10 @@ const f2 = (x) => x.toFixed(2);
 // A number the way Python prints a float: 11.0, -0.5, -0.75.
 const py = (x) => (Number.isInteger(x) ? x.toFixed(1) : String(x));
 const pyList = (values) => values.map(py).join(', ');
+// What the merge that shipped applies of the adapter when it leaves out the scale: one part in the scale. A scale of
+// 1.0 would make what shipped right, and the captions name these three.
+const PART = { 0.5: 'twice', 2: 'half of', 4: 'a quarter of' };
+export const EM = 0.62;                // a character of the monospace, in em, with room for Apple's (about 0.617)
 
 // matmul from solution.py.
 export function matmul(left, right) {
@@ -63,7 +70,7 @@ export function buildTrace(data) {
   const product = matmul(b, a);
   const merged = merge(weight, b, a, alpha);
   const low = apply(a, x);
-  return {
+  const trace = {
     rank, alpha, scale, product,
     delta: product.map((row) => row.map((value) => scale * value)),
     merged,
@@ -74,6 +81,34 @@ export function buildTrace(data) {
     counts: { adapter: rank * (weight.length + weight[0].length), weight: weight.length * weight[0].length, realAdapter: 8 * (4096 + 4096), realWeight: 4096 * 4096 },
     practice: { recovered: merge(merged, b, a, -alpha) },
   };
+  refuse(trace, data);
+  return trace;
+}
+
+// The inputs the figure can draw truthfully, and only those: a weight of 2 or 3 rows by 2 or 3 columns, with 6 cells
+// or more for the product's step; a rank of 1 or 2, so B stands clear of the sign after it; a scale whose part the
+// caption can name; every number a whole number of quarters, so floats hold every value exactly (the merged weight
+// then gives the adapter's outputs exactly, and W comes back exactly) and two decimals print it exactly; every number
+// in a cell no wider than the cell; what shipped giving other outputs than were evaluated; and the lines on the right
+// inside the canvas.
+export function refuse(trace, data) {
+  const fail = (why) => { throw new Error(`this input cannot be drawn truthfully: ${why}`); };
+  const rows = data.W.length;
+  const columns = data.W[0].length;
+  if (![2, 3].includes(rows) || ![2, 3].includes(columns) || rows * columns < 6) fail(`the weight is ${rows}x${columns}; the figure has room for 2 or 3 rows and columns, with 6 cells or more`);
+  if (![1, 2].includes(trace.rank)) fail(`an adapter of rank ${trace.rank}; B has room for 1 or 2 columns`);
+  if (!PART[trace.scale]) fail(`a scale of ${py(trace.scale)}; the caption names what leaving it out applies at 0.5, 2.0 and 4.0`);
+  const cells = [['W', data.W], ['B', data.B], ['A', data.A], ['B A', trace.product], [`${py(trace.scale)} x B A`, trace.delta], ['the merged weight', trace.merged]];
+  for (const [name, matrix] of [...cells, ['x', [trace.x]]]) {
+    for (const value of matrix.flat()) if (!Number.isInteger(value * 4)) fail(`${name} holds ${value}, not a whole number of quarters`);
+  }
+  for (const [name, matrix] of cells) {
+    for (const value of matrix.flat()) if (f2(value).length * EM * 11 > CELL_W - 4) fail(`${name} holds ${f2(value)}, wider than its cell`);
+  }
+  if (trace.shipped.every((value, i) => value === trace.served[i])) fail(`for x = ${pyList(trace.x)} what shipped gives the outputs that were evaluated; the caption says it does not`);
+  for (const text of [`outputs for x = ${pyList(trace.x)}`, pyList(trace.trained), pyList(trace.shipped)]) {
+    if (text.length * EM * 12 > W - 8 - PANEL_X) fail(`the line "${text}", ${text.length} characters, would run past the canvas`);
+  }
 }
 
 // ---------------------------------------------------------------- timeline
@@ -117,7 +152,7 @@ export function buildTimeline(trace, data) {
   add({ kind: 'forward',
     caption: `For x = ${pyList(trace.x)}, the adapter gave ${pyList(trace.trained)} during training. The merged weight gives ${pyList(trace.served)}: the same outputs, with no adapter left to run.` }, FORWARD);
   add({ kind: 'shipped',
-    caption: `What shipped added B A without the scale and gives ${pyList(trace.shipped)}. With a scale of ${py(trace.scale)}, leaving it out applies ${trace.scale === 2 ? 'half' : `1 part in ${py(trace.scale)}`} of the adapter, so the served model is not the one that was evaluated.` }, SHIPPED);
+    caption: `What shipped added B A without the scale and gives ${pyList(trace.shipped)}. With a scale of ${py(trace.scale)}, leaving it out applies ${PART[trace.scale]} the adapter, so the served model is not the one that was evaluated.` }, SHIPPED);
   add({ kind: 'counts',
     caption: `An adapter whose B is all zeros changes nothing, which is how training starts. At 4096 by 4096 and rank 8 the adapter trains ${trace.counts.realAdapter} numbers and the weight has ${trace.counts.realWeight}; at ${shape(weight)} it trains ${trace.counts.adapter} against ${trace.counts.weight}.` }, COUNTS);
   add({ kind: 'practice',
@@ -232,6 +267,7 @@ export function servedTargets(trace) {
   });
 }
 const drop = (p) => DROP * (1 - ease(p));
+const signY = (top, rows) => top + (rows * CELL_H) / 2 + 4;   // a 13 px sign's baseline, level with a grid's middle
 
 // One matrix as a grid. `shown` limits how many cells (in reading order) carry
 // their numbers; a lit row or column marks what the cell in hand is made from.
@@ -310,8 +346,8 @@ export function drawScene(ctx, scene) {
       }
     });
   }
-  label(ctx, 'x', A_X - 26, TOP_Y + 46, DIM, 13);
-  label(ctx, '=', BA_X - 34, TOP_Y + 46, DIM, 13);
+  label(ctx, 'x', A_X - 26, signY(TOP_Y, data.B.length), DIM, 13);
+  label(ctx, '=', BA_X - 34, signY(TOP_Y, data.B.length), DIM, 13);
   label(ctx, 'a cell of B A: one row of B times one column of A', B_X, TOP_Y + data.B.length * CELL_H + 22);
 
   // The sum row: W plus the scaled product is the merged weight.
@@ -327,8 +363,8 @@ export function drawScene(ctx, scene) {
     drawMatrix(ctx, lerp(BA_X, DELTA_X, e), lerp(TOP_Y, LOW_Y, e), scene.descend < 1 ? trace.product : trace.delta);
     drawMatrix(ctx, MERGED_X, LOW_Y - fall, trace.merged, { shown: scene.rowsWritten * columns, color: GREEN, alpha: scene.lower });
     ctx.globalAlpha = scene.lower;
-    label(ctx, '+', DELTA_X - 34, LOW_Y + 46, DIM, 13);
-    label(ctx, '=', MERGED_X - 34, LOW_Y + 46, DIM, 13);
+    label(ctx, '+', DELTA_X - 34, signY(LOW_Y, data.W.length), DIM, 13);
+    label(ctx, '=', MERGED_X - 34, signY(LOW_Y, data.W.length), DIM, 13);
     ctx.globalAlpha = 1;
     // Each row of the merged weight: a token from each number of W and of the scaled product travels across into
     // it, and the two meet at the cell they add up to.

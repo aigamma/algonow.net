@@ -148,32 +148,33 @@ class PracticeVariation(unittest.TestCase):
         self.assertEqual(segment(answer, 'if __name__ == "__main__":'), segment(starter, 'if __name__ == "__main__":'))
 
 
-def derive_trace():
+def derive_trace(calls=CALLS, threshold=THRESHOLD, cooldown=COOLDOWN, recovery=practice_answer.RECOVERY):
     """Every decision of the real functions, the counts, the practice replay,
     and the evaluation numbers, all from the lesson's own code. The animation's
-    JavaScript port must reproduce this exactly."""
+    JavaScript port must reproduce this exactly. The defaults are the lesson's
+    calls and settings; the animation's further scripts pass their own."""
     records = []
-    for call_id, t, before, action, after in protect(CALLS, THRESHOLD, COOLDOWN):
+    for call_id, t, before, action, after in protect(calls, threshold, cooldown):
         records.append({"id": call_id, "t": t, "before": before, "action": action, "after": after})
-    answered = {item["id"]: item["provider"] for item in CALLS}
+    answered = {item["id"]: item["provider"] for item in calls}
     reached = [record["id"] for record in records if record["action"] != "skipped"]
     returned_failure = [record["id"] for record in records if record["action"] in ("failed", "trial failed")]
     skipped = [record["id"] for record in records if record["action"] == "skipped"]
     practice = []
-    for call_id, t, before, action, after in practice_answer.protect(practice_answer.CALLS, THRESHOLD, COOLDOWN, practice_answer.RECOVERY):
+    for call_id, t, before, action, after in practice_answer.protect(calls, threshold, cooldown, recovery):
         practice.append({"id": call_id, "t": t, "before": before, "action": action, "after": after})
     return {
-        "threshold": THRESHOLD,
-        "cooldown": COOLDOWN,
+        "threshold": threshold,
+        "cooldown": cooldown,
         "records": records,
         "reached": reached,
         "returned_failure": returned_failure,
         "skipped": skipped,
-        "shipped": {"provider_calls": len(CALLS),
-                    "failures": sum(1 for item in CALLS if item["provider"] == "fail"),
+        "shipped": {"provider_calls": len(calls),
+                    "failures": sum(1 for item in calls if item["provider"] == "fail"),
                     "skipped_would_have_failed": sum(1 for call_id in skipped if answered[call_id] == "fail"),
                     "skipped_would_have_succeeded": sum(1 for call_id in skipped if answered[call_id] == "ok")},
-        "practice": {"recovery": practice_answer.RECOVERY, "records": practice,
+        "practice": {"recovery": recovery, "records": practice,
                      "trials": [record["id"] for record in practice if record["action"] == "trial ok"]},
     }
 
@@ -199,6 +200,50 @@ class AnimationFixtures(unittest.TestCase):
         self.assertEqual(trace["skipped"], ["c5", "c6", "c8"])
         self.assertEqual(trace["records"][6], {"id": "c7", "t": 3.3, "before": "half-open", "action": "trial failed", "after": "open"})
         self.assertEqual(trace["practice"]["trials"], ["c9", "c10"])
+
+    def test_further_inputs_of_the_animation_are_what_the_solution_does(self):
+        """After each rest the figure protects another script of calls. Each
+        stored trace is re-derived from the real functions, and each script
+        keeps what the figure's captions say and what its layout holds: at
+        most eleven calls (the log), every arrival on the 6.5 s axis and at
+        least 0.3 s from its neighbour (chips and labels apart), a threshold
+        of two to six (the boxes), successes before and after the failures
+        (the intro), at least one skip, timeouts in the plural when every skip
+        would have failed (the outro), a recovery of two met by two trial
+        successes in a row with provider calls and skips unchanged (the
+        practice), and no call within 0.05 s of a cooldown's end."""
+        inputs = json.loads((FIXTURES / "alternate-inputs.json").read_text(encoding="utf-8"))
+        traces = json.loads((FIXTURES / "alternate-traces.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(inputs), 2)
+        self.assertEqual(len(traces), len(inputs))
+        for data, stored in zip(inputs, traces):
+            script = data["calls"]
+            trace = derive_trace(script, data["threshold"], data["cooldown"], data["recovery"])
+            self.assertEqual(stored, trace)
+            times = [item["t"] for item in script]
+            self.assertLessEqual(len(script), 11)
+            self.assertLessEqual(times[-1], 6.5)
+            self.assertTrue(all(b - a >= 0.3 - 1e-9 for a, b in zip(times, times[1:])))
+            self.assertTrue(2 <= data["threshold"] <= 6)
+            fails = [index for index, item in enumerate(script) if item["provider"] == "fail"]
+            self.assertTrue(fails and fails[0] > 0 and fails[-1] < len(script) - 1, "successes before and after the failures")
+            self.assertTrue(trace["skipped"])
+            if trace["shipped"]["skipped_would_have_succeeded"] == 0:
+                self.assertGreaterEqual(trace["shipped"]["skipped_would_have_failed"], 2)
+            self.assertEqual(data["recovery"], 2)
+            practice = trace["practice"]["records"]
+            trials = [index for index, record in enumerate(practice) if record["action"] == "trial ok"]
+            self.assertEqual(len(trials), 2)
+            self.assertEqual(trials[1], trials[0] + 1)
+            self.assertEqual((practice[trials[0]]["after"], practice[trials[1]]["after"]), ("half-open", "closed"))
+            self.assertEqual(sum(r["action"] != "skipped" for r in practice), len(trace["reached"]))
+            self.assertEqual(sum(r["action"] == "skipped" for r in practice), len(trace["skipped"]))
+            opened = None
+            for item, record in zip(script, protect(script, data["threshold"], data["cooldown"])):
+                if opened is not None and record[2] in ("open", "half-open"):
+                    self.assertGreater(abs(item["t"] - opened - data["cooldown"]), 0.05, f"{item['id']} near a cooldown's end")
+                if record[4] == "open" and record[3] != "skipped":
+                    opened = item["t"]
 
 
 class CallingTheProviderEveryTimeOnTheSameScript(unittest.TestCase):

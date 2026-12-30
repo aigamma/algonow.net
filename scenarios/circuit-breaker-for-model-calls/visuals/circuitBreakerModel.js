@@ -4,6 +4,8 @@
 // reading-pace timeline, and turned into a drawable scene for any moment.
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
+// After each rest the figure replays another script of calls
+// (python/fixtures/alternate-inputs.json), traced the same way.
 
 export const W = 900;
 export const H = 486;
@@ -124,8 +126,12 @@ export function buildTimeline(trace, data) {
   const n = data.calls.length;
   const fails = data.calls.filter((c) => c.provider === 'fail');
   const { shipped } = trace;
+  // The failures as runs: a success between two failures ends one run and starts the count again.
+  const runs = data.calls.reduce((list, c, i) => (c.provider !== 'fail' ? list : (i && data.calls[i - 1].provider === 'fail' ? [...list.slice(0, -1), list[list.length - 1] + 1] : [...list, 1])), []);
+  const failing = runs.length === 1 ? `${fails.length} failures in a row from ${f2(fails[0].t)} s to ${f2(fails[fails.length - 1].t)} s`
+    : `${fails.length} failures from ${f2(fails[0].t)} s to ${f2(fails[fails.length - 1].t)} s, in runs of ${runs.join(' and ')}`;
   beats.push({ kind: 'intro', start: t, duration: INTRO,
-    caption: `${n} calls arrive over ${f2(data.calls[n - 1].t)} seconds: ${fails.length} failures in a row from ${f2(fails[0].t)} s to ${f2(fails[fails.length - 1].t)} s, successes before and after. The breaker opens after ${trace.threshold} consecutive failures and stays open for a ${f2(trace.cooldown)} s cooldown.`,
+    caption: `${n} calls arrive over ${f2(data.calls[n - 1].t)} seconds: ${failing}, successes before and after. The breaker opens after ${trace.threshold} consecutive failures and stays open for a ${f2(trace.cooldown)} s cooldown.`,
     captionLate: `What shipped: every call went to the provider. ${shipped.provider_calls} provider calls, ${shipped.failures} failures, and each failure waited out the full timeout before the gateway answered.` });
   t += INTRO;
   details.records.forEach((record, index) => {
@@ -224,12 +230,13 @@ const INK = '#e9edf6', DIM = '#9aa5bd', PANEL = '#1e2740', LINE = '#232c40', BG 
 const BLUE = '#5da2ff', GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e06767';
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
 const STATE_COLOR = { closed: GREEN, open: RED, 'half-open': AMBER };
-const AX0 = 70, AX1 = 560, AY = 104, AXIS_END = 6.5;      // the time axis
-const WY = 262;                                           // the wire: gateway, breaker, provider
-const GW0 = 70, GW1 = 160, BX0 = 245, BX1 = 395, PX0 = 450, PX1 = 560;
-const LX = 610, LW = 268, LY0 = 88, LY1 = 416;            // the log panel
+export const COLOR = { ink: INK, dim: DIM, panel: PANEL, line: LINE, blue: BLUE, green: GREEN, amber: AMBER, red: RED };
+export const AX0 = 70, AX1 = 560, AY = 104, AXIS_END = 6.5;      // the time axis
+export const WY = 262;                                           // the wire: gateway, breaker, provider
+export const GW0 = 70, GW1 = 160, BX0 = 245, BX1 = 395, PX0 = 450, PX1 = 560;
+export const LX = 610, LW = 268, LY0 = 88, LY1 = 416;            // the log panel
 
-const xOf = (seconds) => AX0 + (seconds / AXIS_END) * (AX1 - AX0);
+export const xOf = (seconds) => AX0 + (seconds / AXIS_END) * (AX1 - AX0);
 
 function rounded(ctx, x, y, w, h, r) {
   ctx.beginPath();

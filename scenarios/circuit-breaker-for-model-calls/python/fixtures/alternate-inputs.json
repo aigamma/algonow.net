@@ -1,0 +1,116 @@
+[
+ {
+  "threshold": 2,
+  "cooldown": 1.5,
+  "recovery": 2,
+  "calls": [
+   {
+    "id": "r1",
+    "t": 0.0,
+    "provider": "ok"
+   },
+   {
+    "id": "r2",
+    "t": 0.4,
+    "provider": "fail"
+   },
+   {
+    "id": "r3",
+    "t": 0.8,
+    "provider": "fail"
+   },
+   {
+    "id": "r4",
+    "t": 1.3,
+    "provider": "fail"
+   },
+   {
+    "id": "r5",
+    "t": 2.4,
+    "provider": "fail"
+   },
+   {
+    "id": "r6",
+    "t": 3.0,
+    "provider": "ok"
+   },
+   {
+    "id": "r7",
+    "t": 4.1,
+    "provider": "ok"
+   },
+   {
+    "id": "r8",
+    "t": 4.7,
+    "provider": "ok"
+   },
+   {
+    "id": "r9",
+    "t": 5.5,
+    "provider": "ok"
+   }
+  ]
+ },
+ {
+  "threshold": 3,
+  "cooldown": 1.0,
+  "recovery": 2,
+  "calls": [
+   {
+    "id": "q1",
+    "t": 0.0,
+    "provider": "ok"
+   },
+   {
+    "id": "q2",
+    "t": 0.4,
+    "provider": "fail"
+   },
+   {
+    "id": "q3",
+    "t": 0.8,
+    "provider": "fail"
+   },
+   {
+    "id": "q4",
+    "t": 1.1,
+    "provider": "ok"
+   },
+   {
+    "id": "q5",
+    "t": 1.5,
+    "provider": "fail"
+   },
+   {
+    "id": "q6",
+    "t": 1.8,
+    "provider": "fail"
+   },
+   {
+    "id": "q7",
+    "t": 2.1,
+    "provider": "fail"
+   },
+   {
+    "id": "q8",
+    "t": 2.4,
+    "provider": "fail"
+   },
+   {
+    "id": "q9",
+    "t": 2.8,
+    "provider": "fail"
+   },
+   {
+    "id": "q10",
+    "t": 3.4,
+    "provider": "ok"
+   },
+   {
+    "id": "q11",
+    "t": 4.2,
+    "provider": "ok"
+   }
+  ]
+ }
+]

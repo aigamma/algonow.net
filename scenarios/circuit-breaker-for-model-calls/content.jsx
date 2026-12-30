@@ -103,6 +103,10 @@ export const content = {
       description: 'Runs the three lesson files alone, checks every state and action, the threshold and cooldown boundaries, the rejected settings and arrivals, the two-trial rule, and measures calling the provider every time against the breaker on the same script; pins the animation fixtures to the solution.' },
     { path: 'python/fixtures/calls.json', role: 'fixture', language: 'json',
       description: 'The ten calls with their scripted answers, the threshold, the cooldown, and the recovery count exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further scripts of calls that the animation protects after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further script; only the tests read it.' },
   ],
 
   evidence: (

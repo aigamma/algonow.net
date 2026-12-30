@@ -54,6 +54,16 @@
       "path": "python/fixtures/expected-trace.json",
       "description": "Every record of the worked run and of the two-trial practice run, the reached, failed, and skipped ids, the shipped measurement, and the trial ids, all derived from the Python files; the animation must replay it exactly.",
       "sha256": "39729ae092a42a82832024f92975ec9d0fa84998972e83bd8f0af5b065552c7c"
+    },
+    {
+      "path": "python/fixtures/alternate-inputs.json",
+      "description": "Two further scripts of calls, each with its threshold, cooldown and recovery, which the animation protects after each rest.",
+      "sha256": "4c287ab80566122dd8966526d78ebb2e29fecacc6c76d568bed3b08f0b76f326"
+    },
+    {
+      "path": "python/fixtures/alternate-traces.json",
+      "description": "The trace that protect and the practice answer produce for each further script in alternate-inputs.json. A test derives every trace from the real code; only the tests read this file.",
+      "sha256": "4ff8228fafae0f9235ce50ecb145548d7498f7714c7e8899d5f17ffd099bb474"
     }
   ],
   "checks": [
@@ -156,6 +166,13 @@
       "function": "test_expected_trace_is_what_the_solution_does"
     },
     {
+      "id": "further-inputs",
+      "kind": "correctness",
+      "description": "alternate-traces.json holds the traces the lesson's functions produce for the two further scripts in alternate-inputs.json; each has at most eleven calls on the 6.5 second axis, at least 0.3 seconds apart, a threshold of two to six, successes before and after its failures, at least one skipped call, two trial successes in a row for the practice with provider calls and skips unchanged, and no call within 0.05 seconds of a cooldown's end.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_further_inputs_of_the_animation_are_what_the_solution_does"
+    },
+    {
       "id": "shipped-every-call",
       "kind": "evaluation",
       "description": "Forwarding everything sends all ten calls to the provider and seven of them fail after waiting out the timeout.",
@@ -182,7 +199,7 @@
       "kind": "canvas",
       "path": "visuals/CircuitBreakerViz.jsx",
       "description": "A short animation of the worked example, about two and a half seconds per call and about half a minute in all: the ten calls as ticks on a time axis, a badge between a gateway box and a provider box colored by the breaker's state (closed green, open red, half-open amber) with the failure counter as three boxes and the cooldown as a draining bar, and a log of states. Each beat sends the call along the wire and colors its chip with the provider's answer, or turns it back at the breaker with a hollow red chip; the badge recolors on a transition. The intro states what shipped (10 provider calls, 7 failures); the outro gives 7 provider calls, 4 failures returned, 3 skipped that would all have failed; the practice replay shows c9 leaving the breaker half-open and c10 closing it under the two-trial rule. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
-      "correctness": "The animation is driven by visuals/circuitBreakerModel.js, a JavaScript port of protect (one trial and two trials) that runs on python/fixtures/calls.json; tests/circuit-breaker-for-model-calls-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that each call beat ends with the badge in that record's after state, its chip placed, and the counter updated, that mid-beat the badge shows the before state and the cooldown bar the measured elapsed time, that at every sampled moment the state is one of the three, the counter stays inside the threshold, and chips only accumulate, that captions carry the measured states, counts, and cooldowns, and that the final scene holds the practice result (closed after two trials). drawScene is exercised against a bare context at sampled moments.",
+      "correctness": "The animation is driven by visuals/circuitBreakerModel.js, a JavaScript port of protect (one trial and two trials) that runs on python/fixtures/calls.json; tests/circuit-breaker-for-model-calls-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that each call beat ends with the badge in that record's after state, its chip placed, and the counter updated, that mid-beat the badge shows the before state and the cooldown bar the measured elapsed time, that at every sampled moment the state is one of the three, the counter stays inside the threshold, and chips only accumulate, that captions carry the measured states, counts, and cooldowns, and that the final scene holds the practice result (closed after two trials). drawScene is exercised against a bare context at sampled moments. After each rest the figure replays the next of two further inputs (python/fixtures/alternate-inputs.json), whose traces (python/fixtures/alternate-traces.json) the further-inputs check derives from the same functions; tests/circuit-breaker-for-model-calls-viz.test.mjs replays each exactly, pins every caption in order, checks that it borrows nothing from the lesson's calls, that each call's step ends on its own record (the badge and its colour, one failure box per tolerated failure, the cooldown bar and note, its chip, its log row and the counts), that a call that reaches the provider travels the wire while a skipped one is turned back and crossed out at the breaker, that the practice holds the breaker half-open after the first good trial and closes it after the second, and that everything stays on the canvas, and the lesson's own calls draw exactly as before.",
       "check": "trace-fixture"
     }
   ]

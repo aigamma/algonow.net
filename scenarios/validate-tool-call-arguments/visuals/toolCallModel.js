@@ -5,6 +5,10 @@
 // reading-pace timeline, and turned into a drawable scene for any moment.
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
+// After each rest the figure replays two further sets of calls
+// (python/fixtures/alternate-inputs.json), traced the same way in
+// alternate-traces.json; refuse() turns away any set of calls the captions
+// cannot state truthfully or the canvas has no room for.
 
 import { clamp01, ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
 
@@ -35,8 +39,10 @@ export function validate(args, schema) {
   return problems;
 }
 
-// refund from solution.py. It trusts its arguments.
-const refund = (args) => `refunded ${Number(args.amount).toFixed(2)} on ${args.ticket_id} (${args.reason})`;
+// refund from solution.py. It trusts its arguments, and an f-string writes text as it is and anything else as Python
+// shows it: a ticket of None is "None".
+const pyStr = (value) => (typeof value === 'string' ? value : pyRepr(value));
+const refund = (args) => `refunded ${Number(args.amount).toFixed(2)} on ${pyStr(args.ticket_id)} (${pyStr(args.reason)})`;
 
 // run_checked from solution.py: the tool runs only when the call has no problems.
 export function runChecked(args, schema) {
@@ -81,14 +87,20 @@ export function buildTrace(data) {
   });
   const count = (test) => calls.filter(test).length;
   const optional = { ...schema, [data.practice.name]: data.practice.rule };
-  return {
+  // The practice answer's problems for the call without problems and for the call with several, the first and the
+  // fourth of the lesson's calls, whose names the trace keeps.
+  const group = groups({ calls });
+  const practiceOf = (indexes) => (indexes.length ? validateWithOptional(data.calls[indexes[0]], optional) : null);
+  const trace = {
     schema,
     calls,
     totals: { right: count((call) => call.shipped.outcome === 'done' && call.checked.status === 'done'), crashed: count((call) => call.shipped.outcome === 'crashed'),
       ranWrongly: count((call) => call.shipped.outcome === 'done' && call.checked.status === 'rejected'), rejected: count((call) => call.checked.status === 'rejected'),
       problems: calls.reduce((sum, call) => sum + call.checked.problems.length, 0) },
-    practice: { first: validateWithOptional(data.calls[0], optional), fourth: validateWithOptional(data.calls[3], optional) },
+    practice: { first: practiceOf(group.valid), fourth: practiceOf(group.several) },
   };
+  refuse(trace, data);
+  return trace;
 }
 
 // ---------------------------------------------------------------- timeline
@@ -99,6 +111,16 @@ export function buildTrace(data) {
 const DURATION = { intro: 3.2, shipped: 4.0, valid: 3.4, single: 4.4, several: 4.0, totals: 3.4, practice: 3.6 };
 
 const listed = (values) => (values.length === 1 ? String(values[0]) : `${values.slice(0, -1).join(', ')} and ${values[values.length - 1]}`);
+const many = (n, one, more) => `${n} ${n === 1 ? one : more}`;
+
+// The last problem of the call with several, in a few words: what is wrong with the value of an argument.
+function lastly(problem) {
+  const [name, tag] = nameAndTag(problem);
+  const an = /^[aeiou]/.test(name) ? 'an' : 'a';
+  if (tag === 'not allowed') return `${an} ${name} that is not allowed`;
+  if (tag.startsWith('under ') || tag.startsWith('over ')) return `${an} ${name} ${tag}`;
+  return `${an} ${name} that is ${tag.split(', ')[1]}`;                   // not a number, or not text
+}
 
 // The calls of each checking beat, as indexes: no problems, one problem, more than one.
 function groups(trace) {
@@ -117,12 +139,13 @@ export function buildTimeline(trace) {
   const single = group.single.map((index) => `Call ${index + 1}: ${calls[index].checked.problems[0]}`);
   const several = calls[group.several[0]];
   push('intro', `${calls.length} tool calls, as the model wrote them. The tool is refund, and it takes ${listed(Object.keys(trace.schema))}.`);
-  push('shipped', `What shipped passed each call straight to the tool. ${totals.right} was right. ${totals.crashed} crashed. And ${totals.ranWrongly} ran that never should have: refunds of ${listed(wrong)}.`);
+  push('shipped', `What shipped passed each call straight to the tool. ${totals.right} was right. ${totals.crashed} crashed. And ${totals.ranWrongly} ran that never should have: ${wrong.length === 1 ? 'a refund' : 'refunds'} of ${listed(wrong)}.`);
   push('valid', `Now check each call against the schema before anything runs. Call ${numbers(group.valid)} has every argument, of the right type and in range. No problems, so it runs.`);
   push('single', `Calls ${numbers(group.single)} each have one problem, and each is named. ${single.join('. ')}.`);
-  push('several', `Call ${numbers(group.several)} has ${several.checked.problems.length} problems, and all are named at once: ${several.checked.problems.slice(0, 2).join('; ')}; and a reason that is not allowed.`);
+  const named = several.checked.problems;
+  push('several', `Call ${numbers(group.several)} has ${named.length} problems, and ${named.length === 2 ? 'both' : 'all'} are named at once: ${named.slice(0, -1).join('; ')}; and ${lastly(named[named.length - 1])}.`);
   push('totals', `Checked first, ${calls.length - totals.rejected} call runs and ${totals.rejected} are rejected, with ${totals.problems} problems named in words the model can read and correct. Nothing crashes, and no refund is issued by mistake.`);
-  push('practice', `Practice variation: let the schema mark an argument as optional. With an optional note, call ${numbers(group.several)} is down to ${trace.practice.fourth.length} problems, and call ${numbers(group.valid)} still has ${trace.practice.first.length === 0 ? 'none' : trace.practice.first.length}.`);
+  push('practice', `Practice variation: let the schema mark an argument as optional. With an optional note, call ${numbers(group.several)} is down to ${many(trace.practice.fourth.length, 'problem', 'problems')}, and call ${numbers(group.valid)} still has ${trace.practice.first.length === 0 ? 'none' : trace.practice.first.length}.`);
   return { beats, duration: t, markers: beats.map((beat) => beat.start) };
 }
 
@@ -154,11 +177,7 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const shownCalls = beatIndex > 0 ? trace.calls.length : (local >= 0.3 ? Math.min(trace.calls.length, Math.floor((local - 0.3) / 0.45) + 1) : 0);
   const calls = trace.calls.map((call, index) => {
     let checked = 0;
-    const tags = Object.fromEntries(call.checked.problems.map(nameAndTag));
-    const given = Object.fromEntries(call.args);
-    // The arguments of the schema in its order, given or missing, and then the ones the schema does not know.
-    const chips = Object.keys(trace.schema).filter((name) => name in given || tags[name] === 'missing').map((name) => ({ name, shown: given[name] ?? null, tag: tags[name] ?? null }));
-    for (const [name, shown] of call.args) if (!(name in trace.schema)) chips.push({ name, shown, tag: tags[name] ?? null });
+    const chips = chipsOf(call, trace.schema);
     // When the model writes the call, when what shipped sends it, and when the check reaches it.
     const chars = chips.filter((chip) => chip.shown !== null).reduce((sum, chip) => sum + `${chip.name} ${chip.shown}`.length, 0);
     const missing = chips.some((chip) => chip.shown === null);
@@ -178,7 +197,18 @@ export function sceneAt(timeline, trace, data, elapsed) {
       status: call.checked.status, problems: call.checked.problems.length };
   });
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, calls, totals: trace.totals,
-    totalsAlpha: state('totals', 0.5, 0.7), practice: finished ? 1 : state('practice', 0.6, 0.7), practiceTrace: trace.practice, finished };
+    totalsAlpha: state('totals', 0.5, 0.7), practice: finished ? 1 : state('practice', 0.6, 0.7), practiceTrace: trace.practice, finished,
+    practiceCalls: { valid: group.valid[0] + 1, several: group.several[0] + 1 } };
+}
+
+// The arguments of a call as boxes: those of the schema in its order, given or missing, and then the ones the schema
+// does not know, each with the few words of its problem.
+export function chipsOf(call, schema) {
+  const tags = Object.fromEntries(call.checked.problems.map(nameAndTag));
+  const given = Object.fromEntries(call.args);
+  const chips = Object.keys(schema).filter((name) => name in given || tags[name] === 'missing').map((name) => ({ name, shown: given[name] ?? null, tag: tags[name] ?? null }));
+  for (const [name, shown] of call.args) if (!(name in schema)) chips.push({ name, shown, tag: tags[name] ?? null });
+  return chips;
 }
 
 // ------------------------------------------------------------------ drawing
@@ -295,7 +325,8 @@ export function drawScene(ctx, scene) {
   const drop = (alpha) => DROP * (1 - ease(alpha));
   say(scene.totalsAlpha, `what shipped: ${totals.right} right, ${totals.crashed} crashed, ${totals.ranWrongly} ran that never should have`, baseY - drop(scene.totalsAlpha), AMBER);
   say(scene.totalsAlpha, `checked first: ${scene.calls.length - totals.rejected} runs, ${totals.rejected} rejected, ${totals.problems} problems named for the model`, baseY + 18 - drop(scene.totalsAlpha), GREEN);
-  say(scene.practice, `practice: with an optional note, call 4 has ${scene.practiceTrace.fourth.length} problems, not 3, and call 1 still has ${scene.practiceTrace.first.length}`, baseY + 36 - drop(scene.practice), AMBER);
+  const { valid, several } = scene.practiceCalls;
+  say(scene.practice, `practice: with an optional note, call ${several} has ${many(scene.practiceTrace.fourth.length, 'problem', 'problems')}, not ${scene.calls[several - 1].problems}, and call ${valid} still has ${scene.practiceTrace.first.length}`, baseY + 36 - drop(scene.practice), AMBER);
 
   // The key.
   ctx.strokeStyle = GREEN; ctx.strokeRect(LEFT + 0.5, 432.5, 17, 12);
@@ -306,4 +337,72 @@ export function drawScene(ctx, scene) {
   label(ctx, 'an argument that is missing', LEFT + 26, 467);
   label(ctx, 'amber: the tool ran on a call that has a problem', 326, 467, AMBER);
   ctx.globalAlpha = 1;
+}
+
+// ------------------------------------------------------------------ limits
+
+// The captions state what the lesson's calls show, and the canvas has room for so much: refuse() turns away, with the
+// reason, any set of calls the figure cannot draw truthfully. The schema and the practice's optional note are the
+// lesson's: the figure draws neither, so the problems it names are clear only against the schema the lesson shows.
+// Four or five calls: more run the lines at the bottom into the key, and fewer cannot hold the calls the captions
+// name. Values that Python and this port write alike (text of plain ASCII without a quote mark or a backslash,
+// numbers in whole cents under a million, true, false and null, and no list or dict) under names of up to twelve
+// small letters, digits and underscores. Exactly one call without problems, two or more with one problem each, and
+// exactly one with several, which gives a note, so that the practice leaves it with one problem fewer, and whose last
+// problem is about the value of an argument, which the captions sum up in a few words. What shipped runs at least one
+// call that has a problem. In every row the boxes, once room is made for a missing argument, and the words under them
+// stay clear of the column of what shipped, the words apart from each other, and the token of what shipped has room
+// to be seen on its way. No caption is read faster than sixty characters a second. Then the rest needs no check of its
+// own: the call without problems is the one that was right, so "1 was right"; the call with several gives a note,
+// which the tool does not take, so at least one call crashed; three or more calls are rejected; the call without
+// problems gives no note, so the practice leaves it with none; and with its boxes inside the row, every call is
+// written, sent and checked well inside its step.
+export const EM = 0.62;                      // a character of the monospace fonts the figure names is at most this wide
+export const ROOM_TO = SHIPPED_X - 8, TRAVEL = 40, APART = 6;
+const LESSON_SCHEMA = { ticket_id: { type: 'text' }, amount: { type: 'number', min: 0.01, max: 500 }, reason: { type: 'text', one_of: ['duplicate', 'damaged', 'late'] } };
+const OPTIONAL_NOTE = { name: 'note', rule: { type: 'text', optional: true } };
+const exact = (value, scale) => Math.abs(value * scale - Math.round(value * scale)) < 1e-6;
+const plain = (text) => /^[ -~]*$/.test(text) && !/['\\]/.test(text);
+const writable = (value) => (typeof value === 'string' ? plain(value) : (typeof value === 'number' ? Math.abs(value) < 1e6 && exact(value, 100) : typeof value === 'boolean' || value === null));
+
+function refuse(trace, data) {
+  const fail = (why) => { throw new Error(`these calls cannot be drawn truthfully: ${why}`); };
+  if (JSON.stringify(trace.schema) !== JSON.stringify(LESSON_SCHEMA)) fail("the schema is not the lesson's: the figure does not draw it, so the problems it names are clear only against the schema the lesson shows");
+  if (JSON.stringify(data.practice) !== JSON.stringify(OPTIONAL_NOTE)) fail(`the practice makes ${JSON.stringify(data.practice.name)} optional as ${JSON.stringify(data.practice.rule)}: the captions and the practice line say an optional note`);
+  const { calls } = trace;
+  if (calls.length < 4 || calls.length > 5) fail(`${many(calls.length, 'call is', 'calls are')} drawn: the rows hold five, and four is the fewest that hold a call without problems, two with one and one with several`);
+  data.calls.forEach((args, index) => {
+    for (const [name, value] of Object.entries(args)) {
+      if (!/^[a-z][a-z0-9_]{0,11}$/.test(name)) fail(`call ${index + 1} names an argument ${JSON.stringify(name)}: the figure writes names of up to twelve small letters, digits and underscores`);
+      if (!writable(value)) fail(`call ${index + 1} gives ${name} the value ${JSON.stringify(value)}: Python and this port write alike only text of plain ASCII without a quote mark or a backslash, numbers in whole cents under a million, true, false and null`);
+    }
+  });
+  const group = groups(trace);
+  if (group.valid.length !== 1) fail(`${group.valid.length} of the calls have no problems: the captions say one call has every argument and runs`);
+  if (group.single.length < 2) fail(`${group.single.length} of the calls have one problem: the captions say two or more each have one`);
+  if (group.several.length !== 1) fail(`${group.several.length} of the calls have more than one problem: the captions name the problems of one call at once`);
+  const named = calls[group.several[0]].checked.problems;
+  const number = group.several[0] + 1;
+  if (trace.practice.fourth.length !== named.length - 1) fail(`with an optional note call ${number} has ${many(trace.practice.fourth.length, 'problem', 'problems')}, and without one ${named.length}: the practice says one fewer`);
+  const last = named[named.length - 1];
+  if (['missing', 'unknown'].includes(nameAndTag(last)[1])) fail(`the last problem of call ${number} is "${last}": the captions sum it up as the value of an argument that is wrong`);
+  if (trace.totals.ranWrongly === 0) fail('what shipped ran no call that has a problem: the captions say it ran refunds it never should have');
+  calls.forEach((call, index) => {
+    const chips = chipsOf(call, trace.schema);
+    const boxes = boxesOf({ chips }, 1);
+    const reach = Math.max(...boxes.map((box) => box.x + box.width));
+    if (reach > ROOM_TO) fail(`the arguments of call ${index + 1} reach ${reach.toFixed(1)} px: the column of what shipped starts at ${SHIPPED_X}`);
+    const travel = SHIPPED_X - 4 - TOKEN - (endOf(boxesOf({ chips }, 0)) + 8);
+    if (travel < TRAVEL) fail(`the token of call ${index + 1} has ${travel.toFixed(1)} px to travel to what shipped: it needs ${TRAVEL} to be seen on its way`);
+    const words = boxes.filter((box) => box.chip.tag).map((box) => ({ tag: box.chip.tag, left: box.x + 2, right: box.x + 2 + box.chip.tag.length * 10.5 * EM }));
+    words.forEach((word, place) => {
+      const next = words[place + 1];
+      if (next && word.right + APART > next.left) fail(`under call ${index + 1} the words "${word.tag}" end at ${word.right.toFixed(1)} px and "${next.tag}" begin at ${next.left.toFixed(1)}: they run together`);
+    });
+    if (words.length && words[words.length - 1].right > ROOM_TO) fail(`under call ${index + 1} the words "${words[words.length - 1].tag}" reach ${words[words.length - 1].right.toFixed(1)} px: the column of what shipped starts at ${SHIPPED_X}`);
+  });
+  for (const beat of buildTimeline(trace).beats) {
+    const pace = beat.caption.length / beat.duration;
+    if (pace > 60) fail(`the ${beat.kind} caption is read at ${pace.toFixed(1)} characters a second: the figure allows sixty`);
+  }
 }

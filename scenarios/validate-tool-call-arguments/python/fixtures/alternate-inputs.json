@@ -1,0 +1,105 @@
+[
+ {
+  "schema": {
+   "ticket_id": {
+    "type": "text"
+   },
+   "amount": {
+    "type": "number",
+    "min": 0.01,
+    "max": 500
+   },
+   "reason": {
+    "type": "text",
+    "one_of": [
+     "duplicate",
+     "damaged",
+     "late"
+    ]
+   }
+  },
+  "calls": [
+   {
+    "ticket_id": "T-2210",
+    "amount": 30,
+    "reason": "wrong size"
+   },
+   {
+    "ticket_id": "T-2211",
+    "amount": 650,
+    "reason": "late",
+    "note": "urgent"
+   },
+   {
+    "ticket_id": "T-2212",
+    "amount": 64.25,
+    "reason": "damaged"
+   },
+   {
+    "ticket_id": "T-2213",
+    "reason": "duplicate"
+   }
+  ],
+  "practice": {
+   "name": "note",
+   "rule": {
+    "type": "text",
+    "optional": true
+   }
+  }
+ },
+ {
+  "schema": {
+   "ticket_id": {
+    "type": "text"
+   },
+   "amount": {
+    "type": "number",
+    "min": 0.01,
+    "max": 500
+   },
+   "reason": {
+    "type": "text",
+    "one_of": [
+     "duplicate",
+     "damaged",
+     "late"
+    ]
+   }
+  },
+  "calls": [
+   {
+    "ticket_id": 3301,
+    "amount": 18,
+    "reason": "late"
+   },
+   {
+    "ticket_id": "T-3302",
+    "amount": 75,
+    "reason": "duplicate"
+   },
+   {
+    "ticket_id": "T-3303",
+    "amount": 1200,
+    "reason": "damaged"
+   },
+   {
+    "ticket_id": "T-3304",
+    "amount": 40,
+    "reason": null
+   },
+   {
+    "ticket_id": 3305,
+    "amount": -5,
+    "note": "called twice"
+   }
+  ],
+  "practice": {
+   "name": "note",
+   "rule": {
+    "type": "text",
+    "optional": true
+   }
+  }
+ }
+]

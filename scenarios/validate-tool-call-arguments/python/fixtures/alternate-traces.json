@@ -1,0 +1,344 @@
+[
+ {
+  "schema": {
+   "ticket_id": {
+    "type": "text"
+   },
+   "amount": {
+    "type": "number",
+    "min": 0.01,
+    "max": 500
+   },
+   "reason": {
+    "type": "text",
+    "one_of": [
+     "duplicate",
+     "damaged",
+     "late"
+    ]
+   }
+  },
+  "calls": [
+   {
+    "args": [
+     [
+      "ticket_id",
+      "'T-2210'"
+     ],
+     [
+      "amount",
+      "30"
+     ],
+     [
+      "reason",
+      "'wrong size'"
+     ]
+    ],
+    "shipped": {
+     "outcome": "done",
+     "detail": "refunded 30.00 on T-2210 (wrong size)"
+    },
+    "checked": {
+     "status": "rejected",
+     "result": null,
+     "problems": [
+      "reason must be one of duplicate, damaged, late; got 'wrong size'"
+     ]
+    },
+    "broken": [
+     "reason"
+    ]
+   },
+   {
+    "args": [
+     [
+      "ticket_id",
+      "'T-2211'"
+     ],
+     [
+      "amount",
+      "650"
+     ],
+     [
+      "reason",
+      "'late'"
+     ],
+     [
+      "note",
+      "'urgent'"
+     ]
+    ],
+    "shipped": {
+     "outcome": "crashed",
+     "detail": "TypeError"
+    },
+    "checked": {
+     "status": "rejected",
+     "result": null,
+     "problems": [
+      "unknown argument: note",
+      "amount must be at most 500, got 650"
+     ]
+    },
+    "broken": [
+     "amount",
+     "note"
+    ]
+   },
+   {
+    "args": [
+     [
+      "ticket_id",
+      "'T-2212'"
+     ],
+     [
+      "amount",
+      "64.25"
+     ],
+     [
+      "reason",
+      "'damaged'"
+     ]
+    ],
+    "shipped": {
+     "outcome": "done",
+     "detail": "refunded 64.25 on T-2212 (damaged)"
+    },
+    "checked": {
+     "status": "done",
+     "result": "refunded 64.25 on T-2212 (damaged)",
+     "problems": []
+    },
+    "broken": []
+   },
+   {
+    "args": [
+     [
+      "ticket_id",
+      "'T-2213'"
+     ],
+     [
+      "reason",
+      "'duplicate'"
+     ]
+    ],
+    "shipped": {
+     "outcome": "crashed",
+     "detail": "TypeError"
+    },
+    "checked": {
+     "status": "rejected",
+     "result": null,
+     "problems": [
+      "missing argument: amount"
+     ]
+    },
+    "broken": [
+     "amount"
+    ]
+   }
+  ],
+  "totals": {
+   "right": 1,
+   "crashed": 2,
+   "ranWrongly": 1,
+   "rejected": 3,
+   "problems": 4
+  },
+  "practice": {
+   "first": [],
+   "fourth": [
+    "amount must be at most 500, got 650"
+   ]
+  }
+ },
+ {
+  "schema": {
+   "ticket_id": {
+    "type": "text"
+   },
+   "amount": {
+    "type": "number",
+    "min": 0.01,
+    "max": 500
+   },
+   "reason": {
+    "type": "text",
+    "one_of": [
+     "duplicate",
+     "damaged",
+     "late"
+    ]
+   }
+  },
+  "calls": [
+   {
+    "args": [
+     [
+      "ticket_id",
+      "3301"
+     ],
+     [
+      "amount",
+      "18"
+     ],
+     [
+      "reason",
+      "'late'"
+     ]
+    ],
+    "shipped": {
+     "outcome": "done",
+     "detail": "refunded 18.00 on 3301 (late)"
+    },
+    "checked": {
+     "status": "rejected",
+     "result": null,
+     "problems": [
+      "ticket_id must be text, got int"
+     ]
+    },
+    "broken": [
+     "ticket_id"
+    ]
+   },
+   {
+    "args": [
+     [
+      "ticket_id",
+      "'T-3302'"
+     ],
+     [
+      "amount",
+      "75"
+     ],
+     [
+      "reason",
+      "'duplicate'"
+     ]
+    ],
+    "shipped": {
+     "outcome": "done",
+     "detail": "refunded 75.00 on T-3302 (duplicate)"
+    },
+    "checked": {
+     "status": "done",
+     "result": "refunded 75.00 on T-3302 (duplicate)",
+     "problems": []
+    },
+    "broken": []
+   },
+   {
+    "args": [
+     [
+      "ticket_id",
+      "'T-3303'"
+     ],
+     [
+      "amount",
+      "1200"
+     ],
+     [
+      "reason",
+      "'damaged'"
+     ]
+    ],
+    "shipped": {
+     "outcome": "done",
+     "detail": "refunded 1200.00 on T-3303 (damaged)"
+    },
+    "checked": {
+     "status": "rejected",
+     "result": null,
+     "problems": [
+      "amount must be at most 500, got 1200"
+     ]
+    },
+    "broken": [
+     "amount"
+    ]
+   },
+   {
+    "args": [
+     [
+      "ticket_id",
+      "'T-3304'"
+     ],
+     [
+      "amount",
+      "40"
+     ],
+     [
+      "reason",
+      "None"
+     ]
+    ],
+    "shipped": {
+     "outcome": "done",
+     "detail": "refunded 40.00 on T-3304 (None)"
+    },
+    "checked": {
+     "status": "rejected",
+     "result": null,
+     "problems": [
+      "reason must be text, got NoneType"
+     ]
+    },
+    "broken": [
+     "reason"
+    ]
+   },
+   {
+    "args": [
+     [
+      "ticket_id",
+      "3305"
+     ],
+     [
+      "amount",
+      "-5"
+     ],
+     [
+      "note",
+      "'called twice'"
+     ]
+    ],
+    "shipped": {
+     "outcome": "crashed",
+     "detail": "TypeError"
+    },
+    "checked": {
+     "status": "rejected",
+     "result": null,
+     "problems": [
+      "missing argument: reason",
+      "unknown argument: note",
+      "ticket_id must be text, got int",
+      "amount must be at least 0.01, got -5"
+     ]
+    },
+    "broken": [
+     "amount",
+     "note",
+     "reason",
+     "ticket_id"
+    ]
+   }
+  ],
+  "totals": {
+   "right": 1,
+   "crashed": 1,
+   "ranWrongly": 3,
+   "rejected": 4,
+   "problems": 7
+  },
+  "practice": {
+   "first": [],
+   "fourth": [
+    "missing argument: reason",
+    "ticket_id must be text, got int",
+    "amount must be at least 0.01, got -5"
+   ]
+  }
+ }
+]

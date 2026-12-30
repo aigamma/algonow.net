@@ -191,26 +191,26 @@ def six(value):
     return round(float(value), 6)
 
 
-def derive_trace():
+def derive_trace(query=QUERY, chunks=CHUNKS):
     """Everything the animation needs, from the real functions: the query
     words with how many chunks hold each and its weight, and for every chunk
     its length, its count of each query word, its raw count, its length factor,
     each word's part of its BM25 score, and the total; then the two rankings.
     Floats carry six decimals. The animation's JavaScript port must reproduce
-    this exactly."""
-    query_words = tokenize(QUERY)
-    weights = word_weights(CHUNKS, query_words)
-    average = average_length_of(CHUNKS)
-    chunks = []
+    this exactly. The defaults are the lesson's own chunks and query."""
+    query_words = tokenize(query)
+    weights = word_weights(chunks, query_words)
+    average = average_length_of(chunks)
+    records = []
     counts = {}
     scores = {}
-    for name, text in CHUNKS.items():
+    for name, text in chunks.items():
         words = tokenize(text)
         score, parts = practice_answer.bm25(text, query_words, weights, average)
         assert score == bm25(text, query_words, weights, average)
         counts[name] = raw_count(text, query_words)
         scores[name] = score
-        chunks.append({
+        records.append({
             "name": name,
             "length": len(words),
             "counts": {word: words.count(word) for word in query_words},
@@ -220,21 +220,23 @@ def derive_trace():
             "bm25": six(score),
         })
     return {
-        "query": QUERY,
+        "query": query,
         "queryWords": query_words,
-        "n": len(CHUNKS),
+        "n": len(chunks),
         "averageLength": six(average),
         "k1": K1,
         "b": B,
-        "weights": {word: {"containing": sum(1 for text in CHUNKS.values() if word in tokenize(text)), "weight": six(weights[word])} for word in query_words},
-        "chunks": chunks,
+        "weights": {word: {"containing": sum(1 for text in chunks.values() if word in tokenize(text)), "weight": six(weights[word])} for word in query_words},
+        "chunks": records,
         "rankings": {"rawCount": rank(counts), "bm25": rank(scores)},
     }
 
 
 class AnimationFixtures(unittest.TestCase):
     """The page's animation runs on chunks.json and replays expected-trace.json;
-    both are pinned to the lesson files here, so the picture cannot drift."""
+    after each rest it replays the further chunks and queries in
+    alternate-inputs.json, whose traces are alternate-traces.json. All are
+    pinned to the lesson files here, so the picture cannot drift."""
 
     def test_chunks_fixture_is_the_lesson_input(self):
         fixture = json.loads((FIXTURES / "chunks.json").read_text(encoding="utf-8"))
@@ -254,6 +256,91 @@ class AnimationFixtures(unittest.TestCase):
         self.assertEqual(trace["chunks"][0]["parts"], {"rotate": 0.973114, "api": 0.599113, "key": 0.973114})
         self.assertEqual(trace["rankings"]["rawCount"][0], "key-overview")
         self.assertEqual(trace["rankings"]["bm25"][0], "rotate-key")
+
+    def test_further_inputs_of_the_animation_are_what_the_solution_does(self):
+        """Each further input is traced by the real functions and stays inside
+        what the captions state and the canvas has room for: three to five
+        chunks of at most 24 words with names of at most 16 characters, two or
+        three distinct query words whose chips and weights fit, one winner by raw
+        count and another by BM25, a raw-count winner that says some query words
+        and never another, one lightest word, detailed chunks that are not
+        exactly the average length, a raw count for the BM25 winner that no other
+        chunk shares, three first places that print apart and stand at least 0.05
+        apart, a bar and a practice line that fit, a comparison only where the
+        BM25 winner mentions the repeated word once and the raw-count winner is
+        long and saturates, and no printed value on a rounding tie."""
+        inputs = json.loads((FIXTURES / "alternate-inputs.json").read_text(encoding="utf-8"))
+        stored = json.loads((FIXTURES / "alternate-traces.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(inputs), 2)
+        self.assertEqual(stored, [derive_trace(data["query"], data["chunks"]) for data in inputs])
+        self.assertTrue(all((data["k1"], data["b"]) == (K1, B) for data in inputs), "the page passes k1 and b; the solution uses the defaults")
+
+        def tie(value, places):
+            scaled = round(value * 10 ** places, 6)
+            return abs(scaled - math.floor(scaled) - 0.5) < 1e-6
+
+        def repeated(trace, shipped, best):
+            word = trace["queryWords"][0]
+            for other in trace["queryWords"][1:]:
+                word = word if shipped["counts"][word] > shipped["counts"][other] else other
+            return word if shipped["counts"][word] > 1 and best["parts"][word] > 0 else None
+
+        for trace in stored:
+            words, chunks, n = trace["queryWords"], trace["chunks"], trace["n"]
+            by = {chunk["name"]: chunk for chunk in chunks}
+            shipped, best = by[trace["rankings"]["rawCount"][0]], by[trace["rankings"]["bm25"][0]]
+            self.assertTrue(3 <= n <= 5 and 2 <= len(words) <= 3 and len(set(words)) == len(words))
+            for index, word in enumerate(words):
+                note = f"in {trace['weights'][word]['containing']} of {n} chunks: weight {trace['weights'][word]['weight']:.3f}"
+                limit = 896 if index == len(words) - 1 else 96 + (index + 1) * 262 - 4
+                self.assertLessEqual(96 + index * 262 + 7.2 * len(word) + 24 + 6.3 * len(note), limit, f"the chip for {word}")
+            self.assertTrue(all(chunk["length"] <= 24 and len(chunk["name"]) <= 16 for chunk in chunks))
+            raws = [chunk["rawCount"] for chunk in chunks]
+            totals = sorted((chunk["bm25"] for chunk in chunks), reverse=True)
+            self.assertEqual((raws.count(shipped["rawCount"]), totals.count(best["bm25"]), raws.count(best["rawCount"])), (1, 1, 1))
+            self.assertNotEqual(shipped["name"], best["name"])
+            said = [word for word in words if shipped["counts"][word] > 0]
+            self.assertTrue(0 < len(said) < len(words), "the raw-count winner says some query words and never another")
+            weights = [trace["weights"][word]["weight"] for word in words]
+            self.assertEqual(weights.count(min(weights)), 1, "one lightest word")
+            self.assertTrue(all(by[name]["length"] != trace["averageLength"] for name in (shipped["name"], best["name"])))
+            top = [f"{by[name]['bm25']:.3f}" for name in trace["rankings"]["bm25"][:3]]
+            self.assertEqual(len(set(top)), 3)
+            for k in range(3):
+                self.assertGreaterEqual(totals[k] - totals[k + 1], 0.05 if k < 2 else 0.03, f"places {k + 1} and {k + 2} stand apart")
+            self.assertLessEqual(596 + best["bm25"] * 95 + 3 + 50 + 6, 898, "the bar and its green box fit")
+            parts = ", ".join(f"{word}: {best['parts'][word]:.3f}" for word in words)
+            for text in (f"{best['bm25']:.3f} and {{{parts}}} for {best['name']}", ", ".join(trace["rankings"]["rawCount"][:3]), ", ".join(trace["rankings"]["bm25"][:3])):
+                self.assertLessEqual(262 + 7.2 * len(text), 896, text)
+            word = repeated(trace, shipped, best)
+            if word:
+                self.assertEqual(best["counts"][word], 1, "one mention")
+                self.assertGreater(shipped["length"], trace["averageLength"], "the long chunk is discounted")
+                self.assertLess(shipped["parts"][word] / best["parts"][word], shipped["counts"][word], "repeats saturate")
+                self.assertFalse(tie(shipped["parts"][word] / best["parts"][word], 2))
+            printed = [w["weight"] for w in trace["weights"].values()] + [chunk["bm25"] for chunk in chunks] + [part for chunk in chunks for part in chunk["parts"].values()]
+            self.assertFalse(any(tie(value, 3) for value in printed) or tie(trace["averageLength"], 1), "no printed value on a rounding tie")
+        # What the further inputs show that the lesson's own cannot. In the lesson the chunk that answers came second by
+        # raw count, it is shorter than the average, the two winners are compared on the repeated word, and the raw-count
+        # winner never says one query word. In the first further input the answer came third, behind two chunks; in the
+        # second there is nothing to compare (the winner never says the word the raw-count winner repeats), the winner
+        # is longer than the average and wins on rare words, and the raw-count winner never says two query words.
+        own = derive_trace()
+        own_by = {chunk["name"]: chunk for chunk in own["chunks"]}
+        own_shipped, own_best = own_by["key-overview"], own_by["rotate-key"]
+        self.assertTrue(own_best["length"] < own["averageLength"] and repeated(own, own_shipped, own_best) == "key")
+        self.assertEqual(sum(1 for count in own_shipped["counts"].values() if count == 0), 1)
+        first, second = stored
+        place = lambda trace: trace["rankings"]["rawCount"].index(trace["rankings"]["bm25"][0])
+        self.assertEqual([place(own), place(first), place(second)], [1, 2, 1])
+        self.assertEqual([trace["rankings"]["bm25"][0] for trace in stored], ["renew-cert", "purge-cdn"], "the chunk that answers the question is first")
+        self.assertEqual(first["rankings"]["rawCount"][:2], ["cert-inventory", "tls-policy"])
+        by = {chunk["name"]: chunk for chunk in second["chunks"]}
+        shipped, best = by["cache-sizing"], by["purge-cdn"]
+        self.assertEqual((shipped["counts"], best["counts"]["cache"]), ({"purge": 0, "cdn": 0, "cache": 4}, 0))
+        self.assertGreater(best["length"], second["averageLength"])
+        self.assertIsNone(repeated(second, shipped, best))
+        self.assertLess(best["parts"]["purge"], best["parts"]["cdn"], "one mention of cdn, in one chunk, earns more than two of purge")
 
 
 if __name__ == "__main__":

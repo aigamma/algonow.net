@@ -1,0 +1,260 @@
+[
+ {
+  "query": "renew tls cert",
+  "queryWords": [
+   "renew",
+   "tls",
+   "cert"
+  ],
+  "n": 5,
+  "averageLength": 16.2,
+  "k1": 1.2,
+  "b": 0.75,
+  "weights": {
+   "renew": {
+    "containing": 2,
+    "weight": 0.875469
+   },
+   "tls": {
+    "containing": 3,
+    "weight": 0.538997
+   },
+   "cert": {
+    "containing": 4,
+    "weight": 0.287682
+   }
+  },
+  "chunks": [
+   {
+    "name": "cert-inventory",
+    "length": 23,
+    "counts": {
+     "renew": 0,
+     "tls": 2,
+     "cert": 3
+    },
+    "rawCount": 5,
+    "lengthFactor": 1.314815,
+    "parts": {
+     "renew": 0.0,
+     "tls": 0.662865,
+     "cert": 0.414765
+    },
+    "bm25": 1.07763
+   },
+   {
+    "name": "tls-policy",
+    "length": 24,
+    "counts": {
+     "renew": 0,
+     "tls": 3,
+     "cert": 1
+    },
+    "rawCount": 4,
+    "lengthFactor": 1.361111,
+    "parts": {
+     "renew": 0.0,
+     "tls": 0.767779,
+     "cert": 0.240342
+    },
+    "bm25": 1.008121
+   },
+   {
+    "name": "renew-cert",
+    "length": 10,
+    "counts": {
+     "renew": 1,
+     "tls": 1,
+     "cert": 1
+    },
+    "rawCount": 3,
+    "lengthFactor": 0.712963,
+    "parts": {
+     "renew": 1.037981,
+     "tls": 0.63905,
+     "cert": 0.341084
+    },
+    "bm25": 2.018115
+   },
+   {
+    "name": "renew-domain",
+    "length": 13,
+    "counts": {
+     "renew": 1,
+     "tls": 0,
+     "cert": 0
+    },
+    "rawCount": 1,
+    "lengthFactor": 0.851852,
+    "parts": {
+     "renew": 0.952433,
+     "tls": 0.0,
+     "cert": 0.0
+    },
+    "bm25": 0.952433
+   },
+   {
+    "name": "on-call",
+    "length": 11,
+    "counts": {
+     "renew": 0,
+     "tls": 0,
+     "cert": 1
+    },
+    "rawCount": 1,
+    "lengthFactor": 0.759259,
+    "parts": {
+     "renew": 0.0,
+     "tls": 0.0,
+     "cert": 0.331169
+    },
+    "bm25": 0.331169
+   }
+  ],
+  "rankings": {
+   "rawCount": [
+    "cert-inventory",
+    "tls-policy",
+    "renew-cert",
+    "renew-domain",
+    "on-call"
+   ],
+   "bm25": [
+    "renew-cert",
+    "cert-inventory",
+    "tls-policy",
+    "renew-domain",
+    "on-call"
+   ]
+  }
+ },
+ {
+  "query": "purge cdn cache",
+  "queryWords": [
+   "purge",
+   "cdn",
+   "cache"
+  ],
+  "n": 5,
+  "averageLength": 10.6,
+  "k1": 1.2,
+  "b": 0.75,
+  "weights": {
+   "purge": {
+    "containing": 2,
+    "weight": 0.875469
+   },
+   "cdn": {
+    "containing": 1,
+    "weight": 1.386294
+   },
+   "cache": {
+    "containing": 3,
+    "weight": 0.538997
+   }
+  },
+  "chunks": [
+   {
+    "name": "cache-sizing",
+    "length": 18,
+    "counts": {
+     "purge": 0,
+     "cdn": 0,
+     "cache": 4
+    },
+    "rawCount": 4,
+    "lengthFactor": 1.523585,
+    "parts": {
+     "purge": 0.0,
+     "cdn": 0.0,
+     "cache": 0.813817
+    },
+    "bm25": 0.813817
+   },
+   {
+    "name": "purge-cdn",
+    "length": 12,
+    "counts": {
+     "purge": 2,
+     "cdn": 1,
+     "cache": 0
+    },
+    "rawCount": 3,
+    "lengthFactor": 1.099057,
+    "parts": {
+     "purge": 1.160656,
+     "cdn": 1.315231,
+     "cache": 0.0
+    },
+    "bm25": 2.475887
+   },
+   {
+    "name": "purge-logs",
+    "length": 7,
+    "counts": {
+     "purge": 1,
+     "cdn": 0,
+     "cache": 0
+    },
+    "rawCount": 1,
+    "lengthFactor": 0.745283,
+    "parts": {
+     "purge": 1.01673,
+     "cdn": 0.0,
+     "cache": 0.0
+    },
+    "bm25": 1.01673
+   },
+   {
+    "name": "app-cache",
+    "length": 7,
+    "counts": {
+     "purge": 0,
+     "cdn": 0,
+     "cache": 1
+    },
+    "rawCount": 1,
+    "lengthFactor": 0.745283,
+    "parts": {
+     "purge": 0.0,
+     "cdn": 0.0,
+     "cache": 0.625966
+    },
+    "bm25": 0.625966
+   },
+   {
+    "name": "db-cache",
+    "length": 9,
+    "counts": {
+     "purge": 0,
+     "cdn": 0,
+     "cache": 1
+    },
+    "rawCount": 1,
+    "lengthFactor": 0.886792,
+    "parts": {
+     "purge": 0.0,
+     "cdn": 0.0,
+     "cache": 0.57447
+    },
+    "bm25": 0.57447
+   }
+  ],
+  "rankings": {
+   "rawCount": [
+    "cache-sizing",
+    "purge-cdn",
+    "purge-logs",
+    "app-cache",
+    "db-cache"
+   ],
+   "bm25": [
+    "purge-cdn",
+    "purge-logs",
+    "cache-sizing",
+    "app-cache",
+    "db-cache"
+   ]
+  }
+ }
+]

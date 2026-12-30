@@ -4,7 +4,10 @@
 // trace, laid out on a reading-pace timeline, and turned into a drawable scene
 // for any moment. Tests compare the trace with
 // python/fixtures/expected-trace.json, which the Python suite derives from the
-// real functions, so the picture cannot drift.
+// real functions, so the picture cannot drift. After each rest the figure
+// replays further chunks and queries (python/fixtures/alternate-inputs.json,
+// traced in alternate-traces.json), and buildTimeline refuses any the captions
+// or the canvas cannot state truthfully.
 
 import { ease, ramp } from '../../../src/viz/lessonMotion.js';
 
@@ -137,7 +140,57 @@ export function repeatedWord(trace) {
   return shipped.counts[word] > 1 && best.parts[word] > 0 ? word : null;
 }
 
+// What the captions can state truthfully and the canvas has room for.
+function refuse(trace) {
+  const { queryWords, n, chunks, weights, rankings } = trace;
+  if (n < 3 || n > 5) throw new Error(`${n} chunks; the rows and the ranking lines have room for three to five`);
+  if (queryWords.length < 2 || queryWords.length > 3) throw new Error(`${queryWords.length} query words; the query has room for two or three chips`);
+  if (new Set(queryWords).size !== queryWords.length) throw new Error('the query repeats a word; each word has one chip and one weight');
+  queryWords.forEach((word, index) => {
+    const note = `in ${weights[word].containing} of ${n} chunks: weight ${f3(weights[word].weight)}`;
+    const end = CHIP_X + index * CHIP_PITCH + 7.2 * word.length + 24 + 6.3 * note.length;
+    const limit = index === queryWords.length - 1 ? W - 4 : CHIP_X + (index + 1) * CHIP_PITCH - 4;
+    if (end > limit) throw new Error(`the chip for "${word}" and its weight run past ${limit} px`);
+  });
+  for (const chunk of chunks) {
+    if (chunk.length > 24) throw new Error(`${chunk.name} is ${chunk.length} words; its strip has room for 24 cells before the raw count`);
+    if (chunk.name.length > 16) throw new Error(`the name ${chunk.name} runs into its strip`);
+  }
+  const byName = (name) => chunks.find((chunk) => chunk.name === name);
+  const shipped = byName(rankings.rawCount[0]);
+  const best = byName(rankings.bm25[0]);
+  const unique = (chunk, key) => chunks.filter((other) => other[key] === chunk[key]).length === 1;
+  if (!unique(shipped, 'rawCount')) throw new Error(`${shipped.name} ties on raw count; the caption says it wins`);
+  if (!unique(best, 'bm25')) throw new Error(`${best.name} ties on bm25; the caption calls it first`);
+  if (shipped.name === best.name) throw new Error(`${best.name} wins both rankings; the captions set the two winners against each other`);
+  if (queryWords.every((word) => shipped.counts[word] === 0) || queryWords.every((word) => shipped.counts[word] > 0)) {
+    throw new Error(`${shipped.name} must say some of the query's words and never say another; the intro and the practice name them`);
+  }
+  const lowest = Math.min(...queryWords.map((word) => weights[word].weight));
+  if (queryWords.filter((word) => weights[word].weight === lowest).length !== 1) throw new Error('two query words share the lightest weight; the caption names one');
+  for (const chunk of [shipped, best]) {
+    if (chunk.length === trace.averageLength) throw new Error(`${chunk.name} is exactly the average length; its caption says shorter or longer`);
+  }
+  if (!unique(best, 'rawCount')) throw new Error(`${best.name} ties on raw count; the caption gives its place`);
+  const top = rankings.bm25.slice(0, 3).map((name) => f3(byName(name).bm25));
+  if (new Set(top).size !== top.length) throw new Error(`the first three by bm25 print alike (${top.join(', ')}); the caption ranks them`);
+  // The green box starts 3 px after the bar, is 50 px wide, and closes in from CLOSE_IN px out.
+  if (BAR_X + best.bm25 * BAR_SCALE + 3 + 50 + CLOSE_IN > W - 2) throw new Error(`${best.name}'s bar and its green box run past the canvas`);
+  const parts = queryWords.map((word) => `${word}: ${f3(best.parts[word])}`).join(', ');
+  for (const text of [`${f3(best.bm25)} and {${parts}} for ${best.name}`, rankings.rawCount.slice(0, 3).join(', '), rankings.bm25.slice(0, 3).join(', ')]) {
+    if (LINE_TEXT_X + 7.2 * text.length > W - 4) throw new Error(`"${text}" runs past the canvas`);
+  }
+  const word = repeatedWord(trace);
+  if (word) {
+    if (best.counts[word] !== 1) throw new Error(`${best.name} says ${word} ${times(best.counts[word])}; the comparison says one mention`);
+    if (shipped.length <= trace.averageLength) throw new Error(`${shipped.name} is not longer than the average; the comparison says the long chunk is discounted`);
+    const ratio = shipped.parts[word] / best.parts[word];
+    if (ratio >= shipped.counts[word]) throw new Error(`${shipped.counts[word]} mentions of ${word} earn ${f2(ratio)} times one; the comparison says repeats saturate`);
+  }
+}
+
 export function buildTimeline(trace) {
+  refuse(trace);
   const beats = [];
   let t = 0;
   const add = (beat, duration) => { beats.push({ ...beat, start: t, duration }); t += duration; };
@@ -186,8 +239,10 @@ export function buildTimeline(trace) {
 
   const place = rankings.rawCount.indexOf(best.name);
   const ordinal = ['first', 'second', 'third', 'fourth', 'fifth'][place] || `number ${place + 1}`;
+  const ahead = rankings.rawCount.slice(0, place);
+  const behind = ahead.length === 1 ? ahead[0] : `${ahead.slice(0, -1).join(', ')} and ${ahead[ahead.length - 1]}`;
   add({ kind: 'rank',
-    caption: `Ranked by bm25: ${rankings.bm25.slice(0, 3).join(', ')}. The chunk that answers the question is first. By raw count it came ${ordinal}, behind ${shipped.name}.` }, RANK);
+    caption: `Ranked by bm25: ${rankings.bm25.slice(0, 3).join(', ')}. The chunk that answers the question is first. By raw count it came ${ordinal}, behind ${behind}.` }, RANK);
   add({ kind: 'practice',
     caption: `Practice variation: return each word's part with the total, the colored segments of a bar. They explain a ranking: ${shipped.name} earned nothing for ${unsaid.length ? unsaid.join(' or ') : 'a missing word'}.` }, PRACTICE);
   return { beats, duration: t, markers: beats.map((beat) => beat.start) };
@@ -265,9 +320,11 @@ export function sceneAt(timeline, trace, data, elapsed) {
   });
   const focus = beat.kind === 'weight' ? { word: beat.label, mark: ramp(local, WEIGHT_MARK_AT, 0.4) } : null;
   const compare = beat.kind === 'compare' ? { word: beat.label, names: detailed, mark: ramp(local, 0.2, 0.5) } : null;
-  // In the practice, rings close on the winner's segments one after another: the parts its function returns.
+  // In the practice, rings close on the winner's segments one after another: the parts its function returns. A word
+  // the winner never says has no segment, so it gets no ring (the practice line still lists its 0.000).
   const winner = trace.chunks.findIndex((chunk) => chunk.name === trace.rankings.bm25[0]);
-  const rings = beat.kind === 'practice' ? queryWords.map((word, k) => ({ row: winner, word,
+  const ringed = queryWords.filter((word) => trace.chunks[winner].parts[word] > 0);
+  const rings = beat.kind === 'practice' ? ringed.map((word, k) => ({ row: winner, word,
     close: ramp(local, PRACTICE_RING_AT + k * PRACTICE_RING_EACH, RING_CLOSE), gone: ramp(local, PRACTICE_RING_GONE_AT, RING_FADE) })) : [];
 
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, query: trace.query, queryWords, n: trace.n, averageLength: trace.averageLength,
@@ -289,6 +346,10 @@ const CELL_X = 150, CELL_PITCH = 15, CELL_W = 13, CELL_H = 18;
 const COUNT_X = 556;            // right edge of the raw count
 const BAR_X = 596, BAR_H = 22;
 export const BAR_SCALE = 95;    // pixels per unit of score
+// Where the ranking lines' text starts. Their labels ("first by raw count (what shipped)", 33 characters at 10.5 px)
+// run about 208 px in a 0.6 em monospace such as SF Mono or Menlo, so from x 44 they end near x 252; the text starts
+// at 262 to clear them on every device (at 246 it ran into the labels' last character on Apple's fonts).
+export const LINE_TEXT_X = CELL_X + 112;
 export const COLOR = { ink: INK, dim: DIM, line: LINE, green: GREEN, amber: AMBER, red: RED, words: WORD_COLORS };
 export { LEFT, CHIP_X, CHIP_PITCH, CHIP_Y, CHIP_H, HEAD_Y, ROW_Y, ROW_PITCH, ROW_H, CELL_X, CELL_PITCH, CELL_W, CELL_H, COUNT_X, BAR_X, BAR_H };
 // How far a thing that comes in still is from its place.
@@ -463,7 +524,7 @@ function drawRankings(ctx, scene) {
     ctx.fillText(label, LEFT + 16, at);
     ctx.font = `12px ${MONO}`;
     ctx.fillStyle = INK;
-    ctx.fillText(text, CELL_X + 96, at);
+    ctx.fillText(text, LINE_TEXT_X, at);
     ctx.globalAlpha = 1;
   };
   line(scene.rankLines, 0, RED, 'first by raw count (what shipped)', scene.rankings.rawCount.slice(0, 3).join(', '));

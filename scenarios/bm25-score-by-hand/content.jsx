@@ -104,6 +104,10 @@ export const content = {
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks every weight, score, and ranking on the lesson chunks against an independent implementation written from the formula, the rejected inputs, and the practice variation, and pins the animation fixtures to the solution. The seeded property checks and the comparison with what shipped are in test_measurements.py, in the project download.' },
     { path: 'python/fixtures/chunks.json', role: 'fixture', language: 'json',
       description: 'The query, the two constants, and the five chunks exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further sets of runbook chunks, each with its own query, that the animation scores after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further set of chunks; only the tests read it.' },
   ],
 
   evidence: (

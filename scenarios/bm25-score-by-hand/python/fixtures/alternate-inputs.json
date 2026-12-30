@@ -1,0 +1,26 @@
+[
+ {
+  "query": "renew tls cert",
+  "k1": 1.2,
+  "b": 0.75,
+  "chunks": {
+   "cert-inventory": "the cert inventory lists each tls cert with its domain owner and expiry date and flags any cert that uses old tls settings",
+   "tls-policy": "every public endpoint must serve tls and every tls cert must come from the internal ca and pass the weekly tls scan before release",
+   "renew-cert": "renew a tls cert with certbot then reload the proxy",
+   "renew-domain": "renew the company domain name with the registrar every year before it lapses",
+   "on-call": "the on call engineer gets a page when a cert expires"
+  }
+ },
+ {
+  "query": "purge cdn cache",
+  "k1": 1.2,
+  "b": 0.75,
+  "chunks": {
+   "cache-sizing": "the cache keeps one cache entry per page and each cache entry expires when the cache is full",
+   "purge-cdn": "to purge the cdn open the edge console and choose purge all",
+   "purge-logs": "purge old build logs after thirty days",
+   "app-cache": "the app cache warms after each deploy",
+   "db-cache": "the db cache is cleared when a table changes"
+  }
+ }
+]

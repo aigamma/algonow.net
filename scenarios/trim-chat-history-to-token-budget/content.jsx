@@ -105,6 +105,10 @@ export const content = {
       description: 'Runs the three lesson files alone, checks the result against a brute-force search over every suffix of the history for every budget and on seeded random conversations, the boundaries and rejected inputs, the practice variation, and what the shipped rule and a skipping variant send on the same conversation; pins the animation fixtures to the solution.' },
     { path: 'python/fixtures/conversation.json', role: 'fixture', language: 'json',
       description: 'The system message, the seven turns, and the two budgets exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further conversations, each with its own budget, that the animation trims after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further conversation; only the tests read it.' },
   ],
 
   evidence: (

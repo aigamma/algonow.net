@@ -54,6 +54,16 @@
       "path": "python/fixtures/expected-trace.json",
       "description": "The token cost of every message, each step of the backward walk (turn, cost, running total before, the sum, kept or not), the turns kept and dropped, the tokens used and left, the dropped turns that would still have fit, what the shipped rule kept, and the practice variation before and after its extra step, all derived from the Python files; the animation must replay it exactly.",
       "sha256": "b9bb2fd2c167765fa9cdc1a11bcb4735512cadefc1b4863b7434aaa4961b7109"
+    },
+    {
+      "path": "python/fixtures/alternate-inputs.json",
+      "description": "Two further conversations, each with its own budget and practice budget, which the animation trims after each rest.",
+      "sha256": "7369dd965bdaaa935f5ce4fe673c9e2d944f06289998ea0f087cb8f153534999"
+    },
+    {
+      "path": "python/fixtures/alternate-traces.json",
+      "description": "The trace that trim_history, the shipped oldest-first loop and the practice answer's trim from a user turn produce for each further conversation in alternate-inputs.json. A test derives every trace from the real code; only the tests read this file.",
+      "sha256": "8d01c5c6b7d428e0e49528f7c2deddc0f1c8a25e0082e69ab278b9b978826ecf"
     }
   ],
   "checks": [
@@ -177,6 +187,13 @@
       "function": "test_expected_trace_is_what_the_solution_does"
     },
     {
+      "id": "further-inputs",
+      "kind": "correctness",
+      "description": "alternate-traces.json holds the traces the lesson's functions produce for the two further conversations in alternate-inputs.json; each has seven turns that alternate user and assistant and end with the question being asked, does not fit its budget, and costs at most twenty five tokens a turn and at least five; the walk keeps at least two turns and what shipped keeps at least two, at most one dropped turn would still fit, and the turn that stops the walk stays under the meter's top with at least five tokens left under the budget for its label; the kept turns are the newest unbroken run that fits, found again by brute force; at the tighter practice budget the walk keeps an assistant reply first and the practice drops exactly that one; and halfway down to the practice budget the budget line is still at or above what is used. The first, a billing question at a budget of seventy two, drops nothing that would still fit and what shipped spends more of the budget than the trim; the second, an export job at fifty four, leaves out turn 2 although it would fit and what shipped spends less, which the lesson's own conversation cannot show.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_further_inputs_of_the_animation_are_what_the_solution_does"
+    },
+    {
       "id": "shipped-drops-newest",
       "kind": "evaluation",
       "description": "On the same conversation and budget the shipped oldest-first rule sends turns 1 to 5 for 77 tokens ending with the previous question, and for every budget below 103 it never sends the newest turn while the repair always does.",
@@ -210,7 +227,7 @@
       "kind": "canvas",
       "path": "visuals/HistoryViz.jsx",
       "description": "A short animation of the worked example, about half a minute in all: the system message and the seven turns listed oldest first, each with a bar as long as its token count and its first words, beside a meter that fills against a dashed budget line at 85. The system message is charged (13 of 85), then an amber cursor walks up from the newest turn in six beats of about two and a half seconds: each turn that fits turns green and its block joins the meter while the caption spells out the sum (turn 7: 13 + 9 = 22, at most 85), and turn 2 turns red with its block crossing the budget line (76 + 20 = 96). Turn 1 is then outlined as a turn that would still fit in the 9 tokens left and is not taken, the kept blocks re-stack oldest first for kept.reverse(), the shipped rule's turns 1 to 5 are outlined with their 77 tokens, and the practice variation lowers the budget line to 70 and removes turn 4, the reply left without its question, ending at 49 tokens. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
-      "correctness": "The animation is driven by visuals/historyModel.js, a JavaScript port of count_tokens, trim_history, and the practice answer's extra step that runs on python/fixtures/conversation.json; tests/trim-chat-history-to-token-budget-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that each step beat judges its turn only after the cursor has arrived and that the running total follows the recorded sums, that the block which does not fit sits above the used tokens and crosses the budget line, that the meter stacks newest first during the walk and oldest first after the reorder, that the meter never exceeds the budget line and kept turns only accumulate during the walk at every sampled moment, that the captions carry the measured counts and sums, and that the final scene holds the practice result of turns 5 to 7 and 49 tokens at a budget of 70. drawScene is exercised against a bare context at sampled moments.",
+      "correctness": "The animation is driven by visuals/historyModel.js, a JavaScript port of count_tokens, trim_history, and the practice answer's extra step that runs on python/fixtures/conversation.json; tests/trim-chat-history-to-token-budget-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that each step beat judges its turn only after the cursor has arrived and that the running total follows the recorded sums, that the block which does not fit sits above the used tokens and crosses the budget line, that the meter stacks newest first during the walk and oldest first after the reorder, that the meter never exceeds the budget line and kept turns only accumulate during the walk at every sampled moment, that the captions carry the measured counts and sums, and that the final scene holds the practice result of turns 5 to 7 and 49 tokens at a budget of 70. drawScene is exercised against a bare context at sampled moments. After each rest the figure replays the next of two further inputs (python/fixtures/alternate-inputs.json), whose traces (python/fixtures/alternate-traces.json) the further-inputs check derives from the same functions; tests/trim-chat-history-to-token-budget-viz.test.mjs replays each exactly, pins every caption in order and the lesson's own published captions word for word, works every claim out again from the conversation alone (each turn's tokens and running sum, the turn that stops the walk, the dropped turn that would still fit or the unbroken run, the turns sent oldest first, what shipped and how its spend compares, and the reply the practice drops), checks that the captions refuse what they cannot state truthfully and the canvas what it has no room for, and checks that each input's rows fade in from the top, the cursor slides from row to row and reaches each turn before it is weighed, each kept turn's block fades into the meter on top of the stack once the cursor lands while the turn that does not fit fades in red across the budget line, kept.reverse() slides the blocks into oldest-first order, what shipped fades in as an outline around exactly the turns it sent, and the practice slides the budget line down while the reply dropped from the front fades out and the turns above it settle; every text stays on the canvas and apart from the others, in motion by the site's audit rule and strictly on every frame a step starts or ends on; and the lesson's own frames draw exactly as before.",
       "check": "trace-fixture"
     }
   ]

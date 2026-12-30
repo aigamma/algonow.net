@@ -1,0 +1,78 @@
+[
+ {
+  "budget": 72,
+  "practiceBudget": 64,
+  "system": {
+   "role": "system",
+   "content": "You are Orbit's support assistant. Answer from the runbooks and name the runbook."
+  },
+  "history": [
+   {
+    "role": "user",
+    "content": "I was charged twice for March."
+   },
+   {
+    "role": "assistant",
+    "content": "I see two charges of forty dollars on March third. The second is a duplicate and will be refunded within five business days."
+   },
+   {
+    "role": "user",
+    "content": "Can the refund go to a different card?"
+   },
+   {
+    "role": "assistant",
+    "content": "No. Refunds always return to the card that was charged, so they reach the original card first."
+   },
+   {
+    "role": "user",
+    "content": "That card is closed now."
+   },
+   {
+    "role": "assistant",
+    "content": "Then your bank forwards the refund to the account that replaced it, usually within two weeks."
+   },
+   {
+    "role": "user",
+    "content": "Who should I call if it never arrives?"
+   }
+  ]
+ },
+ {
+  "budget": 54,
+  "practiceBudget": 39,
+  "system": {
+   "role": "system",
+   "content": "You are Orbit's support assistant. Answer from the runbooks and name the runbook."
+  },
+  "history": [
+   {
+    "role": "user",
+    "content": "Our nightly export job failed last night and the dashboard shows no data today."
+   },
+   {
+    "role": "assistant",
+    "content": "Which region runs the export job?"
+   },
+   {
+    "role": "user",
+    "content": "It runs in eu-west. The log says it stopped at row two million with a timeout, and it does that every night."
+   },
+   {
+    "role": "assistant",
+    "content": "Large exports need the batch flag."
+   },
+   {
+    "role": "user",
+    "content": "Where is that flag and what should it be?"
+   },
+   {
+    "role": "assistant",
+    "content": "Fifty thousand. Open the job, choose Edit, add it under Options."
+   },
+   {
+    "role": "user",
+    "content": "Can I rerun the job right now?"
+   }
+  ]
+ }
+]

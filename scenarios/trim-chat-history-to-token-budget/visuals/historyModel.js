@@ -4,6 +4,9 @@
 // reading-pace timeline, and turned into a drawable scene for any moment.
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
+// After each rest the figure replays a further conversation
+// (python/fixtures/alternate-inputs.json, traced in alternate-traces.json),
+// and every caption is worked out from the trace.
 
 export const W = 900;
 export const H = 486;
@@ -125,9 +128,33 @@ const SLIDE = 0.6;              // and how long it takes to reach its turn
 const LAND = SLIDE_AT + SLIDE;  // the moment the turn is weighed
 
 const turn = (index) => index + 1;                    // the page counts turns from 1
-const span = (indexes) => (indexes.length === 1 ? `turn ${turn(indexes[0])}` : `turns ${turn(indexes[0])} to ${turn(indexes[indexes.length - 1])}`);
+const span = (indexes) => (indexes.length === 1 ? `turn ${turn(indexes[0])}` : `turns ${turn(indexes[0])} ${indexes.length === 2 ? 'and' : 'to'} ${turn(indexes[indexes.length - 1])}`);
+// How what shipped spent the budget against the trim: within two tokens of it reads as nearly the same.
+const spendOf = (shipped, used) => (Math.abs(shipped - used) <= 2 ? 'Nearly the same spend' : (shipped > used ? 'More of the budget spent' : 'Less of the budget spent'));
+
+// What the captions can state truthfully and the canvas has room for; buildTimeline refuses anything else.
+function refuse(trace) {
+  const n = trace.costs.length;
+  if (trace.total <= trace.budget) throw new Error(`the conversation fits its budget of ${trace.budget}: nothing has to go`);
+  if (trace.roles[n - 1] !== 'user') throw new Error('the newest turn must be the question being asked');
+  if (n > 7) throw new Error(`${n} turns; the canvas has rows for seven`);
+  trace.costs.forEach((cost, index) => {
+    if (cost > 25) throw new Error(`turn ${turn(index)} costs ${cost} tokens; a row's bar and count have room for 25`);
+  });
+  if (trace.kept.length < 2 || trace.shipped.kept.length < 2) throw new Error('the captions count the turns kept, and those what shipped sent, in the plural');
+  if (trace.wouldStillFit.length > 1) throw new Error(`turns ${trace.wouldStillFit.map(turn).join(' and ')} would still fit; the gap caption names one`);
+  const stop = trace.steps[trace.steps.length - 1];
+  if (stop.total > METER_TOP) throw new Error(`the turn that stops the walk reaches ${stop.total} tokens, over the meter's top of ${METER_TOP}`);
+  if (trace.remaining < 5) throw new Error(`${trace.remaining} tokens left under the budget; the label of the turn that stops the walk needs five`);
+  const { practice } = trace;
+  if (practice.before.firstRole !== 'assistant' || practice.removed.length !== 1) throw new Error('the practice drops exactly one assistant reply from the front');
+  // The budget line slides to the practice budget while the turns the practice walk does not keep fade; when they are
+  // half gone it must still be at or above what is used, or the meter shows more used than its budget.
+  if ((trace.budget + practice.budget) / 2 < trace.used) throw new Error(`the budget line, halfway from ${trace.budget} to ${practice.budget}, passes below the ${trace.used} tokens used before the turns the practice drops fade`);
+}
 
 export function buildTimeline(trace) {
+  refuse(trace);
   const beats = [];
   let t = 0;
   const add = (beat, duration) => { beats.push({ ...beat, start: t, duration }); t += duration; };
@@ -153,7 +180,7 @@ export function buildTimeline(trace) {
   add({ kind: 'order',
     caption: `kept.reverse() puts the ${trace.kept.length} kept turns back in oldest-first order. Sent: the system message, then ${span(trace.kept)}, ${trace.used} of ${trace.budget} tokens.` }, ORDER);
   add({ kind: 'shipped',
-    caption: `What shipped walked from the top: ${span(trace.shipped.kept)}, ${trace.shipped.used} tokens. Nearly the same spend, and turn ${n}, the question being asked, was not sent.` }, SHIPPED);
+    caption: `What shipped walked from the top: ${span(trace.shipped.kept)}, ${trace.shipped.used} tokens. ${spendOf(trace.shipped.used, trace.used)}, and turn ${n}, the question being asked, was not sent.` }, SHIPPED);
   const { practice } = trace;
   add({ kind: 'practice-intro',
     caption: `Practice variation: at a budget of ${practice.budget} the walk keeps ${span(practice.before.kept)}, ${practice.before.used} tokens, and the oldest of them is an ${practice.before.firstRole} reply whose question was cut.` }, PRACTICE_INTRO);
@@ -299,12 +326,13 @@ export function sceneAt(timeline, trace, data, elapsed) {
 
 const INK = '#e9edf6', DIM = '#9aa5bd', LINE = '#232c40', BG = '#0d1119', BAR = '#3b4a66';
 const BLUE = '#5da2ff', GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c';
+export const COLOR = { ink: INK, dim: DIM, line: LINE, bg: BG, bar: BAR, blue: BLUE, green: GREEN, amber: AMBER, red: RED };
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
-const ROW_Y = 78, ROW_H = 43;              // the eight message rows
-const LABEL_X = 46, BAR_X = 150, TEXT_X = 314;
-const TOKEN_PX = 5.2;                      // bar length per token in a row
-const METER_X = 716, METER_W = 86, METER_Y0 = 78, METER_Y1 = 422;
-const METER_TOP = 104;                     // tokens at the top of the meter: a little above the whole conversation
+export const ROW_Y = 78, ROW_H = 43;       // the eight message rows
+export const LABEL_X = 46, BAR_X = 150, TEXT_X = 314;
+export const TOKEN_PX = 5.2;               // bar length per token in a row
+export const METER_X = 716, METER_W = 86, METER_Y0 = 78, METER_Y1 = 422;
+export const METER_TOP = 104;                     // tokens at the top of the meter: a little above the whole conversation
 
 const meterY = (tokens) => METER_Y1 - (Math.max(0, Math.min(METER_TOP, tokens)) / METER_TOP) * (METER_Y1 - METER_Y0);
 const rowY = (row) => ROW_Y + row * ROW_H;

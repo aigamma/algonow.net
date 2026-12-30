@@ -1,0 +1,235 @@
+[
+ {
+  "budget": 72,
+  "systemTokens": 13,
+  "costs": [
+   6,
+   23,
+   8,
+   17,
+   5,
+   16,
+   8
+  ],
+  "roles": [
+   "user",
+   "assistant",
+   "user",
+   "assistant",
+   "user",
+   "assistant",
+   "user"
+  ],
+  "total": 96,
+  "steps": [
+   {
+    "index": 6,
+    "role": "user",
+    "cost": 8,
+    "before": 13,
+    "total": 21,
+    "keep": true
+   },
+   {
+    "index": 5,
+    "role": "assistant",
+    "cost": 16,
+    "before": 21,
+    "total": 37,
+    "keep": true
+   },
+   {
+    "index": 4,
+    "role": "user",
+    "cost": 5,
+    "before": 37,
+    "total": 42,
+    "keep": true
+   },
+   {
+    "index": 3,
+    "role": "assistant",
+    "cost": 17,
+    "before": 42,
+    "total": 59,
+    "keep": true
+   },
+   {
+    "index": 2,
+    "role": "user",
+    "cost": 8,
+    "before": 59,
+    "total": 67,
+    "keep": true
+   },
+   {
+    "index": 1,
+    "role": "assistant",
+    "cost": 23,
+    "before": 67,
+    "total": 90,
+    "keep": false
+   }
+  ],
+  "kept": [
+   2,
+   3,
+   4,
+   5,
+   6
+  ],
+  "dropped": [
+   0,
+   1
+  ],
+  "used": 67,
+  "remaining": 5,
+  "wouldStillFit": [],
+  "shipped": {
+   "kept": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "used": 72,
+   "newestSent": false
+  },
+  "practice": {
+   "budget": 64,
+   "before": {
+    "kept": [
+     3,
+     4,
+     5,
+     6
+    ],
+    "used": 59,
+    "firstRole": "assistant"
+   },
+   "after": {
+    "kept": [
+     4,
+     5,
+     6
+    ],
+    "used": 42,
+    "firstRole": "user"
+   },
+   "removed": [
+    3
+   ]
+  }
+ },
+ {
+  "budget": 54,
+  "systemTokens": 13,
+  "costs": [
+   14,
+   6,
+   22,
+   6,
+   9,
+   11,
+   7
+  ],
+  "roles": [
+   "user",
+   "assistant",
+   "user",
+   "assistant",
+   "user",
+   "assistant",
+   "user"
+  ],
+  "total": 88,
+  "steps": [
+   {
+    "index": 6,
+    "role": "user",
+    "cost": 7,
+    "before": 13,
+    "total": 20,
+    "keep": true
+   },
+   {
+    "index": 5,
+    "role": "assistant",
+    "cost": 11,
+    "before": 20,
+    "total": 31,
+    "keep": true
+   },
+   {
+    "index": 4,
+    "role": "user",
+    "cost": 9,
+    "before": 31,
+    "total": 40,
+    "keep": true
+   },
+   {
+    "index": 3,
+    "role": "assistant",
+    "cost": 6,
+    "before": 40,
+    "total": 46,
+    "keep": true
+   },
+   {
+    "index": 2,
+    "role": "user",
+    "cost": 22,
+    "before": 46,
+    "total": 68,
+    "keep": false
+   }
+  ],
+  "kept": [
+   3,
+   4,
+   5,
+   6
+  ],
+  "dropped": [
+   0,
+   1,
+   2
+  ],
+  "used": 46,
+  "remaining": 8,
+  "wouldStillFit": [
+   1
+  ],
+  "shipped": {
+   "kept": [
+    0,
+    1
+   ],
+   "used": 33,
+   "newestSent": false
+  },
+  "practice": {
+   "budget": 39,
+   "before": {
+    "kept": [
+     5,
+     6
+    ],
+    "used": 31,
+    "firstRole": "assistant"
+   },
+   "after": {
+    "kept": [
+     6
+    ],
+    "used": 20,
+    "firstRole": "user"
+   },
+   "removed": [
+    5
+   ]
+  }
+ }
+]

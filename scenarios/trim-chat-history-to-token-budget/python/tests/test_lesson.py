@@ -250,49 +250,50 @@ class PracticeVariation(unittest.TestCase):
         self.assertEqual(segment(starter, "SYSTEM = ", "BUDGET = "), segment(solution, "SYSTEM = ", "BUDGET = "), "the practice runs on the same conversation")
 
 
-def derive_trace():
+def derive_trace(system=SYSTEM, history=HISTORY, budget=BUDGET, practice_budget=PRACTICE_BUDGET):
     """Everything the animation needs, from the real functions: the token cost
     of every message, each step of the backward walk (the turn, its cost, the
     running total before and after, and whether it was kept), the result, the
     dropped turns that would still have fit in what was left, what the shipped
-    rule kept, and the practice variation at its tighter budget. The
-    animation's JavaScript port must reproduce this exactly."""
-    system_tokens = count_tokens(SYSTEM["content"])
-    costs = [count_tokens(message["content"]) for message in HISTORY]
+    rule kept, and the practice variation at its tighter budget, on the
+    lesson's own conversation unless another is given. The animation's
+    JavaScript port must reproduce this exactly."""
+    system_tokens = count_tokens(system["content"])
+    costs = [count_tokens(message["content"]) for message in history]
     steps = []
     used = system_tokens
-    for index in range(len(HISTORY) - 1, -1, -1):
+    for index in range(len(history) - 1, -1, -1):
         cost = costs[index]
-        keep = used + cost <= BUDGET
-        steps.append({"index": index, "role": HISTORY[index]["role"], "cost": cost, "before": used, "total": used + cost, "keep": keep})
+        keep = used + cost <= budget
+        steps.append({"index": index, "role": history[index]["role"], "cost": cost, "before": used, "total": used + cost, "keep": keep})
         if not keep:
             break
         used += cost
-    messages, total = trim_history(SYSTEM, HISTORY, BUDGET)
-    kept = indexes_in_history(messages)
+    messages, total = trim_history(system, history, budget)
+    kept = indexes_in_history(messages, history)
     assert total == used and kept == [step["index"] for step in reversed(steps) if step["keep"]]
-    dropped = [index for index in range(len(HISTORY)) if index not in kept]
-    shipped, shipped_used = oldest_first(SYSTEM, HISTORY, BUDGET)
-    before, before_used = trim_history(SYSTEM, HISTORY, PRACTICE_BUDGET)
-    after, after_used = practice_answer.trim_history(SYSTEM, HISTORY, PRACTICE_BUDGET)
-    removed = [index for index in indexes_in_history(before) if index not in indexes_in_history(after)]
+    dropped = [index for index in range(len(history)) if index not in kept]
+    shipped, shipped_used = oldest_first(system, history, budget)
+    before, before_used = trim_history(system, history, practice_budget)
+    after, after_used = practice_answer.trim_history(system, history, practice_budget)
+    removed = [index for index in indexes_in_history(before, history) if index not in indexes_in_history(after, history)]
     return {
-        "budget": BUDGET,
+        "budget": budget,
         "systemTokens": system_tokens,
         "costs": costs,
-        "roles": [message["role"] for message in HISTORY],
+        "roles": [message["role"] for message in history],
         "total": system_tokens + sum(costs),
         "steps": steps,
         "kept": kept,
         "dropped": dropped,
         "used": total,
-        "remaining": BUDGET - total,
-        "wouldStillFit": [index for index in dropped if costs[index] <= BUDGET - total],
-        "shipped": {"kept": indexes_in_history(shipped), "used": shipped_used, "newestSent": any(message is HISTORY[-1] for message in shipped)},
+        "remaining": budget - total,
+        "wouldStillFit": [index for index in dropped if costs[index] <= budget - total],
+        "shipped": {"kept": indexes_in_history(shipped, history), "used": shipped_used, "newestSent": any(message is history[-1] for message in shipped)},
         "practice": {
-            "budget": PRACTICE_BUDGET,
-            "before": {"kept": indexes_in_history(before), "used": before_used, "firstRole": before[1]["role"]},
-            "after": {"kept": indexes_in_history(after), "used": after_used, "firstRole": after[1]["role"]},
+            "budget": practice_budget,
+            "before": {"kept": indexes_in_history(before, history), "used": before_used, "firstRole": before[1]["role"]},
+            "after": {"kept": indexes_in_history(after, history), "used": after_used, "firstRole": after[1]["role"]},
             "removed": removed,
         },
     }
@@ -300,8 +301,9 @@ def derive_trace():
 
 class AnimationFixtures(unittest.TestCase):
     """The page's animation runs on conversation.json and replays
-    expected-trace.json; both are pinned to the lesson files here, so the
-    picture cannot drift."""
+    expected-trace.json; after each rest it replays the further conversations
+    in alternate-inputs.json, whose traces are alternate-traces.json. All are
+    pinned to the lesson files here, so the picture cannot drift."""
 
     def test_conversation_fixture_is_the_lesson_input(self):
         fixture = json.loads((FIXTURES / "conversation.json").read_text(encoding="utf-8"))
@@ -323,6 +325,54 @@ class AnimationFixtures(unittest.TestCase):
         self.assertEqual(trace["wouldStillFit"], [0], "the oldest turn costs 7 and 9 tokens are left")
         self.assertEqual(trace["shipped"], {"kept": [0, 1, 2, 3, 4], "used": 77, "newestSent": False})
         self.assertEqual(trace["practice"]["removed"], [3])
+
+    def test_further_inputs_of_the_animation_are_what_the_solution_does(self):
+        """Each further conversation is traced by the real functions and stays inside
+        what the captions and the canvas state: it does not fit its budget and ends
+        with a user turn, roles alternate, at most seven turns of at most 25 tokens,
+        at least two turns kept and two shipped, at most one dropped turn that would
+        still fit, the turn that stops the walk under the meter's top with five
+        tokens left for its label, every block tall enough for its label, a practice
+        that drops exactly one assistant reply from the front at its tighter budget,
+        and a budget line that, sliding down to that budget while the turns the
+        practice does not keep fade, is still at or above what is used when they are
+        half gone."""
+        inputs = json.loads((FIXTURES / "alternate-inputs.json").read_text(encoding="utf-8"))
+        stored = json.loads((FIXTURES / "alternate-traces.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(inputs), 2)
+        self.assertEqual(stored, [derive_trace(data["system"], data["history"], data["budget"], data["practiceBudget"]) for data in inputs])
+        for data, trace in zip(inputs, stored):
+            history, budget = data["history"], data["budget"]
+            roles = [message["role"] for message in history]
+            self.assertEqual(data["system"], SYSTEM, "the same assistant")
+            self.assertGreater(trace["total"], budget, "something has to go")
+            self.assertEqual(roles[-1], "user", "the newest turn is the question being asked")
+            self.assertTrue(all(roles[k] != roles[k + 1] for k in range(len(roles) - 1)), "roles alternate")
+            self.assertLessEqual(len(history), 7, "eight rows with the system message")
+            self.assertLessEqual(max(trace["costs"]), 25, "a row's bar and count end before its first words")
+            messages, used = trim_history(data["system"], history, budget)
+            self.assertEqual((indexes_in_history(messages, history), used), (trace["kept"], trace["used"]))
+            self.assertEqual(trace["kept"], indexes_in_history(longest_suffix_that_fits(data["system"], history, budget), history), "the newest unbroken run that fits")
+            self.assertGreaterEqual(len(trace["kept"]), 2)
+            self.assertGreaterEqual(len(trace["shipped"]["kept"]), 2)
+            self.assertFalse(trace["shipped"]["newestSent"])
+            self.assertLessEqual(len(trace["wouldStillFit"]), 1)
+            stop = trace["steps"][-1]
+            self.assertFalse(stop["keep"])
+            self.assertLessEqual(stop["total"], 104, "the block that does not fit stays under the meter's top")
+            self.assertGreaterEqual(trace["remaining"], 5, "room for its label between what is used and the budget line")
+            practice = trace["practice"]
+            self.assertLess(practice["budget"], budget)
+            self.assertEqual((practice["before"]["firstRole"], practice["after"]["firstRole"], len(practice["removed"])), ("assistant", "user", 1))
+            self.assertGreaterEqual((budget + practice["budget"]) / 2, trace["used"], "the meter never shows more used than its budget")
+            self.assertGreaterEqual(min(trace["costs"]), 5, "a block of five tokens or more has room for its label")
+        self.assertEqual([trace["costs"] for trace in stored], [[6, 23, 8, 17, 5, 16, 8], [14, 6, 22, 6, 9, 11, 7]])
+        self.assertEqual([(trace["kept"], trace["used"], trace["remaining"]) for trace in stored], [([2, 3, 4, 5, 6], 67, 5), ([3, 4, 5, 6], 46, 8)])
+        # What the further conversations show that the lesson's own cannot: nothing dropped that would still fit, then a
+        # turn other than the oldest that would; what shipped spending more of the budget than the trim, then less.
+        self.assertEqual([trace["wouldStillFit"] for trace in stored], [[], [1]])
+        self.assertEqual([(trace["shipped"]["kept"], trace["shipped"]["used"]) for trace in stored], [([0, 1, 2, 3, 4], 72), ([0, 1], 33)])
+        self.assertEqual([(trace["practice"]["before"]["kept"], trace["practice"]["after"]["kept"]) for trace in stored], [([3, 4, 5, 6], [4, 5, 6]), ([5, 6], [6])])
 
 
 class WhatShipped(unittest.TestCase):

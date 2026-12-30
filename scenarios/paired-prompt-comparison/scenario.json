@@ -55,6 +55,11 @@
       "path": "python/fixtures/expected-trace.json",
       "description": "Every ticket's cell (both, only A, only B, neither), the counts, regressions, gains, and accuracy for the worked example and again after the practice variation's normalization, derived from the real compare by the Python test; the animation must replay it exactly.",
       "sha256": "daf960746a4d77c7b927dd2753dd9d45e9ac7c5486ea9e5e2f2cc3516a93efa9"
+    },
+    {
+      "path": "python/fixtures/alternate-inputs.json",
+      "description": "Two further sets of nine tickets with gold labels and the answers of both prompts, which the animation compares after each rest: each with the trace that compare and the normalizing practice compare produce for it. A test derives every trace from the real code.",
+      "sha256": "edec13d85da7ff995419dbbf470dc3b92274b0ea5967c70064ea922f6e9016ca"
     }
   ],
   "checks": [
@@ -183,6 +188,13 @@
       "description": "expected-trace.json equals the trace derived with the real compare: each ticket's cell (both, both, only A, only B, only A, only B, only B, both, neither), the counts, regressions, gains, and accuracy, and the same after the practice answer's normalization (t5 moves to both, B right 7 of 9).",
       "file": "python/tests/test_lesson.py",
       "function": "test_expected_trace_is_what_the_solution_does"
+    },
+    {
+      "id": "further-inputs",
+      "kind": "correctness",
+      "description": "alternate-inputs.json holds two further sets of nine tickets with the traces compare and the normalizing practice compare produce for them; in each, B wins on aggregate accuracy while hiding at least two regressions, normalizing moves exactly one ticket, and no cell holds more than four.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_further_inputs_of_the_animation_are_what_the_solution_does"
     }
   ],
   "visuals": [
@@ -190,7 +202,7 @@
       "kind": "canvas",
       "path": "visuals/PairedEvalViz.jsx",
       "description": "A short animation of the worked example, about two and a half seconds per ticket and about thirty-six seconds in all: the nine tickets queued on the left, a two-by-two grid of the four combinations on the right, each ticket carried into its cell while the caption states both answers and the verdict (both right, a regression, a gain, both wrong), then the counts (3, 2, 3, 1) and the two accuracy bars (A 5 of 9, B 6 of 9), the regressions cell framed with its two outage tickets, and finally the practice variation moving t5 from the regressions into both right after strip and lower (B 7 of 9). Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
-      "correctness": "The animation is driven by visuals/pairedEvalModel.js, a JavaScript port of compare and normalize that runs on python/fixtures/tickets.json and records a trace; tests/paired-prompt-comparison-viz.test.mjs asserts that trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real solution, that every beat lasts at least a second and each ticket two to three seconds, that the captions carry the measured numbers (5 of 9, 6 of 9, 7 of 9, the two regressions), and that every sampled scene keeps nine chips, at most one moving, placed chips inside their cells, cells never above their traced counts, and the finished state at 4, 1, 3, 1 with B at 7. Rendered frames inspected via the viz-t deep link before publication.",
+      "correctness": "The animation is driven by visuals/pairedEvalModel.js, a JavaScript port of compare and normalize that runs on python/fixtures/tickets.json and records a trace; tests/paired-prompt-comparison-viz.test.mjs asserts that trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real solution, that every beat lasts at least a second and each ticket two to three seconds, that the captions carry the measured numbers (5 of 9, 6 of 9, 7 of 9, the two regressions), and that every sampled scene keeps nine chips, at most one moving, placed chips inside their cells, cells never above their traced counts, and the finished state at 4, 1, 3, 1 with B at 7. Rendered frames inspected via the viz-t deep link before publication. After each rest the figure replays the next of two further inputs (python/fixtures/alternate-inputs.json), whose traces the further-inputs check derives from the same functions; tests/paired-prompt-comparison-viz.test.mjs replays each exactly, checks that its captions state that input's own tickets, counts and percentages and that every sampled scene keeps its chips inside their cells, and the lesson's own input draws exactly as before.",
       "check": "trace-fixture"
     }
   ]

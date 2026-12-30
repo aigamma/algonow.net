@@ -3,7 +3,8 @@
 // out on a reading-pace timeline, and turned into a drawable scene for any
 // moment. Tests compare the trace with python/fixtures/expected-trace.json,
 // which the Python suite derives from the real compare, so the picture cannot
-// drift from the code.
+// drift from the code. The further inputs the figure plays after each rest
+// (python/fixtures/alternate-inputs.json) are held to the same standard.
 
 export const W = 900;
 export const H = 486;
@@ -61,7 +62,10 @@ const PRACTICE_FINAL = 2;
 const CELL_TITLES = { both: 'both right', only_a: 'regressions', only_b: 'gains', neither: 'both wrong' };
 const pct = (part, whole) => (whole ? `${Math.round((part / whole) * 100)}%` : '0%');
 const judged = (right) => (right ? 'right' : 'wrong');
-const pairList = (pairs) => pairs.map(([id, label]) => `${id} ${label}`).join(' and ');
+const pairList = (pairs) => {
+  const named = pairs.map(([id, label]) => `${id} ${label}`);
+  return named.length > 2 ? `${named.slice(0, -1).join(', ')} and ${named[named.length - 1]}` : named.join(' and ');
+};
 
 function itemCaption(item) {
   const phrase = { both: 'both right', only_a: 'a regression', only_b: 'a gain', neither: 'both wrong' }[item.cell];

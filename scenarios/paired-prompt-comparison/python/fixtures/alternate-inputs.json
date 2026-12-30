@@ -1,0 +1,594 @@
+[
+  {
+    "input": {
+      "ids": [
+        "t10",
+        "t11",
+        "t12",
+        "t13",
+        "t14",
+        "t15",
+        "t16",
+        "t17",
+        "t18"
+      ],
+      "gold": [
+        "billing",
+        "access",
+        "outage",
+        "feature",
+        "billing",
+        "outage",
+        "access",
+        "feature",
+        "access"
+      ],
+      "prompt_a": [
+        "billing",
+        "access",
+        "feature",
+        "feature",
+        "access",
+        "outage",
+        "billing",
+        "outage",
+        "access"
+      ],
+      "prompt_b": [
+        "billing",
+        "outage",
+        "outage",
+        "feature",
+        "Billing",
+        "access",
+        "access",
+        "feature",
+        "access"
+      ]
+    },
+    "trace": {
+      "items": [
+        {
+          "id": "t10",
+          "gold": "billing",
+          "a": "billing",
+          "b": "billing",
+          "a_right": true,
+          "b_right": true,
+          "cell": "both"
+        },
+        {
+          "id": "t11",
+          "gold": "access",
+          "a": "access",
+          "b": "outage",
+          "a_right": true,
+          "b_right": false,
+          "cell": "only_a"
+        },
+        {
+          "id": "t12",
+          "gold": "outage",
+          "a": "feature",
+          "b": "outage",
+          "a_right": false,
+          "b_right": true,
+          "cell": "only_b"
+        },
+        {
+          "id": "t13",
+          "gold": "feature",
+          "a": "feature",
+          "b": "feature",
+          "a_right": true,
+          "b_right": true,
+          "cell": "both"
+        },
+        {
+          "id": "t14",
+          "gold": "billing",
+          "a": "access",
+          "b": "Billing",
+          "a_right": false,
+          "b_right": false,
+          "cell": "neither"
+        },
+        {
+          "id": "t15",
+          "gold": "outage",
+          "a": "outage",
+          "b": "access",
+          "a_right": true,
+          "b_right": false,
+          "cell": "only_a"
+        },
+        {
+          "id": "t16",
+          "gold": "access",
+          "a": "billing",
+          "b": "access",
+          "a_right": false,
+          "b_right": true,
+          "cell": "only_b"
+        },
+        {
+          "id": "t17",
+          "gold": "feature",
+          "a": "outage",
+          "b": "feature",
+          "a_right": false,
+          "b_right": true,
+          "cell": "only_b"
+        },
+        {
+          "id": "t18",
+          "gold": "access",
+          "a": "access",
+          "b": "access",
+          "a_right": true,
+          "b_right": true,
+          "cell": "both"
+        }
+      ],
+      "counts": {
+        "both": 3,
+        "only_a": 2,
+        "only_b": 3,
+        "neither": 1
+      },
+      "regressions": [
+        [
+          "t11",
+          "access"
+        ],
+        [
+          "t15",
+          "outage"
+        ]
+      ],
+      "gains": [
+        [
+          "t12",
+          "outage"
+        ],
+        [
+          "t16",
+          "access"
+        ],
+        [
+          "t17",
+          "feature"
+        ]
+      ],
+      "accuracy": {
+        "a": 5,
+        "b": 6,
+        "n": 9
+      },
+      "normalized": {
+        "items": [
+          {
+            "id": "t10",
+            "gold": "billing",
+            "a": "billing",
+            "b": "billing",
+            "a_right": true,
+            "b_right": true,
+            "cell": "both"
+          },
+          {
+            "id": "t11",
+            "gold": "access",
+            "a": "access",
+            "b": "outage",
+            "a_right": true,
+            "b_right": false,
+            "cell": "only_a"
+          },
+          {
+            "id": "t12",
+            "gold": "outage",
+            "a": "feature",
+            "b": "outage",
+            "a_right": false,
+            "b_right": true,
+            "cell": "only_b"
+          },
+          {
+            "id": "t13",
+            "gold": "feature",
+            "a": "feature",
+            "b": "feature",
+            "a_right": true,
+            "b_right": true,
+            "cell": "both"
+          },
+          {
+            "id": "t14",
+            "gold": "billing",
+            "a": "access",
+            "b": "Billing",
+            "a_right": false,
+            "b_right": true,
+            "cell": "only_b"
+          },
+          {
+            "id": "t15",
+            "gold": "outage",
+            "a": "outage",
+            "b": "access",
+            "a_right": true,
+            "b_right": false,
+            "cell": "only_a"
+          },
+          {
+            "id": "t16",
+            "gold": "access",
+            "a": "billing",
+            "b": "access",
+            "a_right": false,
+            "b_right": true,
+            "cell": "only_b"
+          },
+          {
+            "id": "t17",
+            "gold": "feature",
+            "a": "outage",
+            "b": "feature",
+            "a_right": false,
+            "b_right": true,
+            "cell": "only_b"
+          },
+          {
+            "id": "t18",
+            "gold": "access",
+            "a": "access",
+            "b": "access",
+            "a_right": true,
+            "b_right": true,
+            "cell": "both"
+          }
+        ],
+        "counts": {
+          "both": 3,
+          "only_a": 2,
+          "only_b": 4,
+          "neither": 0
+        },
+        "regressions": [
+          [
+            "t11",
+            "access"
+          ],
+          [
+            "t15",
+            "outage"
+          ]
+        ],
+        "gains": [
+          [
+            "t12",
+            "outage"
+          ],
+          [
+            "t14",
+            "billing"
+          ],
+          [
+            "t16",
+            "access"
+          ],
+          [
+            "t17",
+            "feature"
+          ]
+        ],
+        "accuracy": {
+          "a": 5,
+          "b": 7,
+          "n": 9
+        }
+      }
+    }
+  },
+  {
+    "input": {
+      "ids": [
+        "t19",
+        "t20",
+        "t21",
+        "t22",
+        "t23",
+        "t24",
+        "t25",
+        "t26",
+        "t27"
+      ],
+      "gold": [
+        "outage",
+        "feature",
+        "feature",
+        "billing",
+        "outage",
+        "access",
+        "billing",
+        "access",
+        "outage"
+      ],
+      "prompt_a": [
+        "outage",
+        "billing",
+        "feature",
+        "billing",
+        "access",
+        "access",
+        "outage",
+        "feature",
+        "billing"
+      ],
+      "prompt_b": [
+        "billing",
+        "feature",
+        "outage",
+        "billing",
+        "outage",
+        " access",
+        "billing",
+        "feature",
+        "outage"
+      ]
+    },
+    "trace": {
+      "items": [
+        {
+          "id": "t19",
+          "gold": "outage",
+          "a": "outage",
+          "b": "billing",
+          "a_right": true,
+          "b_right": false,
+          "cell": "only_a"
+        },
+        {
+          "id": "t20",
+          "gold": "feature",
+          "a": "billing",
+          "b": "feature",
+          "a_right": false,
+          "b_right": true,
+          "cell": "only_b"
+        },
+        {
+          "id": "t21",
+          "gold": "feature",
+          "a": "feature",
+          "b": "outage",
+          "a_right": true,
+          "b_right": false,
+          "cell": "only_a"
+        },
+        {
+          "id": "t22",
+          "gold": "billing",
+          "a": "billing",
+          "b": "billing",
+          "a_right": true,
+          "b_right": true,
+          "cell": "both"
+        },
+        {
+          "id": "t23",
+          "gold": "outage",
+          "a": "access",
+          "b": "outage",
+          "a_right": false,
+          "b_right": true,
+          "cell": "only_b"
+        },
+        {
+          "id": "t24",
+          "gold": "access",
+          "a": "access",
+          "b": " access",
+          "a_right": true,
+          "b_right": false,
+          "cell": "only_a"
+        },
+        {
+          "id": "t25",
+          "gold": "billing",
+          "a": "outage",
+          "b": "billing",
+          "a_right": false,
+          "b_right": true,
+          "cell": "only_b"
+        },
+        {
+          "id": "t26",
+          "gold": "access",
+          "a": "feature",
+          "b": "feature",
+          "a_right": false,
+          "b_right": false,
+          "cell": "neither"
+        },
+        {
+          "id": "t27",
+          "gold": "outage",
+          "a": "billing",
+          "b": "outage",
+          "a_right": false,
+          "b_right": true,
+          "cell": "only_b"
+        }
+      ],
+      "counts": {
+        "both": 1,
+        "only_a": 3,
+        "only_b": 4,
+        "neither": 1
+      },
+      "regressions": [
+        [
+          "t19",
+          "outage"
+        ],
+        [
+          "t21",
+          "feature"
+        ],
+        [
+          "t24",
+          "access"
+        ]
+      ],
+      "gains": [
+        [
+          "t20",
+          "feature"
+        ],
+        [
+          "t23",
+          "outage"
+        ],
+        [
+          "t25",
+          "billing"
+        ],
+        [
+          "t27",
+          "outage"
+        ]
+      ],
+      "accuracy": {
+        "a": 4,
+        "b": 5,
+        "n": 9
+      },
+      "normalized": {
+        "items": [
+          {
+            "id": "t19",
+            "gold": "outage",
+            "a": "outage",
+            "b": "billing",
+            "a_right": true,
+            "b_right": false,
+            "cell": "only_a"
+          },
+          {
+            "id": "t20",
+            "gold": "feature",
+            "a": "billing",
+            "b": "feature",
+            "a_right": false,
+            "b_right": true,
+            "cell": "only_b"
+          },
+          {
+            "id": "t21",
+            "gold": "feature",
+            "a": "feature",
+            "b": "outage",
+            "a_right": true,
+            "b_right": false,
+            "cell": "only_a"
+          },
+          {
+            "id": "t22",
+            "gold": "billing",
+            "a": "billing",
+            "b": "billing",
+            "a_right": true,
+            "b_right": true,
+            "cell": "both"
+          },
+          {
+            "id": "t23",
+            "gold": "outage",
+            "a": "access",
+            "b": "outage",
+            "a_right": false,
+            "b_right": true,
+            "cell": "only_b"
+          },
+          {
+            "id": "t24",
+            "gold": "access",
+            "a": "access",
+            "b": " access",
+            "a_right": true,
+            "b_right": true,
+            "cell": "both"
+          },
+          {
+            "id": "t25",
+            "gold": "billing",
+            "a": "outage",
+            "b": "billing",
+            "a_right": false,
+            "b_right": true,
+            "cell": "only_b"
+          },
+          {
+            "id": "t26",
+            "gold": "access",
+            "a": "feature",
+            "b": "feature",
+            "a_right": false,
+            "b_right": false,
+            "cell": "neither"
+          },
+          {
+            "id": "t27",
+            "gold": "outage",
+            "a": "billing",
+            "b": "outage",
+            "a_right": false,
+            "b_right": true,
+            "cell": "only_b"
+          }
+        ],
+        "counts": {
+          "both": 2,
+          "only_a": 2,
+          "only_b": 4,
+          "neither": 1
+        },
+        "regressions": [
+          [
+            "t19",
+            "outage"
+          ],
+          [
+            "t21",
+            "feature"
+          ]
+        ],
+        "gains": [
+          [
+            "t20",
+            "feature"
+          ],
+          [
+            "t23",
+            "outage"
+          ],
+          [
+            "t25",
+            "billing"
+          ],
+          [
+            "t27",
+            "outage"
+          ]
+        ],
+        "accuracy": {
+          "a": 4,
+          "b": 6,
+          "n": 9
+        }
+      }
+    }
+  }
+]

@@ -103,6 +103,8 @@ export const content = {
       description: 'Runs the three lesson files alone and checks the two-by-two arithmetic, the strict length rule, the empty set, the exact-string policy, that aggregate accuracy alone would have approved prompt B, and that the animation fixtures match the solution.' },
     { path: 'python/fixtures/tickets.json', role: 'fixture', language: 'json',
       description: 'The four parallel lists exactly as solution.py defines them; the animation runs on this copy and a test pins it to the file. The trace fixture it replays (expected-trace.json) stays in the package and the download.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further sets of nine tickets that the animation compares after each rest, each with the trace the Python solution produces for it.' },
   ],
 
   evidence: (

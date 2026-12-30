@@ -188,6 +188,30 @@ class AnimationFixtures(unittest.TestCase):
         self.assertEqual(trace["normalized"]["items"][4]["cell"], "both", "t5 moves after normalizing")
         self.assertEqual(trace["normalized"]["accuracy"], {"a": 5, "b": 7, "n": 9})
 
+    def test_further_inputs_of_the_animation_are_what_the_solution_does(self):
+        """After each rest the figure compares the prompts on another nine tickets. Each
+        stored trace is what compare and the normalizing practice compare do with them,
+        and each set fits the figure and makes the lesson's point."""
+        alternates = json.loads((FIXTURES / "alternate-inputs.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(alternates), 2)
+        seen = set(IDS)
+        for alternate in alternates:
+            data, stored = alternate["input"], alternate["trace"]
+            ids, gold, a, b = data["ids"], data["gold"], data["prompt_a"], data["prompt_b"]
+            trace = derive_trace(compare, ids, gold, a, b)
+            trace["normalized"] = derive_trace(practice_answer.compare, ids, gold, a, b)
+            self.assertEqual(stored, trace)
+            self.assertEqual(len(ids), 9, "the queue has room for nine tickets")
+            self.assertFalse(seen & set(ids), "other tickets than the lesson's and each other's")
+            seen |= set(ids)
+            self.assertGreater(trace["accuracy"]["b"], trace["accuracy"]["a"], "B ships on aggregate accuracy")
+            self.assertGreaterEqual(trace["counts"]["only_a"], 2, "the aggregate hides more than one regression")
+            moved = [x["id"] for x, y in zip(trace["items"], trace["normalized"]["items"]) if x["cell"] != y["cell"]]
+            self.assertEqual(len(moved), 1, "normalizing moves one ticket")
+            self.assertTrue(all(practice_answer.normalize(text) == text for text in a + gold), "only B's answers need normalizing")
+            for counts in (trace["counts"], trace["normalized"]["counts"]):
+                self.assertLessEqual(max(counts.values()), 4, "a cell has room for four tickets")
+
 
 if __name__ == "__main__":
     unittest.main()

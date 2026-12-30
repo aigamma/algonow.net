@@ -1,0 +1,202 @@
+[
+ {
+  "candidates": [
+   {
+    "id": "d1",
+    "source": "help-center",
+    "title": "Refund an order, help v4",
+    "relevance": 0.95
+   },
+   {
+    "id": "d2",
+    "source": "help-center",
+    "title": "Refund an order, help v3",
+    "relevance": 0.93
+   },
+   {
+    "id": "d3",
+    "source": "help-center",
+    "title": "Refund an order, help v2",
+    "relevance": 0.9
+   },
+   {
+    "id": "d4",
+    "source": "billing-faq",
+    "title": "Refunds to an expired card",
+    "relevance": 0.84
+   },
+   {
+    "id": "d5",
+    "source": "billing-faq",
+    "title": "Partial refunds on bundles",
+    "relevance": 0.79
+   },
+   {
+    "id": "d6",
+    "source": "admin-cli",
+    "title": "refund-order CLI options",
+    "relevance": 0.62
+   }
+  ],
+  "similarity": [
+   [
+    1.0,
+    0.88,
+    0.93,
+    0.44,
+    0.51,
+    0.36
+   ],
+   [
+    0.88,
+    1.0,
+    0.9,
+    0.41,
+    0.49,
+    0.35
+   ],
+   [
+    0.93,
+    0.9,
+    1.0,
+    0.46,
+    0.5,
+    0.37
+   ],
+   [
+    0.44,
+    0.41,
+    0.46,
+    1.0,
+    0.34,
+    0.27
+   ],
+   [
+    0.51,
+    0.49,
+    0.5,
+    0.34,
+    1.0,
+    0.23
+   ],
+   [
+    0.36,
+    0.35,
+    0.37,
+    0.27,
+    0.23,
+    1.0
+   ]
+  ],
+  "k": 3,
+  "lambda": 0.7,
+  "max_per_source": 1,
+  "story": {
+   "query": "refund order",
+   "second": "the expired-card case",
+   "third": "the partial-refund rule",
+   "rest": "the refund command",
+   "copies": "the refund paragraph"
+  }
+ },
+ {
+  "candidates": [
+   {
+    "id": "p1",
+    "source": "ops-guide",
+    "title": "Restore a backup, guide v5",
+    "relevance": 0.9
+   },
+   {
+    "id": "p2",
+    "source": "ops-guide",
+    "title": "Restore a backup, guide v4",
+    "relevance": 0.88
+   },
+   {
+    "id": "p3",
+    "source": "ops-guide",
+    "title": "Restore a backup, guide v3",
+    "relevance": 0.85
+   },
+   {
+    "id": "p4",
+    "source": "dba-notes",
+    "title": "Verify the row counts",
+    "relevance": 0.79
+   },
+   {
+    "id": "p5",
+    "source": "dba-notes",
+    "title": "Pause all writes first",
+    "relevance": 0.72
+   },
+   {
+    "id": "p6",
+    "source": "tool-docs",
+    "title": "restore tool exit codes",
+    "relevance": 0.45
+   }
+  ],
+  "similarity": [
+   [
+    1.0,
+    0.94,
+    0.91,
+    0.47,
+    0.49,
+    0.35
+   ],
+   [
+    0.94,
+    1.0,
+    0.89,
+    0.45,
+    0.48,
+    0.33
+   ],
+   [
+    0.91,
+    0.89,
+    1.0,
+    0.44,
+    0.46,
+    0.36
+   ],
+   [
+    0.47,
+    0.45,
+    0.44,
+    1.0,
+    0.31,
+    0.24
+   ],
+   [
+    0.49,
+    0.48,
+    0.46,
+    0.31,
+    1.0,
+    0.21
+   ],
+   [
+    0.35,
+    0.33,
+    0.36,
+    0.24,
+    0.21,
+    1.0
+   ]
+  ],
+  "k": 3,
+  "lambda": 0.6,
+  "max_per_source": 1,
+  "story": {
+   "query": "restore backup",
+   "second": "the row-count check",
+   "third": "the write pause",
+   "rest": "the exit codes",
+   "copies": "the restore paragraph"
+  }
+ }
+]

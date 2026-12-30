@@ -1,0 +1,532 @@
+[
+ {
+  "k": 3,
+  "lambda": 0.7,
+  "relevance_only": {
+   "ids": [
+    "d1",
+    "d2",
+    "d3"
+   ],
+   "pairwise_max": 0.93,
+   "sources": [
+    "help-center"
+   ]
+  },
+  "rounds": [
+   {
+    "selected": [],
+    "rows": [
+     {
+      "id": "d1",
+      "relevance": 0.95,
+      "penalty": 0.0,
+      "score": 0.665
+     },
+     {
+      "id": "d2",
+      "relevance": 0.93,
+      "penalty": 0.0,
+      "score": 0.651
+     },
+     {
+      "id": "d3",
+      "relevance": 0.9,
+      "penalty": 0.0,
+      "score": 0.63
+     },
+     {
+      "id": "d4",
+      "relevance": 0.84,
+      "penalty": 0.0,
+      "score": 0.588
+     },
+     {
+      "id": "d5",
+      "relevance": 0.79,
+      "penalty": 0.0,
+      "score": 0.553
+     },
+     {
+      "id": "d6",
+      "relevance": 0.62,
+      "penalty": 0.0,
+      "score": 0.434
+     }
+    ],
+    "picked": "d1"
+   },
+   {
+    "selected": [
+     "d1"
+    ],
+    "rows": [
+     {
+      "id": "d2",
+      "relevance": 0.93,
+      "penalty": 0.88,
+      "score": 0.387
+     },
+     {
+      "id": "d3",
+      "relevance": 0.9,
+      "penalty": 0.93,
+      "score": 0.351
+     },
+     {
+      "id": "d4",
+      "relevance": 0.84,
+      "penalty": 0.44,
+      "score": 0.456
+     },
+     {
+      "id": "d5",
+      "relevance": 0.79,
+      "penalty": 0.51,
+      "score": 0.4
+     },
+     {
+      "id": "d6",
+      "relevance": 0.62,
+      "penalty": 0.36,
+      "score": 0.326
+     }
+    ],
+    "picked": "d4"
+   },
+   {
+    "selected": [
+     "d1",
+     "d4"
+    ],
+    "rows": [
+     {
+      "id": "d2",
+      "relevance": 0.93,
+      "penalty": 0.88,
+      "score": 0.387
+     },
+     {
+      "id": "d3",
+      "relevance": 0.9,
+      "penalty": 0.93,
+      "score": 0.351
+     },
+     {
+      "id": "d5",
+      "relevance": 0.79,
+      "penalty": 0.51,
+      "score": 0.4
+     },
+     {
+      "id": "d6",
+      "relevance": 0.62,
+      "penalty": 0.36,
+      "score": 0.326
+     }
+    ],
+    "picked": "d5"
+   }
+  ],
+  "picks": {
+   "ids": [
+    "d1",
+    "d4",
+    "d5"
+   ],
+   "pairwise_max": 0.51,
+   "sources": [
+    "billing-faq",
+    "help-center"
+   ]
+  },
+  "practice": {
+   "max_per_source": 1,
+   "rounds": [
+    {
+     "selected": [],
+     "blocked": [],
+     "rows": [
+      {
+       "id": "d1",
+       "relevance": 0.95,
+       "penalty": 0.0,
+       "score": 0.665
+      },
+      {
+       "id": "d2",
+       "relevance": 0.93,
+       "penalty": 0.0,
+       "score": 0.651
+      },
+      {
+       "id": "d3",
+       "relevance": 0.9,
+       "penalty": 0.0,
+       "score": 0.63
+      },
+      {
+       "id": "d4",
+       "relevance": 0.84,
+       "penalty": 0.0,
+       "score": 0.588
+      },
+      {
+       "id": "d5",
+       "relevance": 0.79,
+       "penalty": 0.0,
+       "score": 0.553
+      },
+      {
+       "id": "d6",
+       "relevance": 0.62,
+       "penalty": 0.0,
+       "score": 0.434
+      }
+     ],
+     "picked": "d1"
+    },
+    {
+     "selected": [
+      "d1"
+     ],
+     "blocked": [
+      "d2",
+      "d3"
+     ],
+     "rows": [
+      {
+       "id": "d4",
+       "relevance": 0.84,
+       "penalty": 0.44,
+       "score": 0.456
+      },
+      {
+       "id": "d5",
+       "relevance": 0.79,
+       "penalty": 0.51,
+       "score": 0.4
+      },
+      {
+       "id": "d6",
+       "relevance": 0.62,
+       "penalty": 0.36,
+       "score": 0.326
+      }
+     ],
+     "picked": "d4"
+    },
+    {
+     "selected": [
+      "d1",
+      "d4"
+     ],
+     "blocked": [
+      "d2",
+      "d3",
+      "d5"
+     ],
+     "rows": [
+      {
+       "id": "d6",
+       "relevance": 0.62,
+       "penalty": 0.36,
+       "score": 0.326
+      }
+     ],
+     "picked": "d6"
+    }
+   ],
+   "picks": {
+    "ids": [
+     "d1",
+     "d4",
+     "d6"
+    ],
+    "pairwise_max": 0.44,
+    "sources": [
+     "admin-cli",
+     "billing-faq",
+     "help-center"
+    ]
+   }
+  },
+  "lambda_extremes": {
+   "one": [
+    "d1",
+    "d2",
+    "d3"
+   ],
+   "zero": [
+    "d1",
+    "d6",
+    "d4"
+   ]
+  }
+ },
+ {
+  "k": 3,
+  "lambda": 0.6,
+  "relevance_only": {
+   "ids": [
+    "p1",
+    "p2",
+    "p3"
+   ],
+   "pairwise_max": 0.94,
+   "sources": [
+    "ops-guide"
+   ]
+  },
+  "rounds": [
+   {
+    "selected": [],
+    "rows": [
+     {
+      "id": "p1",
+      "relevance": 0.9,
+      "penalty": 0.0,
+      "score": 0.54
+     },
+     {
+      "id": "p2",
+      "relevance": 0.88,
+      "penalty": 0.0,
+      "score": 0.528
+     },
+     {
+      "id": "p3",
+      "relevance": 0.85,
+      "penalty": 0.0,
+      "score": 0.51
+     },
+     {
+      "id": "p4",
+      "relevance": 0.79,
+      "penalty": 0.0,
+      "score": 0.474
+     },
+     {
+      "id": "p5",
+      "relevance": 0.72,
+      "penalty": 0.0,
+      "score": 0.432
+     },
+     {
+      "id": "p6",
+      "relevance": 0.45,
+      "penalty": 0.0,
+      "score": 0.27
+     }
+    ],
+    "picked": "p1"
+   },
+   {
+    "selected": [
+     "p1"
+    ],
+    "rows": [
+     {
+      "id": "p2",
+      "relevance": 0.88,
+      "penalty": 0.94,
+      "score": 0.152
+     },
+     {
+      "id": "p3",
+      "relevance": 0.85,
+      "penalty": 0.91,
+      "score": 0.146
+     },
+     {
+      "id": "p4",
+      "relevance": 0.79,
+      "penalty": 0.47,
+      "score": 0.286
+     },
+     {
+      "id": "p5",
+      "relevance": 0.72,
+      "penalty": 0.49,
+      "score": 0.236
+     },
+     {
+      "id": "p6",
+      "relevance": 0.45,
+      "penalty": 0.35,
+      "score": 0.13
+     }
+    ],
+    "picked": "p4"
+   },
+   {
+    "selected": [
+     "p1",
+     "p4"
+    ],
+    "rows": [
+     {
+      "id": "p2",
+      "relevance": 0.88,
+      "penalty": 0.94,
+      "score": 0.152
+     },
+     {
+      "id": "p3",
+      "relevance": 0.85,
+      "penalty": 0.91,
+      "score": 0.146
+     },
+     {
+      "id": "p5",
+      "relevance": 0.72,
+      "penalty": 0.49,
+      "score": 0.236
+     },
+     {
+      "id": "p6",
+      "relevance": 0.45,
+      "penalty": 0.35,
+      "score": 0.13
+     }
+    ],
+    "picked": "p5"
+   }
+  ],
+  "picks": {
+   "ids": [
+    "p1",
+    "p4",
+    "p5"
+   ],
+   "pairwise_max": 0.49,
+   "sources": [
+    "dba-notes",
+    "ops-guide"
+   ]
+  },
+  "practice": {
+   "max_per_source": 1,
+   "rounds": [
+    {
+     "selected": [],
+     "blocked": [],
+     "rows": [
+      {
+       "id": "p1",
+       "relevance": 0.9,
+       "penalty": 0.0,
+       "score": 0.54
+      },
+      {
+       "id": "p2",
+       "relevance": 0.88,
+       "penalty": 0.0,
+       "score": 0.528
+      },
+      {
+       "id": "p3",
+       "relevance": 0.85,
+       "penalty": 0.0,
+       "score": 0.51
+      },
+      {
+       "id": "p4",
+       "relevance": 0.79,
+       "penalty": 0.0,
+       "score": 0.474
+      },
+      {
+       "id": "p5",
+       "relevance": 0.72,
+       "penalty": 0.0,
+       "score": 0.432
+      },
+      {
+       "id": "p6",
+       "relevance": 0.45,
+       "penalty": 0.0,
+       "score": 0.27
+      }
+     ],
+     "picked": "p1"
+    },
+    {
+     "selected": [
+      "p1"
+     ],
+     "blocked": [
+      "p2",
+      "p3"
+     ],
+     "rows": [
+      {
+       "id": "p4",
+       "relevance": 0.79,
+       "penalty": 0.47,
+       "score": 0.286
+      },
+      {
+       "id": "p5",
+       "relevance": 0.72,
+       "penalty": 0.49,
+       "score": 0.236
+      },
+      {
+       "id": "p6",
+       "relevance": 0.45,
+       "penalty": 0.35,
+       "score": 0.13
+      }
+     ],
+     "picked": "p4"
+    },
+    {
+     "selected": [
+      "p1",
+      "p4"
+     ],
+     "blocked": [
+      "p2",
+      "p3",
+      "p5"
+     ],
+     "rows": [
+      {
+       "id": "p6",
+       "relevance": 0.45,
+       "penalty": 0.35,
+       "score": 0.13
+      }
+     ],
+     "picked": "p6"
+    }
+   ],
+   "picks": {
+    "ids": [
+     "p1",
+     "p4",
+     "p6"
+    ],
+    "pairwise_max": 0.47,
+    "sources": [
+     "dba-notes",
+     "ops-guide",
+     "tool-docs"
+    ]
+   }
+  },
+  "lambda_extremes": {
+   "one": [
+    "p1",
+    "p2",
+    "p3"
+   ],
+   "zero": [
+    "p1",
+    "p6",
+    "p4"
+   ]
+  }
+ }
+]

@@ -128,6 +128,9 @@ const PRACTICE_PICK = 3.2;
 
 const rowOf = (round, id) => round.rows.find((row) => row.id === id);
 const listRows = (round, idsToList) => idsToList.map((id) => `${id} ${f3(rowOf(round, id).score)}`).join(', ');
+const capital = (text) => text[0].toUpperCase() + text.slice(1);
+// The lesson's own words for its query and its chunks; a further input brings its own in `story`.
+const STORY = { query: 'rotate key', second: 'the revocation step', third: 'the grace period note', rest: 'the command flags', copies: 'the rotation paragraph' };
 
 export function buildTimeline(trace, data) {
   const beats = [];
@@ -136,38 +139,49 @@ export function buildTimeline(trace, data) {
   const shipped = trace.relevance_only;
   const [r1, r2, r3] = trace.rounds;
   const lam = trace.lambda;
+  const story = { ...STORY, ...data.story };
+  // Each chunk by its part: the first pick, the two copies that shipped with it (by relevance), the second and third
+  // picks, and the one left over; and the lowest similarity between two of the shipped trio.
+  const ids = data.candidates.map((candidate) => candidate.id);
+  const at = (id) => ids.indexOf(id);
+  const [first, second, third] = trace.picks.ids;
+  const copies = shipped.ids.filter((id) => id !== first);
+  const rest = ids.find((id) => !shipped.ids.includes(id) && !trace.picks.ids.includes(id));
+  const shippedLow = Math.min(...shipped.ids.flatMap((a, i) => shipped.ids.slice(i + 1).map((b) => data.similarity[at(a)][at(b)])));
   beats.push({ kind: 'intro', start: t, duration: INTRO,
-    caption: `${n} candidate chunks for "rotate key", each with a relevance score; a similarity matrix behind them says how alike every pair is.`,
-    captionLate: `What shipped: the top ${trace.k} by relevance, ${shipped.ids.join(', ')}: three copies of one paragraph (pairwise similarity ${f2(0.9)} to ${f2(shipped.pairwise_max)}). The revocation step, c4, never reached the model.` });
+    caption: `${n} candidate chunks for "${story.query}", each with a relevance score; a similarity matrix behind them says how alike every pair is.`,
+    captionLate: `What shipped: the top ${trace.k} by relevance, ${shipped.ids.join(', ')}: three copies of one paragraph (pairwise similarity ${f2(shippedLow)} to ${f2(shipped.pairwise_max)}). ${capital(story.second)}, ${second}, never reached the model.` });
   t += INTRO;
   beats.push({ kind: 'pick', round: 0, start: t, duration: PICK_ONE,
     caption: `Pick 1: nothing is selected yet, so every penalty is 0 and the score is ${lam} times the relevance; ${r1.picked} scores ${f3(rowOf(r1, r1.picked).score)} and is picked.` });
   t += PICK_ONE;
   beats.push({ kind: 'score', round: 1, start: t, duration: SCORE_BEAT,
-    caption: `Pick 2: each remaining chunk is penalized by its similarity to ${r1.picked}: c2 ${f2(rowOf(r2, 'c2').penalty)} and c3 ${f2(rowOf(r2, 'c3').penalty)} (the copies), c4 ${f2(rowOf(r2, 'c4').penalty)}, c5 ${f2(rowOf(r2, 'c5').penalty)}, c6 ${f2(rowOf(r2, 'c6').penalty)}. Scores: ${listRows(r2, ['c2', 'c3', 'c4', 'c5', 'c6'])}.` });
+    caption: `Pick 2: each remaining chunk is penalized by its similarity to ${r1.picked}: ${copies[0]} ${f2(rowOf(r2, copies[0]).penalty)} and ${copies[1]} ${f2(rowOf(r2, copies[1]).penalty)} (the copies), ${second} ${f2(rowOf(r2, second).penalty)}, ${third} ${f2(rowOf(r2, third).penalty)}, ${rest} ${f2(rowOf(r2, rest).penalty)}. Scores: ${listRows(r2, [...copies, second, third, rest])}.` });
   t += SCORE_BEAT;
   beats.push({ kind: 'choose', round: 1, start: t, duration: CHOOSE_BEAT,
-    caption: `${r2.picked} wins at ${f3(rowOf(r2, r2.picked).score)}: its relevance ${f2(rowOf(r2, 'c4').relevance)} costs it against c2, but its penalty ${f2(rowOf(r2, 'c4').penalty)} is half of c2's ${f2(rowOf(r2, 'c2').penalty)}. The revocation step is in.` });
+    caption: `${r2.picked} wins at ${f3(rowOf(r2, r2.picked).score)}: its relevance ${f2(rowOf(r2, second).relevance)} costs it against ${copies[0]}, but its penalty ${f2(rowOf(r2, second).penalty)} is half of ${copies[0]}'s ${f2(rowOf(r2, copies[0]).penalty)}. ${capital(story.second)} is in.` });
   t += CHOOSE_BEAT;
   beats.push({ kind: 'score', round: 2, start: t, duration: SCORE_BEAT,
-    caption: `Pick 3: the penalty is the highest similarity to anything picked, ${r1.picked} or ${r2.picked}: c2 stays at ${f2(rowOf(r3, 'c2').penalty)}, c3 at ${f2(rowOf(r3, 'c3').penalty)}, c5 ${f2(rowOf(r3, 'c5').penalty)} (its ${f2(data.similarity[4][3])} to c4 is lower), c6 ${f2(rowOf(r3, 'c6').penalty)}. Scores: ${listRows(r3, ['c2', 'c3', 'c5', 'c6'])}.` });
+    caption: `Pick 3: the penalty is the highest similarity to anything picked, ${r1.picked} or ${r2.picked}: ${copies[0]} stays at ${f2(rowOf(r3, copies[0]).penalty)}, ${copies[1]} at ${f2(rowOf(r3, copies[1]).penalty)}, ${third} ${f2(rowOf(r3, third).penalty)} (its ${f2(data.similarity[at(third)][at(second)])} to ${second} is lower), ${rest} ${f2(rowOf(r3, rest).penalty)}. Scores: ${listRows(r3, [...copies, third, rest])}.` });
   t += SCORE_BEAT;
   beats.push({ kind: 'choose', round: 2, start: t, duration: CHOOSE_BEAT,
-    caption: `${r3.picked} wins at ${f3(rowOf(r3, r3.picked).score)} over c2's ${f3(rowOf(r3, 'c2').score)}: the grace period note beats a third copy of the rotation paragraph.` });
+    caption: `${r3.picked} wins at ${f3(rowOf(r3, r3.picked).score)} over ${copies[0]}'s ${f3(rowOf(r3, copies[0]).score)}: ${story.third} beats a third copy of ${story.copies}.` });
   t += CHOOSE_BEAT;
   beats.push({ kind: 'outro', start: t, duration: OUTRO,
-    caption: `MMR picks ${trace.picks.ids.join(', ')}: the highest similarity between any two is ${f2(trace.picks.pairwise_max)} and ${trace.picks.sources.length} sources are covered. Relevance alone picks ${shipped.ids.join(', ')}: every pair at ${f2(0.9)} or more, ${shipped.sources.length} source.` });
+    caption: `MMR picks ${trace.picks.ids.join(', ')}: the highest similarity between any two is ${f2(trace.picks.pairwise_max)} and ${trace.picks.sources.length} sources are covered. Relevance alone picks ${shipped.ids.join(', ')}: every pair at ${f2(shippedLow)} or more, ${shipped.sources.length} source.` });
   t += OUTRO;
   beats.push({ kind: 'practice-intro', start: t, duration: PRACTICE_INTRO,
     caption: `Practice variation: at most ${trace.practice.max_per_source} pick per source.` });
   t += PRACTICE_INTRO;
   const p3 = trace.practice.rounds[2];
+  const sourceOf = (id) => data.candidates[at(id)].source;
+  const [kept1, kept2] = trace.practice.picks.ids;
   beats.push({ kind: 'practice-block', start: t, duration: PRACTICE_BLOCK,
-    caption: `With the cap, pick 3 skips ${p3.blocked.slice(0, 2).join(' and ')} (runbook already has c1) and ${p3.blocked[2]} (security-faq already has c4): only ${p3.picked} is allowed.` });
+    caption: `With the cap, pick 3 skips ${p3.blocked.slice(0, 2).join(' and ')} (${sourceOf(kept1)} already has ${kept1}) and ${p3.blocked[2]} (${sourceOf(kept2)} already has ${kept2}): only ${p3.picked} is allowed.` });
   t += PRACTICE_BLOCK;
   const practicePicks = trace.practice.picks;
   beats.push({ kind: 'practice-pick', start: t, duration: PRACTICE_PICK,
-    caption: `${p3.picked} is picked at ${f3(rowOf(p3, p3.picked).score)}: the command flags from a third source. The picks become ${practicePicks.ids.join(', ')}, highest similarity ${f2(practicePicks.pairwise_max)}, three sources; the price is a lower-relevance chunk in the third slot.` });
+    caption: `${p3.picked} is picked at ${f3(rowOf(p3, p3.picked).score)}: ${story.rest} from a third source. The picks become ${practicePicks.ids.join(', ')}, highest similarity ${f2(practicePicks.pairwise_max)}, three sources; the price is a lower-relevance chunk in the third slot.` });
   t += PRACTICE_PICK;
   return { beats, duration: t, markers: beats.map((beat) => beat.start) };
 }

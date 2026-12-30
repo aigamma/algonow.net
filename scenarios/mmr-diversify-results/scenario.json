@@ -54,6 +54,16 @@
       "path": "python/fixtures/expected-trace.json",
       "description": "Every round of the worked run (selected ids, each remaining candidate's penalty and score to six decimals, the pick), the relevance-only baseline, the capped practice run with its blocked ids, and the lambda extremes, all derived from the Python files; the animation must replay it exactly.",
       "sha256": "8213f1f0441ab79a86a4b6ebc92c7eec8982a4c5a845854fb04b3c654694ef2f"
+    },
+    {
+      "path": "python/fixtures/alternate-inputs.json",
+      "description": "Two further retrievals, each with six candidate chunks, their similarity matrix, k, lambda, the cap per source and the words its captions use for its query and chunks, which the animation diversifies after each rest. Their traces are in alternate-traces.json.",
+      "sha256": "275718ba2b5dcf9c449c7e42d4f4cf9112fa4e30e61501b1db45033c1037b051"
+    },
+    {
+      "path": "python/fixtures/alternate-traces.json",
+      "description": "The trace that mmr and the practice's capped mmr produce for each further retrieval in alternate-inputs.json. A test derives every trace from the real code; only the tests read this file, so the page bundles just the inputs.",
+      "sha256": "68e705b0c5e79b8a9bdff0ffd3111480e03e80456879d9241c0556a3dc667cb9"
     }
   ],
   "checks": [
@@ -177,6 +187,13 @@
       "function": "test_expected_trace_is_what_the_solution_does"
     },
     {
+      "id": "further-inputs",
+      "kind": "correctness",
+      "description": "alternate-traces.json holds the traces the lesson's functions produce for the two further retrievals in alternate-inputs.json; in each, the top three by relevance are copies of one paragraph from one source, MMR picks the first, then a chunk whose penalty is half the top copy's, then a second chunk from that source over the top copy, and the cap of one per source leaves a lower-relevance chunk from a third source.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_further_inputs_of_the_animation_are_what_the_solution_does"
+    },
+    {
       "id": "relevance-alone-takes-copies",
       "kind": "evaluation",
       "description": "On the same candidates the relevance-only picks c1, c2, c3 are pairwise at least 0.90 similar, come from one source, and omit the revocation step c4.",
@@ -196,7 +213,7 @@
       "kind": "canvas",
       "path": "visuals/MmrViz.jsx",
       "description": "A short animation of the worked example, about twenty five seconds: the six candidates as rows with a blue relevance bar each; the shipped trio c1, c2, c3 outlined in amber; pick one (c1 at 0.644) gliding into the first slot; then for each later pick a beat where amber penalty bars grow to each remaining candidate's highest similarity to the selected chunks and the scores appear (c4 0.425 beats c2 0.354; then c5 0.375 beats c2 0.354), and a beat where the winner glides into its slot; an outro comparing the MMR picks (highest pairwise similarity 0.50, two sources) with relevance alone (0.92, one source); the practice variation replays the third pick with c2, c3, c5 blocked by the per-source cap and c6 picked at 0.265. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
-      "correctness": "The animation is driven by visuals/mmrModel.js, a JavaScript port of top_by_relevance, score_round, mmr (with the practice answer's cap), pairwise_max, and sources_of that runs on python/fixtures/candidates.json and records every round; tests/mmr-diversify-results-viz.test.mjs asserts that trace equals python/fixtures/expected-trace.json (six decimals), which the cited Python check derives from the real functions, that each choice beat ends with the round's pick in its slot and every remaining chip showing that round's penalty and score, that the penalty bars reach their values at the end of each scoring beat, that captions carry the measured numbers, that slots only grow until the practice replays the third pick, that every chip stays inside the canvas, and that the final scene holds c1, c4, c6 with c2, c3, c5 blocked.",
+      "correctness": "The animation is driven by visuals/mmrModel.js, a JavaScript port of top_by_relevance, score_round, mmr (with the practice answer's cap), pairwise_max, and sources_of that runs on python/fixtures/candidates.json and records every round; tests/mmr-diversify-results-viz.test.mjs asserts that trace equals python/fixtures/expected-trace.json (six decimals), which the cited Python check derives from the real functions, that each choice beat ends with the round's pick in its slot and every remaining chip showing that round's penalty and score, that the penalty bars reach their values at the end of each scoring beat, that captions carry the measured numbers, that slots only grow until the practice replays the third pick, that every chip stays inside the canvas, and that the final scene holds c1, c4, c6 with c2, c3, c5 blocked. After each rest the figure replays the next of two further inputs (python/fixtures/alternate-inputs.json), whose traces (python/fixtures/alternate-traces.json) the further-inputs check derives from the same functions; tests/mmr-diversify-results-viz.test.mjs replays each exactly, pins its captions, checks that it borrows no words from the lesson's chunks, that every pick glides from its own row into its slot, that every remaining row runs a line to each selected chunk with amber to the one that sets its penalty, that the practice blocks its own chips with red lines to the slot holding their source, and that every text ends whole inside its row, slot, or panel, and the lesson's own candidates draw exactly as before.",
       "check": "trace-fixture"
     }
   ]

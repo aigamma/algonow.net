@@ -316,3 +316,135 @@ test('every step ends on its own picture: no ring and no line to a slot, every t
     }
   }
 });
+
+// ---------------------------------------------------------------- further inputs
+
+// After each rest the figure diversifies another retrieval. Each must replay what the Python functions do, its captions
+// must state its own query, chunks, penalties and scores, each pick must glide from its own row into its slot, every
+// remaining row must run a line to each selected chunk, amber to the one that sets its penalty, the practice must block
+// its own chips with red lines to the slot that holds their source, and every text must stay whole in its box.
+const alternateTraces = read('../scenarios/mmr-diversify-results/python/fixtures/alternate-traces.json');
+const alternates = read('../scenarios/mmr-diversify-results/python/fixtures/alternate-inputs.json').map((input, index) => {
+  const own = buildTrace(input);
+  return { data: input, stored: alternateTraces[index], trace: own, timeline: buildTimeline(own, input) };
+});
+const drawnFor = (run, seconds) => {
+  const out = motionRecorder(W, H);
+  const ctx = new Proxy(out.ctx, { get: (target, key) => (key === 'measureText' ? measureText : target[key]), set: (target, key, value) => { target[key] = value; return true; } });
+  drawScene(ctx, sceneAt(run.timeline, run.trace, run.data, seconds));
+  return out;
+};
+const framesFor = (run, beat) => {
+  const out = [];
+  for (let t = beat.start; t < beat.start + beat.duration - 1e-6; t += 0.02) out.push([t, drawnFor(run, t)]);
+  out.push([beat.start + beat.duration - 1e-6, drawnFor(run, beat.start + beat.duration - 1e-6)]);
+  return out;
+};
+const LESSON_WORDS = /rotate key|revocation|grace period|command flags|rotation paragraph|runbook|security-faq|cli-reference|\bc[1-6]\b/;
+const FURTHER = [
+  ['6 candidate chunks for "refund order", each with a relevance score; a similarity matrix behind them says how alike every pair is.',
+    'What shipped: the top 3 by relevance, d1, d2, d3: three copies of one paragraph (pairwise similarity 0.88 to 0.93). The expired-card case, d4, never reached the model.',
+    'Pick 1: nothing is selected yet, so every penalty is 0 and the score is 0.7 times the relevance; d1 scores 0.665 and is picked.',
+    'Pick 2: each remaining chunk is penalized by its similarity to d1: d2 0.88 and d3 0.93 (the copies), d4 0.44, d5 0.51, d6 0.36. Scores: d2 0.387, d3 0.351, d4 0.456, d5 0.400, d6 0.326.',
+    "d4 wins at 0.456: its relevance 0.84 costs it against d2, but its penalty 0.44 is half of d2's 0.88. The expired-card case is in.",
+    'Pick 3: the penalty is the highest similarity to anything picked, d1 or d4: d2 stays at 0.88, d3 at 0.93, d5 0.51 (its 0.34 to d4 is lower), d6 0.36. Scores: d2 0.387, d3 0.351, d5 0.400, d6 0.326.',
+    "d5 wins at 0.400 over d2's 0.387: the partial-refund rule beats a third copy of the refund paragraph.",
+    'MMR picks d1, d4, d5: the highest similarity between any two is 0.51 and 2 sources are covered. Relevance alone picks d1, d2, d3: every pair at 0.88 or more, 1 source.',
+    'With the cap, pick 3 skips d2 and d3 (help-center already has d1) and d5 (billing-faq already has d4): only d6 is allowed.',
+    'd6 is picked at 0.326: the refund command from a third source. The picks become d1, d4, d6, highest similarity 0.44, three sources; the price is a lower-relevance chunk in the third slot.'],
+  ['6 candidate chunks for "restore backup", each with a relevance score; a similarity matrix behind them says how alike every pair is.',
+    'What shipped: the top 3 by relevance, p1, p2, p3: three copies of one paragraph (pairwise similarity 0.89 to 0.94). The row-count check, p4, never reached the model.',
+    'Pick 1: nothing is selected yet, so every penalty is 0 and the score is 0.6 times the relevance; p1 scores 0.540 and is picked.',
+    'Pick 2: each remaining chunk is penalized by its similarity to p1: p2 0.94 and p3 0.91 (the copies), p4 0.47, p5 0.49, p6 0.35. Scores: p2 0.152, p3 0.146, p4 0.286, p5 0.236, p6 0.130.',
+    "p4 wins at 0.286: its relevance 0.79 costs it against p2, but its penalty 0.47 is half of p2's 0.94. The row-count check is in.",
+    'Pick 3: the penalty is the highest similarity to anything picked, p1 or p4: p2 stays at 0.94, p3 at 0.91, p5 0.49 (its 0.31 to p4 is lower), p6 0.35. Scores: p2 0.152, p3 0.146, p5 0.236, p6 0.130.',
+    "p5 wins at 0.236 over p2's 0.152: the write pause beats a third copy of the restore paragraph.",
+    'MMR picks p1, p4, p5: the highest similarity between any two is 0.49 and 2 sources are covered. Relevance alone picks p1, p2, p3: every pair at 0.89 or more, 1 source.',
+    'With the cap, pick 3 skips p2 and p3 (ops-guide already has p1) and p5 (dba-notes already has p4): only p6 is allowed.',
+    'p6 is picked at 0.130: the exit codes from a third source. The picks become p1, p4, p6, highest similarity 0.47, three sources; the price is a lower-relevance chunk in the third slot.'],
+];
+
+test('the further inputs replay what the Python solution does, and their captions state their own query, chunks, penalties and scores', () => {
+  assert.equal(alternates.length, FURTHER.length);
+  alternates.forEach((alt, index) => {
+    assert.deepEqual(alt.trace, alt.stored);
+    assert.deepEqual(alt.timeline.beats.map((beat) => beat.kind), kinds);
+    const captions = alt.timeline.beats.flatMap((beat) => [beat.caption, beat.captionLate].filter(Boolean));
+    for (const caption of FURTHER[index]) assert.ok(captions.includes(caption), `input ${index + 2}: ${caption}`);
+    assert.ok(!LESSON_WORDS.test(captions.join(' ')), `input ${index + 2} borrows nothing from the lesson's chunks`);
+    for (const beat of alt.timeline.beats) {
+      const drawn = drawnFor(alt, beat.start + beat.duration - 1e-6);
+      for (const item of drawn.texts) assert.ok(!LESSON_WORDS.test(item.text), `input ${index + 2}: "${item.text}" at the end of ${beat.kind}`);
+    }
+    const outro = alt.timeline.beats.find((beat) => beat.kind === 'outro');
+    assert.deepEqual(sceneAt(alt.timeline, alt.trace, alt.data, outro.start + outro.duration - 1e-6).slots, alt.trace.picks.ids);
+    assert.deepEqual(sceneAt(alt.timeline, alt.trace, alt.data, alt.timeline.duration).slots, alt.trace.practice.picks.ids);
+  });
+});
+
+test('each further input: every pick glides from its own row into its slot under a green ring, and every remaining row runs a line to each selected chunk, amber to the one that sets its penalty', () => {
+  for (const alt of alternates) {
+    const at = (id) => alt.data.candidates.findIndex((candidate) => candidate.id === id);
+    const pick = alt.timeline.beats.find((beat) => beat.kind === 'pick');
+    glides(framesFor(alt, pick), alt.trace.rounds[0].picked, [CX + 10, rowY(at(alt.trace.rounds[0].picked)) + 19], [SX + 10, slotY(0) + 19], `the glide of ${alt.trace.rounds[0].picked}`);
+    for (const beat of alt.timeline.beats.filter((item) => item.kind === 'score')) {
+      const frames = framesFor(alt, beat);
+      const round = alt.trace.rounds[beat.round];
+      for (const row of round.rows) {
+        const similarities = round.selected.map((chosen) => alt.data.similarity[at(row.id)][at(chosen)]);
+        const most = similarities.indexOf(Math.max(...similarities));
+        assert.ok(within(similarities[most], row.penalty, 1e-6), `the penalty of ${row.id} is its highest similarity`);
+        round.selected.forEach((chosen, s) => linkGrows(frames, s === most ? COLOR.amber : COLOR.dim, rowY(at(row.id)) + CH / 2, slotY(alt.trace.picks.ids.indexOf(chosen)) + CH / 2, `the line from ${row.id} to ${chosen} in pick ${beat.round + 1}`));
+        const widths = frames.map(([, drawn]) => drawn.rects.find((item) => item.color === COLOR.amber && within(item.x, CX + 40) && within(item.y, rowY(at(row.id)) + 36))).filter(Boolean).map((item) => item.w);
+        assert.ok(distinct(widths) >= 5 && within(widths.at(-1), BAR * row.penalty), `the penalty bar of ${row.id} grows to ${row.penalty}`);
+      }
+      comesIn(frames, (item) => item.text === bestLine(round), readoutY(2), `the best pick of pick ${beat.round + 1}`);
+    }
+    for (const beat of alt.timeline.beats.filter((item) => item.kind === 'choose')) {
+      const frames = framesFor(alt, beat);
+      const round = alt.trace.rounds[beat.round];
+      glides(frames, round.picked, [CX + 10, rowY(at(round.picked)) + 19], [SX + 10, slotY(beat.round) + 19], `the glide of ${round.picked}`);
+      ringCloses(frames, COLOR.green, slotBox(beat.round), `slot ${beat.round + 1}`);
+    }
+  }
+});
+
+test('each further input: the practice blocks its own chips, each with a red line to the slot that holds its source, and only the chunk from a third source lands, under rings on the three sources', () => {
+  for (const alt of alternates) {
+    const at = (id) => alt.data.candidates.findIndex((candidate) => candidate.id === id);
+    const sourceOf = (id) => alt.data.candidates[at(id)].source;
+    const block = alt.timeline.beats.find((beat) => beat.kind === 'practice-block');
+    const frames = framesFor(alt, block);
+    const round = alt.trace.practice.rounds[2];
+    const kept = alt.trace.practice.picks.ids.slice(0, 2);
+    const leaving = alt.trace.picks.ids[2];
+    glides(frames, leaving, [SX + 10, slotY(2) + 19], [CX + 10, rowY(at(leaving)) + 19], `${leaving} going back to its row`);
+    for (const id of round.blocked) {
+      const y = rowY(at(id));
+      comesIn(frames, (item) => item.text === 'blocked: source at cap' && within(item.x, CX + CW - 14) && item.y > y && item.y < y + CH, y + 42, `the block of ${id}`);
+      const holder = kept.find((chosen) => sourceOf(chosen) === sourceOf(id));
+      linkGrows(frames, COLOR.red, y + CH / 2, slotY(kept.indexOf(holder)) + CH / 2, `the red line from ${id} to ${holder}, which holds ${sourceOf(id)}`);
+    }
+    comesIn(frames, (item) => item.text === `blocked by the cap: ${round.blocked.join(', ')}`, readoutY(2), 'the blocks in the readout');
+    const land = framesFor(alt, alt.timeline.beats.find((beat) => beat.kind === 'practice-pick'));
+    glides(land, round.picked, [CX + 10, rowY(at(round.picked)) + 19], [SX + 10, slotY(2) + 19], `the glide of ${round.picked}`);
+    alt.trace.practice.picks.ids.forEach((id, slot) => ringCloses(land, COLOR.green, sourceBox(slot, sourceOf(id)), `the source of ${id}`));
+  }
+});
+
+test('each further input: every step ends on its own picture, with no ring or line left and every text whole inside its row, slot, or panel', () => {
+  const width = (item) => item.text.length * 0.6 * Number(/(\d+)px/.exec(item.font)[1]);
+  for (const alt of alternates) {
+    const boxes = [[0, 0, W, CY0 - 6], [RX, RY, 252, 150],
+      ...alt.data.candidates.map((candidate, index) => [CX, rowY(index), CW, CH]), ...[0, 1, 2].map((slot) => [SX, slotY(slot), SW, CH])];
+    for (const beat of alt.timeline.beats) {
+      const drawn = drawnFor(alt, beat.start + beat.duration - 1e-6);
+      assert.equal(drawn.paths.length, 0, `no ring and no line at the end of ${beat.kind}`);
+      for (const item of drawn.texts) {
+        assert.ok(!item.text.includes('…'), `"${item.text}" whole at the end of ${beat.kind}`);
+        const [x0, x1] = item.align === 'right' ? [item.x - width(item), item.x] : [item.x, item.x + width(item)];
+        assert.ok(boxes.some(([x, y, w, h]) => x0 >= x + 4 - 1e-9 && x1 <= x + w - 4 + 1e-9 && item.y > y && item.y <= y + h), `"${item.text}" inside its box at the end of ${beat.kind}`);
+      }
+    }
+  }
+});

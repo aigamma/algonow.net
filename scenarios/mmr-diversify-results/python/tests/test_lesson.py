@@ -38,12 +38,12 @@ def expected(name):
     return (FIXTURES / name).read_text(encoding="utf-8")
 
 
-def ids(indexes):
-    return [CANDIDATES[index]["id"] for index in indexes]
+def ids(indexes, candidates=CANDIDATES):
+    return [candidates[index]["id"] for index in indexes]
 
 
-def picked_ids(picks):
-    return ids([pick[0] for pick in picks])
+def picked_ids(picks, candidates=CANDIDATES):
+    return ids([pick[0] for pick in picks], candidates)
 
 
 class WorkedExample(unittest.TestCase):
@@ -147,34 +147,35 @@ class PracticeVariation(unittest.TestCase):
         self.assertEqual(segment(answer, "def names"), segment(starter, "def names"))
 
 
-def summary(indexes):
-    return {"ids": ids(indexes), "pairwise_max": round(pairwise_max(SIMILARITY, indexes), 6), "sources": sources_of(CANDIDATES, indexes)}
+def summary(indexes, candidates=CANDIDATES, similarity=SIMILARITY):
+    return {"ids": ids(indexes, candidates), "pairwise_max": round(pairwise_max(similarity, indexes), 6), "sources": sources_of(candidates, indexes)}
 
 
-def rows_record(rows):
-    return [{"id": CANDIDATES[index]["id"], "relevance": CANDIDATES[index]["relevance"], "penalty": round(penalty, 6), "score": round(score, 6)}
+def rows_record(rows, candidates=CANDIDATES):
+    return [{"id": candidates[index]["id"], "relevance": candidates[index]["relevance"], "penalty": round(penalty, 6), "score": round(score, 6)}
             for index, penalty, score in rows]
 
 
-def derive_trace():
+def derive_trace(candidates=CANDIDATES, similarity=SIMILARITY, k=K, lam=LAMBDA, cap=CAP):
     """Every round of the real run, the picks, the relevance-only baseline, the
     practice run with its blocked candidates, and the lambda extremes, all from
     the lesson's own functions. The animation's JavaScript port must reproduce
-    this exactly (six decimals)."""
-    picks, rounds = mmr(CANDIDATES, SIMILARITY, K, LAMBDA)
+    this exactly (six decimals). The defaults are the lesson's own input; the
+    figure's further inputs pass theirs."""
+    picks, rounds = mmr(candidates, similarity, k, lam)
     picked = [pick[0] for pick in picks]
-    worked = [{"selected": ids(picked[:number]), "rows": rows_record(rows), "picked": CANDIDATES[picked[number]]["id"]}
+    worked = [{"selected": ids(picked[:number], candidates), "rows": rows_record(rows, candidates), "picked": candidates[picked[number]]["id"]}
               for number, rows in enumerate(rounds)]
-    capped, capped_rounds = practice_answer.mmr(CANDIDATES, SIMILARITY, K, LAMBDA, max_per_source=CAP)
+    capped, capped_rounds = practice_answer.mmr(candidates, similarity, k, lam, max_per_source=cap)
     capped_picked = [pick[0] for pick in capped]
-    practice = [{"selected": ids(capped_picked[:number]), "blocked": ids(blocked), "rows": rows_record(rows),
-                 "picked": CANDIDATES[capped_picked[number]]["id"]} for number, (rows, blocked) in enumerate(capped_rounds)]
-    one, _ = mmr(CANDIDATES, SIMILARITY, K, 1.0)
-    zero, _ = mmr(CANDIDATES, SIMILARITY, K, 0.0)
-    return {"k": K, "lambda": LAMBDA, "relevance_only": summary(top_by_relevance(CANDIDATES, K)),
-            "rounds": worked, "picks": summary(picked),
-            "practice": {"max_per_source": CAP, "rounds": practice, "picks": summary(capped_picked)},
-            "lambda_extremes": {"one": picked_ids(one), "zero": picked_ids(zero)}}
+    practice = [{"selected": ids(capped_picked[:number], candidates), "blocked": ids(blocked, candidates), "rows": rows_record(rows, candidates),
+                 "picked": candidates[capped_picked[number]]["id"]} for number, (rows, blocked) in enumerate(capped_rounds)]
+    one, _ = mmr(candidates, similarity, k, 1.0)
+    zero, _ = mmr(candidates, similarity, k, 0.0)
+    return {"k": k, "lambda": lam, "relevance_only": summary(top_by_relevance(candidates, k), candidates, similarity),
+            "rounds": worked, "picks": summary(picked, candidates, similarity),
+            "practice": {"max_per_source": cap, "rounds": practice, "picks": summary(capped_picked, candidates, similarity)},
+            "lambda_extremes": {"one": picked_ids(one, candidates), "zero": picked_ids(zero, candidates)}}
 
 
 class AnimationFixtures(unittest.TestCase):
@@ -196,6 +197,52 @@ class AnimationFixtures(unittest.TestCase):
         self.assertEqual(trace["rounds"][1]["rows"][2], {"id": "c4", "relevance": 0.8, "penalty": 0.45, "score": 0.425})
         self.assertEqual(trace["practice"]["picks"]["ids"], ["c1", "c4", "c6"])
         self.assertEqual(trace["lambda_extremes"], {"one": ["c1", "c2", "c3"], "zero": ["c1", "c6", "c4"]})
+
+    def test_further_inputs_of_the_animation_are_what_the_solution_does(self):
+        """After each rest the figure diversifies another retrieval. Each stored
+        trace is what mmr and the practice's capped mmr produce, and each input
+        keeps the captions' fixed words true: the top three by relevance are
+        three copies of one paragraph from one source; MMR picks the first,
+        then a less relevant chunk whose penalty is half the top copy's, then a
+        second chunk from that chunk's source, beating the top copy; every
+        penalty stays put in pick 3; and the one-per-source cap blocks the
+        copies and that second chunk, leaving a lower-relevance chunk from a
+        third source."""
+        inputs = json.loads((FIXTURES / "alternate-inputs.json").read_text(encoding="utf-8"))
+        traces = json.loads((FIXTURES / "alternate-traces.json").read_text(encoding="utf-8"))
+        self.assertEqual((len(inputs), len(traces)), (2, 2))
+        for data, stored in zip(inputs, traces):
+            candidates, similarity = data["candidates"], data["similarity"]
+            self.assertEqual(stored, derive_trace(candidates, similarity, data["k"], data["lambda"], data["max_per_source"]))
+            self.assertEqual((len(candidates), data["k"], data["max_per_source"]), (6, 3, 1))
+            self.assertTrue(0 < data["lambda"] < 1 and round(data["lambda"], 1) == data["lambda"])
+            for i in range(6):
+                self.assertEqual(similarity[i][i], 1.0)
+                self.assertEqual(similarity[i], [similarity[j][i] for j in range(6)], "the matrix is symmetric")
+            ids_ = [candidate["id"] for candidate in candidates]
+            first, copy, other_copy, second, third, rest = ids_
+            self.assertFalse(set(ids_) & {candidate["id"] for candidate in CANDIDATES}, "its own chunks")
+            self.assertTrue(all(len(candidate["title"]) <= 26 and len(candidate["source"]) <= 14 for candidate in candidates), "titles whole in a slot")
+            self.assertEqual(stored["relevance_only"]["ids"], [first, copy, other_copy])
+            self.assertEqual(len(stored["relevance_only"]["sources"]), 1)
+            self.assertGreaterEqual(min(similarity[0][1], similarity[0][2], similarity[1][2]), 0.88, "three copies of one paragraph")
+            self.assertEqual(stored["picks"]["ids"], [first, second, third])
+            sources = [candidate["source"] for candidate in candidates]
+            self.assertTrue(sources[3] == sources[4] and len({sources[0], sources[3], sources[5]}) == 3)
+            round2 = {row["id"]: row for row in stored["rounds"][1]["rows"]}
+            round3 = {row["id"]: row for row in stored["rounds"][2]["rows"]}
+            self.assertLess(candidates[3]["relevance"], candidates[1]["relevance"])
+            self.assertAlmostEqual(round2[second]["penalty"] / round2[copy]["penalty"], 0.5, delta=0.02, msg="is half of")
+            for chunk in (copy, other_copy, third, rest):
+                self.assertEqual(round3[chunk]["penalty"], round2[chunk]["penalty"], f"{chunk} stays")
+                self.assertGreater(similarity[ids_.index(chunk)][0], similarity[ids_.index(chunk)][3])
+            ranked = sorted(round3.values(), key=lambda row: -row["score"])
+            self.assertEqual([row["id"] for row in ranked[:2]], [third, copy], "the third pick beats the top copy, the runner-up")
+            capped = stored["practice"]["rounds"][2]
+            self.assertEqual((capped["blocked"], capped["picked"]), ([copy, other_copy, third], rest))
+            self.assertEqual(len(stored["practice"]["picks"]["sources"]), 3, "three sources")
+            self.assertLess(candidates[5]["relevance"], candidates[4]["relevance"], "a lower-relevance chunk in the third slot")
+            self.assertEqual(set(data["story"]), {"query", "second", "third", "rest", "copies"})
 
 
 class RelevanceAloneOnTheSameCandidates(unittest.TestCase):

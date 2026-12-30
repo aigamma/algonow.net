@@ -113,6 +113,10 @@ export const content = {
       description: 'Runs the three lesson files alone, checks the round arithmetic, the lambda extremes, the guards, the per-source cap, and the fixtures, and measures the relevance-only picks that shipped against the MMR picks on the same candidates.' },
     { path: 'python/fixtures/candidates.json', role: 'fixture', language: 'json',
       description: 'The six candidates, the similarity matrix, k, lambda, and the per-source cap exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further retrievals that the animation diversifies after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further retrieval, for the tests.' },
   ],
 
   evidence: (

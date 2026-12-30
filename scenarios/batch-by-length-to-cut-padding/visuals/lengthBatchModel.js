@@ -8,6 +8,15 @@
 // One honest shortcut: the shuffled order of the practice variation comes from
 // the fixture, where a Python test pins it to random.Random(seed).shuffle (the
 // standard library's generator is not reimplemented here).
+//
+// After each rest the figure replays further files of lengths
+// (python/fixtures/alternate-inputs.json), each traced the same way by the
+// Python suite in alternate-traces.json. Their captions also say how many
+// examples are left over for a shorter last batch, and which pair of examples
+// of the same length the sort keeps in file order: words the lesson's own
+// lengths, twelve in whole batches and no two alike, never need. refuse()
+// turns away lengths the captions cannot state truthfully or the canvas has
+// no room for; the lesson's own pass every check.
 
 import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
 
@@ -63,7 +72,7 @@ export function buildTrace(data) {
   const shipped = side(batchesInFileOrder(lengths, size));
   const byLength = side(batchesByLength(lengths, size));
   const { perBucket, seed, shuffled } = data.practice;
-  return {
+  const trace = {
     lengths,
     size,
     shipped,
@@ -71,6 +80,8 @@ export function buildTrace(data) {
     saved: shipped.positions - byLength.positions,
     practice: { ...side(batchesInBuckets(lengths, size, perBucket, shuffled)), perBucket, seed, shuffled },
   };
+  refuse(trace, data);
+  return trace;
 }
 
 // ---------------------------------------------------------------- timeline
@@ -82,16 +93,33 @@ const DURATION = { intro: 4.0, shipped: 5.0, shippedTotal: 3.6, sort: 5.0, cut: 
 
 const listed = (values) => (values.length === 1 ? String(values[0]) : `${values.slice(0, -1).join(', ')} and ${values[values.length - 1]}`);
 
+// The examples of each length that more than one example has, in the order the lengths first appear.
+export function tiesOf(lengths) {
+  const groups = new Map();
+  lengths.forEach((length, index) => groups.set(length, [...(groups.get(length) || []), index]));
+  return [...groups.values()].filter((group) => group.length > 1);
+}
+// Said only when the count does not divide evenly: how many examples the shorter last batch holds.
+const leftOver = (side, size) => {
+  const last = side.batches[side.batches.length - 1].length;
+  return last < size ? `, and the last batch holds the ${last} left over` : '';
+};
+// Said only when two examples have the same length: the sort keeps them in file order (refuse() allows one pair).
+const tieSaid = (lengths) => {
+  const [pair] = tiesOf(lengths);
+  return pair ? ` Examples ${pair[0]} and ${pair[1]} are both ${lengths[pair[0]]} tokens long, so they keep their order from the file.` : '';
+};
+
 export function buildTimeline(trace) {
   const beats = [];
   let t = 0;
   const push = (kind, caption) => { beats.push({ kind, caption, start: t, duration: DURATION[kind] }); t += DURATION[kind]; };
   const { lengths, size, shipped, sorted, practice } = trace;
   push('intro', `${lengths.length} training examples in file order, from ${Math.min(...lengths)} to ${Math.max(...lengths)} tokens. Each bar is one example: its index is on the left, and its length is its number of tokens.`);
-  push('shipped', `What shipped cut the file into batches of ${size} as it came. A batch is padded to its longest example, so a short example beside a long one costs padding: ${listed(shipped.padding)} positions.`);
+  push('shipped', `What shipped cut the file into batches of ${size} as it came${leftOver(shipped, size)}. A batch is padded to its longest example, so a short example beside a long one costs padding: ${listed(shipped.padding)} positions.`);
   push('shippedTotal', `That is ${shipped.positions} positions for ${shipped.real} real tokens. ${shipped.paddingTotal} of them are padding: ${shipped.percent}% of what the model processes.`);
-  push('sort', `Now sort the indexes by length, shortest first: ${sorted.order.join(', ')}. The indexes are sorted, not the lengths, so every bar still says which example it is.`);
-  push('cut', `Cut that order into batches of ${size}. Examples of similar length now share a batch, and the padding is ${listed(sorted.padding)} positions.`);
+  push('sort', `Now sort the indexes by length, shortest first: ${sorted.order.join(', ')}.${tieSaid(lengths)} The indexes are sorted, not the lengths, so every bar still says which example it is.`);
+  push('cut', `Cut that order into batches of ${size}${leftOver(sorted, size)}. Examples of similar length now share a batch, and the padding is ${listed(sorted.padding)} positions.`);
   push('totals', `${sorted.positions} positions for the same ${sorted.real} real tokens. ${sorted.paddingTotal} are padding: ${sorted.percent}%. The model processes ${trace.saved} fewer positions for the same examples.`);
   push('practice', `Practice variation: shuffle first, then sort only inside buckets of ${practice.perBucket} batches, so the batches change with the seed. With seed ${practice.seed} that pads ${practice.paddingTotal} positions, between the ${sorted.paddingTotal} of the full sort and the ${shipped.paddingTotal} of file order.`);
   return { beats, duration: t, markers: beats.map((beat) => beat.start) };
@@ -257,4 +285,58 @@ export function drawScene(ctx, scene) {
   label(ctx, 'padding after sorting', 628, 444);
   label(ctx, 'every example of a batch is padded to the longest example in that batch', LEFT, 468);
   ctx.globalAlpha = 1;
+}
+
+// ------------------------------------------------------------------ limits
+
+// refuse() turns away a file of lengths the figure cannot draw truthfully: the captions would say what is not so, or
+// the canvas has no room for it. The lesson's own lengths pass every check, and so do the further inputs.
+export const EM = 0.62;                 // a character of the labels, wide enough for Apple's monospace
+export const ROWS_TO = 352;             // the lowest box may end here, as the lesson's own does, clear of the totals
+export const ROOM = { shipped: PANEL_X.sorted - 8, sorted: W - 8 };   // where each panel's labels of padding must end
+const EDGE = { shipped: 'clear of the sorted panel at 468', sorted: 'clear of the edge at 900' };
+const WHICH = { shipped: 'in file order', sorted: 'sorted by length', practice: 'in the practice' };
+const batches = (count) => `${count} ${count === 1 ? 'batch' : 'batches'}`;
+
+export function refuse(trace, data) {
+  const why = (text) => { throw new Error(`these lengths cannot be drawn truthfully: ${text}`); };
+  const { lengths, size, shipped, sorted, practice } = trace;
+  lengths.forEach((length, index) => {
+    if (!Number.isInteger(length) || length < 3) why(`example ${index} has ${length} tokens: the figure draws whole tokens, at least 3, so that the count fits inside its bar`);
+  });
+  if (!Number.isInteger(size)) why(`the batch size ${size} is not a whole number`);
+  // Three batches each way: the steps that pad each batch and carry its padding into the total have time for three,
+  // and fewer leave the practice no second bucket of two batches.
+  const count = shipped.batches.length;
+  if (count > 3) why(`these lengths make ${batches(count)} of ${size}: the figure draws three each way, as many as its steps have time to pad`);
+  if (count < 3) why(`these lengths make ${batches(count)} of ${size}: the figure draws three each way, so that the practice has a second bucket`);
+  const { perBucket, seed, shuffled } = data.practice;
+  if (!Number.isInteger(perBucket) || perBucket < 2) why(`the practice sorts inside buckets of ${batches(perBucket)}: a bucket must hold two whole batches or more, or the practice only shuffles`);
+  if (!Number.isSafeInteger(seed)) why(`the seed ${seed} is not a whole number that Python and JavaScript write alike`);
+  if (shuffled.length !== lengths.length || [...shuffled].sort((a, b) => a - b).some((index, place) => index !== place)) why(`the shuffled order is not an order of the ${lengths.length} examples, each once`);
+  for (const key of ['shipped', 'sorted']) {
+    trace[key].padding.forEach((padding, number) => {
+      if (padding === 0) why(`batch ${number + 1} ${WHICH[key]} needs no padding: the figure shows each batch being padded`);
+    });
+  }
+  if (trace.saved <= 0) why(`sorted by length the model processes ${sorted.positions} positions, and in file order ${shipped.positions}: the captions say it processes fewer`);
+  if (!(practice.paddingTotal > sorted.paddingTotal && practice.paddingTotal < shipped.paddingTotal)) why(`with seed ${seed} the practice pads ${practice.paddingTotal}, the full sort ${sorted.paddingTotal} and file order ${shipped.paddingTotal}: the captions say between them`);
+  const shared = tiesOf(lengths).flat().length;
+  if (shared > 2) why(`${shared} examples share their length with another: the captions name one pair of the same length, and no more`);
+  // toFixed and Python's format round a value exactly halfway between two tenths apart (6.25 gives 6.3 and 6.2).
+  for (const key of ['shipped', 'sorted', 'practice']) {
+    const { paddingTotal: padding, positions } = trace[key];
+    if ((2000 * padding) % positions === 0 && ((2000 * padding) / positions) % 2 === 1) why(`${WHICH[key]} ${padding} of ${positions} positions are padding, exactly ${(100 * padding / positions).toFixed(2)}%: halfway between two tenths, which JavaScript and Python round apart`);
+  }
+  const bottom = rowY(count - 1, shipped.batches[count - 1].length - 1, size) + BAR_H + 3;
+  if (bottom > ROWS_TO) why(`the rows reach ${bottom} px: the totals under the panels need them to end by ${ROWS_TO}`);
+  for (const key of ['shipped', 'sorted']) {
+    trace[key].widths.forEach((width, number) => {
+      const end = PANEL_X[key] + BAR_FROM + width * PX + 10 + `pad ${trace[key].padding[number]}`.length * EM * 10.5;
+      if (end > ROOM[key] + 1e-9) why(`the padding of batch ${number + 1} ${WHICH[key]} is stated out to ${end.toFixed(1)} px: the labels end by ${ROOM[key]}, ${EDGE[key]}`);
+    });
+  }
+  // No caption can be read faster than sixty characters a second under these limits: twelve examples, three batches
+  // and a seed of sixteen digits at most keep the fastest, the sort with a pair of the same length, near fifty. A test
+  // builds the longest captions the limits allow and measures them.
 }

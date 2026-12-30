@@ -1,0 +1,382 @@
+[
+ {
+  "labels": [
+   "billing",
+   "outage",
+   "account"
+  ],
+  "n": 20,
+  "pairs": [
+   [
+    "billing",
+    "billing"
+   ],
+   [
+    "account",
+    "account"
+   ],
+   [
+    "billing",
+    "billing"
+   ],
+   [
+    "outage",
+    "account"
+   ],
+   [
+    "billing",
+    "billing"
+   ],
+   [
+    "billing",
+    "billing"
+   ],
+   [
+    "outage",
+    "outage"
+   ],
+   [
+    "billing",
+    "account"
+   ],
+   [
+    "billing",
+    "billing"
+   ],
+   [
+    "account",
+    "billing"
+   ],
+   [
+    "billing",
+    "billing"
+   ],
+   [
+    "outage",
+    "account"
+   ],
+   [
+    "billing",
+    "billing"
+   ],
+   [
+    "billing",
+    "billing"
+   ],
+   [
+    "account",
+    "account"
+   ],
+   [
+    "billing",
+    "billing"
+   ],
+   [
+    "outage",
+    "outage"
+   ],
+   [
+    "billing",
+    "billing"
+   ],
+   [
+    "billing",
+    "billing"
+   ],
+   [
+    "billing",
+    "billing"
+   ]
+  ],
+  "router": {
+   "matrix": {
+    "billing": {
+     "billing": 12,
+     "outage": 0,
+     "account": 1
+    },
+    "outage": {
+     "billing": 0,
+     "outage": 2,
+     "account": 2
+    },
+    "account": {
+     "billing": 1,
+     "outage": 0,
+     "account": 2
+    }
+   },
+   "classes": {
+    "billing": {
+     "correct": 12,
+     "claimed": 13,
+     "support": 13,
+     "precision": 0.923077,
+     "recall": 0.923077,
+     "f1": 0.923077,
+     "weightedTerm": 12.0
+    },
+    "outage": {
+     "correct": 2,
+     "claimed": 2,
+     "support": 4,
+     "precision": 1.0,
+     "recall": 0.5,
+     "f1": 0.666667,
+     "weightedTerm": 2.666667
+    },
+    "account": {
+     "correct": 2,
+     "claimed": 5,
+     "support": 3,
+     "precision": 0.4,
+     "recall": 0.666667,
+     "f1": 0.5,
+     "weightedTerm": 1.5
+    }
+   },
+   "correct": 16,
+   "accuracy": 0.8,
+   "macroF1": 0.696581,
+   "weightedF1": 0.808333
+  },
+  "baseline": {
+   "matrix": {
+    "billing": {
+     "billing": 13,
+     "outage": 0,
+     "account": 0
+    },
+    "outage": {
+     "billing": 4,
+     "outage": 0,
+     "account": 0
+    },
+    "account": {
+     "billing": 3,
+     "outage": 0,
+     "account": 0
+    }
+   },
+   "classes": {
+    "billing": {
+     "correct": 13,
+     "claimed": 20,
+     "support": 13,
+     "precision": 0.65,
+     "recall": 1.0,
+     "f1": 0.787879,
+     "weightedTerm": 10.242424
+    },
+    "outage": {
+     "correct": 0,
+     "claimed": 0,
+     "support": 4,
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "weightedTerm": 0.0
+    },
+    "account": {
+     "correct": 0,
+     "claimed": 0,
+     "support": 3,
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "weightedTerm": 0.0
+    }
+   },
+   "correct": 13,
+   "accuracy": 0.65,
+   "macroF1": 0.262626,
+   "weightedF1": 0.512121
+  }
+ },
+ {
+  "labels": [
+   "delivery",
+   "refund",
+   "damaged"
+  ],
+  "n": 18,
+  "pairs": [
+   [
+    "delivery",
+    "delivery"
+   ],
+   [
+    "refund",
+    "refund"
+   ],
+   [
+    "delivery",
+    "delivery"
+   ],
+   [
+    "damaged",
+    "damaged"
+   ],
+   [
+    "refund",
+    "damaged"
+   ],
+   [
+    "delivery",
+    "delivery"
+   ],
+   [
+    "delivery",
+    "refund"
+   ],
+   [
+    "delivery",
+    "delivery"
+   ],
+   [
+    "damaged",
+    "refund"
+   ],
+   [
+    "delivery",
+    "delivery"
+   ],
+   [
+    "refund",
+    "refund"
+   ],
+   [
+    "delivery",
+    "delivery"
+   ],
+   [
+    "refund",
+    "damaged"
+   ],
+   [
+    "delivery",
+    "delivery"
+   ],
+   [
+    "damaged",
+    "damaged"
+   ],
+   [
+    "delivery",
+    "delivery"
+   ],
+   [
+    "delivery",
+    "delivery"
+   ],
+   [
+    "delivery",
+    "delivery"
+   ]
+  ],
+  "router": {
+   "matrix": {
+    "delivery": {
+     "delivery": 10,
+     "refund": 1,
+     "damaged": 0
+    },
+    "refund": {
+     "delivery": 0,
+     "refund": 2,
+     "damaged": 2
+    },
+    "damaged": {
+     "delivery": 0,
+     "refund": 1,
+     "damaged": 2
+    }
+   },
+   "classes": {
+    "delivery": {
+     "correct": 10,
+     "claimed": 10,
+     "support": 11,
+     "precision": 1.0,
+     "recall": 0.909091,
+     "f1": 0.952381,
+     "weightedTerm": 10.47619
+    },
+    "refund": {
+     "correct": 2,
+     "claimed": 4,
+     "support": 4,
+     "precision": 0.5,
+     "recall": 0.5,
+     "f1": 0.5,
+     "weightedTerm": 2.0
+    },
+    "damaged": {
+     "correct": 2,
+     "claimed": 4,
+     "support": 3,
+     "precision": 0.5,
+     "recall": 0.666667,
+     "f1": 0.571429,
+     "weightedTerm": 1.714286
+    }
+   },
+   "correct": 14,
+   "accuracy": 0.777778,
+   "macroF1": 0.674603,
+   "weightedF1": 0.78836
+  },
+  "baseline": {
+   "matrix": {
+    "delivery": {
+     "delivery": 11,
+     "refund": 0,
+     "damaged": 0
+    },
+    "refund": {
+     "delivery": 4,
+     "refund": 0,
+     "damaged": 0
+    },
+    "damaged": {
+     "delivery": 3,
+     "refund": 0,
+     "damaged": 0
+    }
+   },
+   "classes": {
+    "delivery": {
+     "correct": 11,
+     "claimed": 18,
+     "support": 11,
+     "precision": 0.611111,
+     "recall": 1.0,
+     "f1": 0.758621,
+     "weightedTerm": 8.344828
+    },
+    "refund": {
+     "correct": 0,
+     "claimed": 0,
+     "support": 4,
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "weightedTerm": 0.0
+    },
+    "damaged": {
+     "correct": 0,
+     "claimed": 0,
+     "support": 3,
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1": 0.0,
+     "weightedTerm": 0.0
+    }
+   },
+   "correct": 11,
+   "accuracy": 0.611111,
+   "macroF1": 0.252874,
+   "weightedF1": 0.463602
+  }
+ }
+]

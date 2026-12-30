@@ -99,6 +99,10 @@ export const content = {
       description: 'Runs the three lesson files alone, checks every count and score against exact fractions counted straight from the label pairs on the lesson tickets and on seeded random label lists, the zero guards and rejected inputs, the practice variation, and what accuracy and macro F1 each say about the router and the always-billing baseline; pins the animation fixtures to the solution.' },
     { path: 'python/fixtures/tickets.json', role: 'fixture', language: 'json',
       description: 'The labels, the gold list, and the router list exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further sets of support tickets, each with its own three classes, that the animation counts after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further set of tickets; only the tests read it.' },
   ],
 
   evidence: (

@@ -54,6 +54,16 @@
       "path": "python/fixtures/expected-trace.json",
       "description": "The twenty pairs in ticket order and, for the router and for the always-billing baseline, the matrix, each class's correct, claimed, and support counts with its precision, recall, F1, and weighted term (six decimals), the number correct, accuracy, macro F1, and weighted F1, all derived from the Python files; the animation must replay it exactly.",
       "sha256": "dd20e9a1fb43f1e6e25a228bcdeec0e78793f5b3f6ab4d1c29c546d25f4b67c2"
+    },
+    {
+      "path": "python/fixtures/alternate-inputs.json",
+      "description": "Two further sets of support tickets, each with its own three classes, which the animation counts after each rest.",
+      "sha256": "780cc75889a45f4339b32a84688fddeb82b0e2e362e9dce7e261a1fd85c2d4f2"
+    },
+    {
+      "path": "python/fixtures/alternate-traces.json",
+      "description": "The trace that confusion_matrix, per_class and summarize, with the practice answer's weighted average, produce for each further set of tickets in alternate-inputs.json, and for the router that always answers its first class. A test derives every trace from the real code; only the tests read this file.",
+      "sha256": "879ceabb396ba2aff6b66a68a92594044db747962ec73de8b428342460712008"
     }
   ],
   "checks": [
@@ -170,6 +180,13 @@
       "function": "test_expected_trace_is_what_the_solution_does"
     },
     {
+      "id": "further-inputs",
+      "kind": "correctness",
+      "description": "alternate-traces.json holds the traces the lesson's functions produce for the two further sets of tickets in alternate-inputs.json; each has three classes named in at most thirteen characters and at most twenty tickets, every class has at least two gold tickets and is answered at least once, the first class is strictly the largest, two to six tickets go to the wrong queue, one weakest class has fewer tickets than the largest, the router's accuracy is above the baseline's by at most 0.20, macro F1 is at least 0.05 under accuracy and weighted F1 within 0.05 of it, and no printed value sits on a two-decimal rounding tie, all worked out in exact fractions. The first, a week of billing, outage and account tickets, has a weakest class undone by its precision; the second, delivery, refund and damaged queues, has a largest class that loses recall but keeps a precision of 1.00 while the two small classes are confused both ways; both send tickets to the wrong queue outside the first class's column, which the lesson's own tickets cannot show.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_further_inputs_of_the_animation_are_what_the_solution_does"
+    },
+    {
       "id": "accuracy-hides-rare-class",
       "kind": "evaluation",
       "description": "On the same tickets accuracy is 0.85 while outage recall is 0.25 with three outage tickets answered billing, billing recall is 1.0, and seven tickets in ten are billing.",
@@ -203,7 +220,7 @@
       "kind": "canvas",
       "path": "visuals/ConfusionViz.jsx",
       "description": "A short animation of the worked example, about half a minute in all: a strip of twenty tickets with each gold label over the router's answer and the three mismatches outlined, a three by three matrix, and a table of scores. The tickets are counted into the matrix one at a time over four seconds, the cell of each pair flashing as it goes up by one; the diagonal lights green as the 17 right answers and accuracy 0.85 is written; then three beats of about three seconds, one per class, light the class's row in blue for recall and its column in amber for precision while the caption reads the counts (outage: 4 gold tickets, 1 right, recall 0.25; 1 called outage, 1 right, precision 1.00) and its line of scores appears. The three F1 scores are averaged to 0.77, the matrix is swapped for a router that always answers billing (accuracy 0.70, macro F1 0.27), and the practice variation writes the support-weighted average, 0.81. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
-      "correctness": "The animation is driven by visuals/confusionModel.js, a JavaScript port of confusion_matrix, ratio, per_class, summarize, and the practice answer's weighted average that runs on python/fixtures/tickets.json; tests/confusion-matrix-and-macro-f1-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that the tally advances one ticket at a time with the matrix holding exactly the tickets counted so far and the flashing cell being the cell of the ticket counted, that each class beat lights the row before the column and shows the class's scores only after both, that the scores drawn equal the recorded ones, that the average appears only after all three classes, that the baseline beat shows the baseline matrix with every ticket in the billing column, that the captions carry the measured counts and scores, and that the final scene holds the router's matrix with every line shown. drawScene is exercised against a bare context at sampled moments.",
+      "correctness": "The animation is driven by visuals/confusionModel.js, a JavaScript port of confusion_matrix, ratio, per_class, summarize, and the practice answer's weighted average that runs on python/fixtures/tickets.json; tests/confusion-matrix-and-macro-f1-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that the tally advances one ticket at a time with the matrix holding exactly the tickets counted so far and the flashing cell being the cell of the ticket counted, that each class beat lights the row before the column and shows the class's scores only after both, that the scores drawn equal the recorded ones, that the average appears only after all three classes, that the baseline beat shows the baseline matrix with every ticket in the billing column, that the captions carry the measured counts and scores, and that the final scene holds the router's matrix with every line shown. drawScene is exercised against a bare context at sampled moments. After each rest the figure replays the next of two further inputs (python/fixtures/alternate-inputs.json), whose traces (python/fixtures/alternate-traces.json) the further-inputs check derives from the same functions; tests/confusion-matrix-and-macro-f1-viz.test.mjs replays each exactly, pins every caption in order and the lesson's own published captions word for word, works every count and score out again from the tickets alone (each class's gold tickets, answers and right answers, its precision, recall and F1, accuracy, macro and weighted F1, and the router that always answers the first class) and finds them on the finished picture, checks that the captions refuse what they cannot state truthfully and the canvas what it has no room for, and checks that each input's tickets drop into the strip while red outlines close in on exactly the tickets sent to the wrong queue, the tally counts one ticket at a time as each flies straight from the strip into the middle of the cell of its pair, read off the grid, the diagonal turns green cell by cell, each class lights its row and then its column before its line of scores drops in, an outline closes in on the three F1 scores and leaves, and for the baseline every count outside the first column slides along its row into it together, green for a right answer and red for a wrong queue, and back out for the practice; every text stays on the canvas and apart from the others, in motion by the site's audit rule and strictly on every frame a step starts or ends on; and the lesson's own frames draw exactly as before.",
       "check": "trace-fixture"
     }
   ]

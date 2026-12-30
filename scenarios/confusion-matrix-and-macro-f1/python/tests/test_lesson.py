@@ -227,44 +227,47 @@ def six(value):
     return round(float(value), 6)
 
 
-def derive_trace():
+def derive_trace(labels=LABELS, gold=GOLD, router=ROUTER):
     """Everything the animation needs, from the real functions: the pairs in
     ticket order, the matrix, each class's correct, claimed, and support counts
     with its precision, recall, and F1, the accuracy and macro F1 of the router
     and of the always-billing baseline, and the practice variation's weighted
     average with its terms. Floats carry six decimals. The animation's
-    JavaScript port must reproduce this exactly."""
+    JavaScript port must reproduce this exactly. The defaults are the lesson's
+    own tickets; the baseline always answers the first label."""
     def report(predicted):
-        matrix = confusion_matrix(GOLD, predicted, LABELS)
-        scores = per_class(matrix, LABELS)
-        accuracy, macro_f1 = summarize(matrix, LABELS)
-        _, weighted_f1 = practice_answer.summarize(matrix, LABELS)
+        matrix = confusion_matrix(gold, predicted, labels)
+        scores = per_class(matrix, labels)
+        accuracy, macro_f1 = summarize(matrix, labels)
+        _, weighted_f1 = practice_answer.summarize(matrix, labels)
         classes = {}
-        for label in LABELS:
+        for label in labels:
             classes[label] = {
                 "correct": matrix[label][label],
-                "claimed": sum(matrix[row][label] for row in LABELS),
+                "claimed": sum(matrix[row][label] for row in labels),
                 "support": scores[label]["support"],
                 "precision": six(scores[label]["precision"]),
                 "recall": six(scores[label]["recall"]),
                 "f1": six(scores[label]["f1"]),
                 "weightedTerm": six(scores[label]["f1"] * scores[label]["support"]),
             }
-        return {"matrix": matrix, "classes": classes, "correct": sum(matrix[label][label] for label in LABELS),
+        return {"matrix": matrix, "classes": classes, "correct": sum(matrix[label][label] for label in labels),
                 "accuracy": six(accuracy), "macroF1": six(macro_f1), "weightedF1": six(weighted_f1)}
 
     return {
-        "labels": LABELS,
-        "n": len(GOLD),
-        "pairs": [[gold, predicted] for gold, predicted in zip(GOLD, ROUTER)],
-        "router": report(ROUTER),
-        "baseline": report(ALWAYS_BILLING),
+        "labels": labels,
+        "n": len(gold),
+        "pairs": [[truth, predicted] for truth, predicted in zip(gold, router)],
+        "router": report(router),
+        "baseline": report([labels[0]] * len(gold)),
     }
 
 
 class AnimationFixtures(unittest.TestCase):
     """The page's animation runs on tickets.json and replays expected-trace.json;
-    both are pinned to the lesson files here, so the picture cannot drift."""
+    after each rest it replays the further tickets in alternate-inputs.json,
+    whose traces are alternate-traces.json. All are pinned to the lesson files
+    here, so the picture cannot drift."""
 
     def test_tickets_fixture_is_the_lesson_input(self):
         fixture = json.loads((FIXTURES / "tickets.json").read_text(encoding="utf-8"))
@@ -281,6 +284,68 @@ class AnimationFixtures(unittest.TestCase):
                          (17, 0.85, 0.767742, 0.812258))
         self.assertEqual((trace["baseline"]["accuracy"], trace["baseline"]["macroF1"], trace["baseline"]["weightedF1"]), (0.7, 0.27451, 0.576471))
         self.assertEqual(trace["pairs"].count(["outage", "billing"]), 3)
+
+    def test_further_inputs_of_the_animation_are_what_the_solution_does(self):
+        """Each further set of tickets is traced by the real functions and stays
+        inside what the captions and the canvas state: three classes of at most 13
+        characters, at most 20 tickets, every class with two or more gold tickets
+        and called at least once, the first class strictly the largest, the
+        router's accuracy above the baseline's by at most 0.20, two to six tickets
+        in the wrong queue, one weakest class with fewer tickets than the largest,
+        macro F1 at least 0.05 under accuracy and weighted F1 within 0.05 of it,
+        and no printed value on a two-decimal rounding tie, all from exact
+        fractions."""
+        inputs = json.loads((FIXTURES / "alternate-inputs.json").read_text(encoding="utf-8"))
+        stored = json.loads((FIXTURES / "alternate-traces.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(inputs), 2)
+        self.assertEqual(stored, [derive_trace(data["labels"], data["gold"], data["router"]) for data in inputs])
+        for data, trace in zip(inputs, stored):
+            labels, gold, router = data["labels"], data["gold"], data["router"]
+            n = len(gold)
+            self.assertEqual((len(labels), len(router)), (3, n))
+            self.assertTrue(all(len(label) <= 13 for label in labels))
+            self.assertLessEqual(n, 20, "the strip ends before the key")
+            support = {label: gold.count(label) for label in labels}
+            claimed = {label: router.count(label) for label in labels}
+            correct = {label: sum(1 for g, r in zip(gold, router) if g == r == label) for label in labels}
+            self.assertTrue(all(support[label] >= 2 and claimed[label] >= 1 for label in labels), (support, claimed))
+            self.assertGreater(support[labels[0]], max(support[label] for label in labels[1:]), "the baseline answers the largest class")
+            self.assertTrue(2 <= n - sum(correct.values()) <= 6, "the intro outlines two to six")
+            f1 = {label: Fraction(2 * correct[label], claimed[label] + support[label]) for label in labels}
+            weakest = [label for label in labels if f1[label] == min(f1.values())]
+            self.assertEqual(len(weakest), 1)
+            self.assertLess(support[weakest[0]], support[labels[0]])
+            accuracy = Fraction(sum(correct.values()), n)
+            macro = sum(f1.values()) / 3
+            weighted = sum(f1[label] * support[label] for label in labels) / n
+            base = Fraction(support[labels[0]], n)
+            self.assertTrue(0 < accuracy - base <= Fraction(1, 5), "only a little above the baseline")
+            self.assertGreaterEqual(accuracy - macro, Fraction(1, 20), "macro F1 shows the weak class")
+            self.assertLessEqual(abs(weighted - accuracy), Fraction(1, 20), "weighted F1 is close to accuracy again")
+            printed = [accuracy, macro, weighted, base, Fraction(2 * support[labels[0]], n + support[labels[0]]) / 3, accuracy - base]
+            for label in labels:
+                printed += [Fraction(correct[label], claimed[label]), Fraction(correct[label], support[label]), f1[label]]
+            for value in printed:
+                self.assertFalse((value * 200).denominator == 1 and (value * 200).numerator % 2 == 1, f"{value} sits on a rounding tie")
+            self.assertAlmostEqual(trace["router"]["macroF1"], float(macro), places=6)
+            self.assertAlmostEqual(trace["router"]["weightedF1"], float(weighted), places=6)
+        # What the further inputs show that the lesson's own cannot. In the lesson every wrong answer is the first class
+        # (billing: recall 1.00, precision under 1) and its weakest class fails on recall. In the first further input the
+        # weakest class fails on its precision; in the second the largest class loses recall and keeps a precision of
+        # 1.00, while the two small classes are confused both ways. Both send tickets to the wrong queue outside the
+        # first class's column.
+        own = derive_trace()["router"]
+        off_first = lambda trace: sum(trace["matrix"][row][column] for row in trace["classes"] for column in list(trace["classes"])[1:] if row != column)
+        self.assertEqual((own["classes"]["billing"]["recall"], own["classes"]["outage"]["precision"] > own["classes"]["outage"]["recall"], off_first(own)), (1.0, True, 0))
+        account = stored[0]["router"]["classes"]["account"]
+        self.assertEqual((account["correct"], account["claimed"], account["support"]), (2, 5, 3))
+        self.assertLess(account["precision"], account["recall"])
+        second = stored[1]["router"]
+        self.assertEqual(second["classes"]["delivery"]["precision"], 1.0)
+        self.assertLess(second["classes"]["delivery"]["recall"], 1.0)
+        self.assertTrue(second["matrix"]["refund"]["damaged"] > 0 and second["matrix"]["damaged"]["refund"] > 0, "confused both ways")
+        self.assertEqual([off_first(trace["router"]) for trace in stored], [3, 4])
+        self.assertEqual([(trace["router"]["correct"], trace["n"]) for trace in stored], [(16, 20), (14, 18)])
 
 
 class AccuracyVersusMacroF1(unittest.TestCase):

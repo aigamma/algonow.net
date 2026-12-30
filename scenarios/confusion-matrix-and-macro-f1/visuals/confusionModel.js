@@ -4,7 +4,10 @@
 // trace, laid out on a reading-pace timeline, and turned into a drawable scene
 // for any moment. Tests compare the trace with
 // python/fixtures/expected-trace.json, which the Python suite derives from the
-// real functions, so the picture cannot drift.
+// real functions, so the picture cannot drift. After each rest the figure
+// replays further tickets (python/fixtures/alternate-inputs.json, traced in
+// alternate-traces.json), and buildTimeline refuses any the captions or the
+// canvas cannot state truthfully.
 
 import { clamp01, ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
 
@@ -110,7 +113,37 @@ const MACRO = 2.8;
 const BASELINE = 3.4;
 const PRACTICE = 3.2;
 
+// What the captions can state truthfully and the canvas has room for.
+function refuse(trace) {
+  const { labels, n, router, baseline } = trace;
+  if (labels.length !== 3) throw new Error(`${labels.length} classes; the matrix, the score table and the key have room for three`);
+  for (const label of labels) {
+    if (label.length > 13) throw new Error(`the class name "${label}" runs past the key's 13 characters`);
+  }
+  if (n > 20) throw new Error(`${n} tickets; the strip has room for 20 before the key`);
+  for (const label of labels) {
+    const c = router.classes[label];
+    if (c.support < 2) throw new Error(`${label} has ${c.support} gold ticket; its caption counts the gold tickets in the plural`);
+    if (c.claimed < 1) throw new Error(`the router never answers ${label}; its caption reads the tickets it called ${label}`);
+  }
+  if (labels.slice(1).some((label) => router.classes[label].support >= router.classes[labels[0]].support)) {
+    throw new Error(`the baseline always answers ${labels[0]}, which must be the largest class`);
+  }
+  const wrong = n - router.correct;
+  if (wrong < 2 || wrong > 6) throw new Error(`${wrong} of ${n} tickets in the wrong queue; the intro outlines two to six, one after another`);
+  const lowest = Math.min(...labels.map((label) => router.classes[label].f1));
+  const weakest = labels.filter((label) => router.classes[label].f1 === lowest);
+  if (weakest.length !== 1 || router.classes[weakest[0]].support >= router.classes[labels[0]].support) {
+    throw new Error('the macro caption sets one weakest class, smaller than the largest, against the largest');
+  }
+  const gap = router.accuracy - baseline.accuracy;
+  if (!(gap > 0 && gap <= 0.2 + 1e-9)) throw new Error(`the router's accuracy is ${f2(gap)} above the baseline's; the caption says only a little, at most 0.20`);
+  if (router.accuracy - router.macroF1 < 0.05 - 1e-9) throw new Error(`macro F1 ${f2(router.macroF1)} is not under accuracy ${f2(router.accuracy)} by 0.05: the weak class does not show`);
+  if (Math.abs(router.weightedF1 - router.accuracy) > 0.05 + 1e-9) throw new Error(`weighted F1 ${f2(router.weightedF1)} is more than 0.05 from accuracy ${f2(router.accuracy)}; the practice calls it close`);
+}
+
 export function buildTimeline(trace) {
+  refuse(trace);
   const beats = [];
   let t = 0;
   const add = (beat, duration) => { beats.push({ ...beat, start: t, duration }); t += duration; };

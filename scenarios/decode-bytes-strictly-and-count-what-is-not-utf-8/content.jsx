@@ -3,10 +3,7 @@ import StrictDecodeViz from './visuals/StrictDecodeViz.jsx';
 import solutionSource from './python/src/strict_decode/solution.py?raw';
 import starterSource from './python/src/strict_decode/starter.py?raw';
 import answerSource from './python/src/strict_decode/practice_answer.py?raw';
-import lessonTests from './python/tests/test_lesson.py?raw';
 import expectedOutput from './python/fixtures/expected-output.txt?raw';
-import expectedPracticeOutput from './python/fixtures/expected-practice-output.txt?raw';
-import recordsFixture from './python/fixtures/records.json?raw';
 
 // Authored by Claude Fable 5.2 in the main thread. Every result on this page
 // was produced by running the files below; the expected outputs are the files'
@@ -104,11 +101,11 @@ export const content = {
       description: 'The completed practice variation; the page shows the region between its answer markers.' },
     { path: 'python/fixtures/expected-output.txt', role: 'fixture', language: 'text', source: expectedOutput,
       description: 'What solution.py prints, byte for byte. The test runs the file alone and compares.' },
-    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text', source: expectedPracticeOutput,
+    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text',
       description: 'What practice_answer.py prints, byte for byte.' },
-    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python', source: lessonTests,
+    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python',
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks every record against one read by hand, with UTF-8 by its own rules and Windows-1252 from its table, the order of the two encodings, the record that fits neither, the limits of the rule, and the practice variation with three wrong versions of it, and pins the animation fixtures to the solution. The measurement of what shipped on seeded records is in test_measurements.py, in the project download.' },
-    { path: 'python/fixtures/records.json', role: 'fixture', language: 'json', source: recordsFixture,
+    { path: 'python/fixtures/records.json', role: 'fixture', language: 'json',
       description: 'The records, as hex, and the encodings exactly as solution.py defines them, sixty seeded byte strings that hold the animation to Python, and the records of the practice file; the animation runs on this copy and a test pins it to the files.' },
   ],
 

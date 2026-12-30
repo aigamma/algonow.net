@@ -3,10 +3,7 @@ import LogGridViz from './visuals/LogGridViz.jsx';
 import solutionSource from './python/src/log_grid/solution.py?raw';
 import starterSource from './python/src/log_grid/starter.py?raw';
 import answerSource from './python/src/log_grid/practice_answer.py?raw';
-import lessonTests from './python/tests/test_lesson.py?raw';
 import expectedOutput from './python/fixtures/expected-output.txt?raw';
-import expectedPracticeOutput from './python/fixtures/expected-practice-output.txt?raw';
-import sweepFixture from './python/fixtures/sweep.json?raw';
 
 // Authored by Claude Fable 5.2 in the main thread. Every result on this page
 // was produced by running the files below; the expected outputs are the files'
@@ -103,11 +100,11 @@ export const content = {
       description: 'The completed practice variation; the page shows the region between its answer markers.' },
     { path: 'python/fixtures/expected-output.txt', role: 'fixture', language: 'text', source: expectedOutput,
       description: 'What solution.py prints, byte for byte. The test runs the file alone and compares.' },
-    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text', source: expectedPracticeOutput,
+    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text',
       description: 'What practice_answer.py prints, byte for byte.' },
-    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python', source: lessonTests,
+    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python',
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks every function on the six trials of the lesson and on small inputs made for one purpose each, and checks the practice variation with eight wrong versions of it. The same grids on 200 seeded fits are measured in test_measurements.py, in the project download.' },
-    { path: 'python/fixtures/sweep.json', role: 'fixture', language: 'json', source: sweepFixture,
+    { path: 'python/fixtures/sweep.json', role: 'fixture', language: 'json',
       description: 'The range, the trials, the steps and the loss as the files define them, and the twenty random numbers of the practice variation; the animation runs on this copy, and a test pins it to the files.' },
   ],
 

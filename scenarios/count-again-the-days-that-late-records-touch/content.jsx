@@ -3,10 +3,7 @@ import LateRecordsViz from './visuals/LateRecordsViz.jsx';
 import solutionSource from './python/src/late_records/solution.py?raw';
 import starterSource from './python/src/late_records/starter.py?raw';
 import answerSource from './python/src/late_records/practice_answer.py?raw';
-import lessonTests from './python/tests/test_lesson.py?raw';
 import expectedOutput from './python/fixtures/expected-output.txt?raw';
-import expectedPracticeOutput from './python/fixtures/expected-practice-output.txt?raw';
-import ticketsFixture from './python/fixtures/tickets.json?raw';
 
 // Authored by Claude Fable 5.2 in the main thread. Every result on this page
 // was produced by running the files below; the expected outputs are the files'
@@ -97,11 +94,11 @@ export const content = {
       description: 'The completed practice variation; the page shows the region between its answer markers.' },
     { path: 'python/fixtures/expected-output.txt', role: 'fixture', language: 'text', source: expectedOutput,
       description: 'What solution.py prints, byte for byte. The test runs the file alone and compares.' },
-    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text', source: expectedPracticeOutput,
+    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text',
       description: 'What practice_answer.py prints, byte for byte.' },
-    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python', source: lessonTests,
+    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python',
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks the totals of the rule against totals made another way on 60 seeded streams with nights that are skipped and tickets in any order, checks that a run of any night again changes nothing, and the practice variation with three wrong versions of it, and pins the animation fixtures to the solution. The measurement on a seeded stream of sixty days is in test_measurements.py, in the project download.' },
-    { path: 'python/fixtures/tickets.json', role: 'fixture', language: 'json', source: ticketsFixture,
+    { path: 'python/fixtures/tickets.json', role: 'fixture', language: 'json',
       description: 'The twelve tickets, the five nights, and the look back of the practice variation exactly as the files define them; the animation runs the jobs on this copy and a test pins it to the files.' },
   ],
 

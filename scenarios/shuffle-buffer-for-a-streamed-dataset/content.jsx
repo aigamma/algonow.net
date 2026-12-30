@@ -3,10 +3,7 @@ import ShuffleBufferViz from './visuals/ShuffleBufferViz.jsx';
 import solutionSource from './python/src/shuffle_buffer/solution.py?raw';
 import starterSource from './python/src/shuffle_buffer/starter.py?raw';
 import answerSource from './python/src/shuffle_buffer/practice_answer.py?raw';
-import lessonTests from './python/tests/test_lesson.py?raw';
 import expectedOutput from './python/fixtures/expected-output.txt?raw';
-import expectedPracticeOutput from './python/fixtures/expected-practice-output.txt?raw';
-import ticketsFixture from './python/fixtures/tickets.json?raw';
 
 // Authored by Claude Fable 5.2 in the main thread. Every result on this page
 // was produced by running the files below; the expected outputs are the files'
@@ -101,11 +98,11 @@ export const content = {
       description: 'The completed practice variation; the page shows the region between its answer markers.' },
     { path: 'python/fixtures/expected-output.txt', role: 'fixture', language: 'text', source: expectedOutput,
       description: 'What solution.py prints, byte for byte. The test runs the file alone and compares.' },
-    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text', source: expectedPracticeOutput,
+    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text',
       description: 'What practice_answer.py prints, byte for byte.' },
-    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python', source: lessonTests,
+    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python',
       description: 'Runs the three lesson files alone and compares their output byte for byte, replays the random draws of the seed through a buffer written another way, checks that every ticket comes out once and never more than the size of the buffer less one places early, that nothing is read before the first ticket is asked for and never more than the buffer holds, the refusal of a buffer below 1, the batches, the labels, and the practice variation with two wrong versions of it, and pins the animation fixtures to the solution. The seeded property checks and the measurement of what shipped are in test_measurements.py, in the project download.' },
-    { path: 'python/fixtures/tickets.json', role: 'fixture', language: 'json', source: ticketsFixture,
+    { path: 'python/fixtures/tickets.json', role: 'fixture', language: 'json',
       description: 'The three files and the settings exactly as the lesson files define them, with the random draws of the seed, which a browser cannot make; the animation runs on this copy and a test recomputes it from the files.' },
   ],
 

@@ -3,10 +3,7 @@ import AccumulationViz from './visuals/AccumulationViz.jsx';
 import solutionSource from './python/src/gradient_accumulation/solution.py?raw';
 import starterSource from './python/src/gradient_accumulation/starter.py?raw';
 import answerSource from './python/src/gradient_accumulation/practice_answer.py?raw';
-import lessonTests from './python/tests/test_lesson.py?raw';
 import expectedOutput from './python/fixtures/expected-output.txt?raw';
-import expectedPracticeOutput from './python/fixtures/expected-practice-output.txt?raw';
-import batchesFixture from './python/fixtures/batches.json?raw';
 
 // Authored by Claude Fable 5.2 in the main thread. Every number on this page
 // was produced by running the files below; the expected outputs are the files'
@@ -102,11 +99,11 @@ export const content = {
       description: 'The completed practice variation; the page shows the region between its answer markers.' },
     { path: 'python/fixtures/expected-output.txt', role: 'fixture', language: 'text', source: expectedOutput,
       description: 'What solution.py prints, byte for byte. The test runs the file alone and compares.' },
-    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text', source: expectedPracticeOutput,
+    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text',
       description: 'What practice_answer.py prints, byte for byte.' },
-    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python', source: lessonTests,
+    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python',
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks every update of the lesson run against a replay over exact fractions that uses no running totals, the equality with batches of eight and two, other values of accumulate, the rejected inputs, and the practice variation, and pins the animation fixtures to the solution. The seeded property checks and the comparison with the loop that shipped are in test_measurements.py, in the project download.' },
-    { path: 'python/fixtures/batches.json', role: 'fixture', language: 'json', source: batchesFixture,
+    { path: 'python/fixtures/batches.json', role: 'fixture', language: 'json',
       description: 'The learning rate, the accumulation count, the five micro-batches, and the practice packing and target exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files.' },
   ],
 

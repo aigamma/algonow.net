@@ -3,10 +3,7 @@ import InvertedIndexViz from './visuals/InvertedIndexViz.jsx';
 import solutionSource from './python/src/inverted_index/solution.py?raw';
 import starterSource from './python/src/inverted_index/starter.py?raw';
 import answerSource from './python/src/inverted_index/practice_answer.py?raw';
-import lessonTests from './python/tests/test_lesson.py?raw';
 import expectedOutput from './python/fixtures/expected-output.txt?raw';
-import expectedPracticeOutput from './python/fixtures/expected-practice-output.txt?raw';
-import docsFixture from './python/fixtures/docs.json?raw';
 
 // Authored by Claude Fable 5 (a fork of the main thread). Every number on this
 // page was produced by running the files below; the expected outputs are the
@@ -100,11 +97,11 @@ export const content = {
       description: 'The completed practice variation; the page shows the region between its answer markers.' },
     { path: 'python/fixtures/expected-output.txt', role: 'fixture', language: 'text', source: expectedOutput,
       description: 'What solution.py prints, byte for byte. The test runs the file alone and compares.' },
-    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text', source: expectedPracticeOutput,
+    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text',
       description: 'What practice_answer.py prints, byte for byte.' },
-    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python', source: lessonTests,
+    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python',
       description: 'Runs the three lesson files alone, checks the tokenizer, the postings, and the queries at their edges, the rejected empty query, the practice ranking, pins the animation fixtures to the solution, and measures the linear scan that shipped against the index on the same documents.' },
-    { path: 'python/fixtures/docs.json', role: 'fixture', language: 'json', source: docsFixture,
+    { path: 'python/fixtures/docs.json', role: 'fixture', language: 'json',
       description: 'The five documents, the three queries, and the practice query exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files. The trace fixture it replays ships in the project download.' },
   ],
 

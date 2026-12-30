@@ -3,10 +3,7 @@ import CircuitBreakerViz from './visuals/CircuitBreakerViz.jsx';
 import solutionSource from './python/src/circuit_breaker/solution.py?raw';
 import starterSource from './python/src/circuit_breaker/starter.py?raw';
 import answerSource from './python/src/circuit_breaker/practice_answer.py?raw';
-import lessonTests from './python/tests/test_lesson.py?raw';
 import expectedOutput from './python/fixtures/expected-output.txt?raw';
-import expectedPracticeOutput from './python/fixtures/expected-practice-output.txt?raw';
-import callsFixture from './python/fixtures/calls.json?raw';
 
 // Authored by Claude Fable 5 in the main thread. Every number on this page was
 // produced by running the files below; the expected outputs are the files'
@@ -100,11 +97,11 @@ export const content = {
       description: 'The completed practice variation; the page shows the region between its answer markers.' },
     { path: 'python/fixtures/expected-output.txt', role: 'fixture', language: 'text', source: expectedOutput,
       description: 'What solution.py prints, byte for byte. The test runs the file alone and compares.' },
-    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text', source: expectedPracticeOutput,
+    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text',
       description: 'What practice_answer.py prints, byte for byte.' },
-    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python', source: lessonTests,
+    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python',
       description: 'Runs the three lesson files alone, checks every state and action, the threshold and cooldown boundaries, the rejected settings and arrivals, the two-trial rule, and measures calling the provider every time against the breaker on the same script; pins the animation fixtures to the solution.' },
-    { path: 'python/fixtures/calls.json', role: 'fixture', language: 'json', source: callsFixture,
+    { path: 'python/fixtures/calls.json', role: 'fixture', language: 'json',
       description: 'The ten calls with their scripted answers, the threshold, the cooldown, and the recovery count exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files.' },
   ],
 

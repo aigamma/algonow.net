@@ -3,10 +3,7 @@ import ReservoirViz from './visuals/ReservoirViz.jsx';
 import solutionSource from './python/src/stream_sample/solution.py?raw';
 import starterSource from './python/src/stream_sample/starter.py?raw';
 import answerSource from './python/src/stream_sample/practice_answer.py?raw';
-import lessonTests from './python/tests/test_lesson.py?raw';
 import expectedOutput from './python/fixtures/expected-output.txt?raw';
-import expectedPracticeOutput from './python/fixtures/expected-practice-output.txt?raw';
-import ticketsFixture from './python/fixtures/tickets.json?raw';
 
 // Authored by Claude Fable 5.2 in the main thread. Every result on this page
 // was produced by running the files below; the expected outputs are the files'
@@ -97,11 +94,11 @@ export const content = {
       description: 'The completed practice variation; the page shows the region between its answer markers.' },
     { path: 'python/fixtures/expected-output.txt', role: 'fixture', language: 'text', source: expectedOutput,
       description: 'What solution.py prints, byte for byte. The test runs the file alone and compares.' },
-    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text', source: expectedPracticeOutput,
+    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text',
       description: 'What practice_answer.py prints, byte for byte.' },
-    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python', source: lessonTests,
+    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python',
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks that a stream is read once, the reservoir against a replay of its own draws, its fairness exactly over every possible sequence of draws for small streams, short streams, a refused size, and the practice variation, and pins the animation fixtures to the solution. The seeded property checks and the measurement of what shipped are in test_measurements.py, in the project download.' },
-    { path: 'python/fixtures/tickets.json', role: 'fixture', language: 'json', source: ticketsFixture,
+    { path: 'python/fixtures/tickets.json', role: 'fixture', language: 'json',
       description: 'The twenty tickets exactly as the lesson files define them, the draws of the lesson\'s seed, the counts over ten thousand seeds, and the samples of the practice variation; the animation runs on this copy and a test pins it to the files.' },
   ],
 

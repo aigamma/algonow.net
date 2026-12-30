@@ -3,10 +3,7 @@ import LoadSheddingViz from './visuals/LoadSheddingViz.jsx';
 import solutionSource from './python/src/load_shedding/solution.py?raw';
 import starterSource from './python/src/load_shedding/starter.py?raw';
 import answerSource from './python/src/load_shedding/practice_answer.py?raw';
-import lessonTests from './python/tests/test_lesson.py?raw';
 import expectedOutput from './python/fixtures/expected-output.txt?raw';
-import expectedPracticeOutput from './python/fixtures/expected-practice-output.txt?raw';
-import arrivalsFixture from './python/fixtures/arrivals.json?raw';
 
 // Authored by Claude Fable 5.2 in the main thread. Every result on this page
 // was produced by running the files below; the expected outputs are the files'
@@ -93,11 +90,11 @@ export const content = {
       description: 'The completed practice variation; the page shows the region between its answer markers.' },
     { path: 'python/fixtures/expected-output.txt', role: 'fixture', language: 'text', source: expectedOutput,
       description: 'What solution.py prints, byte for byte. The test runs the file alone and compares.' },
-    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text', source: expectedPracticeOutput,
+    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text',
       description: 'What practice_answer.py prints, byte for byte.' },
-    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python', source: lessonTests,
+    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python',
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks what shipped for an idle replica and for requests at the same moment, the rule at the very edge of the patience and with too little of it, both ways against the same replica run by a clock that is stepped a quarter of a second at a time, that no accepted request is ever late and that the refused ones delay nobody, and the practice variation with three wrong versions of it, and pins the animation fixtures to the solution. The seeded property checks and the measurement of what shipped are in test_measurements.py, in the project download.' },
-    { path: 'python/fixtures/arrivals.json', role: 'fixture', language: 'json', source: arrivalsFixture,
+    { path: 'python/fixtures/arrivals.json', role: 'fixture', language: 'json',
       description: 'The service time, the patience, and the twelve arrivals exactly as solution.py defines them; the animation runs on this copy and a test pins it to the file.' },
   ],
 

@@ -3,10 +3,7 @@ import AnswerMarkerViz from './visuals/AnswerMarkerViz.jsx';
 import solutionSource from './python/src/answer_marker/solution.py?raw';
 import starterSource from './python/src/answer_marker/starter.py?raw';
 import answerSource from './python/src/answer_marker/practice_answer.py?raw';
-import lessonTests from './python/tests/test_lesson.py?raw';
 import expectedOutput from './python/fixtures/expected-output.txt?raw';
-import expectedPracticeOutput from './python/fixtures/expected-practice-output.txt?raw';
-import outputsFixture from './python/fixtures/outputs.json?raw';
 
 // Authored by Claude Fable 5.2 in the main thread. Every result on this page
 // was produced by running the files below; the expected outputs are the files'
@@ -106,11 +103,11 @@ export const content = {
       description: 'The completed practice variation; the page shows the region between its answer markers.' },
     { path: 'python/fixtures/expected-output.txt', role: 'fixture', language: 'text', source: expectedOutput,
       description: 'What solution.py prints, byte for byte. The test runs the file alone and compares.' },
-    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text', source: expectedPracticeOutput,
+    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text',
       description: 'What practice_answer.py prints, byte for byte.' },
-    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python', source: lessonTests,
+    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python',
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks what the shipped parser takes, the cleaning, the label or the reason for every output, the same found another way by walking back from the end of each output, the two lists of collect, the limits of the rule, and the practice variation with four wrong versions of it, and pins the animation fixtures to the solution. The seeded property checks and the measurement of what shipped are in test_measurements.py, in the project download.' },
-    { path: 'python/fixtures/outputs.json', role: 'fixture', language: 'json', source: outputsFixture,
+    { path: 'python/fixtures/outputs.json', role: 'fixture', language: 'json',
       description: 'The marker, the labels, and the twelve outputs exactly as solution.py defines them, with the three outputs of the practice variation; the animation runs on this copy and a test pins it to the files.' },
   ],
 

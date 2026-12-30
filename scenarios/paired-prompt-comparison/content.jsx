@@ -3,10 +3,7 @@ import PairedEvalViz from './visuals/PairedEvalViz.jsx';
 import solutionSource from './python/src/paired_eval/solution.py?raw';
 import starterSource from './python/src/paired_eval/starter.py?raw';
 import answerSource from './python/src/paired_eval/practice_answer.py?raw';
-import lessonTests from './python/tests/test_lesson.py?raw';
 import expectedOutput from './python/fixtures/expected-output.txt?raw';
-import expectedPracticeOutput from './python/fixtures/expected-practice-output.txt?raw';
-import ticketsFixture from './python/fixtures/tickets.json?raw';
 
 // Authored by Claude Fable 5 in the main thread. Every number on this page was
 // produced by running the files below; the expected outputs are the files'
@@ -100,11 +97,11 @@ export const content = {
       description: 'The completed practice variation; the page shows the region between its answer markers.' },
     { path: 'python/fixtures/expected-output.txt', role: 'fixture', language: 'text', source: expectedOutput,
       description: 'What solution.py prints, byte for byte. The test runs the file alone and compares.' },
-    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text', source: expectedPracticeOutput,
+    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text',
       description: 'What practice_answer.py prints, byte for byte.' },
-    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python', source: lessonTests,
+    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python',
       description: 'Runs the three lesson files alone and checks the two-by-two arithmetic, the strict length rule, the empty set, the exact-string policy, that aggregate accuracy alone would have approved prompt B, and that the animation fixtures match the solution.' },
-    { path: 'python/fixtures/tickets.json', role: 'fixture', language: 'json', source: ticketsFixture,
+    { path: 'python/fixtures/tickets.json', role: 'fixture', language: 'json',
       description: 'The four parallel lists exactly as solution.py defines them; the animation runs on this copy and a test pins it to the file. The trace fixture it replays (expected-trace.json) stays in the package and the download.' },
   ],
 

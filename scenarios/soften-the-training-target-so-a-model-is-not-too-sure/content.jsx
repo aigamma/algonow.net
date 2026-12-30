@@ -3,10 +3,7 @@ import SoftTargetViz from './visuals/SoftTargetViz.jsx';
 import solutionSource from './python/src/soft_target/solution.py?raw';
 import starterSource from './python/src/soft_target/starter.py?raw';
 import answerSource from './python/src/soft_target/practice_answer.py?raw';
-import lessonTests from './python/tests/test_lesson.py?raw';
 import expectedOutput from './python/fixtures/expected-output.txt?raw';
-import expectedPracticeOutput from './python/fixtures/expected-practice-output.txt?raw';
-import targetsFixture from './python/fixtures/targets.json?raw';
 
 // Authored by Claude Fable 5.2 in the main thread. Every result on this page
 // was produced by running the files below; the expected outputs are the files'
@@ -105,11 +102,11 @@ export const content = {
       description: 'The completed practice variation; the page shows the region between its answer markers.' },
     { path: 'python/fixtures/expected-output.txt', role: 'fixture', language: 'text', source: expectedOutput,
       description: 'What solution.py prints, byte for byte. The test runs the file alone and compares.' },
-    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text', source: expectedPracticeOutput,
+    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text',
       description: 'What practice_answer.py prints, byte for byte.' },
-    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python', source: lessonTests,
+    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python',
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks every function by hand and on small inputs made for one purpose each, holds the training of one ticket against a second calculation, and checks the practice variation with five wrong versions of it. The same targets in the training of a small classifier on seeded tickets are measured in test_measurements.py, in the project download.' },
-    { path: 'python/fixtures/targets.json', role: 'fixture', language: 'json', source: targetsFixture,
+    { path: 'python/fixtures/targets.json', role: 'fixture', language: 'json',
       description: 'The classes, the soft share, the shares and the numbers of steps as the file defines them, the gaps at which the animation draws the loss, and the tickets of the practice variation; the animation runs on this copy, and a test pins it to the files.' },
   ],
 

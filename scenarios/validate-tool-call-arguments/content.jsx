@@ -3,10 +3,7 @@ import ToolCallViz from './visuals/ToolCallViz.jsx';
 import solutionSource from './python/src/tool_call_check/solution.py?raw';
 import starterSource from './python/src/tool_call_check/starter.py?raw';
 import answerSource from './python/src/tool_call_check/practice_answer.py?raw';
-import lessonTests from './python/tests/test_lesson.py?raw';
 import expectedOutput from './python/fixtures/expected-output.txt?raw';
-import expectedPracticeOutput from './python/fixtures/expected-practice-output.txt?raw';
-import callsFixture from './python/fixtures/calls.json?raw';
 
 // Authored by Claude Fable 5.2 in the main thread. Every result on this page
 // was produced by running the files below; the expected outputs are the files'
@@ -97,11 +94,11 @@ export const content = {
       description: 'The completed practice variation; the page shows the region between its answer markers.' },
     { path: 'python/fixtures/expected-output.txt', role: 'fixture', language: 'text', source: expectedOutput,
       description: 'What solution.py prints, byte for byte. The test runs the file alone and compares.' },
-    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text', source: expectedPracticeOutput,
+    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text',
       description: 'What practice_answer.py prints, byte for byte.' },
-    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python', source: lessonTests,
+    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python',
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks the problems named for each call of the lesson against an independent checker, the number and text rules one by one, that the tool is only called for a valid call, and the practice variation, and pins the animation fixtures to the solution. The seeded property checks and the measurement of what shipped are in test_measurements.py, in the project download.' },
-    { path: 'python/fixtures/calls.json', role: 'fixture', language: 'json', source: callsFixture,
+    { path: 'python/fixtures/calls.json', role: 'fixture', language: 'json',
       description: 'The schema and the five calls exactly as the lesson files define them, and the optional rule of the practice variation; the animation runs on this copy and a test pins it to the files.' },
   ],
 

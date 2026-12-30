@@ -3,10 +3,7 @@ import IngestDiffViz from './visuals/IngestDiffViz.jsx';
 import solutionSource from './python/src/incremental_ingest/solution.py?raw';
 import starterSource from './python/src/incremental_ingest/starter.py?raw';
 import answerSource from './python/src/incremental_ingest/practice_answer.py?raw';
-import lessonTests from './python/tests/test_lesson.py?raw';
 import expectedOutput from './python/fixtures/expected-output.txt?raw';
-import expectedPracticeOutput from './python/fixtures/expected-practice-output.txt?raw';
-import documentsFixture from './python/fixtures/documents.json?raw';
 
 // Authored by Claude Fable 5 in the main thread. Every number on this page was
 // produced by running the files below; the expected outputs are the files'
@@ -104,11 +101,11 @@ export const content = {
       description: 'The completed practice variation; the page shows the region between its answer markers.' },
     { path: 'python/fixtures/expected-output.txt', role: 'fixture', language: 'text', source: expectedOutput,
       description: 'What solution.py prints, byte for byte. The test runs the file alone and compares.' },
-    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text', source: expectedPracticeOutput,
+    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text',
       description: 'What practice_answer.py prints, byte for byte.' },
-    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python', source: lessonTests,
+    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python',
       description: 'Runs the three lesson files alone, checks the hash against the published test vector, the plan at its edges (empty manifest, identical runs, duplicate ids, a near-copy that is not a move), pins the animation fixtures to the real functions, and measures the full nightly re-ingest against the plan on the same documents.' },
-    { path: 'python/fixtures/documents.json', role: 'fixture', language: 'json', source: documentsFixture,
+    { path: 'python/fixtures/documents.json', role: 'fixture', language: 'json',
       description: 'The previous and current documents with the real SHA-256 of each text, exactly as the lesson files define them; the animation runs on this copy (the browser model does not hash) and a test pins every hash to content_hash. The trace fixture it replays ships in the project download.' },
   ],
 

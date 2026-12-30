@@ -3,10 +3,7 @@ import DynamicBatcherViz from './visuals/DynamicBatcherViz.jsx';
 import solutionSource from './python/src/dynamic_batcher/solution.py?raw';
 import starterSource from './python/src/dynamic_batcher/starter.py?raw';
 import answerSource from './python/src/dynamic_batcher/practice_answer.py?raw';
-import lessonTests from './python/tests/test_lesson.py?raw';
 import expectedOutput from './python/fixtures/expected-output.txt?raw';
-import expectedPracticeOutput from './python/fixtures/expected-practice-output.txt?raw';
-import arrivalsFixture from './python/fixtures/arrivals.json?raw';
 
 // Authored by Claude Fable 5 in the main thread. Every number on this page was
 // produced by running the files below; the expected outputs are the files'
@@ -99,11 +96,11 @@ export const content = {
       description: 'The completed practice variation; the page shows the region between its answer markers.' },
     { path: 'python/fixtures/expected-output.txt', role: 'fixture', language: 'text', source: expectedOutput,
       description: 'What solution.py prints, byte for byte. The test runs the file alone and compares.' },
-    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text', source: expectedPracticeOutput,
+    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text',
       description: 'What practice_answer.py prints, byte for byte.' },
-    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python', source: lessonTests,
+    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python',
       description: 'Runs the three lesson files alone, checks every batch and wait, the deadline boundary, the rejected settings and arrivals, the token budget, and measures one call per request against the batcher on the same arrivals; pins the animation fixtures to the solution.' },
-    { path: 'python/fixtures/arrivals.json', role: 'fixture', language: 'json', source: arrivalsFixture,
+    { path: 'python/fixtures/arrivals.json', role: 'fixture', language: 'json',
       description: 'The nine arrivals with their tokens, the cap, the wait, the token budget, and the evaluation window exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files.' },
   ],
 

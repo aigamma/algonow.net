@@ -3,11 +3,7 @@ import PackBlocksViz from './visuals/PackBlocksViz.jsx';
 import solutionSource from './python/src/rag_chunking/solution.py?raw';
 import starterSource from './python/src/rag_chunking/starter.py?raw';
 import answerSource from './python/src/rag_chunking/practice_answer.py?raw';
-import lessonTests from './python/tests/test_lesson.py?raw';
 import expectedOutput from './python/fixtures/expected-output.txt?raw';
-import expectedPracticeOutput from './python/fixtures/expected-practice-output.txt?raw';
-import blocksFixture from './python/fixtures/blocks.json?raw';
-import traceFixture from './python/fixtures/expected-trace.json?raw';
 
 // Authored by Claude Fable 5 in the main thread. Every number on this page was
 // produced by running the files below; the expected outputs are the files'
@@ -97,13 +93,13 @@ export const content = {
       description: 'The completed practice variation; the page shows the region between its answer markers.' },
     { path: 'python/fixtures/expected-output.txt', role: 'fixture', language: 'text', source: expectedOutput,
       description: 'What solution.py prints, byte for byte. The test runs the file alone and compares.' },
-    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text', source: expectedPracticeOutput,
+    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text',
       description: 'What practice_answer.py prints, byte for byte.' },
-    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python', source: lessonTests,
+    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python',
       description: 'Runs the three lesson files alone and checks the packing rules, the exact budget boundary, the rejection, that the input is never modified, and that the animation fixtures match the solution.' },
-    { path: 'python/fixtures/blocks.json', role: 'fixture', language: 'json', source: blocksFixture,
+    { path: 'python/fixtures/blocks.json', role: 'fixture', language: 'json',
       description: 'The five blocks, the budget, and the oversized block, exactly as solution.py defines them; the animation runs on this copy and a test pins it to the file.' },
-    { path: 'python/fixtures/expected-trace.json', role: 'fixture', language: 'json', source: traceFixture,
+    { path: 'python/fixtures/expected-trace.json', role: 'fixture', language: 'json',
       description: 'Every decision the loop makes on the example, derived from the Python solution; the animation must replay it exactly.' },
   ],
 

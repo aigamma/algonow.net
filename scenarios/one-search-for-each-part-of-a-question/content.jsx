@@ -3,10 +3,7 @@ import QuestionPartsViz from './visuals/QuestionPartsViz.jsx';
 import solutionSource from './python/src/question_parts/solution.py?raw';
 import starterSource from './python/src/question_parts/starter.py?raw';
 import answerSource from './python/src/question_parts/practice_answer.py?raw';
-import lessonTests from './python/tests/test_lesson.py?raw';
 import expectedOutput from './python/fixtures/expected-output.txt?raw';
-import expectedPracticeOutput from './python/fixtures/expected-practice-output.txt?raw';
-import questionFixture from './python/fixtures/question.json?raw';
 
 // Authored by Claude Fable 5.2 in the main thread. Every result on this page
 // was produced by running the files below; the expected outputs are the files'
@@ -97,11 +94,11 @@ export const content = {
       description: 'The completed practice variation; the page shows the region between its answer markers.' },
     { path: 'python/fixtures/expected-output.txt', role: 'fixture', language: 'text', source: expectedOutput,
       description: 'What solution.py prints, byte for byte. The test runs the file alone and compares.' },
-    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text', source: expectedPracticeOutput,
+    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text',
       description: 'What practice_answer.py prints, byte for byte.' },
-    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python', source: lessonTests,
+    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python',
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks the match against one made from two lists of counts, and the turns against turns made another way on 400 seeded lists, checks the edges of the turns (no room, no lists, a name twice), and the practice variation with three wrong versions of it, and pins the animation fixtures to the solution. The measurement on a seeded handbook of 170 chunks is in test_measurements.py, in the project download.' },
-    { path: 'python/fixtures/question.json', role: 'fixture', language: 'json', source: questionFixture,
+    { path: 'python/fixtures/question.json', role: 'fixture', language: 'json',
       description: 'The question, its parts, the chunks, the room, and the question of the practice variation exactly as the files define them; the animation searches this copy and a test pins it to the files.' },
   ],
 

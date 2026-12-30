@@ -3,10 +3,7 @@ import CsvJsonlViz from './visuals/CsvJsonlViz.jsx';
 import solutionSource from './python/src/csv_to_jsonl/solution.py?raw';
 import starterSource from './python/src/csv_to_jsonl/starter.py?raw';
 import answerSource from './python/src/csv_to_jsonl/practice_answer.py?raw';
-import lessonTests from './python/tests/test_lesson.py?raw';
 import expectedOutput from './python/fixtures/expected-output.txt?raw';
-import expectedPracticeOutput from './python/fixtures/expected-practice-output.txt?raw';
-import exportFixture from './python/fixtures/export.json?raw';
 
 // Authored by Claude Fable 5 in the main thread. Every number on this page was
 // produced by running the files below; the expected outputs are the files'
@@ -101,11 +98,11 @@ export const content = {
       description: 'The completed practice variation; the page shows the region between its answer markers.' },
     { path: 'python/fixtures/expected-output.txt', role: 'fixture', language: 'text', source: expectedOutput,
       description: 'What solution.py prints, byte for byte. The test runs the file alone and compares.' },
-    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text', source: expectedPracticeOutput,
+    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text',
       description: 'What practice_answer.py prints, byte for byte.' },
-    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python', source: lessonTests,
+    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python',
       description: 'Runs the three lesson files alone, checks the quoted fields, the status and reply rules, the rejected export, the JSON escaping, the budget and its boundary, pins the animation fixtures to the solution, and measures the split-on-commas parser that shipped against csv.DictReader on the same export.' },
-    { path: 'python/fixtures/export.json', role: 'fixture', language: 'json', source: exportFixture,
+    { path: 'python/fixtures/export.json', role: 'fixture', language: 'json',
       description: 'The CSV text, the required columns, the practice budget, and the five rows as csv.DictReader parses them, exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files. The trace fixture it replays ships in the project download.' },
   ],
 

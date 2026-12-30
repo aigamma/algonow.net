@@ -3,10 +3,7 @@ import GoldAuditViz from './visuals/GoldAuditViz.jsx';
 import solutionSource from './python/src/gold_audit/solution.py?raw';
 import starterSource from './python/src/gold_audit/starter.py?raw';
 import answerSource from './python/src/gold_audit/practice_answer.py?raw';
-import lessonTests from './python/tests/test_lesson.py?raw';
 import expectedOutput from './python/fixtures/expected-output.txt?raw';
-import expectedPracticeOutput from './python/fixtures/expected-practice-output.txt?raw';
-import casesFixture from './python/fixtures/cases.json?raw';
 
 // Authored by Claude Fable 5.2 in the main thread. Every result on this page
 // was produced by running the files below; the expected outputs are the files'
@@ -97,11 +94,11 @@ export const content = {
       description: 'The completed practice variation; the page shows the region between its answer markers.' },
     { path: 'python/fixtures/expected-output.txt', role: 'fixture', language: 'text', source: expectedOutput,
       description: 'What solution.py prints, byte for byte. The test runs the file alone and compares.' },
-    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text', source: expectedPracticeOutput,
+    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text',
       description: 'What practice_answer.py prints, byte for byte.' },
-    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python', source: lessonTests,
+    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python',
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks every function on the twelve cases of the lesson and on small inputs made for one purpose each, and checks the practice variation with six wrong versions of it. The same functions on 2,000 seeded test cases are measured in test_measurements.py, in the project download.' },
-    { path: 'python/fixtures/cases.json', role: 'fixture', language: 'json', source: casesFixture,
+    { path: 'python/fixtures/cases.json', role: 'fixture', language: 'json',
       description: 'The twelve cases as the files define them, with the sample that the practice variation expects; the animation runs on this copy, and a test pins it to the files.' },
   ],
 

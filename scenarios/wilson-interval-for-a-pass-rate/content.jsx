@@ -3,10 +3,7 @@ import PassRateIntervalViz from './visuals/PassRateIntervalViz.jsx';
 import solutionSource from './python/src/pass_rate_interval/solution.py?raw';
 import starterSource from './python/src/pass_rate_interval/starter.py?raw';
 import answerSource from './python/src/pass_rate_interval/practice_answer.py?raw';
-import lessonTests from './python/tests/test_lesson.py?raw';
 import expectedOutput from './python/fixtures/expected-output.txt?raw';
-import expectedPracticeOutput from './python/fixtures/expected-practice-output.txt?raw';
-import evalsFixture from './python/fixtures/evals.json?raw';
 
 // Authored by Claude Fable 5.2 in the main thread. Every result on this page
 // was produced by running the files below; the expected outputs are the files'
@@ -98,11 +95,11 @@ export const content = {
       description: 'The completed practice variation; the page shows the region between its answer markers.' },
     { path: 'python/fixtures/expected-output.txt', role: 'fixture', language: 'text', source: expectedOutput,
       description: 'What solution.py prints, byte for byte. The test runs the file alone and compares.' },
-    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text', source: expectedPracticeOutput,
+    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text',
       description: 'What practice_answer.py prints, byte for byte.' },
-    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python', source: lessonTests,
+    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python',
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks every Wilson interval of the lesson against the two roots of the equation it solves, found by bisection, the two ends at a perfect score and at no passes, the refusal of impossible counts, overlap, and the practice variation with three wrong versions of it, and pins the animation fixtures to the solution. The property checks, the exact coverage of both intervals, and the seeded simulation are in test_measurements.py, in the project download.' },
-    { path: 'python/fixtures/evals.json', role: 'fixture', language: 'json', source: evalsFixture,
+    { path: 'python/fixtures/evals.json', role: 'fixture', language: 'json',
       description: 'The cases and counts exactly as the lesson files define them, and the histogram of ten thousand simulated evals from a seeded random generator; the animation runs on this copy, and a test pins it to the files and runs the simulation again.' },
   ],
 

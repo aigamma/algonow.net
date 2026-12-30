@@ -3,10 +3,7 @@ import ParetoFrontViz from './visuals/ParetoFrontViz.jsx';
 import solutionSource from './python/src/pareto_front/solution.py?raw';
 import starterSource from './python/src/pareto_front/starter.py?raw';
 import answerSource from './python/src/pareto_front/practice_answer.py?raw';
-import lessonTests from './python/tests/test_lesson.py?raw';
 import expectedOutput from './python/fixtures/expected-output.txt?raw';
-import expectedPracticeOutput from './python/fixtures/expected-practice-output.txt?raw';
-import configsFixture from './python/fixtures/configs.json?raw';
 
 // Authored by Claude Fable 5.2 in the main thread. Every result on this page
 // was produced by running the files below; the expected outputs are the files'
@@ -98,11 +95,11 @@ export const content = {
       description: 'The completed practice variation; the page shows the region between its answer markers.' },
     { path: 'python/fixtures/expected-output.txt', role: 'fixture', language: 'text', source: expectedOutput,
       description: 'What solution.py prints, byte for byte. The test runs the file alone and compares.' },
-    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text', source: expectedPracticeOutput,
+    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text',
       description: 'What practice_answer.py prints, byte for byte.' },
-    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python', source: lessonTests,
+    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python',
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks how pairs of numbers compare, beats for every way two configurations can stand to each other, what shipped, the configuration named for each beaten one, the front against one found another way (by sorting once and walking the costs upward), twins and equal values, any order of the list, the choice for thirteen targets, and the practice variation with six wrong versions of it, and pins the animation fixtures to the solution. The seeded property checks and the measurement of what shipped are in test_measurements.py, in the project download.' },
-    { path: 'python/fixtures/configs.json', role: 'fixture', language: 'json', source: configsFixture,
+    { path: 'python/fixtures/configs.json', role: 'fixture', language: 'json',
       description: 'The target and the eight configurations exactly as the lesson files define them, with the seconds of the practice variation; the animation runs on this copy and a test pins it to the files.' },
   ],
 

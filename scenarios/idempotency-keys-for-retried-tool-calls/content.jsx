@@ -3,10 +3,7 @@ import IdempotentCallViz from './visuals/IdempotentCallViz.jsx';
 import solutionSource from './python/src/idempotent_calls/solution.py?raw';
 import starterSource from './python/src/idempotent_calls/starter.py?raw';
 import answerSource from './python/src/idempotent_calls/practice_answer.py?raw';
-import lessonTests from './python/tests/test_lesson.py?raw';
 import expectedOutput from './python/fixtures/expected-output.txt?raw';
-import expectedPracticeOutput from './python/fixtures/expected-practice-output.txt?raw';
-import refundsFixture from './python/fixtures/refunds.json?raw';
 
 // Authored by Claude Fable 5.2 in the main thread. Every result on this page
 // was produced by running the files below; the expected outputs are the files'
@@ -102,11 +99,11 @@ export const content = {
       description: 'The completed practice variation; the page shows the region between its answer markers.' },
     { path: 'python/fixtures/expected-output.txt', role: 'fixture', language: 'text', source: expectedOutput,
       description: 'What solution.py prints, byte for byte. The test runs the file alone and compares.' },
-    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text', source: expectedPracticeOutput,
+    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text',
       description: 'What practice_answer.py prints, byte for byte.' },
-    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python', source: lessonTests,
+    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python',
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks both servers against plain arithmetic on the refunds, the kept reply, the refusal of a key that comes back with another request, the copy in the record, and the practice variation, and pins the animation fixtures to the solution. The seeded property checks and the measurement of what shipped are in test_measurements.py, in the project download.' },
-    { path: 'python/fixtures/refunds.json', role: 'fixture', language: 'json', source: refundsFixture,
+    { path: 'python/fixtures/refunds.json', role: 'fixture', language: 'json',
       description: 'The eight refunds exactly as the lesson files define them, and the key the practice file expects for one of them; the animation runs on this copy and a test pins it to the files.' },
   ],
 

@@ -3,10 +3,7 @@ import StampUnitsViz from './visuals/StampUnitsViz.jsx';
 import solutionSource from './python/src/stamp_units/solution.py?raw';
 import starterSource from './python/src/stamp_units/starter.py?raw';
 import answerSource from './python/src/stamp_units/practice_answer.py?raw';
-import lessonTests from './python/tests/test_lesson.py?raw';
 import expectedOutput from './python/fixtures/expected-output.txt?raw';
-import expectedPracticeOutput from './python/fixtures/expected-practice-output.txt?raw';
-import eventsFixture from './python/fixtures/events.json?raw';
 
 // Authored by Claude Fable 5.2 in the main thread. Every result on this page
 // was produced by running the files below; the expected outputs are the files'
@@ -115,11 +112,11 @@ export const content = {
       description: 'The completed practice variation; the page shows the region between its answer markers.' },
     { path: 'python/fixtures/expected-output.txt', role: 'fixture', language: 'text', source: expectedOutput,
       description: 'What solution.py prints, byte for byte. The test runs the file alone and compares.' },
-    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text', source: expectedPracticeOutput,
+    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text',
       description: 'What practice_answer.py prints, byte for byte.' },
-    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python', source: lessonTests,
+    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python',
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks every function by hand and on stamps made for one purpose each, both ends of the window in every unit among them, holds the unit of the rule against a second way to find it, and checks the practice variation with six wrong versions of it and four right ones written another way. The same functions on a seeded week of 20,000 events are measured in test_measurements.py, in the project download.' },
-    { path: 'python/fixtures/events.json', role: 'fixture', language: 'json', source: eventsFixture,
+    { path: 'python/fixtures/events.json', role: 'fixture', language: 'json',
       description: 'The window, the units and the ten events as the file defines them, and the events of the practice variation; the animation runs on this copy, and a test pins it to the files.' },
   ],
 

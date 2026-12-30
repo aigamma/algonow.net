@@ -3,10 +3,7 @@ import DocumentCapViz from './visuals/DocumentCapViz.jsx';
 import solutionSource from './python/src/document_cap/solution.py?raw';
 import starterSource from './python/src/document_cap/starter.py?raw';
 import answerSource from './python/src/document_cap/practice_answer.py?raw';
-import lessonTests from './python/tests/test_lesson.py?raw';
 import expectedOutput from './python/fixtures/expected-output.txt?raw';
-import expectedPracticeOutput from './python/fixtures/expected-practice-output.txt?raw';
-import chunksFixture from './python/fixtures/chunks.json?raw';
 
 // Authored by Claude Fable 5.2 in the main thread. Every result on this page
 // was produced by running the files below; the expected outputs are the files'
@@ -100,11 +97,11 @@ export const content = {
       description: 'The completed practice variation; the page shows the region between its answer markers.' },
     { path: 'python/fixtures/expected-output.txt', role: 'fixture', language: 'text', source: expectedOutput,
       description: 'What solution.py prints, byte for byte. The test runs the file alone and compares.' },
-    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text', source: expectedPracticeOutput,
+    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text',
       description: 'What practice_answer.py prints, byte for byte.' },
-    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python', source: lessonTests,
+    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python',
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks the order of equal scores, what shipped for several sizes of the context, the capped list for caps from below zero to above the largest document, every capped list against one found another way (the best chunks of every document first, then the best of that pool), the two contexts of the lesson, and the practice variation with four wrong versions of it, and pins the animation fixtures to the solution. The seeded property checks and the measurement of what shipped are in test_measurements.py, in the project download.' },
-    { path: 'python/fixtures/chunks.json', role: 'fixture', language: 'json', source: chunksFixture,
+    { path: 'python/fixtures/chunks.json', role: 'fixture', language: 'json',
       description: 'The size of the context, the cap, the answering chunks, and the twelve scored chunks exactly as solution.py defines them; the animation runs on this copy and a test pins it to the file.' },
   ],
 

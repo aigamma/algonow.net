@@ -3,10 +3,7 @@ import DistillationViz from './visuals/DistillationViz.jsx';
 import solutionSource from './python/src/distillation_targets/solution.py?raw';
 import starterSource from './python/src/distillation_targets/starter.py?raw';
 import answerSource from './python/src/distillation_targets/practice_answer.py?raw';
-import lessonTests from './python/tests/test_lesson.py?raw';
 import expectedOutput from './python/fixtures/expected-output.txt?raw';
-import expectedPracticeOutput from './python/fixtures/expected-practice-output.txt?raw';
-import logitsFixture from './python/fixtures/logits.json?raw';
 
 // Authored by Claude Fable 5 in the main thread. Every number on this page was
 // produced by running the files below; the expected outputs are the files'
@@ -92,11 +89,11 @@ export const content = {
       description: 'The completed practice variation; the page shows the region between its answer markers.' },
     { path: 'python/fixtures/expected-output.txt', role: 'fixture', language: 'text', source: expectedOutput,
       description: 'What solution.py prints, byte for byte. The test runs the file alone and compares.' },
-    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text', source: expectedPracticeOutput,
+    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text',
       description: 'What practice_answer.py prints, byte for byte.' },
-    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python', source: lessonTests,
+    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python',
       description: 'Runs the three lesson files alone and checks the softmax arithmetic, the max trick against overflow, the temperature rules, both losses, the near-miss evaluation, the blend, and that the animation fixtures match the solution.' },
-    { path: 'python/fixtures/logits.json', role: 'fixture', language: 'json', source: logitsFixture,
+    { path: 'python/fixtures/logits.json', role: 'fixture', language: 'json',
       description: 'The classes, logits, labels, temperature, and alpha exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files. The trace fixture it replays (expected-trace.json) stays in the package and the download.' },
   ],
 

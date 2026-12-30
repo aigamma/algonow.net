@@ -115,7 +115,11 @@ The shared page renders the brief, then the visual (a slow animation of the
 example's process when the lesson has one, otherwise the checked diagram),
 then the complete solution, and the optional practice file after the
 alternatives. Supporting files remain in the repository and advanced download;
-their paths and source are not rendered as a lesson-page inventory.
+their paths and source are not rendered as a lesson-page inventory. So on a
+worked lesson every record but the two primary ones leaves `source` out (unless
+the page uses that text elsewhere, as the practice answer and the expected
+output usually are): a file the page never shows then does not ride in the
+page chunk, and the checker requires instead that the declared file exists.
 An animation must replay the real process on the lesson's own input: run the
 same loop in the browser on a fixture shared with the Python files and compare
 its trace with a fixture the Python tests derive from the solution. Pace it
@@ -261,7 +265,9 @@ narration is hash-bound once generated and only the page can be trimmed.
 Each file record is `{ path, description, source, language, role }`. The path
 is relative to the scenario directory. Import `source` from that exact file
 with `?raw`; do not maintain a copied snippet that can drift from executable
-code. Languages are `python`, `json`, `toml`, or `text`. Roles are `starter`,
+code. A worked lesson leaves `source` out of the records it does not render
+(see Delivery mechanics); its two primary records, and every record of a page
+that renders its files, keep theirs. Languages are `python`, `json`, `toml`, or `text`. Roles are `starter`,
 `fixture`, `test`, or `reference`. Include at least one of each role. Starter,
 reference, and test code must be Python under `python/`. The reference role
 identifies the complete solution; the primary reference is visible by default.

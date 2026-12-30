@@ -3,10 +3,7 @@ import LabelWindowViz from './visuals/LabelWindowViz.jsx';
 import solutionSource from './python/src/label_window/solution.py?raw';
 import starterSource from './python/src/label_window/starter.py?raw';
 import answerSource from './python/src/label_window/practice_answer.py?raw';
-import lessonTests from './python/tests/test_lesson.py?raw';
 import expectedOutput from './python/fixtures/expected-output.txt?raw';
-import expectedPracticeOutput from './python/fixtures/expected-practice-output.txt?raw';
-import ticketsFixture from './python/fixtures/tickets.json?raw';
 
 // Authored by Claude Fable 5.2 in the main thread. Every result on this page
 // was produced by running the files below; the expected outputs are the files'
@@ -93,11 +90,11 @@ export const content = {
       description: 'The completed practice variation; the page shows the region between its answer markers.' },
     { path: 'python/fixtures/expected-output.txt', role: 'fixture', language: 'text', source: expectedOutput,
       description: 'What solution.py prints, byte for byte. The test runs the file alone and compares.' },
-    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text', source: expectedPracticeOutput,
+    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text',
       description: 'What practice_answer.py prints, byte for byte.' },
-    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python', source: lessonTests,
+    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python',
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks days_between against days counted one at a time on a calendar written out by hand, and label against a label made from the days of the window written out as text, shows that a label of the rule never changes at a later snapshot while a label as shipped does, checks the edges of the window to the day, and the practice variation with four wrong versions of it, and pins the animation fixtures to the solution. The measurement on a seeded history of 12,000 tickets is in test_measurements.py, in the project download.' },
-    { path: 'python/fixtures/tickets.json', role: 'fixture', language: 'json', source: ticketsFixture,
+    { path: 'python/fixtures/tickets.json', role: 'fixture', language: 'json',
       description: 'The tickets, the day of the snapshot, the window, and what came later, exactly as solution.py defines them; the animation labels this copy and a test pins it to the files.' },
   ],
 

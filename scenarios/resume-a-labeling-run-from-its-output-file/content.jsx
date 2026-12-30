@@ -3,10 +3,7 @@ import LabelingResumeViz from './visuals/LabelingResumeViz.jsx';
 import solutionSource from './python/src/labeling_resume/solution.py?raw';
 import starterSource from './python/src/labeling_resume/starter.py?raw';
 import answerSource from './python/src/labeling_resume/practice_answer.py?raw';
-import lessonTests from './python/tests/test_lesson.py?raw';
 import expectedOutput from './python/fixtures/expected-output.txt?raw';
-import expectedPracticeOutput from './python/fixtures/expected-practice-output.txt?raw';
-import promptsFixture from './python/fixtures/prompts.json?raw';
 
 // Authored by Claude Fable 5.2 in the main thread. Every result on this page
 // was produced by running the files below; the expected outputs are the files'
@@ -100,11 +97,11 @@ export const content = {
       description: 'The completed practice variation; the page shows the region between its answer markers.' },
     { path: 'python/fixtures/expected-output.txt', role: 'fixture', language: 'text', source: expectedOutput,
       description: 'What solution.py prints, byte for byte. The test runs the file alone and compares.' },
-    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text', source: expectedPracticeOutput,
+    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text',
       description: 'What practice_answer.py prints, byte for byte.' },
-    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python', source: lessonTests,
+    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python',
       description: 'Runs the three lesson files alone, compares their output byte for byte, and checks that they leave no file behind; checks append and write, the stand-in teacher, that what shipped writes nothing until it is done, the reading of whole, cut, blank, and foreign lines against a reading made another way, that every label is in the file before the next call, a kill during each of the eight calls with and without a cut line, labels that are already in the file, and the practice variation with seven wrong versions of it, and pins the animation fixtures to the solution. The seeded property checks and the measurement of what shipped are in test_measurements.py, in the project download.' },
-    { path: 'python/fixtures/prompts.json', role: 'fixture', language: 'json', source: promptsFixture,
+    { path: 'python/fixtures/prompts.json', role: 'fixture', language: 'json',
       description: 'The eight prompts, the rules of the stand-in teacher, the call of the kill, and the cut line exactly as the lesson files have them, with the lines of the practice variation; the animation runs on this copy and a test pins it to the files.' },
   ],
 

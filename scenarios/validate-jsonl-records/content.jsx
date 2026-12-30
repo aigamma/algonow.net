@@ -3,10 +3,7 @@ import JsonlValidationViz from './visuals/JsonlValidationViz.jsx';
 import solutionSource from './python/src/jsonl_validation/solution.py?raw';
 import starterSource from './python/src/jsonl_validation/starter.py?raw';
 import answerSource from './python/src/jsonl_validation/practice_answer.py?raw';
-import lessonTests from './python/tests/test_lesson.py?raw';
 import expectedOutput from './python/fixtures/expected-output.txt?raw';
-import expectedPracticeOutput from './python/fixtures/expected-practice-output.txt?raw';
-import linesFixture from './python/fixtures/lines.json?raw';
 
 // Authored by Claude Fable 5 in the main thread. Every number on this page was
 // produced by running the files below; the expected outputs are the files'
@@ -100,11 +97,11 @@ export const content = {
       description: 'The completed practice variation; the page shows the region between its answer markers.' },
     { path: 'python/fixtures/expected-output.txt', role: 'fixture', language: 'text', source: expectedOutput,
       description: 'What solution.py prints, byte for byte. The test runs the file alone and compares.' },
-    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text', source: expectedPracticeOutput,
+    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text',
       description: 'What practice_answer.py prints, byte for byte.' },
-    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python', source: lessonTests,
+    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python',
       description: 'Runs the three lesson files alone and checks every rejection reason at its boundary, that the generator is lazy and never raises on content, the duplicate rule, and the unguarded and half-guarded readers that shipped, and pins the animation fixtures to the solution.' },
-    { path: 'python/fixtures/lines.json', role: 'fixture', language: 'json', source: linesFixture,
+    { path: 'python/fixtures/lines.json', role: 'fixture', language: 'json',
       description: 'The nine lines, the answer limit, and the practice file\'s ten lines, exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files. The trace fixture it replays ships in the project download.' },
   ],
 

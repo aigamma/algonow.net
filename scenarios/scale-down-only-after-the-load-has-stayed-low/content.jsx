@@ -3,10 +3,7 @@ import SteadyScaleViz from './visuals/SteadyScaleViz.jsx';
 import solutionSource from './python/src/steady_scale/solution.py?raw';
 import starterSource from './python/src/steady_scale/starter.py?raw';
 import answerSource from './python/src/steady_scale/practice_answer.py?raw';
-import lessonTests from './python/tests/test_lesson.py?raw';
 import expectedOutput from './python/fixtures/expected-output.txt?raw';
-import expectedPracticeOutput from './python/fixtures/expected-practice-output.txt?raw';
-import loadsFixture from './python/fixtures/loads.json?raw';
 
 // Authored by Claude Fable 5.2 in the main thread. Every result on this page
 // was produced by running the files below; the expected outputs are the files'
@@ -95,11 +92,11 @@ export const content = {
       description: 'The completed practice variation; the page shows the region between its answer markers.' },
     { path: 'python/fixtures/expected-output.txt', role: 'fixture', language: 'text', source: expectedOutput,
       description: 'What solution.py prints, byte for byte. The test runs the file alone and compares.' },
-    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text', source: expectedPracticeOutput,
+    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text',
       description: 'What practice_answer.py prints, byte for byte.' },
-    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python', source: lessonTests,
+    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python',
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks both plans and the play of a plan against ones made another way on seeded loads, checks that a longer window never plans fewer replicas, and the practice variation with five wrong versions of it, and pins the animation fixtures to the solution. The measurement on a seeded day of 1,440 minutes is in test_measurements.py, in the project download.' },
-    { path: 'python/fixtures/loads.json', role: 'fixture', language: 'json', source: loadsFixture,
+    { path: 'python/fixtures/loads.json', role: 'fixture', language: 'json',
       description: 'The requests of the 24 minutes, the capacity, the loading time, the window, and the replicas at the start exactly as the files define them, with the night of the practice variation; the animation plays its plans on this copy and a test pins it to the files.' },
   ],
 

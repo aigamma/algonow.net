@@ -3,10 +3,7 @@ import GroundingViz from './visuals/GroundingViz.jsx';
 import solutionSource from './python/src/grounding_check/solution.py?raw';
 import starterSource from './python/src/grounding_check/starter.py?raw';
 import answerSource from './python/src/grounding_check/practice_answer.py?raw';
-import lessonTests from './python/tests/test_lesson.py?raw';
 import expectedOutput from './python/fixtures/expected-output.txt?raw';
-import expectedPracticeOutput from './python/fixtures/expected-practice-output.txt?raw';
-import answerFixture from './python/fixtures/answer.json?raw';
 
 // Authored by Claude Fable 5 in the main thread. Every number on this page was
 // produced by running the files below; the expected outputs are the files'
@@ -106,11 +103,11 @@ export const content = {
       description: 'The completed practice variation; the page shows the region between its answer markers.' },
     { path: 'python/fixtures/expected-output.txt', role: 'fixture', language: 'text', source: expectedOutput,
       description: 'What solution.py prints, byte for byte. The test runs the file alone and compares.' },
-    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text', source: expectedPracticeOutput,
+    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text',
       description: 'What practice_answer.py prints, byte for byte.' },
-    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python', source: lessonTests,
+    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python',
       description: 'Runs the three lesson files alone and checks the splitter, the citation split, the word sets, the score edges, the threshold boundary, the tie rule, the rejected answer, the practice verdicts, and the animation fixtures, and measures the citation-presence check that shipped against the overlap check on the same answer.' },
-    { path: 'python/fixtures/answer.json', role: 'fixture', language: 'json', source: answerFixture,
+    { path: 'python/fixtures/answer.json', role: 'fixture', language: 'json',
       description: 'The chunks, the answer, the threshold, and the stopwords exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files. The trace fixture it replays ships in the project download.' },
   ],
 

@@ -3,10 +3,7 @@ import ApproximateIndexViz from './visuals/ApproximateIndexViz.jsx';
 import solutionSource from './python/src/approximate_index/solution.py?raw';
 import starterSource from './python/src/approximate_index/starter.py?raw';
 import answerSource from './python/src/approximate_index/practice_answer.py?raw';
-import lessonTests from './python/tests/test_lesson.py?raw';
 import expectedOutput from './python/fixtures/expected-output.txt?raw';
-import expectedPracticeOutput from './python/fixtures/expected-practice-output.txt?raw';
-import vectorsFixture from './python/fixtures/vectors.json?raw';
 
 // Authored by Claude Fable 5.2 in the main thread. Every result on this page
 // was produced by running the files below; the expected outputs are the files'
@@ -97,11 +94,11 @@ export const content = {
       description: 'The completed practice variation; the page shows the region between its answer markers.' },
     { path: 'python/fixtures/expected-output.txt', role: 'fixture', language: 'text', source: expectedOutput,
       description: 'What solution.py prints, byte for byte. The test runs the file alone and compares.' },
-    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text', source: expectedPracticeOutput,
+    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text',
       description: 'What practice_answer.py prints, byte for byte.' },
-    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python', source: lessonTests,
+    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python',
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks the cells and both searches against ones made another way on seeded indexes, checks that more probes never find less and that every cell searched is exact search, and the practice variation with three wrong versions of it, and pins the animation fixtures to the solution. The measurement on a seeded index of 1,500 vectors is in test_measurements.py, in the project download.' },
-    { path: 'python/fixtures/vectors.json', role: 'fixture', language: 'json', source: vectorsFixture,
+    { path: 'python/fixtures/vectors.json', role: 'fixture', language: 'json',
       description: 'The chunks, the centers, the queries, the number of chunks a search returns, and the target exactly as the files define them; the animation runs its searches on this copy and a test pins it to the files.' },
   ],
 

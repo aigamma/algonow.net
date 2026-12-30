@@ -3,10 +3,7 @@ import VotesViz from './visuals/VotesViz.jsx';
 import solutionSource from './python/src/teacher_votes/solution.py?raw';
 import starterSource from './python/src/teacher_votes/starter.py?raw';
 import answerSource from './python/src/teacher_votes/practice_answer.py?raw';
-import lessonTests from './python/tests/test_lesson.py?raw';
 import expectedOutput from './python/fixtures/expected-output.txt?raw';
-import expectedPracticeOutput from './python/fixtures/expected-practice-output.txt?raw';
-import samplesFixture from './python/fixtures/samples.json?raw';
 
 // Authored by Claude Fable 5 in the main thread. Every number on this page was
 // produced by running the files below; the expected outputs are the files'
@@ -96,11 +93,11 @@ export const content = {
       description: 'The completed practice variation; the page shows the region between its answer markers.' },
     { path: 'python/fixtures/expected-output.txt', role: 'fixture', language: 'text', source: expectedOutput,
       description: 'What solution.py prints, byte for byte. The test runs the file alone and compares.' },
-    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text', source: expectedPracticeOutput,
+    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text',
       description: 'What practice_answer.py prints, byte for byte.' },
-    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python', source: lessonTests,
+    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python',
       description: 'Runs the three lesson files alone, checks the normalization, every tally against a plain-dictionary count, the decisions, the threshold edges, the rejected inputs, the practice tiers, and what the first-sample labels got wrong; pins the animation fixtures to the solution.' },
-    { path: 'python/fixtures/samples.json', role: 'fixture', language: 'json', source: samplesFixture,
+    { path: 'python/fixtures/samples.json', role: 'fixture', language: 'json',
       description: 'The five prompts with their sampled answers and the threshold exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files.' },
   ],
 

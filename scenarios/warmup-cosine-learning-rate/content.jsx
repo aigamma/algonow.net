@@ -3,10 +3,7 @@ import LrScheduleViz from './visuals/LrScheduleViz.jsx';
 import solutionSource from './python/src/lr_schedule/solution.py?raw';
 import starterSource from './python/src/lr_schedule/starter.py?raw';
 import answerSource from './python/src/lr_schedule/practice_answer.py?raw';
-import lessonTests from './python/tests/test_lesson.py?raw';
 import expectedOutput from './python/fixtures/expected-output.txt?raw';
-import expectedPracticeOutput from './python/fixtures/expected-practice-output.txt?raw';
-import scheduleFixture from './python/fixtures/schedule.json?raw';
 
 // Authored by Claude Fable 5. Every number on this page was produced by running
 // the files below; the expected outputs are the files' actual output, compared
@@ -85,11 +82,11 @@ export const content = {
       description: 'The completed practice variation; the page shows the region between its answer markers.' },
     { path: 'python/fixtures/expected-output.txt', role: 'fixture', language: 'text', source: expectedOutput,
       description: 'What solution.py prints, byte for byte. The test runs the file alone and compares.' },
-    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text', source: expectedPracticeOutput,
+    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text',
       description: 'What practice_answer.py prints, byte for byte.' },
-    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python', source: lessonTests,
+    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python',
       description: 'Runs the three lesson files alone and checks the warmup line, the exact peak, the midpoint, the landing at zero, the band, the edges, the hold, and that the animation fixtures match the functions; measures the constant rate that shipped on the same run.' },
-    { path: 'python/fixtures/schedule.json', role: 'fixture', language: 'json', source: scheduleFixture,
+    { path: 'python/fixtures/schedule.json', role: 'fixture', language: 'json',
       description: 'The total steps, warmup steps, hold steps, and peak exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files.' },
   ],
 

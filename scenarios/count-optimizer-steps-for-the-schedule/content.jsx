@@ -3,10 +3,7 @@ import StepCountViz from './visuals/StepCountViz.jsx';
 import solutionSource from './python/src/step_count/solution.py?raw';
 import starterSource from './python/src/step_count/starter.py?raw';
 import answerSource from './python/src/step_count/practice_answer.py?raw';
-import lessonTests from './python/tests/test_lesson.py?raw';
 import expectedOutput from './python/fixtures/expected-output.txt?raw';
-import expectedPracticeOutput from './python/fixtures/expected-practice-output.txt?raw';
-import runFixture from './python/fixtures/run.json?raw';
 
 // Authored by Claude Fable 5.2 in the main thread. Every result on this page
 // was produced by running the files below; the expected outputs are the files'
@@ -100,11 +97,11 @@ export const content = {
       description: 'The completed practice variation; the page shows the region between its answer markers.' },
     { path: 'python/fixtures/expected-output.txt', role: 'fixture', language: 'text', source: expectedOutput,
       description: 'What solution.py prints, byte for byte. The test runs the file alone and compares.' },
-    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text', source: expectedPracticeOutput,
+    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text',
       description: 'What practice_answer.py prints, byte for byte.' },
-    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python', source: lessonTests,
+    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python',
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks the count against a training loop that is walked one micro-batch at a time, the schedule against another form of the same curve, the refusal of counts that cannot be and of a step outside the schedule, and the practice variation with three wrong versions of it, and pins the animation fixtures to the solution. The seeded property checks and the measurement of what shipped are in test_measurements.py, in the project download.' },
-    { path: 'python/fixtures/run.json', role: 'fixture', language: 'json', source: runFixture,
+    { path: 'python/fixtures/run.json', role: 'fixture', language: 'json',
       description: 'The size of the run and the share of warmup exactly as the lesson files define them, and the steps at which the animation compares its curve with the Python run; a test pins it to the files.' },
   ],
 

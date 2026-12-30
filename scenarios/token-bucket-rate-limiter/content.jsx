@@ -3,10 +3,7 @@ import TokenBucketViz from './visuals/TokenBucketViz.jsx';
 import solutionSource from './python/src/token_bucket/solution.py?raw';
 import starterSource from './python/src/token_bucket/starter.py?raw';
 import answerSource from './python/src/token_bucket/practice_answer.py?raw';
-import lessonTests from './python/tests/test_lesson.py?raw';
 import expectedOutput from './python/fixtures/expected-output.txt?raw';
-import expectedPracticeOutput from './python/fixtures/expected-practice-output.txt?raw';
-import requestsFixture from './python/fixtures/requests.json?raw';
 
 // Authored by Claude Fable 5 in the main thread. Every number on this page was
 // produced by running the files below; the expected outputs are the files'
@@ -96,11 +93,11 @@ export const content = {
       description: 'The completed practice variation; the page shows the region between its answer markers.' },
     { path: 'python/fixtures/expected-output.txt', role: 'fixture', language: 'text', source: expectedOutput,
       description: 'What solution.py prints, byte for byte. The test runs the file alone and compares.' },
-    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text', source: expectedPracticeOutput,
+    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text',
       description: 'What practice_answer.py prints, byte for byte.' },
-    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python', source: lessonTests,
+    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python',
       description: 'Runs the three lesson files alone, checks every level and decision, the refill cap, the exact-token boundary, the rejected settings and arrivals, the per-tenant buckets, and measures forwarding everything against the bucket on the same arrivals; pins the animation fixtures to the solution.' },
-    { path: 'python/fixtures/requests.json', role: 'fixture', language: 'json', source: requestsFixture,
+    { path: 'python/fixtures/requests.json', role: 'fixture', language: 'json',
       description: 'The eight arrivals with their tenants, the capacity, the rate, and the evaluation windows exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files.' },
   ],
 

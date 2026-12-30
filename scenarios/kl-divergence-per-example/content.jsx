@@ -3,10 +3,7 @@ import KlDivergenceViz from './visuals/KlDivergenceViz.jsx';
 import solutionSource from './python/src/divergence/solution.py?raw';
 import starterSource from './python/src/divergence/starter.py?raw';
 import answerSource from './python/src/divergence/practice_answer.py?raw';
-import lessonTests from './python/tests/test_lesson.py?raw';
 import expectedOutput from './python/fixtures/expected-output.txt?raw';
-import expectedPracticeOutput from './python/fixtures/expected-practice-output.txt?raw';
-import examplesFixture from './python/fixtures/examples.json?raw';
 
 // Authored by Claude Fable 5. Every number on this page was produced by
 // running the files below; the expected outputs are the files' actual output,
@@ -99,11 +96,11 @@ export const content = {
       description: 'The completed practice variation; the page shows the region between its answer markers.' },
     { path: 'python/fixtures/expected-output.txt', role: 'fixture', language: 'text', source: expectedOutput,
       description: 'What solution.py prints, byte for byte. The test runs the file alone and compares.' },
-    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text', source: expectedPracticeOutput,
+    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text',
       description: 'What practice_answer.py prints, byte for byte.' },
-    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python', source: lessonTests,
+    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python',
       description: 'Runs the three lesson files alone, checks the distribution guard, the hand-computed term, the clipping policy, the asymmetry, the ranking and its tie-break, the practice symmetry and bounds, and measures the top-route agreement that shipped against the divergence on the same examples.' },
-    { path: 'python/fixtures/examples.json', role: 'fixture', language: 'json', source: examplesFixture,
+    { path: 'python/fixtures/examples.json', role: 'fixture', language: 'json',
       description: 'The four examples, the routes, the tolerance, the floor, and the threshold exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files.' },
   ],
 

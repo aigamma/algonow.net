@@ -3,10 +3,7 @@ import PercentileViz from './visuals/PercentileViz.jsx';
 import solutionSource from './python/src/latency_percentiles/solution.py?raw';
 import starterSource from './python/src/latency_percentiles/starter.py?raw';
 import answerSource from './python/src/latency_percentiles/practice_answer.py?raw';
-import lessonTests from './python/tests/test_lesson.py?raw';
 import expectedOutput from './python/fixtures/expected-output.txt?raw';
-import expectedPracticeOutput from './python/fixtures/expected-practice-output.txt?raw';
-import latenciesFixture from './python/fixtures/latencies.json?raw';
 
 // Authored by Claude Fable 5 in the main thread. Every number on this page was
 // produced by running the files below; the expected outputs are the files'
@@ -99,11 +96,11 @@ export const content = {
       description: 'The completed practice variation; the page shows the region between its answer markers.' },
     { path: 'python/fixtures/expected-output.txt', role: 'fixture', language: 'text', source: expectedOutput,
       description: 'What solution.py prints, byte for byte. The test runs the file alone and compares.' },
-    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text', source: expectedPracticeOutput,
+    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text',
       description: 'What practice_answer.py prints, byte for byte.' },
-    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python', source: lessonTests,
+    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python',
       description: 'Runs the three lesson files alone, checks every percentile and mean, the nearest rank against a brute-force definition on both lists and on seeded random lists, the boundaries and rejected inputs, the practice against the statistics module, and measures how the mean and the tail disagree; pins the animation fixtures to the solution.' },
-    { path: 'python/fixtures/latencies.json', role: 'fixture', language: 'json', source: latenciesFixture,
+    { path: 'python/fixtures/latencies.json', role: 'fixture', language: 'json',
       description: 'The two deployments and the three percentiles exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files.' },
   ],
 

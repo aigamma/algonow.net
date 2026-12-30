@@ -3,10 +3,7 @@ import ServingTemperatureViz from './visuals/ServingTemperatureViz.jsx';
 import solutionSource from './python/src/serving_temperature/solution.py?raw';
 import starterSource from './python/src/serving_temperature/starter.py?raw';
 import answerSource from './python/src/serving_temperature/practice_answer.py?raw';
-import lessonTests from './python/tests/test_lesson.py?raw';
 import expectedOutput from './python/fixtures/expected-output.txt?raw';
-import expectedPracticeOutput from './python/fixtures/expected-practice-output.txt?raw';
-import scoresFixture from './python/fixtures/scores.json?raw';
 
 // Authored by Claude Fable 5.2 in the main thread. Every result on this page
 // was produced by running the files below; the expected outputs are the files'
@@ -95,11 +92,11 @@ export const content = {
       description: 'The completed practice variation; the page shows the region between its answer markers.' },
     { path: 'python/fixtures/expected-output.txt', role: 'fixture', language: 'text', source: expectedOutput,
       description: 'What solution.py prints, byte for byte. The test runs the file alone and compares.' },
-    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text', source: expectedPracticeOutput,
+    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text',
       description: 'What practice_answer.py prints, byte for byte.' },
-    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python', source: lessonTests,
+    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python',
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks that the six tickets are tickets of the seeded student, checks the softmax against one made another way on 300 seeded sets of scores, checks that no temperature changes a label, and the practice variation with three wrong versions of it, and pins the animation fixtures to the solution. The measurement on a seeded student and 2,000 tickets is in test_measurements.py, in the project download.' },
-    { path: 'python/fixtures/scores.json', role: 'fixture', language: 'json', source: scoresFixture,
+    { path: 'python/fixtures/scores.json', role: 'fixture', language: 'json',
       description: 'The temperature of the distillation, the threshold, the labels, and the scores of the six tickets exactly as the files define them; the animation computes its shares from this copy and a test pins it to the files.' },
   ],
 

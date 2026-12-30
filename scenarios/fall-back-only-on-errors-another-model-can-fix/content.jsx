@@ -3,10 +3,7 @@ import ModelFallbackViz from './visuals/ModelFallbackViz.jsx';
 import solutionSource from './python/src/model_fallback/solution.py?raw';
 import starterSource from './python/src/model_fallback/starter.py?raw';
 import answerSource from './python/src/model_fallback/practice_answer.py?raw';
-import lessonTests from './python/tests/test_lesson.py?raw';
 import expectedOutput from './python/fixtures/expected-output.txt?raw';
-import expectedPracticeOutput from './python/fixtures/expected-practice-output.txt?raw';
-import requestsFixture from './python/fixtures/requests.json?raw';
 
 // Authored by Claude Fable 5.2 in the main thread. Every result on this page
 // was produced by running the files below; the expected outputs are the files'
@@ -99,11 +96,11 @@ export const content = {
       description: 'The completed practice variation; the page shows the region between its answer markers.' },
     { path: 'python/fixtures/expected-output.txt', role: 'fixture', language: 'text', source: expectedOutput,
       description: 'What solution.py prints, byte for byte. The test runs the file alone and compares.' },
-    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text', source: expectedPracticeOutput,
+    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text',
       description: 'What practice_answer.py prints, byte for byte.' },
-    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python', source: lessonTests,
+    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python',
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks every walk down the chain against one read off what each model does with the request, that a wrong request and an unexpected error are passed on at once, that what shipped hides both, the error when nobody answers, which kinds of error an except clause catches, and the practice variation with four wrong versions of it, and pins the animation fixtures to the solution. The seeded property checks and the measurement of what shipped are in test_measurements.py, in the project download.' },
-    { path: 'python/fixtures/requests.json', role: 'fixture', language: 'json', source: requestsFixture,
+    { path: 'python/fixtures/requests.json', role: 'fixture', language: 'json',
       description: 'The models and the four requests exactly as the lesson files define them, and the weakest model of the practice variation; the animation runs on this copy and a test pins it to the files.' },
   ],
 

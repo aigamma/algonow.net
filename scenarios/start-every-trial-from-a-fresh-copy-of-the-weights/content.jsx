@@ -3,10 +3,7 @@ import FreshTrialsViz from './visuals/FreshTrialsViz.jsx';
 import solutionSource from './python/src/fresh_trials/solution.py?raw';
 import starterSource from './python/src/fresh_trials/starter.py?raw';
 import answerSource from './python/src/fresh_trials/practice_answer.py?raw';
-import lessonTests from './python/tests/test_lesson.py?raw';
 import expectedOutput from './python/fixtures/expected-output.txt?raw';
-import expectedPracticeOutput from './python/fixtures/expected-practice-output.txt?raw';
-import trialsFixture from './python/fixtures/trials.json?raw';
 
 // Authored by Claude Fable 5.2 in the main thread. Every result on this page
 // was produced by running the files below; the expected outputs are the files'
@@ -93,11 +90,11 @@ export const content = {
       description: 'The completed practice variation; the page shows the region between its answer markers.' },
     { path: 'python/fixtures/expected-output.txt', role: 'fixture', language: 'text', source: expectedOutput,
       description: 'What solution.py prints, byte for byte. The test runs the file alone and compares.' },
-    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text', source: expectedPracticeOutput,
+    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text',
       description: 'What practice_answer.py prints, byte for byte.' },
-    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python', source: lessonTests,
+    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python',
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks the loss, the training, and both sweeps against ones made another way, tries all 120 orders of the five rates, makes a trial change the start to see the check of the sweep stop it, and checks the practice variation with three wrong versions of it; it also pins the animation fixtures to the solution. The measurement on 200 seeded tasks is in test_measurements.py, in the project download.' },
-    { path: 'python/fixtures/trials.json', role: 'fixture', language: 'json', source: trialsFixture,
+    { path: 'python/fixtures/trials.json', role: 'fixture', language: 'json',
       description: 'The rates, the pretrained weights, the fourteen rows, and the steps of a trial exactly as the files define them, with the weights of the practice variation; the animation trains its trials on this copy and a test pins it to the files.' },
   ],
 

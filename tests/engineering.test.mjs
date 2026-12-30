@@ -188,6 +188,21 @@ test('primary selection needs one literal Python starter and reference together'
   assert.match(check(f.content.replace('source:f0',"source:'copied code'")),/source must be imported from the actual file/);
 });
 
+test('a worked lesson may leave out the source of a file it does not render, which must still exist; its primary files and every file of a page that renders them all keep theirs', t => {
+  const f = primaryFixture(t);
+  const check = (source, directory = f.directory) => validateScenarioContent(source,{directory}).join('\n');
+  const without = (source, i) => source.replace(new RegExp(`import f${i} from [^\\n]+\\n`), '').replace(`,source:f${i}`, '');
+  assert.equal(check(without(without(f.content, 2), 3)), '');
+  assert.match(check(without(f.content, 2).replace('python/tests/test_probe.py', 'python/tests/test_gone.py')), /test_gone\.py: declared file does not exist/);
+  assert.match(check(without(f.content, 2).replace('python/tests/test_probe.py', '../outside.py')), /Unsafe relative file path/);
+  assert.match(check(without(f.content, 0)), /starter\.py: source must be imported from the actual file/);
+  assert.match(check(without(f.content, 1)), /solution\.py: source must be imported from the actual file/);
+  assert.match(check(without(f.content, 2).replace(',source:f3', ",source:'copied'")), /probe\.json: source must be imported from the actual file/);
+  const plain = fixture(t);
+  assert.equal(check(plain.content, plain.directory), '');
+  assert.match(check(without(plain.content, 2), plain.directory), /test_probe\.py: source must be imported from the actual file/);
+});
+
 test('starter exit contract accepts only integer zero or one', t => {
   const f = fixture(t);
   const check = () => validateScenarioContract(f.contract,f.scenario,{directory:f.directory}).join('\n');

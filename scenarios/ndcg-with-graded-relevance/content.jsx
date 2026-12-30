@@ -3,10 +3,7 @@ import GradedRankingViz from './visuals/GradedRankingViz.jsx';
 import solutionSource from './python/src/graded_ranking/solution.py?raw';
 import starterSource from './python/src/graded_ranking/starter.py?raw';
 import answerSource from './python/src/graded_ranking/practice_answer.py?raw';
-import lessonTests from './python/tests/test_lesson.py?raw';
 import expectedOutput from './python/fixtures/expected-output.txt?raw';
-import expectedPracticeOutput from './python/fixtures/expected-practice-output.txt?raw';
-import queriesFixture from './python/fixtures/queries.json?raw';
 
 // Authored by Claude Fable 5.2 in the main thread. Every result on this page
 // was produced by running the files below; the expected outputs are the files'
@@ -99,11 +96,11 @@ export const content = {
       description: 'The completed practice variation; the page shows the region between its answer markers.' },
     { path: 'python/fixtures/expected-output.txt', role: 'fixture', language: 'text', source: expectedOutput,
       description: 'What solution.py prints, byte for byte. The test runs the file alone and compares.' },
-    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text', source: expectedPracticeOutput,
+    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text',
       description: 'What practice_answer.py prints, byte for byte.' },
-    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python', source: lessonTests,
+    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python',
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks every score against one whose best possible ranking was found by trying every order of the judged pages, the gain and the discount of each rank, that only the first k results count, the refusal of a query that cannot be scored, what shipped, and the practice variation with two wrong versions of it, and pins the animation fixtures to the solution. The seeded property checks and the measurement of what shipped are in test_measurements.py, in the project download.' },
-    { path: 'python/fixtures/queries.json', role: 'fixture', language: 'json', source: queriesFixture,
+    { path: 'python/fixtures/queries.json', role: 'fixture', language: 'json',
       description: 'The four queries with their grades and both rankings exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files.' },
   ],
 

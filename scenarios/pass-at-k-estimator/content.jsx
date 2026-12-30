@@ -3,10 +3,7 @@ import PassAtKViz from './visuals/PassAtKViz.jsx';
 import solutionSource from './python/src/pass_at_k/solution.py?raw';
 import starterSource from './python/src/pass_at_k/starter.py?raw';
 import answerSource from './python/src/pass_at_k/practice_answer.py?raw';
-import lessonTests from './python/tests/test_lesson.py?raw';
 import expectedOutput from './python/fixtures/expected-output.txt?raw';
-import expectedPracticeOutput from './python/fixtures/expected-practice-output.txt?raw';
-import problemsFixture from './python/fixtures/problems.json?raw';
 
 // Authored by Claude Fable 5. Every number on this page was produced by
 // running the files below; the expected outputs are the files' actual output,
@@ -92,11 +89,11 @@ export const content = {
       description: 'The completed practice variation; the page shows the region between its answer markers.' },
     { path: 'python/fixtures/expected-output.txt', role: 'fixture', language: 'text', source: expectedOutput,
       description: 'What solution.py prints, byte for byte. The test runs the file alone and compares.' },
-    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text', source: expectedPracticeOutput,
+    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text',
       description: 'What practice_answer.py prints, byte for byte.' },
-    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python', source: lessonTests,
+    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python',
       description: 'Runs the three lesson files alone, checks every estimate against the subsets it stands for by brute force, the identities at k of 1 and k of n, the guards, the practice estimator, the fixtures the animation replays, and measures the any-correct rate that shipped against pass at one and pass at three on the same samples.' },
-    { path: 'python/fixtures/problems.json', role: 'fixture', language: 'json', source: problemsFixture,
+    { path: 'python/fixtures/problems.json', role: 'fixture', language: 'json',
       description: 'The six problems and the k values exactly as the lesson files define them, plus which problem the figure enumerates; the animation runs on this copy and a test pins it to the files.' },
   ],
 

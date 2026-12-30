@@ -3,10 +3,7 @@ import PairwiseFitViz from './visuals/PairwiseFitViz.jsx';
 import solutionSource from './python/src/pairwise_fit/solution.py?raw';
 import starterSource from './python/src/pairwise_fit/starter.py?raw';
 import answerSource from './python/src/pairwise_fit/practice_answer.py?raw';
-import lessonTests from './python/tests/test_lesson.py?raw';
 import expectedOutput from './python/fixtures/expected-output.txt?raw';
-import expectedPracticeOutput from './python/fixtures/expected-practice-output.txt?raw';
-import gamesFixture from './python/fixtures/games.json?raw';
 
 // Authored by Claude Fable 5.2 in the main thread. Every result on this page
 // was produced by running the files below; the expected outputs are the files'
@@ -95,11 +92,11 @@ export const content = {
       description: 'The completed practice variation; the page shows the region between its answer markers.' },
     { path: 'python/fixtures/expected-output.txt', role: 'fixture', language: 'text', source: expectedOutput,
       description: 'What solution.py prints, byte for byte. The test runs the file alone and compares.' },
-    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text', source: expectedPracticeOutput,
+    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text',
       description: 'What practice_answer.py prints, byte for byte.' },
-    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python', source: lessonTests,
+    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python',
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks the Elo chance against one written another way, checks that Elo gives what it takes after every game and names other first places for 200 shuffled orders of the file, checks that the fit expects exactly the wins that happened and is the same for 21 other orders, and that it refuses a prompt that never won or never lost, checks the practice variation with four wrong versions of it, and pins the animation fixtures to the solution. The measurement on 40 seeded leagues is in test_measurements.py, in the project download.' },
-    { path: 'python/fixtures/games.json', role: 'fixture', language: 'json', source: gamesFixture,
+    { path: 'python/fixtures/games.json', role: 'fixture', language: 'json',
       description: 'The forty games and the settings of Elo and of the fit exactly as solution.py defines them; the animation rates and fits this copy and a test pins it to the files.' },
   ],
 

@@ -3,10 +3,7 @@ import HistoryViz from './visuals/HistoryViz.jsx';
 import solutionSource from './python/src/chat_history/solution.py?raw';
 import starterSource from './python/src/chat_history/starter.py?raw';
 import answerSource from './python/src/chat_history/practice_answer.py?raw';
-import lessonTests from './python/tests/test_lesson.py?raw';
 import expectedOutput from './python/fixtures/expected-output.txt?raw';
-import expectedPracticeOutput from './python/fixtures/expected-practice-output.txt?raw';
-import conversationFixture from './python/fixtures/conversation.json?raw';
 
 // Authored by Claude Fable 5.2 in the main thread. Every number on this page
 // was produced by running the files below; the expected outputs are the files'
@@ -102,11 +99,11 @@ export const content = {
       description: 'The completed practice variation; the page shows the region between its answer markers.' },
     { path: 'python/fixtures/expected-output.txt', role: 'fixture', language: 'text', source: expectedOutput,
       description: 'What solution.py prints, byte for byte. The test runs the file alone and compares.' },
-    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text', source: expectedPracticeOutput,
+    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text',
       description: 'What practice_answer.py prints, byte for byte.' },
-    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python', source: lessonTests,
+    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python',
       description: 'Runs the three lesson files alone, checks the result against a brute-force search over every suffix of the history for every budget and on seeded random conversations, the boundaries and rejected inputs, the practice variation, and what the shipped rule and a skipping variant send on the same conversation; pins the animation fixtures to the solution.' },
-    { path: 'python/fixtures/conversation.json', role: 'fixture', language: 'json', source: conversationFixture,
+    { path: 'python/fixtures/conversation.json', role: 'fixture', language: 'json',
       description: 'The system message, the seven turns, and the two budgets exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files.' },
   ],
 

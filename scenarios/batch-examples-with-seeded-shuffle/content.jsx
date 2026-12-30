@@ -3,10 +3,7 @@ import BatchShuffleViz from './visuals/BatchShuffleViz.jsx';
 import solutionSource from './python/src/batching/solution.py?raw';
 import starterSource from './python/src/batching/starter.py?raw';
 import answerSource from './python/src/batching/practice_answer.py?raw';
-import lessonTests from './python/tests/test_lesson.py?raw';
 import expectedOutput from './python/fixtures/expected-output.txt?raw';
-import expectedPracticeOutput from './python/fixtures/expected-practice-output.txt?raw';
-import examplesFixture from './python/fixtures/examples.json?raw';
 
 // Authored by Claude Fable 5 in the main thread. Every number on this page was
 // produced by running the files below; the expected outputs are the files'
@@ -101,11 +98,11 @@ export const content = {
       description: 'The completed practice variation; the page shows the region between its answer markers.' },
     { path: 'python/fixtures/expected-output.txt', role: 'fixture', language: 'text', source: expectedOutput,
       description: 'What solution.py prints, byte for byte. The test runs the file alone and compares.' },
-    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text', source: expectedPracticeOutput,
+    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text',
       description: 'What practice_answer.py prints, byte for byte.' },
-    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python', source: lessonTests,
+    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python',
       description: 'Runs the three lesson files alone, pins every batch of both seeds id by id, checks the copy, the laziness, the ragged tail, and the practice drop, pins the animation fixtures, and measures the file order that shipped against the shuffle on the same examples.' },
-    { path: 'python/fixtures/examples.json', role: 'fixture', language: 'json', source: examplesFixture,
+    { path: 'python/fixtures/examples.json', role: 'fixture', language: 'json',
       description: 'The ten examples, the batch size, the seed, and the epoch count exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files. The trace fixture it replays, which also carries the shuffled order of each epoch, ships in the project download.' },
   ],
 

@@ -3,10 +3,7 @@ import RetrievalMetricsViz from './visuals/RetrievalMetricsViz.jsx';
 import solutionSource from './python/src/retrieval_metrics/solution.py?raw';
 import starterSource from './python/src/retrieval_metrics/starter.py?raw';
 import answerSource from './python/src/retrieval_metrics/practice_answer.py?raw';
-import lessonTests from './python/tests/test_lesson.py?raw';
 import expectedOutput from './python/fixtures/expected-output.txt?raw';
-import expectedPracticeOutput from './python/fixtures/expected-practice-output.txt?raw';
-import queriesFixture from './python/fixtures/queries.json?raw';
 
 // Authored by Claude Fable 5. Every number on this page was produced by
 // running the files below; the expected outputs are the files' actual output,
@@ -98,11 +95,11 @@ export const content = {
       description: 'The completed practice variation; the page shows the region between its answer markers.' },
     { path: 'python/fixtures/expected-output.txt', role: 'fixture', language: 'text', source: expectedOutput,
       description: 'What solution.py prints, byte for byte. The test runs the file alone and compares.' },
-    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text', source: expectedPracticeOutput,
+    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text',
       description: 'What practice_answer.py prints, byte for byte.' },
-    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python', source: lessonTests,
+    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python',
       description: 'Runs the three lesson files alone, checks the metrics against hand-computed rankings and their guards, pins the animation fixtures to the real functions, and measures what the two rankings share and where they differ.' },
-    { path: 'python/fixtures/queries.json', role: 'fixture', language: 'json', source: queriesFixture,
+    { path: 'python/fixtures/queries.json', role: 'fixture', language: 'json',
       description: 'The four queries and k exactly as the lesson files define them, with each relevant set written as a sorted list; the animation runs on this copy and a test pins it to the files.' },
   ],
 

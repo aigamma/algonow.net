@@ -3,10 +3,7 @@ import SoftLossViz from './visuals/SoftLossViz.jsx';
 import solutionSource from './python/src/soft_loss_scale/solution.py?raw';
 import starterSource from './python/src/soft_loss_scale/starter.py?raw';
 import answerSource from './python/src/soft_loss_scale/practice_answer.py?raw';
-import lessonTests from './python/tests/test_lesson.py?raw';
 import expectedOutput from './python/fixtures/expected-output.txt?raw';
-import expectedPracticeOutput from './python/fixtures/expected-practice-output.txt?raw';
-import ticketFixture from './python/fixtures/ticket.json?raw';
 
 // Authored by Claude Fable 5.2 in the main thread. Every result on this page
 // was produced by running the files below; the expected outputs are the files'
@@ -94,11 +91,11 @@ export const content = {
       description: 'The completed practice variation; the page shows the region between its answer markers.' },
     { path: 'python/fixtures/expected-output.txt', role: 'fixture', language: 'text', source: expectedOutput,
       description: 'What solution.py prints, byte for byte. The test runs the file alone and compares.' },
-    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text', source: expectedPracticeOutput,
+    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text',
       description: 'What practice_answer.py prints, byte for byte.' },
-    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python', source: lessonTests,
+    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python',
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks the two losses against independent versions, the measured slopes against the textbook formulas, the pulls and shares of the lesson ticket, the value the scaled soft loss settles at, and the practice variation, and pins the animation fixtures to the solution. The seeded property checks and the measurement of what shipped are in test_measurements.py, in the project download.' },
-    { path: 'python/fixtures/ticket.json', role: 'fixture', language: 'json', source: ticketFixture,
+    { path: 'python/fixtures/ticket.json', role: 'fixture', language: 'json',
       description: 'The logits, the label, the weight, and the temperatures exactly as the lesson files define them, and the batch of the practice variation; the animation runs on this copy and a test pins it to the files.' },
   ],
 

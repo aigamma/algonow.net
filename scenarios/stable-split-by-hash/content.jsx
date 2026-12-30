@@ -3,11 +3,7 @@ import StableSplitViz from './visuals/StableSplitViz.jsx';
 import solutionSource from './python/src/stable_split/solution.py?raw';
 import starterSource from './python/src/stable_split/starter.py?raw';
 import answerSource from './python/src/stable_split/practice_answer.py?raw';
-import lessonTests from './python/tests/test_lesson.py?raw';
 import expectedOutput from './python/fixtures/expected-output.txt?raw';
-import expectedPracticeOutput from './python/fixtures/expected-practice-output.txt?raw';
-import transcriptsFixture from './python/fixtures/transcripts.json?raw';
-import traceFixture from './python/fixtures/expected-trace.json?raw';
 
 // Authored by Claude Fable 5 in the main thread. Every number on this page was
 // produced by running the files below; the expected outputs are the files'
@@ -101,13 +97,13 @@ export const content = {
       description: 'The completed practice variation; the page shows the region between its answer markers.' },
     { path: 'python/fixtures/expected-output.txt', role: 'fixture', language: 'text', source: expectedOutput,
       description: 'What solution.py prints, byte for byte. The test runs the file alone and compares.' },
-    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text', source: expectedPracticeOutput,
+    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text',
       description: 'What practice_answer.py prints, byte for byte.' },
-    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python', source: lessonTests,
+    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python',
       description: 'Runs the three lesson files alone, pins the eight buckets, checks stability across weeks and across processes, the rejections, the strict thresholds, the seeded shuffle that shipped, and that the animation fixtures match the solution.' },
-    { path: 'python/fixtures/transcripts.json', role: 'fixture', language: 'json', source: transcriptsFixture,
+    { path: 'python/fixtures/transcripts.json', role: 'fixture', language: 'json',
       description: 'The ids, the shares, and the seed exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files.' },
-    { path: 'python/fixtures/expected-trace.json', role: 'fixture', language: 'json', source: traceFixture,
+    { path: 'python/fixtures/expected-trace.json', role: 'fixture', language: 'json',
       description: 'Every hash, bucket, and side for the eight ids, the stability check, the seeded shuffle results, and the three-way sides, derived from the Python files; the animation must replay it exactly.' },
   ],
 

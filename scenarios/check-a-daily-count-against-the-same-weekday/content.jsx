@@ -3,10 +3,7 @@ import SameWeekdayViz from './visuals/SameWeekdayViz.jsx';
 import solutionSource from './python/src/same_weekday/solution.py?raw';
 import starterSource from './python/src/same_weekday/starter.py?raw';
 import answerSource from './python/src/same_weekday/practice_answer.py?raw';
-import lessonTests from './python/tests/test_lesson.py?raw';
 import expectedOutput from './python/fixtures/expected-output.txt?raw';
-import expectedPracticeOutput from './python/fixtures/expected-practice-output.txt?raw';
-import countsFixture from './python/fixtures/counts.json?raw';
 
 // Authored by Claude Fable 5.2 in the main thread. Every result on this page
 // was produced by running the files below; the expected outputs are the files'
@@ -108,11 +105,11 @@ export const content = {
       description: 'The completed practice variation; the page shows the region between its answer markers.' },
     { path: 'python/fixtures/expected-output.txt', role: 'fixture', language: 'text', source: expectedOutput,
       description: 'What solution.py prints, byte for byte. The test runs the file alone and compares.' },
-    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text', source: expectedPracticeOutput,
+    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text',
       description: 'What practice_answer.py prints, byte for byte.' },
-    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python', source: lessonTests,
+    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python',
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks every function by hand and on small lists of counts made for one purpose each, holds what the rule expects against a second calculation, and checks the practice variation with seven wrong versions of it. The same checks on ten seeded years of counts are measured in test_measurements.py, in the project download.' },
-    { path: 'python/fixtures/counts.json', role: 'fixture', language: 'json', source: countsFixture,
+    { path: 'python/fixtures/counts.json', role: 'fixture', language: 'json',
       description: 'The start, the names of the weekdays, the limits, the number of weeks and the counts as the files define them, with the counts of the practice variation; the animation runs on this copy, and a test pins it to the files.' },
   ],
 

@@ -3,10 +3,7 @@ import OneBatchViz from './visuals/OneBatchViz.jsx';
 import solutionSource from './python/src/one_batch/solution.py?raw';
 import starterSource from './python/src/one_batch/starter.py?raw';
 import answerSource from './python/src/one_batch/practice_answer.py?raw';
-import lessonTests from './python/tests/test_lesson.py?raw';
 import expectedOutput from './python/fixtures/expected-output.txt?raw';
-import expectedPracticeOutput from './python/fixtures/expected-practice-output.txt?raw';
-import batchFixture from './python/fixtures/batch.json?raw';
 
 // Authored by Claude Fable 5.2 in the main thread. Every result on this page
 // was produced by running the files below; the expected outputs are the files'
@@ -93,11 +90,11 @@ export const content = {
       description: 'The completed practice variation; the page shows the region between its answer markers.' },
     { path: 'python/fixtures/expected-output.txt', role: 'fixture', language: 'text', source: expectedOutput,
       description: 'What solution.py prints, byte for byte. The test runs the file alone and compares.' },
-    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text', source: expectedPracticeOutput,
+    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text',
       description: 'What practice_answer.py prints, byte for byte.' },
-    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python', source: lessonTests,
+    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python',
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks the chance for totals far under and far over zero, the loss against another formula, and the slopes against slopes measured by nudging each weight, shows that the step that shipped hands back the same list, checks the limits of the check and the practice variation with three wrong versions of it, and pins the animation fixtures to the solution. The measurement on 100 seeded batches, with loops and batches broken in known ways, is in test_measurements.py, in the project download.' },
-    { path: 'python/fixtures/batch.json', role: 'fixture', language: 'json', source: batchFixture,
+    { path: 'python/fixtures/batch.json', role: 'fixture', language: 'json',
       description: 'The batch, the rate, the steps, and the bar exactly as solution.py defines them; the animation trains on this copy and a test pins it to the files.' },
   ],
 

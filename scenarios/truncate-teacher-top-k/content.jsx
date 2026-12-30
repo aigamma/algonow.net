@@ -3,10 +3,7 @@ import TopKTruncateViz from './visuals/TopKTruncateViz.jsx';
 import solutionSource from './python/src/sparse_targets/solution.py?raw';
 import starterSource from './python/src/sparse_targets/starter.py?raw';
 import answerSource from './python/src/sparse_targets/practice_answer.py?raw';
-import lessonTests from './python/tests/test_lesson.py?raw';
 import expectedOutput from './python/fixtures/expected-output.txt?raw';
-import expectedPracticeOutput from './python/fixtures/expected-practice-output.txt?raw';
-import positionsFixture from './python/fixtures/positions.json?raw';
 
 // Authored by Claude Fable 5 in the main thread. Every number on this page was
 // produced by running the files below; the expected outputs are the files'
@@ -94,11 +91,11 @@ export const content = {
       description: 'The completed practice variation; the page shows the region between its answer markers.' },
     { path: 'python/fixtures/expected-output.txt', role: 'fixture', language: 'text', source: expectedOutput,
       description: 'What solution.py prints, byte for byte. The test runs the file alone and compares.' },
-    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text', source: expectedPracticeOutput,
+    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text',
       description: 'What practice_answer.py prints, byte for byte.' },
-    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python', source: lessonTests,
+    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python',
       description: 'Runs the three lesson files alone, checks the sort order and its tie-break, the renormalized sums, the dropped mass, the rejected k, the top-p counts, pins the animation fixtures to the solution, and measures how far the stored targets sit from the teacher.' },
-    { path: 'python/fixtures/positions.json', role: 'fixture', language: 'json', source: positionsFixture,
+    { path: 'python/fixtures/positions.json', role: 'fixture', language: 'json',
       description: 'The vocabulary, the three positions, k, and p exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files.' },
   ],
 

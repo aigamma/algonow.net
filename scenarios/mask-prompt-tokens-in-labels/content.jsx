@@ -3,10 +3,7 @@ import LabelMaskViz from './visuals/LabelMaskViz.jsx';
 import solutionSource from './python/src/label_masking/solution.py?raw';
 import starterSource from './python/src/label_masking/starter.py?raw';
 import answerSource from './python/src/label_masking/practice_answer.py?raw';
-import lessonTests from './python/tests/test_lesson.py?raw';
 import expectedOutput from './python/fixtures/expected-output.txt?raw';
-import expectedPracticeOutput from './python/fixtures/expected-practice-output.txt?raw';
-import examplesFixture from './python/fixtures/examples.json?raw';
 
 // Authored by Claude Fable 5 in the main thread. Every number on this page was
 // produced by running the files below; the expected outputs are the files'
@@ -95,11 +92,11 @@ export const content = {
       description: 'The completed practice variation; the page shows the region between its answer markers.' },
     { path: 'python/fixtures/expected-output.txt', role: 'fixture', language: 'text', source: expectedOutput,
       description: 'What solution.py prints, byte for byte. The test runs the file alone and compares.' },
-    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text', source: expectedPracticeOutput,
+    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text',
       description: 'What practice_answer.py prints, byte for byte.' },
-    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python', source: lessonTests,
+    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python',
       description: 'Runs the three lesson files alone, checks the vocabulary, every label position against the prompt length, the padding and masks, the rejected inputs, the practice truncation and its guard, and what training on every token counted; pins the animation fixtures to the solution.' },
-    { path: 'python/fixtures/examples.json', role: 'fixture', language: 'json', source: examplesFixture,
+    { path: 'python/fixtures/examples.json', role: 'fixture', language: 'json',
       description: 'The three examples and the pad, eos, ignore, and maximum-length settings exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files.' },
   ],
 

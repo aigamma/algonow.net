@@ -3,10 +3,7 @@ import HalvingViz from './visuals/HalvingViz.jsx';
 import solutionSource from './python/src/rung_halving/solution.py?raw';
 import starterSource from './python/src/rung_halving/starter.py?raw';
 import answerSource from './python/src/rung_halving/practice_answer.py?raw';
-import lessonTests from './python/tests/test_lesson.py?raw';
 import expectedOutput from './python/fixtures/expected-output.txt?raw';
-import expectedPracticeOutput from './python/fixtures/expected-practice-output.txt?raw';
-import lossesFixture from './python/fixtures/losses.json?raw';
 
 // Authored by Claude Fable 5.2 in the main thread. Every result on this page
 // was produced by running the files below; the expected outputs are the files'
@@ -110,11 +107,11 @@ export const content = {
       description: 'The completed practice variation; the page shows the region between its answer markers.' },
     { path: 'python/fixtures/expected-output.txt', role: 'fixture', language: 'text', source: expectedOutput,
       description: 'What solution.py prints, byte for byte. The test runs the file alone and compares.' },
-    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text', source: expectedPracticeOutput,
+    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text',
       description: 'What practice_answer.py prints, byte for byte.' },
-    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python', source: lessonTests,
+    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python',
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks every function by hand and on tables made for one purpose each, holds the search of the rule against a second way to work it out, and checks the practice variation with ten wrong versions of it and five right ones written another way. The same functions on seeded searches over made-up learning curves are measured in test_measurements.py, in the project download.' },
-    { path: 'python/fixtures/losses.json', role: 'fixture', language: 'json', source: lossesFixture,
+    { path: 'python/fixtures/losses.json', role: 'fixture', language: 'json',
       description: 'The table of the worked example and that of the practice variation, in which a loss that is not a number is written null; the animation runs on this copy, and a test pins it to the files.' },
   ],
 

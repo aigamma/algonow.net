@@ -68,6 +68,16 @@ function inspectScenarioContent(source, { directory, filesExist = fs.existsSync 
   const seen = new Set();
   const roles = new Set();
   let hasPrimaryFlag = false;
+  // A worked lesson (one literal primary Python starter and one primary reference) renders only its two primary
+  // files. Any other record may leave its source out, so that a file the page never shows does not ride in the page
+  // chunk; it must still name an existing file of the scenario. A source that is given is a ?raw import of that file.
+  const literalPrimary = file => {
+    const flags = file?.properties?.filter(p => (p.key?.name ?? p.key?.value) === 'primary') || [];
+    return flags.length === 1 && !flags[0].computed && flags[0].value?.type === 'BooleanLiteral' && flags[0].value.value === true
+      && !file.properties.some(p => p.type === 'SpreadElement' || p.computed);
+  };
+  const primaryOf = role => (files?.elements || []).filter(file => literalPrimary(file) && literal(property(file,'role')) === role && literal(property(file,'language')) === 'python').length;
+  const worked = primaryOf('starter') === 1 && primaryOf('reference') === 1;
   for (const file of files?.elements || []) {
     const name = literal(property(file,'path'));
     const role = literal(property(file,'role'));
@@ -88,13 +98,15 @@ function inspectScenarioContent(source, { directory, filesExist = fs.existsSync 
     seen.add(name); roles.add(role);
     if (!ROLES.has(role) || !FILE_LANGUAGES.has(language)) errors.push(`${name}: invalid file role or language`);
     if (!text(literal(property(file,'description')))) errors.push(`${name}: file description is required`);
-    const imported = imports.get(property(file,'source')?.name);
-    if (!imported?.endsWith('?raw')) { errors.push(`${name}: source must be imported from the actual file using ?raw`); continue; }
+    const sourceGiven = Boolean(file?.properties?.some(p => (p.key?.name ?? p.key?.value) === 'source'));
+    const imported = sourceGiven ? imports.get(property(file,'source')?.name) : null;
+    if (sourceGiven ? !imported?.endsWith('?raw') : !(worked && !primaryFlags.length)) { errors.push(`${name}: source must be imported from the actual file using ?raw`); continue; }
     if ((role === 'starter' || role === 'reference' || role === 'test') && !name?.startsWith('python/')) errors.push(`${name}: Python work must live in the package`);
     if (language === 'python' && !name?.endsWith('.py')) errors.push(`${name}: Python source must use .py`);
     if ((role === 'starter' || role === 'reference' || role === 'test') && language !== 'python') errors.push(`${name}: executable work and tests must be Python`);
     try {
       const absolute = resolveScenarioFile(directory, name);
+      if (!sourceGiven) { if (!filesExist(absolute)) errors.push(`${name}: declared file does not exist`); continue; }
       const importedFile = path.resolve(directory, imported.slice(0,-4));
       if (absolute !== importedFile || !filesExist(absolute)) errors.push(`${name}: raw import does not match an existing declared file`);
     } catch (error) { errors.push(error.message); }

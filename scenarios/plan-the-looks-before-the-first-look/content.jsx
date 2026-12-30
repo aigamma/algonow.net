@@ -3,10 +3,7 @@ import PlannedLooksViz from './visuals/PlannedLooksViz.jsx';
 import solutionSource from './python/src/planned_looks/solution.py?raw';
 import starterSource from './python/src/planned_looks/starter.py?raw';
 import answerSource from './python/src/planned_looks/practice_answer.py?raw';
-import lessonTests from './python/tests/test_lesson.py?raw';
 import expectedOutput from './python/fixtures/expected-output.txt?raw';
-import expectedPracticeOutput from './python/fixtures/expected-practice-output.txt?raw';
-import looksFixture from './python/fixtures/looks.json?raw';
 
 // Authored by Claude Fable 5.2 in the main thread. Every result on this page
 // was produced by running the files below; the expected outputs are the files'
@@ -101,11 +98,11 @@ export const content = {
       description: 'The completed practice variation; the page shows the region between its answer markers.' },
     { path: 'python/fixtures/expected-output.txt', role: 'fixture', language: 'text', source: expectedOutput,
       description: 'What solution.py prints, byte for byte. The test runs the file alone and compares.' },
-    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text', source: expectedPracticeOutput,
+    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text',
       description: 'What practice_answer.py prints, byte for byte.' },
-    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python', source: lessonTests,
+    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python',
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks every function on the ten looks of the lesson and on small inputs made for one purpose each, and checks the practice variation with five wrong versions of it. The same functions on 2,000 seeded evaluations are measured in test_measurements.py, in the project download.' },
-    { path: 'python/fixtures/looks.json', role: 'fixture', language: 'json', source: looksFixture,
+    { path: 'python/fixtures/looks.json', role: 'fixture', language: 'json',
       description: 'The ten looks of the worked example and the ten of the practice variation as the files define them; the animation runs on this copy, and a test pins it to the files.' },
   ],
 

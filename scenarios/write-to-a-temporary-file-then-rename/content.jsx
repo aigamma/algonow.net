@@ -3,10 +3,7 @@ import AtomicWriteViz from './visuals/AtomicWriteViz.jsx';
 import solutionSource from './python/src/atomic_write/solution.py?raw';
 import starterSource from './python/src/atomic_write/starter.py?raw';
 import answerSource from './python/src/atomic_write/practice_answer.py?raw';
-import lessonTests from './python/tests/test_lesson.py?raw';
 import expectedOutput from './python/fixtures/expected-output.txt?raw';
-import expectedPracticeOutput from './python/fixtures/expected-practice-output.txt?raw';
-import ticketsFixture from './python/fixtures/tickets.json?raw';
 
 // Authored by Claude Fable 5.2 in the main thread. Every result on this page
 // was produced by running the files below; the expected outputs are the files'
@@ -100,11 +97,11 @@ export const content = {
       description: 'The completed practice variation; the page shows the region between its answer markers.' },
     { path: 'python/fixtures/expected-output.txt', role: 'fixture', language: 'text', source: expectedOutput,
       description: 'What solution.py prints, byte for byte. The test runs the file alone and compares.' },
-    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text', source: expectedPracticeOutput,
+    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text',
       description: 'What practice_answer.py prints, byte for byte.' },
-    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python', source: lessonTests,
+    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python',
       description: 'Runs the three lesson files alone and compares their output byte for byte, and checks on real files in a temporary folder: the bytes that each way of writing leaves after a run that ended and after one that failed, the order of flush, fsync, and the rename, what a reader finds when the source is stopped after every possible number of records, a first run that fails, a temporary file left by an earlier run, text with quotes and line breaks, and the practice variation with four wrong versions of it; it also pins the animation fixtures to the solution. The seeded property checks and the measurement of what shipped are in test_measurements.py, in the project download.' },
-    { path: 'python/fixtures/tickets.json', role: 'fixture', language: 'json', source: ticketsFixture,
+    { path: 'python/fixtures/tickets.json', role: 'fixture', language: 'json',
       description: 'The tickets of yesterday and of tonight, and the record after which the source goes away, exactly as solution.py defines them; the animation runs on this copy and a test pins it to the file.' },
   ],
 

@@ -3,10 +3,7 @@ import StreamStopViz from './visuals/StreamStopViz.jsx';
 import solutionSource from './python/src/stream_stop/solution.py?raw';
 import starterSource from './python/src/stream_stop/starter.py?raw';
 import answerSource from './python/src/stream_stop/practice_answer.py?raw';
-import lessonTests from './python/tests/test_lesson.py?raw';
 import expectedOutput from './python/fixtures/expected-output.txt?raw';
-import expectedPracticeOutput from './python/fixtures/expected-practice-output.txt?raw';
-import streamFixture from './python/fixtures/stream.json?raw';
 
 // Authored by Claude Fable 5.2 in the main thread. Every result on this page
 // was produced by running the files below; the expected outputs are the files'
@@ -98,11 +95,11 @@ export const content = {
       description: 'The completed practice variation; the page shows the region between its answer markers.' },
     { path: 'python/fixtures/expected-output.txt', role: 'fixture', language: 'text', source: expectedOutput,
       description: 'What solution.py prints, byte for byte. The test runs the file alone and compares.' },
-    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text', source: expectedPracticeOutput,
+    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text',
       description: 'What practice_answer.py prints, byte for byte.' },
-    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python', source: lessonTests,
+    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python',
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks both ways of streaming on the lesson chunks against a plain cut of the whole text, the held text, the chunks that are never read, the rejected input, and the practice variation, and pins the animation fixtures to the solution. The seeded property checks and the measurement of what shipped are in test_measurements.py, in the project download.' },
-    { path: 'python/fixtures/stream.json', role: 'fixture', language: 'json', source: streamFixture,
+    { path: 'python/fixtures/stream.json', role: 'fixture', language: 'json',
       description: 'The six chunks and the stop sequence exactly as the lesson files define them, and the second reply of the practice variation; the animation runs on this copy and a test pins it to the files.' },
   ],
 

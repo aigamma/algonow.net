@@ -3,10 +3,7 @@ import StreamPlaceViz from './visuals/StreamPlaceViz.jsx';
 import solutionSource from './python/src/stream_place/solution.py?raw';
 import starterSource from './python/src/stream_place/starter.py?raw';
 import answerSource from './python/src/stream_place/practice_answer.py?raw';
-import lessonTests from './python/tests/test_lesson.py?raw';
 import expectedOutput from './python/fixtures/expected-output.txt?raw';
-import expectedPracticeOutput from './python/fixtures/expected-practice-output.txt?raw';
-import streamFixture from './python/fixtures/stream.json?raw';
 
 // Authored by Claude Fable 5.2 in the main thread. Every result on this page
 // was produced by running the files below; the expected outputs are the files'
@@ -94,11 +91,11 @@ export const content = {
       description: 'The completed practice variation; the page shows the region between its answer markers.' },
     { path: 'python/fixtures/expected-output.txt', role: 'fixture', language: 'text', source: expectedOutput,
       description: 'What solution.py prints, byte for byte. The test runs the file alone and compares.' },
-    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text', source: expectedPracticeOutput,
+    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text',
       description: 'What practice_answer.py prints, byte for byte.' },
-    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python', source: lessonTests,
+    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python',
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks both jobs against ones played another way from the list of their actions, kills each job at every moment and at seeded ones, checks that with the rule no event before a saved place is ever missing, and the practice variation with four wrong versions of it; it also pins the animation fixtures to the solution. The measurement on 200 seeded streams is in test_measurements.py, in the project download.' },
-    { path: 'python/fixtures/stream.json', role: 'fixture', language: 'json', source: streamFixture,
+    { path: 'python/fixtures/stream.json', role: 'fixture', language: 'json',
       description: 'The sixteen events, the size of a batch, and the moment of the kill exactly as the files define them; the animation runs its jobs on this copy and a test pins it to the files.' },
   ],
 

@@ -3,10 +3,7 @@ import FilterViz from './visuals/FilterViz.jsx';
 import solutionSource from './python/src/filtered_search/solution.py?raw';
 import starterSource from './python/src/filtered_search/starter.py?raw';
 import answerSource from './python/src/filtered_search/practice_answer.py?raw';
-import lessonTests from './python/tests/test_lesson.py?raw';
 import expectedOutput from './python/fixtures/expected-output.txt?raw';
-import expectedPracticeOutput from './python/fixtures/expected-practice-output.txt?raw';
-import indexFixture from './python/fixtures/index.json?raw';
 
 // Authored by Claude Fable 5.2 in the main thread. Every number on this page
 // was produced by running the files below; the expected outputs are the files'
@@ -95,11 +92,11 @@ export const content = {
       description: 'The completed practice variation; the page shows the region between its answer markers.' },
     { path: 'python/fixtures/expected-output.txt', role: 'fixture', language: 'text', source: expectedOutput,
       description: 'What solution.py prints, byte for byte. The test runs the file alone and compares.' },
-    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text', source: expectedPracticeOutput,
+    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text',
       description: 'What practice_answer.py prints, byte for byte.' },
-    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python', source: lessonTests,
+    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python',
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks the ranking, the filter, and both orders on the lesson index against an independent selection of the best chunks, the rejected input, and the practice variation, and pins the animation fixtures to the solution. The seeded property checks and the measurement of what shipped are in test_measurements.py, in the project download.' },
-    { path: 'python/fixtures/index.json', role: 'fixture', language: 'json', source: indexFixture,
+    { path: 'python/fixtures/index.json', role: 'fixture', language: 'json',
       description: 'The ten chunks, k, the three workspaces, and the practice factors exactly as the lesson files use them; the animation runs on this copy and a test pins it to the files.' },
   ],
 

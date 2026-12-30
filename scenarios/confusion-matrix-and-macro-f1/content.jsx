@@ -3,10 +3,7 @@ import ConfusionViz from './visuals/ConfusionViz.jsx';
 import solutionSource from './python/src/confusion_report/solution.py?raw';
 import starterSource from './python/src/confusion_report/starter.py?raw';
 import answerSource from './python/src/confusion_report/practice_answer.py?raw';
-import lessonTests from './python/tests/test_lesson.py?raw';
 import expectedOutput from './python/fixtures/expected-output.txt?raw';
-import expectedPracticeOutput from './python/fixtures/expected-practice-output.txt?raw';
-import ticketsFixture from './python/fixtures/tickets.json?raw';
 
 // Authored by Claude Fable 5.2 in the main thread. Every number on this page
 // was produced by running the files below; the expected outputs are the files'
@@ -96,11 +93,11 @@ export const content = {
       description: 'The completed practice variation; the page shows the region between its answer markers.' },
     { path: 'python/fixtures/expected-output.txt', role: 'fixture', language: 'text', source: expectedOutput,
       description: 'What solution.py prints, byte for byte. The test runs the file alone and compares.' },
-    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text', source: expectedPracticeOutput,
+    { path: 'python/fixtures/expected-practice-output.txt', role: 'fixture', language: 'text',
       description: 'What practice_answer.py prints, byte for byte.' },
-    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python', source: lessonTests,
+    { path: 'python/tests/test_lesson.py', role: 'test', language: 'python',
       description: 'Runs the three lesson files alone, checks every count and score against exact fractions counted straight from the label pairs on the lesson tickets and on seeded random label lists, the zero guards and rejected inputs, the practice variation, and what accuracy and macro F1 each say about the router and the always-billing baseline; pins the animation fixtures to the solution.' },
-    { path: 'python/fixtures/tickets.json', role: 'fixture', language: 'json', source: ticketsFixture,
+    { path: 'python/fixtures/tickets.json', role: 'fixture', language: 'json',
       description: 'The labels, the gold list, and the router list exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files.' },
   ],
 

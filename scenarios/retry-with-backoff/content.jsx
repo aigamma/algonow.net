@@ -98,6 +98,8 @@ export const content = {
       description: 'The three scripts, the cap, the first delay, and the practice budget exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files.' },
     { path: 'python/fixtures/expected-trace.json', role: 'fixture', language: 'json',
       description: 'Every attempt the loop makes on the three scripts and under the practice budget, with its start time and wait, derived from the real functions; the animation must replay it exactly.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further sets of three scripts that the animation plays after each rest, each with the trace the Python solution produces for it.' },
   ],
 
   evidence: (

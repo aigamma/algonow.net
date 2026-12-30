@@ -6,12 +6,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, py, W, H } from '../scenarios/retry-with-backoff/visuals/retryBackoffModel.js';
-import { DROP, CLOSE_IN, COLOR, LANE_Y, GHOST_Y, xOf, outcomeLabel } from '../scenarios/retry-with-backoff/visuals/retryBackoffModel.js';
+import { DROP, CLOSE_IN, COLOR, LANE_Y, GHOST_Y, xOf, outcomeLabel, outcomeDrop } from '../scenarios/retry-with-backoff/visuals/retryBackoffModel.js';
 import { near as within, motionRecorder } from './helpers/lesson-motion.mjs';
 
 const read = (relative) => JSON.parse(fs.readFileSync(new URL(relative, import.meta.url), 'utf8'));
 const data = read('../scenarios/retry-with-backoff/python/fixtures/scripts.json');
 const expected = read('../scenarios/retry-with-backoff/python/fixtures/expected-trace.json');
+const alternates = read('../scenarios/retry-with-backoff/python/fixtures/alternate-inputs.json');
 const trace = buildTrace(data);
 const timeline = buildTimeline(trace, data);
 
@@ -238,5 +239,55 @@ test('every step ends on its own picture: no ring, every dot, cross, bracket and
     }
     const red = drawn.paths.filter((item) => item.kind === 'stroke' && item.color === COLOR.red && within(item.box[1], LANE_Y[1] + 18, 1e-9) && within(item.box[3], LANE_Y[1] + 18, 1e-9));
     for (const line of red) assert.ok(within(line.box[2], xOf(3.5) - 2, 1e-9), `the cut wait whole at the end of ${beat.kind}`);
+  }
+});
+
+// After each rest the figure plays another three scripts with their own cap,
+// first wait and budget. Each must replay what the Python functions do, and
+// every caption and label must state that input's own attempts and waits.
+const FURTHER = [
+  { phrases: ['3 attempts at most, a first wait of 1.0 s', 'On script 2, which never recovers, it made 3 calls in the same instant',
+    'Script 1: attempt 1 at 0.0 s: rate limited (429 too many requests). Wait 1.0 × 1 = 1.0 s before attempt 2.',
+    'Script 2: attempt 2 at 1.0 s: rate limited (429 too many requests). Wait 1.0 × 2 = 2.0 s before attempt 3.',
+    'gave up after 3 attempts, 3.0 s waited', 'Script 3: attempt 2 at 1.0 s: invalid request (prompt is empty).',
+    'Total waits: 1.0 s to recover, 3.0 s before giving up, 1.0 s before the invalid request.', 'a wait budget of 2.5 s in all, on script 2.',
+    '1.0 + 2.0 = 3.0 s would exceed the budget of 2.5 s: give up after attempt 2.',
+    'With the budget the second wait is never taken: 1.0 s waited over 2 attempts. Without it, 3.0 s over 3.'],
+    labels: [['rate limited', 'ok'], ['timeout', 'rate limited', 'never made'], ['timeout', 'ValueError, not retried']], cut: [false, true, true], budget: 2.5 },
+  { phrases: ['4 attempts at most, a first wait of 0.5 s', 'On the all-timeout script it made 4 calls in the same instant',
+    'Script 1: attempt 4 at 3.5 s: ok. The answer comes back after 3.5 s of waiting over 4 attempts.',
+    'Script 3: attempt 3 at 1.5 s: invalid request (prompt is empty).',
+    'Total waits: 3.5 s to recover, 3.5 s before giving up, 1.5 s before the invalid request.', 'a wait budget of 2.0 s in all, on the all-timeout script.',
+    '0.5 + 1.0 + 2.0 = 3.5 s would exceed the budget of 2.0 s: give up after attempt 3.',
+    'With the budget the third wait is never taken: 1.5 s waited over 3 attempts. Without it, 3.5 s over 4.'],
+    labels: [['timeout', 'timeout', 'rate limited', 'ok'], ['timeout', 'timeout', 'timeout', 'never made'], ['timeout', 'timeout', 'ValueError, not retried']], cut: [false, false, true, true], budget: 2 },
+];
+
+test('the further inputs replay what the Python functions do, and their captions and labels state their own attempts and waits', () => {
+  assert.equal(alternates.length, FURTHER.length);
+  alternates.forEach(({ input, trace: stored }, index) => {
+    const own = buildTrace(input);
+    assert.deepEqual(own, stored);
+    const line = buildTimeline(own, input);
+    const captions = line.beats.map((beat) => `${beat.caption} ${beat.captionLate || ''}`).join(' ');
+    for (const phrase of FURTHER[index].phrases) assert.ok(captions.includes(phrase), `input ${index + 2}: ${phrase}`);
+    const end = sceneAt(line, own, input, line.duration);
+    assert.deepEqual(end.lanes.map((lane) => lane.attempts.map((a) => outcomeLabel(lane, a))), FURTHER[index].labels, `input ${index + 2}: labels at rest`);
+    assert.deepEqual(end.lanes[1].attempts.map((a) => a.cut), FURTHER[index].cut, `input ${index + 2}: the budget cuts the wait after the second-to-last attempt`);
+    assert.equal(end.budget.at, FURTHER[index].budget);
+    for (const lane of end.lanes) for (const a of lane.attempts) assert.ok(a.at <= 4 && (a.wait === null || a.at + a.wait <= 4), `input ${index + 2}: within the axis`);
+  });
+});
+
+test('a ValueError that follows a retry is written under the wait before it, and the lesson\'s own single ValueError stays where it was', () => {
+  const ownEnd = endScene.lanes[2];
+  assert.equal(outcomeDrop(ownEnd, ownEnd.attempts[0]), 31);
+  for (const { input, trace: stored } of alternates) {
+    const line = buildTimeline(stored, input);
+    const lane = sceneAt(line, stored, input, line.duration).lanes[2];
+    const last = lane.attempts[lane.attempts.length - 1];
+    assert.equal(outcomeLabel(lane, last), 'ValueError, not retried');
+    assert.equal(outcomeDrop(lane, last), 42, 'below the length of the wait before it');
+    for (const a of lane.attempts.slice(0, -1)) assert.equal(outcomeLabel(lane, a), a.outcome, 'an earlier retry keeps its own outcome');
   }
 });

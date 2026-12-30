@@ -3,7 +3,9 @@
 // recorded as a trace, laid out on a reading-pace timeline, and turned into a
 // drawable scene for any moment. Tests compare the trace with
 // python/fixtures/expected-trace.json, which the Python suite derives from the
-// real functions, so the picture cannot drift from the code.
+// real functions, so the picture cannot drift from the code. The further inputs
+// the figure plays after each rest (python/fixtures/alternate-inputs.json) are
+// held to the same standard.
 
 import { ease, ramp } from '../../../src/viz/lessonMotion.js';
 
@@ -70,6 +72,7 @@ const FINAL = 2;
 
 const LABELS = { timeout: 'timeout', 'rate limited': 'rate limited', 'invalid request': 'invalid request', ok: 'ok' };
 const LANE_NAMES = ['Script 1', 'Script 2', 'Script 3'];
+const ORDINALS = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth'];
 
 function attemptCaption(lane, run, index, trace) {
   const a = run.attempts[index];
@@ -90,10 +93,12 @@ function attemptCaption(lane, run, index, trace) {
 export function buildTimeline(trace, data) {
   const beats = [];
   let t = 0;
-  const [recovers, exhausts] = trace.runs;
+  const [recovers, exhausts, invalid] = trace.runs;
+  // The second script never recovers; the lesson's own is all timeouts, a further input may mix in rate limits.
+  const allTimeouts = exhausts.script.every((outcome) => outcome === 'timeout');
   beats.push({ kind: 'intro', start: t, duration: INTRO,
     caption: `Three scripted runs of the same call: ${trace.max_attempts} attempts at most, a first wait of ${py(trace.base_delay)} s, doubling after every failure.`,
-    captionLate: `What shipped: a tight loop. On the all-timeout script it made ${trace.max_attempts} calls in the same instant, then nothing.` });
+    captionLate: `What shipped: a tight loop. On ${allTimeouts ? 'the all-timeout script' : 'script 2, which never recovers,'} it made ${trace.max_attempts} calls in the same instant, then nothing.` });
   t += INTRO;
   trace.runs.forEach((run, lane) => {
     run.attempts.forEach((attempt, index) => {
@@ -102,7 +107,7 @@ export function buildTimeline(trace, data) {
     });
   });
   beats.push({ kind: 'outro', start: t, duration: OUTRO,
-    caption: `Total waits: ${py(recovers.total_wait)} s to recover, ${py(exhausts.total_wait)} s before giving up, none for the invalid request. The calls spread out instead of hammering the endpoint.` });
+    caption: `Total waits: ${py(recovers.total_wait)} s to recover, ${py(exhausts.total_wait)} s before giving up, ${invalid.total_wait ? `${py(invalid.total_wait)} s before the invalid request` : 'none for the invalid request'}. The calls spread out instead of hammering the endpoint.` });
   t += OUTRO;
   const budget = trace.budget.runs[0];
   const maxWait = trace.budget.max_wait;
@@ -110,13 +115,13 @@ export function buildTimeline(trace, data) {
   const nextDelay = trace.base_delay * 2 ** (cutAttempt.attempt - 1);
   const taken = budget.attempts.filter((a) => a.wait !== null).map((a) => py(a.wait));
   beats.push({ kind: 'budget-intro', start: t, duration: BUDGET_INTRO,
-    caption: `Practice variation: a wait budget of ${py(maxWait)} s in all, on the all-timeout script.` });
+    caption: `Practice variation: a wait budget of ${py(maxWait)} s in all, on ${allTimeouts ? 'the all-timeout script' : 'script 2'}.` });
   t += BUDGET_INTRO;
   beats.push({ kind: 'budget', start: t, duration: BUDGET, cutAttempt: cutAttempt.attempt,
     caption: `${taken.join(' + ')} + ${py(nextDelay)} = ${py(budget.total_wait + nextDelay)} s would exceed the budget of ${py(maxWait)} s: give up after attempt ${cutAttempt.attempt}.` });
   t += BUDGET;
   beats.push({ kind: 'final', start: t, duration: FINAL,
-    caption: `With the budget the third wait is never taken: ${py(budget.total_wait)} s waited over ${budget.attempts.length} attempts. Without it, ${py(exhausts.total_wait)} s over ${trace.max_attempts}.` });
+    caption: `With the budget the ${ORDINALS[cutAttempt.attempt - 1]} wait is never taken: ${py(budget.total_wait)} s waited over ${budget.attempts.length} attempts. Without it, ${py(exhausts.total_wait)} s over ${trace.max_attempts}.` });
   t += FINAL;
   return { beats, duration: t, markers: beats.map((beat) => beat.start) };
 }
@@ -227,9 +232,14 @@ export { LANE_Y, GHOST_Y };
 export function outcomeLabel(lane, a) {
   let label = LABELS[a.outcome];
   if (a.outcome !== 'ok' && a.wait === null && lane.result === 'gave up' && !a.cut) label = `${label}: gave up`;
-  if (lane.result === 'not retried') label = 'ValueError, not retried';
+  if (lane.result === 'not retried' && !RETRYABLE.includes(a.outcome)) label = 'ValueError, not retried';
   if (a.cut && a.wait === null) label = 'never made';
   return label;
+}
+// How far below the lane an attempt's outcome is written: under its own wait's length when it has one,
+// and under the wait before it when the long ValueError label follows a retry.
+export function outcomeDrop(lane, a) {
+  return a.wait !== null || (lane.result === 'not retried' && a.attempt > 1 && !RETRYABLE.includes(a.outcome)) ? 42 : 31;
 }
 // How far a thing that comes in still is from its place.
 const away = (value) => DROP * (1 - ease(value));
@@ -249,7 +259,7 @@ export function ringBox(ctx, scene, ring) {
   const a = lane.attempts[ring.index];
   const y = LANE_Y[ring.lane];
   if (ring.kind === 'wait') return centred(`${py(a.wait)} s`, (xOf(a.at) + xOf(a.at + a.wait)) / 2, y + 31);
-  return centred(outcomeLabel(lane, a), xOf(a.at), y + (a.wait !== null ? 42 : 31));
+  return centred(outcomeLabel(lane, a), xOf(a.at), y + outcomeDrop(lane, a));
 }
 
 export function drawScene(ctx, scene) {
@@ -364,7 +374,7 @@ export function drawScene(ctx, scene) {
       const label = outcomeLabel(lane, a);
       const settle = label === 'never made' ? scene.budget.progress : a.pop;     // the outcome rises in; never made drops in with the cut
       if (label === 'never made') ctx.globalAlpha = lane.alpha * a.alpha * settle;
-      ctx.fillText(label, x, y + (a.wait !== null ? 42 : 31) + (label === 'never made' ? -away(settle) : away(settle)));
+      ctx.fillText(label, x, y + outcomeDrop(lane, a) + (label === 'never made' ? -away(settle) : away(settle)));
       ctx.globalAlpha = lane.alpha * a.alpha;
       ctx.textAlign = 'left';
     });

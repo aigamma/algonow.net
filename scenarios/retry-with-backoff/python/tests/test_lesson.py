@@ -312,6 +312,35 @@ class AnimationFixtures(unittest.TestCase):
         self.assertEqual(trace["budget"]["runs"][0]["result"], "budget exhausted")
         self.assertEqual(len(trace["budget"]["runs"][0]["attempts"]), 3)
 
+    def test_further_inputs_of_the_animation_are_what_the_solution_does(self):
+        """After each rest the figure plays another three scripts with their own cap, first
+        wait and budget. Each stored trace is what call_with_retry and the budgeted practice
+        answer do with them, and each set fits the figure's four-second axis."""
+        alternates = json.loads((FIXTURES / "alternate-inputs.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(alternates), 2)
+        for alternate in alternates:
+            data, stored = alternate["input"], alternate["trace"]
+            scripts, cap, base = data["scripts"], data["max_attempts"], data["base_delay"]
+            self.assertEqual(stored, {
+                "base_delay": base, "max_attempts": cap,
+                "runs": derive_trace(scripts, call_with_retry, cap, base),
+                "budget": {"max_wait": data["max_wait"],
+                           "runs": derive_trace({"exhausts": scripts["exhausts"]}, practice_answer.call_with_retry, cap, base, data["max_wait"])},
+            })
+            self.assertEqual(list(scripts), ["recovers", "exhausts", "invalid"])
+            self.assertEqual([run["result"] for run in stored["runs"]], ["answer", "gave up", "not retried"])
+            self.assertEqual(len(stored["runs"][1]["attempts"]), cap, "the second script uses every attempt")
+            budget = stored["budget"]["runs"][0]
+            self.assertEqual(budget["result"], "budget exhausted")
+            self.assertEqual(len(budget["attempts"]), cap - 1, "the budget saves exactly the last attempt")
+            self.assertTrue(any(attempt["wait"] is not None for attempt in budget["attempts"]), "a wait is taken before the cut")
+            self.assertGreaterEqual(base, 0.5, "attempts stand far enough apart for their labels")
+            for run in stored["runs"]:
+                for attempt in run["attempts"]:
+                    self.assertLessEqual(attempt["at"] + (attempt["wait"] or 0), 4, "within the four-second axis")
+            for script in scripts.values():
+                self.assertTrue(set(script) <= {"timeout", "rate limited", "invalid request", "ok"})
+
 
 if __name__ == "__main__":
     unittest.main()

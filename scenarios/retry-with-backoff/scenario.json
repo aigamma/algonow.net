@@ -55,6 +55,11 @@
       "path": "python/fixtures/expected-trace.json",
       "description": "Every attempt the loop makes on the three scripts (number, outcome, start time, wait) and under the practice budget, with each run's result and message, derived from the real functions; the animation must replay it exactly.",
       "sha256": "65390239bfed86c5adf0cb6b6ad9c07819d90d2a306a1762dacd40e00a959568"
+    },
+    {
+      "path": "python/fixtures/alternate-inputs.json",
+      "description": "Two further sets of three scripts, each with its own cap on attempts, first wait and wait budget, which the animation plays after each rest: each with the trace that call_with_retry and the budgeted practice answer produce for it. A test derives every trace from the real code.",
+      "sha256": "276a3a1365e7a311baa525d784bb3c737d41fc9c3fdf3ac0e5265fc292953a25"
     }
   ],
   "checks": [
@@ -176,6 +181,13 @@
       "description": "expected-trace.json equals the attempts derived by running each script through the real call_with_retry (and the practice answer under the budget) with a recording sleep: start times 0, 0.5, 1.5, 3.5 on the all-timeout script, results answer, gave up, not retried, and budget exhausted after three attempts.",
       "file": "python/tests/test_lesson.py",
       "function": "test_expected_trace_is_what_the_solution_does"
+    },
+    {
+      "id": "further-inputs",
+      "kind": "correctness",
+      "description": "alternate-inputs.json holds two further sets of scripts with the traces call_with_retry and the budgeted practice answer produce for them; in each, script 1 recovers, script 2 uses every attempt and gives up, script 3 raises an invalid request, the budget saves exactly the last attempt after taking a wait, and every attempt fits the four-second axis.",
+      "file": "python/tests/test_lesson.py",
+      "function": "test_further_inputs_of_the_animation_are_what_the_solution_does"
     }
   ],
   "visuals": [
@@ -183,7 +195,7 @@
       "kind": "canvas",
       "path": "visuals/RetryBackoffViz.jsx",
       "description": "A short animation of the worked example along a time axis, about two and a half seconds per attempt and about half a minute in all: three lanes, one per script, each a simulated clock from 0 to 4 seconds; every attempt appears at the moment it starts (0, 0.5, 1.5, 3.5 s) colored by its outcome, the wait before the next attempt grows as a bracket labeled 0.5 s, 1.0 s, 2.0 s, and the caption states the attempt with the trace's numbers: the recovery on attempt 3 after 1.5 s, the cap after four timeouts and 3.5 s, the invalid request raised at once with no retry. The intro shows the tight loop that shipped as four calls stacked on the same instant; the practice segment draws the 3.0 s budget line and cuts the wait that would cross it, giving up after attempt 3. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
-      "correctness": "The animation is driven by visuals/retryBackoffModel.js, a JavaScript port of call_with_retry and the practice budget that runs on python/fixtures/scripts.json with simulated time and records a trace; tests/retry-with-backoff-viz.test.mjs asserts that trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that every beat lasts at least a second and each attempt two to three seconds, that the captions carry the measured waits, the cap, the untouched ValueError, and the budget arithmetic, and that every sampled scene keeps attempts in order within the four-second axis and ends with 3, 4, and 1 attempts, the budget line at 3.0 s, and the cut after attempt 3. Rendered frames inspected at several moments.",
+      "correctness": "The animation is driven by visuals/retryBackoffModel.js, a JavaScript port of call_with_retry and the practice budget that runs on python/fixtures/scripts.json with simulated time and records a trace; tests/retry-with-backoff-viz.test.mjs asserts that trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that every beat lasts at least a second and each attempt two to three seconds, that the captions carry the measured waits, the cap, the untouched ValueError, and the budget arithmetic, and that every sampled scene keeps attempts in order within the four-second axis and ends with 3, 4, and 1 attempts, the budget line at 3.0 s, and the cut after attempt 3. Rendered frames inspected at several moments. After each rest the figure replays the next of two further inputs (python/fixtures/alternate-inputs.json), whose traces the further-inputs check derives from the same functions; tests/retry-with-backoff-viz.test.mjs replays each exactly, checks that its captions and labels state that input's own attempts, waits and budget, and that a ValueError which follows a retry is written under the wait before it, and the lesson's own input draws exactly as before.",
       "check": "trace-fixture"
     }
   ]

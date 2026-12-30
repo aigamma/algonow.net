@@ -98,6 +98,10 @@ export const content = {
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks the ranking, the filter, and both orders on the lesson index against an independent selection of the best chunks, the rejected input, and the practice variation, and pins the animation fixtures to the solution. The seeded property checks and the measurement of what shipped are in test_measurements.py, in the project download.' },
     { path: 'python/fixtures/index.json', role: 'fixture', language: 'json',
       description: 'The ten chunks, k, the three workspaces, and the practice factors exactly as the lesson files use them; the animation runs on this copy and a test pins it to the files.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further indexes that the animation replays after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further index; only the tests read it.' },
   ],
 
   evidence: (

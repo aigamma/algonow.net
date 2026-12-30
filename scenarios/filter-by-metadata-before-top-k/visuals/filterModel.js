@@ -5,12 +5,17 @@
 // reading-pace timeline, and turned into a drawable scene for any moment.
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
+// After each rest the figure replays further indexes (alternate-inputs.json);
+// refuse() turns away any index the captions cannot state truthfully or the
+// canvas has no room for.
 
 import { clamp01, ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
 
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
+export const EM = 0.62;                // a character's width, in ems, for the room checks (Apple's monospace is about 0.617)
+const PACE = 60;                       // characters a second: a longer caption holds its beat longer
 
 // in_workspace from solution.py: one workspace's chunks, in the order they came in.
 export const inWorkspace = (chunks, workspace) => chunks.filter((chunk) => chunk.workspace === workspace);
@@ -50,13 +55,72 @@ export function buildTrace(data) {
     if (complete && smallest === 0) smallest = factor;
     return { factor, fetched: Math.min(k * factor, chunks.length), results };
   });
-  return {
+  const trace = {
     k,
     ranked: topK(chunks, chunks.length).map((chunk) => ({ id: chunk.id, workspace: chunk.workspace, score: chunk.score })),
     workspaces: data.workspaces.map((name) => ({ name, available: inWorkspace(chunks, name).length,
       filterFirst: idsOf(filterThenRank(chunks, name, k)), shipped: idsOf(rankThenFilter(chunks, name, k)) })),
     practice: { factors, smallest },
   };
+  refuse(trace, data);
+  return trace;
+}
+
+// The limits an index must keep to be drawn and told truthfully. The index: each workspace is listed once and every
+// chunk's workspace is listed, so the table covers every workspace; ids are all different, since a chunk is found by
+// its id; and scores are whole hundredths above 0 and at most 1, all different, so the two decimals printed are the
+// score, its bar stays inside its row, and no place in the ranking rests on a tie the figure never explains. The
+// canvas, at 0.62 em: the eleventh row's text ends at 345, above the practice line's top at 364, which a twelfth would
+// meet; the table's rows are 24 apart from 268, so the fourth ends at 343 and a fifth would meet the same line; an id
+// from 70 stays 4 px clear of the workspace column at 106 (four characters end at 100, five at 107); a name from 106
+// stays 4 px clear of its score, which starts at 194 (eleven characters end at 188, twelve at 195); the first chunk of
+// another workspace in the ranking is drawn again in the key, from 456, where its id stays 4 px clear of the words at
+// 482 (two characters end at 471; three end at 478, within 4 px of them); and the practice line, from 28 at 10.5 px,
+// stays 4 px inside the canvas (133 characters end at 894). The captions: the workspace in focus keeps at least one of
+// the best k under what shipped; what shipped comes back short for every workspace, and leaves one with nothing, which
+// holds 2 to k chunks so that "they rank" names every one of them; each rank a caption names is tenth or better, the
+// last word it has; the practice tries factors 1 to 4, twice as many fetched still leaves the workspace in focus short
+// (it always keeps something, since the focus keeps one of the best k), three times gives all k, and some factor works
+// for every workspace. k needs no guard of its own. With k = 1 the focus keeps its one best chunk under both orders,
+// which is not short. Twice k fetched leaves the focus short only if 2k is under the 11 rows, and with k = 5 its fifth
+// best would rank eleventh, past the words. So k is 2 to 4: four slots and their count end at 707, and a filter-first
+// result of four ids of four characters ends at 693, clear of what shipped at 708.
+export function refuse(trace, data) {
+  const fail = (why) => { throw new Error(`this input cannot be drawn truthfully: ${why}`); };
+  const { k, ranked } = trace;
+  const names = data.workspaces;
+  const wide = (text, size) => text.length * EM * size;
+  const chunks = (count) => `${count} ${count === 1 ? 'chunk' : 'chunks'}`;
+  names.forEach((name, index) => { if (names.indexOf(name) !== index) fail(`${name} is listed twice; the table shows each workspace once`); });
+  for (const chunk of data.chunks) if (!names.includes(chunk.workspace)) fail(`${chunk.id} belongs to ${chunk.workspace}, which the table does not list`);
+  data.chunks.forEach((chunk, index) => { if (data.chunks.findIndex((other) => other.id === chunk.id) !== index) fail(`two chunks are called ${chunk.id}; a chunk is found by its id`); });
+  for (const chunk of data.chunks) if (!(chunk.score > 0 && chunk.score <= 1)) fail(`${chunk.id} scores ${chunk.score}; its bar grows to its score inside its row`);
+  for (const chunk of data.chunks) if (Math.abs(chunk.score * 100 - Math.round(chunk.score * 100)) > 1e-9) fail(`${chunk.id} scores ${chunk.score}, not a whole number of hundredths; the ranking prints two decimals`);
+  ranked.forEach((chunk, index) => { if (index > 0 && chunk.score === ranked[index - 1].score) fail(`${ranked[index - 1].id} and ${chunk.id} both score ${chunk.score.toFixed(2)}; the figure never shows how a tie is broken`); });
+  if (ranked.length > 11) fail(`${ranked.length} chunks; the ranking has room for 11 rows above the practice line`);
+  if (names.length > 4) fail(`${names.length} workspaces; the table has room for 4 rows above the practice line`);
+  for (const chunk of data.chunks) if (ID_X + wide(chunk.id, 12) + 4 > LEFT + 78) fail(`the id ${chunk.id} would run into its workspace in the ranking`);
+  for (const name of names) if (LEFT + 78 + wide(name, 12) + 4 > LEFT + 196 - wide('0.00', 12)) fail(`the name ${name} would run into the scores in the ranking`);
+  const keyed = (ranked.find((chunk) => chunk.workspace !== trace.workspaces[0].name) ?? ranked[0]).id;
+  if (456 + wide(keyed, 12) + 4 > 482) fail(`the id ${keyed}, drawn in the key, would run into the words after it`);
+  const focus = trace.workspaces[0];
+  if (focus.shipped.length === 0) fail(`what shipped keeps nothing of ${focus.name}; the caption says what is left of it`);
+  for (const workspace of trace.workspaces) if (workspace.shipped.length >= workspace.filterFirst.length) fail(`what shipped returns as much for ${workspace.name} as filtering first; the caption says the same holds for every workspace`);
+  const starved = trace.workspaces.find((workspace) => workspace.shipped.length === 0);
+  if (!starved) fail('what shipped leaves no workspace with nothing; the caption names one');
+  if (starved.available < 2) fail(`${starved.name}, left with nothing, holds only ${chunks(starved.available)}; the caption says "they rank"`);
+  if (starved.available > k) fail(`${starved.name}, left with nothing, holds ${chunks(starved.available)}; the caption ranks every one of them, and filtering first returns ${k}`);
+  for (const id of [...focus.filterFirst, ...starved.filterFirst]) {
+    const index = ranked.findIndex((chunk) => chunk.id === id);
+    if (index >= ORDINAL.length) fail(`${id} ranks number ${index + 1}; the captions name ranks in words up to tenth`);
+  }
+  if (data.factors.join(' ') !== '1 2 3 4') fail(`the factors are ${data.factors.join(', ')}; the practice tries 1, 2, 3 and 4`);
+  const [, twice, thrice] = trace.practice.factors;
+  const all = k === 2 ? 'both' : `all ${k}`;
+  if (twice.results[focus.name].length === k) fail(`fetching ${twice.fetched} already gives ${focus.name} ${all}; the practice shows twice as many coming back short`);
+  if (thrice.results[focus.name].length < k) fail(`fetching ${thrice.fetched} gives ${focus.name} ${thrice.results[focus.name].length} of ${k}; the practice says it gives ${all}`);
+  if (trace.practice.smallest === 0) fail('no factor up to 4 works for every workspace; the practice names the smallest that does');
+  if (LEFT + wide(practiceLine(focus.name, trace.practice), 10.5) + 4 > W) fail('the practice line would run off the canvas');
 }
 
 // ---------------------------------------------------------------- timeline
@@ -75,25 +139,37 @@ const TABLE_STEP = 0.8;
 const ORDINAL = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'];
 const listed = (values) => (values.length === 1 ? String(values[0]) : `${values.slice(0, -1).join(', ')} and ${values[values.length - 1]}`);
 const shown = (ids) => (ids.length ? ids.join(' ') : '(none)');
+// The practice line under the table: what twice and three times as many fetched give the workspace in focus.
+const practiceLine = (focus, { factors, smallest }) => {
+  const [, twice, thrice] = factors;
+  return `practice: fetch ${twice.fetched}, then filter: ${focus} gets ${shown(twice.results[focus])}. fetch ${thrice.fetched}: ${shown(thrice.results[focus])}. smallest factor for every workspace: ${smallest}`;
+};
 
 export function buildTimeline(trace) {
   const beats = [];
   let t = 0;
-  const push = (kind, caption) => { beats.push({ kind, caption, start: t, duration: DURATION[kind] }); t += DURATION[kind]; };
+  const push = (kind, caption) => {
+    const duration = Math.max(DURATION[kind], caption.length / PACE);
+    beats.push({ kind, caption, start: t, duration });
+    t += duration;
+  };
   const { k, ranked } = trace;
   const focus = trace.workspaces[0];
   const rankOf = (id) => ORDINAL[ranked.findIndex((chunk) => chunk.id === id)];
   const top = ranked.slice(0, k);
-  const dropped = top.filter((chunk) => chunk.workspace !== focus.name).map((chunk) => chunk.id);
+  const others = top.filter((chunk) => chunk.workspace !== focus.name);
+  const dropped = others.map((chunk) => chunk.id);
+  const one = dropped.length === 1;
+  const left = focus.shipped.length;
   const starved = trace.workspaces.find((workspace) => workspace.shipped.length === 0);
   const [, twice, thrice] = trace.practice.factors;
   push('intro', `${ranked.length} chunks in one shared index, ranked for one query. A search wants the best ${k} for the workspace ${focus.name}, which holds ${focus.available} of them.`);
   push('shippedRank', `What shipped ranked first: the best ${k} of everything are ${listed(top.map((chunk) => chunk.id))}.`);
-  push('shippedFilter', `Then it filtered. ${listed(dropped)} belong to another workspace and are dropped. ${focus.shipped.length} chunk is left, ${shown(focus.shipped)}, where ${k} were wanted.`);
+  push('shippedFilter', `Then it filtered. ${listed(dropped)} ${one ? 'belongs' : 'belong'} to ${new Set(others.map((chunk) => chunk.workspace)).size === 1 ? 'another workspace' : 'other workspaces'} and ${one ? 'is' : 'are'} dropped. ${left} ${left === 1 ? 'chunk is' : 'chunks are'} left, ${listed(focus.shipped)}, where ${k} were wanted.`);
   push('filter', `Now the other order. Filter first: keep the ${focus.available} chunks of ${focus.name}, wherever they rank.`);
   push('rank', `Then rank: the best ${k} of those are ${listed(focus.filterFirst)}. They rank ${listed(focus.filterFirst.map(rankOf))} in the whole index.`);
   push('others', `The same holds for every workspace. For ${starved.name}, what shipped returns nothing at all, though it has ${starved.available} chunks: they rank ${listed(starved.filterFirst.map(rankOf))}.`);
-  push('practice', `Practice variation: an index that cannot filter first can fetch more. Fetching ${twice.fetched} gives ${focus.name} ${listed(twice.results[focus.name])}. Fetching ${thrice.fetched} gives all ${k}. The smallest factor that works for every workspace here is ${trace.practice.smallest}.`);
+  push('practice', `Practice variation: an index that cannot filter first can fetch more. Fetching ${twice.fetched} gives ${focus.name} ${listed(twice.results[focus.name])}. Fetching ${thrice.fetched} gives ${k === 2 ? 'both' : `all ${k}`}. The smallest factor that works for every workspace here is ${trace.practice.smallest}.`);
   return { beats, duration: t, markers: beats.map((beat) => beat.start) };
 }
 
@@ -280,9 +356,8 @@ export function drawScene(ctx, scene) {
   });
 
   if (scene.practice > 0) {
-    const [, twice, thrice] = scene.factors;
     ctx.globalAlpha = scene.practice;
-    label(ctx, `practice: fetch ${twice.fetched}, then filter: ${scene.focus} gets ${shown(twice.results[scene.focus])}. fetch ${thrice.fetched}: ${shown(thrice.results[scene.focus])}. smallest factor for every workspace: ${scene.smallest}`, LEFT, 372, AMBER);
+    label(ctx, practiceLine(scene.focus, { factors: scene.factors, smallest: scene.smallest }), LEFT, 372, AMBER);
     ctx.globalAlpha = 1;
   }
 

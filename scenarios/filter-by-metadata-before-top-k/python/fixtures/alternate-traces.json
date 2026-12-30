@@ -1,0 +1,351 @@
+[
+ {
+  "k": 4,
+  "ranked": [
+   {
+    "id": "h3",
+    "workspace": "harbor",
+    "score": 0.93
+   },
+   {
+    "id": "l2",
+    "workspace": "lumen",
+    "score": 0.89
+   },
+   {
+    "id": "h1",
+    "workspace": "harbor",
+    "score": 0.86
+   },
+   {
+    "id": "n1",
+    "workspace": "nimbus",
+    "score": 0.81
+   },
+   {
+    "id": "q2",
+    "workspace": "quarry",
+    "score": 0.76
+   },
+   {
+    "id": "h4",
+    "workspace": "harbor",
+    "score": 0.7
+   },
+   {
+    "id": "q3",
+    "workspace": "quarry",
+    "score": 0.64
+   },
+   {
+    "id": "n2",
+    "workspace": "nimbus",
+    "score": 0.55
+   },
+   {
+    "id": "h2",
+    "workspace": "harbor",
+    "score": 0.47
+   },
+   {
+    "id": "q1",
+    "workspace": "quarry",
+    "score": 0.33
+   },
+   {
+    "id": "l1",
+    "workspace": "lumen",
+    "score": 0.21
+   }
+  ],
+  "workspaces": [
+   {
+    "name": "harbor",
+    "available": 4,
+    "filterFirst": [
+     "h3",
+     "h1",
+     "h4",
+     "h2"
+    ],
+    "shipped": [
+     "h3",
+     "h1"
+    ]
+   },
+   {
+    "name": "lumen",
+    "available": 2,
+    "filterFirst": [
+     "l2",
+     "l1"
+    ],
+    "shipped": [
+     "l2"
+    ]
+   },
+   {
+    "name": "nimbus",
+    "available": 2,
+    "filterFirst": [
+     "n1",
+     "n2"
+    ],
+    "shipped": [
+     "n1"
+    ]
+   },
+   {
+    "name": "quarry",
+    "available": 3,
+    "filterFirst": [
+     "q2",
+     "q3",
+     "q1"
+    ],
+    "shipped": []
+   }
+  ],
+  "practice": {
+   "factors": [
+    {
+     "factor": 1,
+     "fetched": 4,
+     "results": {
+      "harbor": [
+       "h3",
+       "h1"
+      ],
+      "lumen": [
+       "l2"
+      ],
+      "nimbus": [
+       "n1"
+      ],
+      "quarry": []
+     }
+    },
+    {
+     "factor": 2,
+     "fetched": 8,
+     "results": {
+      "harbor": [
+       "h3",
+       "h1",
+       "h4"
+      ],
+      "lumen": [
+       "l2"
+      ],
+      "nimbus": [
+       "n1",
+       "n2"
+      ],
+      "quarry": [
+       "q2",
+       "q3"
+      ]
+     }
+    },
+    {
+     "factor": 3,
+     "fetched": 11,
+     "results": {
+      "harbor": [
+       "h3",
+       "h1",
+       "h4",
+       "h2"
+      ],
+      "lumen": [
+       "l2",
+       "l1"
+      ],
+      "nimbus": [
+       "n1",
+       "n2"
+      ],
+      "quarry": [
+       "q2",
+       "q3",
+       "q1"
+      ]
+     }
+    },
+    {
+     "factor": 4,
+     "fetched": 11,
+     "results": {
+      "harbor": [
+       "h3",
+       "h1",
+       "h4",
+       "h2"
+      ],
+      "lumen": [
+       "l2",
+       "l1"
+      ],
+      "nimbus": [
+       "n1",
+       "n2"
+      ],
+      "quarry": [
+       "q2",
+       "q3",
+       "q1"
+      ]
+     }
+    }
+   ],
+   "smallest": 3
+  }
+ },
+ {
+  "k": 2,
+  "ranked": [
+   {
+    "id": "e2",
+    "workspace": "ember",
+    "score": 0.94
+   },
+   {
+    "id": "c1",
+    "workspace": "cobalt",
+    "score": 0.87
+   },
+   {
+    "id": "w2",
+    "workspace": "willow",
+    "score": 0.79
+   },
+   {
+    "id": "e1",
+    "workspace": "ember",
+    "score": 0.73
+   },
+   {
+    "id": "c3",
+    "workspace": "cobalt",
+    "score": 0.68
+   },
+   {
+    "id": "e3",
+    "workspace": "ember",
+    "score": 0.59
+   },
+   {
+    "id": "w1",
+    "workspace": "willow",
+    "score": 0.51
+   },
+   {
+    "id": "c2",
+    "workspace": "cobalt",
+    "score": 0.42
+   }
+  ],
+  "workspaces": [
+   {
+    "name": "cobalt",
+    "available": 3,
+    "filterFirst": [
+     "c1",
+     "c3"
+    ],
+    "shipped": [
+     "c1"
+    ]
+   },
+   {
+    "name": "willow",
+    "available": 2,
+    "filterFirst": [
+     "w2",
+     "w1"
+    ],
+    "shipped": []
+   },
+   {
+    "name": "ember",
+    "available": 3,
+    "filterFirst": [
+     "e2",
+     "e1"
+    ],
+    "shipped": [
+     "e2"
+    ]
+   }
+  ],
+  "practice": {
+   "factors": [
+    {
+     "factor": 1,
+     "fetched": 2,
+     "results": {
+      "cobalt": [
+       "c1"
+      ],
+      "willow": [],
+      "ember": [
+       "e2"
+      ]
+     }
+    },
+    {
+     "factor": 2,
+     "fetched": 4,
+     "results": {
+      "cobalt": [
+       "c1"
+      ],
+      "willow": [
+       "w2"
+      ],
+      "ember": [
+       "e2",
+       "e1"
+      ]
+     }
+    },
+    {
+     "factor": 3,
+     "fetched": 6,
+     "results": {
+      "cobalt": [
+       "c1",
+       "c3"
+      ],
+      "willow": [
+       "w2"
+      ],
+      "ember": [
+       "e2",
+       "e1"
+      ]
+     }
+    },
+    {
+     "factor": 4,
+     "fetched": 8,
+     "results": {
+      "cobalt": [
+       "c1",
+       "c3"
+      ],
+      "willow": [
+       "w2",
+       "w1"
+      ],
+      "ember": [
+       "e2",
+       "e1"
+      ]
+     }
+    }
+   ],
+   "smallest": 4
+  }
+ }
+]

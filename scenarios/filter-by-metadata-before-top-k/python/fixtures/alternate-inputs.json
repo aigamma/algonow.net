@@ -1,0 +1,130 @@
+[
+ {
+  "chunks": [
+   {
+    "id": "h1",
+    "workspace": "harbor",
+    "score": 0.86
+   },
+   {
+    "id": "h2",
+    "workspace": "harbor",
+    "score": 0.47
+   },
+   {
+    "id": "h3",
+    "workspace": "harbor",
+    "score": 0.93
+   },
+   {
+    "id": "h4",
+    "workspace": "harbor",
+    "score": 0.7
+   },
+   {
+    "id": "l1",
+    "workspace": "lumen",
+    "score": 0.21
+   },
+   {
+    "id": "l2",
+    "workspace": "lumen",
+    "score": 0.89
+   },
+   {
+    "id": "n1",
+    "workspace": "nimbus",
+    "score": 0.81
+   },
+   {
+    "id": "n2",
+    "workspace": "nimbus",
+    "score": 0.55
+   },
+   {
+    "id": "q1",
+    "workspace": "quarry",
+    "score": 0.33
+   },
+   {
+    "id": "q2",
+    "workspace": "quarry",
+    "score": 0.76
+   },
+   {
+    "id": "q3",
+    "workspace": "quarry",
+    "score": 0.64
+   }
+  ],
+  "k": 4,
+  "workspaces": [
+   "harbor",
+   "lumen",
+   "nimbus",
+   "quarry"
+  ],
+  "factors": [
+   1,
+   2,
+   3,
+   4
+  ]
+ },
+ {
+  "chunks": [
+   {
+    "id": "c1",
+    "workspace": "cobalt",
+    "score": 0.87
+   },
+   {
+    "id": "c2",
+    "workspace": "cobalt",
+    "score": 0.42
+   },
+   {
+    "id": "c3",
+    "workspace": "cobalt",
+    "score": 0.68
+   },
+   {
+    "id": "e1",
+    "workspace": "ember",
+    "score": 0.73
+   },
+   {
+    "id": "e2",
+    "workspace": "ember",
+    "score": 0.94
+   },
+   {
+    "id": "e3",
+    "workspace": "ember",
+    "score": 0.59
+   },
+   {
+    "id": "w1",
+    "workspace": "willow",
+    "score": 0.51
+   },
+   {
+    "id": "w2",
+    "workspace": "willow",
+    "score": 0.79
+   }
+  ],
+  "k": 2,
+  "workspaces": [
+   "cobalt",
+   "willow",
+   "ember"
+  ],
+  "factors": [
+   1,
+   2,
+   3,
+   4
+  ]
+ }
+]

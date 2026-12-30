@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import DiagramViewport from '../components/DiagramViewport.jsx';
 import { useCanvasLoop, isStill, holdTicks } from './useCanvasLoop.js';
+import { requestedInput, requestedSeconds, tickTimeline } from './lessonTimeline.js';
 
 // The shared driver for a worked lesson's animation. A lesson supplies a pure
 // model: a timeline ({ beats, duration, markers }, seconds at the calm
@@ -9,20 +10,25 @@ import { useCanvasLoop, isStill, holdTicks } from './useCanvasLoop.js';
 // drives the canvas, the live caption, and the step buttons. The site's motion
 // preference sets the pace: calm plays once and rests two minutes before
 // repeating, slow stretches every movement, still paints the finished state.
+//
+// A lesson may give instances in place of one timeline and sceneAt: a list of
+// { timeline, sceneAt }, its own input first, then further inputs the same
+// model replays. The run after each rest plays the next input
+// (src/viz/lessonTimeline.js); the counter names the input on show, Restart
+// replays it, and Next input moves on at once. The still setting shows the
+// lesson's own input unless a link asks for another.
 
-// A deep link such as ?viz-t=12#visual starts the figure paused at that second.
-function hashSeconds() {
-  if (typeof window === 'undefined') return null;
-  const match = /viz-t=(\d+(?:\.\d+)?)/.exec(`${window.location.search || ''}${window.location.hash || ''}`);
-  return match ? Number(match[1]) : null;
-}
+// A deep link such as ?viz-t=12#visual starts the figure paused at that
+// second; viz-i=2 picks the second input, and plays it unless viz-t is given.
+const deepLink = () => (typeof window === 'undefined' ? '' : `${window.location.search || ''}${window.location.hash || ''}`);
 
-export default function LessonTimelineViz({ width, height, stepMs, timeline, sceneAt, drawScene, ariaLabel }) {
+export default function LessonTimelineViz({ width, height, stepMs, timeline, sceneAt, instances, drawScene, ariaLabel }) {
+  const inputs = useMemo(() => (instances && instances.length ? instances : [{ timeline, sceneAt }]), [instances, timeline, sceneAt]);
   const canvasRef = useRef(null);
-  const seek = useRef(null);                 // { seconds, paused } consumed by the next init
+  const seek = useRef(null);                 // { seconds, paused, instance } consumed by the next init
   const [run, setRun] = useState(0);
   const [still, setStill] = useState(false);
-  const [snap, setSnap] = useState(() => ({ caption: sceneAt(0).caption, paused: false, beat: 0, elapsed: 0 }));
+  const [snap, setSnap] = useState(() => ({ caption: inputs[0].sceneAt(0).caption, paused: false, beat: 0, elapsed: 0, instance: 0 }));
 
   useEffect(() => { setStill(isStill()); }, [run]);
 
@@ -33,23 +39,14 @@ export default function LessonTimelineViz({ width, height, stepMs, timeline, sce
       height,
       stepMs,
       init: () => {
-        const requested = seek.current || (hashSeconds() !== null ? { seconds: hashSeconds(), paused: true } : null);
+        const link = deepLink();
+        const seconds = requestedSeconds(link);
+        const requested = seek.current || { seconds: seconds ?? 0, paused: seconds !== null, instance: requestedInput(link, inputs.length) };
         seek.current = null;
-        return { elapsed: requested ? requested.seconds : 0, paused: requested ? requested.paused : false, rest: 0, stopAtRest: isStill() };
+        return { elapsed: requested.seconds, paused: requested.paused, rest: 0, stopAtRest: isStill(), instance: requested.instance };
       },
-      tick: (st) => {
-        if (st.paused) return st.stopAtRest ? false : true;
-        if (st.elapsed < timeline.duration) {
-          st.elapsed = Math.min(timeline.duration, st.elapsed + stepMs / 1000);
-          return true;
-        }
-        if (st.stopAtRest) return false;            // still: the finished picture, painted once
-        if (st.rest <= 0) st.rest = holdTicks(st);  // finished: rest before playing again
-        st.rest -= 1;
-        if (st.rest <= 0) st.elapsed = 0;
-        return true;
-      },
-      draw: (ctx, st) => drawScene(ctx, sceneAt(st.elapsed)),
+      tick: (st) => tickTimeline(st, inputs, stepMs, holdTicks),
+      draw: (ctx, st) => drawScene(ctx, inputs[st.instance].sceneAt(st.elapsed)),
     },
     [run]
   );
@@ -58,25 +55,26 @@ export default function LessonTimelineViz({ width, height, stepMs, timeline, sce
     const id = setInterval(() => {
       const st = stateRef.current;
       if (!st) return;
-      const scene = sceneAt(st.elapsed);
+      const scene = inputs[st.instance].sceneAt(st.elapsed);
       const elapsed = Math.round(st.elapsed * 4) / 4;   // a quarter second is enough for the progress bar
       setSnap((previous) =>
-        previous.caption === scene.caption && previous.paused === st.paused && previous.beat === scene.beatIndex && previous.elapsed === elapsed
+        previous.caption === scene.caption && previous.paused === st.paused && previous.beat === scene.beatIndex && previous.elapsed === elapsed && previous.instance === st.instance
           ? previous
-          : { caption: scene.caption, paused: st.paused, beat: scene.beatIndex, elapsed }
+          : { caption: scene.caption, paused: st.paused, beat: scene.beatIndex, elapsed, instance: st.instance }
       );
     }, 250);
     return () => clearInterval(id);
-  }, [sceneAt, stateRef]);
+  }, [inputs, stateRef]);
 
-  const restartAt = (seconds, paused) => {
-    seek.current = { seconds, paused };
+  const showing = () => (stateRef.current ? stateRef.current.instance : 0);
+  const restartAt = (seconds, paused, instance = showing()) => {
+    seek.current = { seconds, paused, instance };
     setRun((n) => n + 1);
   };
   const jump = (direction) => {
     const st = stateRef.current;
     const elapsed = st ? st.elapsed : 0;
-    const { markers } = timeline;
+    const { markers } = inputs[showing()].timeline;
     let current = markers.filter((m) => m <= elapsed + 0.001).length - 1;
     if (current < 0) current = 0;
     const target = direction > 0
@@ -91,6 +89,7 @@ export default function LessonTimelineViz({ width, height, stepMs, timeline, sce
     st.paused = !st.paused;
     setSnap((previous) => ({ ...previous, paused: st.paused }));
   };
+  const shownTimeline = (inputs[snap.instance] || inputs[0]).timeline;
 
   return (
     <div className="viz-frame">
@@ -98,9 +97,9 @@ export default function LessonTimelineViz({ width, height, stepMs, timeline, sce
         <canvas ref={canvasRef} style={{ aspectRatio: `${width} / ${height}` }} role="img" aria-label={ariaLabel} />
       </DiagramViewport>
       <div className="viz-progress" role="presentation" aria-hidden="true">
-        <div className="viz-progress-fill" style={{ width: `${Math.min(100, (100 * snap.elapsed) / timeline.duration)}%` }} />
-        {timeline.markers.map((marker, index) => (
-          <span key={index} className={`viz-progress-tick${index <= snap.beat ? ' is-done' : ''}`} style={{ left: `${(100 * marker) / timeline.duration}%` }} />
+        <div className="viz-progress-fill" style={{ width: `${Math.min(100, (100 * snap.elapsed) / shownTimeline.duration)}%` }} />
+        {shownTimeline.markers.map((marker, index) => (
+          <span key={index} className={`viz-progress-tick${index <= snap.beat ? ' is-done' : ''}`} style={{ left: `${(100 * marker) / shownTimeline.duration}%` }} />
         ))}
       </div>
       <p className="viz-caption" aria-live="polite">{snap.caption}</p>
@@ -109,7 +108,8 @@ export default function LessonTimelineViz({ width, height, stepMs, timeline, sce
         {!still && <button type="button" className="btn" onClick={togglePause}>{snap.paused ? 'Resume' : 'Pause'}</button>}
         <button type="button" className="btn" onClick={() => jump(1)}>Next step</button>
         <button type="button" className="btn" onClick={() => restartAt(0, false)}>Restart</button>
-        <span className="viz-stat">step <b>{snap.beat + 1}</b> of {timeline.beats.length}</span>
+        {inputs.length > 1 && <button type="button" className="btn" onClick={() => restartAt(0, false, (showing() + 1) % inputs.length)}>Next input</button>}
+        <span className="viz-stat">step <b>{snap.beat + 1}</b> of {shownTimeline.beats.length}{inputs.length > 1 && <> · input <b>{snap.instance + 1}</b> of {inputs.length}</>}</span>
       </div>
     </div>
   );

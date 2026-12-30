@@ -16,9 +16,13 @@ test('the audit runs on every lesson figure, however the figure component is wir
   // whose component reads two fixtures, or one built another way, is audited like the rest: none is skipped.
   assert.deepEqual(results.filter((result) => result.skipped).map((result) => `${result.slug}: ${result.skipped}`), []);
   assert.ok(audited.length >= 218, `${audited.length} figures audited`);
+  // Every input a figure replays is a whole run of its own, judged like the lesson's own input.
   for (const result of audited) {
-    assert.ok(result.frames >= 200, `${result.slug}: ${result.frames} frames`);
-    assert.ok(result.duration >= 20 && result.duration <= 60, `${result.slug}: ${result.duration} s`);
+    for (const [index, input] of result.inputs.entries()) {
+      const name = index === 0 ? result.slug : `${result.slug} input ${index + 1}`;
+      assert.ok(input.frames >= 200, `${name}: ${input.frames} frames`);
+      assert.ok(input.duration >= 20 && input.duration <= 60, `${name}: ${input.duration} s`);
+    }
   }
 });
 

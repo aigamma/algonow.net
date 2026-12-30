@@ -11,6 +11,10 @@
 //
 // The player draws a frame as drawScene(ctx, sceneAt(seconds)), and so does
 // frameAt below, so an audit built on this module sees what a reader sees.
+// A figure that replays further inputs hands the player instances, a list of
+// { timeline, sceneAt } with the lesson's own input first; instances below is
+// that list (or the one input), each with its frameAt, so an audit can judge
+// every input a reader may see.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -70,7 +74,8 @@ function findPlayer(element) {
   return null;
 }
 
-// { slug, component, W, H, stepMs, timeline, sceneAt(seconds), frameAt(ctx, seconds) }, or { slug, skipped } / { slug, failed }.
+// { slug, component, W, H, stepMs, timeline, sceneAt(seconds), frameAt(ctx, seconds), instances }, the
+// first three of the lesson's own input; or { slug, skipped } / { slug, failed }.
 export async function loadLessonFigure(slug) {
   const component = figureComponent(slug);
   if (!component) return { slug, skipped: 'content.jsx imports no single figure component from visuals/' };
@@ -83,9 +88,16 @@ export async function loadLessonFigure(slug) {
   const module = await import(`data:text/javascript;base64,${Buffer.from(built.outputFiles[0].text).toString('base64')}`);
   const player = findPlayer(module.default({}));
   if (!player) return { slug, failed: `${path.basename(component)} renders no LessonTimelineViz` };
-  const { width, height, stepMs, timeline, sceneAt, drawScene } = player.props;
-  for (const [name, value] of Object.entries({ width, height, timeline, sceneAt, drawScene })) {
+  const { width, height, stepMs, timeline, sceneAt, drawScene, instances } = player.props;
+  const inputs = instances && instances.length ? instances : [{ timeline, sceneAt }];
+  for (const [name, value] of Object.entries({ width, height, drawScene })) {
     if (value === undefined) return { slug, failed: `${path.basename(component)} gives the player no ${name}` };
   }
-  return { slug, component: path.basename(component), W: width, H: height, stepMs, timeline, sceneAt, frameAt: (ctx, seconds) => drawScene(ctx, sceneAt(seconds)) };
+  for (const [index, input] of inputs.entries()) {
+    for (const name of ['timeline', 'sceneAt']) {
+      if (input[name] === undefined) return { slug, failed: `${path.basename(component)} gives the player no ${name}${inputs.length > 1 ? ` for input ${index + 1}` : ''}` };
+    }
+  }
+  const framed = inputs.map((input) => ({ timeline: input.timeline, sceneAt: input.sceneAt, frameAt: (ctx, seconds) => drawScene(ctx, input.sceneAt(seconds)) }));
+  return { slug, component: path.basename(component), W: width, H: height, stepMs, ...framed[0], instances: framed };
 }

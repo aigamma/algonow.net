@@ -111,12 +111,26 @@ export function lessonFigures(slugs = null) {
   return lessonSlugs().filter((slug) => !slugs || !slugs.length || slugs.includes(slug)).map((slug) => ({ slug }));
 }
 
+// Every input a figure replays is audited the same way; a finding on an input
+// other than the lesson's own names it ("input 2: ...").
 export async function auditFigure(figure) {
   const loaded = await loadLessonFigure(figure.slug);
   if (loaded.skipped || loaded.failed) return loaded;
-  const { timeline, W, H } = loaded;
+  const { W, H } = loaded;
   const clipped = new Map();
   const overlaps = new Map();
+  const inputs = [];
+  for (const [index, input] of loaded.instances.entries()) {
+    const label = index === 0 ? '' : `input ${index + 1}: `;
+    const frames = auditRun(input, W, H, label, clipped, overlaps);
+    inputs.push({ frames, duration: input.timeline.duration });
+  }
+  return { slug: figure.slug, frames: inputs[0].frames, duration: inputs[0].duration, width: W, height: H, inputs,
+    clipped: [...clipped].map(([what, at]) => ({ what, at: Number(at.toFixed(1)) })), overlaps: [...overlaps].map(([what, seen]) => ({ what, at: Number(seen.at.toFixed(1)), seconds: Number((seen.frames * FRAME_SECONDS).toFixed(1)), resting: seen.resting })) };
+}
+
+function auditRun(loaded, W, H, label, clipped, overlaps) {
+  const { timeline } = loaded;
   let frames = 0;
   // Every tenth of a second, plus the moments a reader can rest on: the start
   // of each step (the step buttons pause there) and the finished picture.
@@ -130,19 +144,18 @@ export async function auditFigure(figure) {
     frames += 1;
     const verdict = judgeFrame(texts, W, H);
     for (const text of verdict.clipped) {
-      const key = `${text.text} [${Math.round(text.left)}..${Math.round(text.right)} x ${Math.round(text.top)}..${Math.round(text.bottom)}]`;
+      const key = `${label}${text.text} [${Math.round(text.left)}..${Math.round(text.right)} x ${Math.round(text.top)}..${Math.round(text.bottom)}]`;
       if (!clipped.has(key)) clipped.set(key, t);
     }
     for (const [a, b] of verdict.overlaps) {
-      const key = `"${a.text}" over "${b.text}"`;
+      const key = `${label}"${a.text}" over "${b.text}"`;
       const seen = overlaps.get(key) || { at: t, frames: 0, resting: false };
       seen.frames += 1;
       if (resting.has(t)) seen.resting = true;
       overlaps.set(key, seen);
     }
   }
-  return { slug: figure.slug, frames, duration: timeline.duration, width: W, height: H,
-    clipped: [...clipped].map(([what, at]) => ({ what, at: Number(at.toFixed(1)) })), overlaps: [...overlaps].map(([what, seen]) => ({ what, at: Number(seen.at.toFixed(1)), seconds: Number((seen.frames * FRAME_SECONDS).toFixed(1)), resting: seen.resting })) };
+  return frames;
 }
 
 export async function auditAll(slugs = null) {

@@ -16,7 +16,9 @@ import { fileURLToPath } from 'node:url';
 import { lessonSlugs, loadLessonFigure } from './lesson-figure.mjs';
 
 export const LESSON_MOTION_FLOOR = { seconds: 6, beatShare: 0.6 };
-export const meetsFloor = (row) => row.motionSeconds >= LESSON_MOTION_FLOOR.seconds && row.motionBeats >= Math.ceil(LESSON_MOTION_FLOOR.beatShare * row.beats);
+// One run of one input meets the floor; a figure meets it when every input it replays does.
+const runMeetsFloor = (run) => run.motionSeconds >= LESSON_MOTION_FLOOR.seconds && run.motionBeats >= Math.ceil(LESSON_MOTION_FLOOR.beatShare * run.beats);
+export const meetsFloor = (row) => (row.inputs || [row]).every(runMeetsFloor);
 const STEP = 0.1;
 
 function recorder(W, H) {
@@ -116,14 +118,13 @@ function compare(before, after) {
   return { moved, revealed, textsMoved };
 }
 
-export async function measure(slug) {
-  const figure = await loadLessonFigure(slug);
-  if (figure.skipped || figure.failed) return { slug, error: figure.skipped || figure.failed };
-  const { W, H, timeline } = figure;
+// The motion of one input of a figure, from its first second to its last.
+function measureRun(input, W, H) {
+  const { timeline } = input;
   const frames = [];
   for (let t = 0; t <= timeline.duration + 1e-9; t += STEP) {
     const rec = recorder(W, H);
-    figure.frameAt(rec.ctx, Math.min(t, timeline.duration));
+    input.frameAt(rec.ctx, Math.min(t, timeline.duration));
     frames.push({ t, shapes: rec.shapes, texts: rec.texts });
   }
   let motionFrames = 0;
@@ -139,7 +140,6 @@ export async function measure(slug) {
   const last = frames[frames.length - 1];
   const area = (s) => Math.max(1, (s.x1 - s.x0)) * Math.max(1, (s.y1 - s.y0));
   return {
-    slug,
     duration: Number(timeline.duration.toFixed(1)),
     beats: timeline.beats.length,
     motionSeconds: Number((motionFrames * STEP).toFixed(1)),
@@ -148,6 +148,15 @@ export async function measure(slug) {
     texts: last.texts.length,
     shapeArea: Math.round(last.shapes.filter((s) => s.kind === 'fill').reduce((sum, s) => sum + area(s), 0) / (W * H) * 100),
   };
+}
+
+// A figure's motion: the numbers of its own input, and inputs, one row for
+// every input it replays (its own first).
+export async function measure(slug) {
+  const figure = await loadLessonFigure(slug);
+  if (figure.skipped || figure.failed) return { slug, error: figure.skipped || figure.failed };
+  const inputs = figure.instances.map((input) => measureRun(input, figure.W, figure.H));
+  return { slug, ...inputs[0], inputs };
 }
 
 export async function measureAll(slugs = null) {
@@ -164,6 +173,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   else {
     for (const row of rows) {
       if (row.error) { console.log(`${row.slug}: ${row.error}`); continue; }
+      for (const [index, run] of row.inputs.slice(1).entries()) console.log(`${runMeetsFloor(run) ? '  meets' : '  below'} input ${index + 2}: ${run.motionSeconds} s of motion in ${run.motionBeats} of ${run.beats} steps, ${run.duration} s`);
       console.log(`${meetsFloor(row) ? 'MEETS ' : 'BELOW '} ${row.slug}: ${row.motionSeconds} s of motion in ${row.motionBeats} of ${row.beats} steps, ${row.shapes} shapes and ${row.texts} texts at the end`);
     }
     console.log(`\n${rows.filter(meetsFloor).length} of ${rows.length} figures meet the floor (${LESSON_MOTION_FLOOR.seconds} s of motion, in ${LESSON_MOTION_FLOOR.beatShare * 100}% of the steps)`);

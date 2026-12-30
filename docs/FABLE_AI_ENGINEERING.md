@@ -129,6 +129,17 @@ varied steps; what grates is speed applied to repetition. The owner found a
 two-minute run tedious by its sixth step and finds fast, repetitive motion
 cheap. Let the site's motion preference stretch or
 stop it and set the rest between repeats.
+A figure may also replay further inputs (`instances` on `LessonTimelineViz`,
+the lesson's own input first): the run after each rest plays the next input,
+so a reader who stays on the page sees the method work on something new every
+two minutes (owner request, December 29, 2026). Every further input is real:
+the same model run on another fixture, one the lesson's Python checks the same
+way as the first, never numbers edited into a picture. Each meets the audits
+the first meets (`scripts/qa/lesson-figure.mjs` hands every input to them):
+the motion floor, no clipped or covered text, and a run of twenty to sixty
+seconds. The page text and the narration describe the first input; the
+counter under the figure names the input on show, Restart replays it, and
+Next input moves on.
 Existing unmarked scenarios retain their previous presentation.
 
 Validation must copy each primary script to its own temporary directory with

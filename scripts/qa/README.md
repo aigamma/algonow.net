@@ -67,7 +67,9 @@ figure halfway through a step. `tests/lesson-figure-text.test.mjs` runs it in
 It loads each figure through `lesson-figure.mjs`, which bundles the figure
 component that a lesson's `content.jsx` imports, stubs React and the shared
 player, and captures the size, timeline, `sceneAt`, and `drawScene` the
-component hands the player. Every lesson is audited that way, whatever its
+component hands the player, or its `instances` (every input a figure
+replays, its own first), each of which is audited like a figure of its own.
+Every lesson is audited that way, whatever its
 component does to get there (one fixture or two, a wrapper around
 `drawScene`, a timeline built another way), and each frame is drawn as the
 player draws it: `drawScene(ctx, sceneAt(seconds))`.
@@ -92,6 +94,8 @@ node scripts/qa/cdp-shot.mjs eval http://localhost:4173 /scenarios/retry-with-ba
 
 A slug names a lesson; a leading slash names any site path. `@t` pauses the
 figure at second t through `?viz-t=`; `step:N` presses Next step N-1 times;
+a path such as `/scenarios/<slug>/#viz-i=2@8` shows a figure's second input
+at second 8;
 `sel:<css>[:n[:waitms]]` captures the nth matching element; `full` captures
 the whole page. `REDUCED_MOTION=1` emulates prefers-reduced-motion for the
 load. A `@file` argument reads one path per line.

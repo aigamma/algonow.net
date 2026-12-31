@@ -1,0 +1,634 @@
+[
+ {
+  "reference": "The nurse gave the patient a second dose today.",
+  "referenceWords": [
+   "the",
+   "nurse",
+   "gave",
+   "the",
+   "patient",
+   "a",
+   "second",
+   "dose",
+   "today"
+  ],
+  "candidates": [
+   {
+    "name": "close",
+    "text": "The nurse gave the patient a repeat injection today.",
+    "words": [
+     "the",
+     "nurse",
+     "gave",
+     "the",
+     "patient",
+     "a",
+     "repeat",
+     "injection",
+     "today"
+    ],
+    "shared": 7,
+    "inOrder": 7,
+    "overlap": "0.7778",
+    "rougeL": "0.7778",
+    "named": [
+     "the",
+     "nurse",
+     "gave",
+     "the",
+     "patient",
+     "a",
+     "today"
+    ]
+   },
+   {
+    "name": "jumbled",
+    "text": "Second dose, the patient: today a nurse gave the.",
+    "words": [
+     "second",
+     "dose",
+     "the",
+     "patient",
+     "today",
+     "a",
+     "nurse",
+     "gave",
+     "the"
+    ],
+    "shared": 9,
+    "inOrder": 4,
+    "overlap": "1.0000",
+    "rougeL": "0.4444",
+    "named": [
+     "the",
+     "nurse",
+     "gave",
+     "the"
+    ]
+   },
+   {
+    "name": "short",
+    "text": "Second dose given.",
+    "words": [
+     "second",
+     "dose",
+     "given"
+    ],
+    "shared": 2,
+    "inOrder": 2,
+    "overlap": "0.3333",
+    "rougeL": "0.3333",
+    "named": [
+     "second",
+     "dose"
+    ]
+   },
+   {
+    "name": "swapped",
+    "text": "The patient gave the nurse a second dose today.",
+    "words": [
+     "the",
+     "patient",
+     "gave",
+     "the",
+     "nurse",
+     "a",
+     "second",
+     "dose",
+     "today"
+    ],
+    "shared": 9,
+    "inOrder": 7,
+    "overlap": "1.0000",
+    "rougeL": "0.7778",
+    "named": [
+     "the",
+     "gave",
+     "the",
+     "a",
+     "second",
+     "dose",
+     "today"
+    ]
+   }
+  ],
+  "focus": "jumbled",
+  "table": [
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    1
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    2,
+    2
+   ],
+   [
+    0,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2
+   ],
+   [
+    0,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   [
+    0,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    2,
+    2,
+    3
+   ],
+   [
+    0,
+    1,
+    1,
+    1,
+    1,
+    2,
+    3,
+    3,
+    3,
+    3
+   ],
+   [
+    0,
+    1,
+    2,
+    2,
+    2,
+    2,
+    3,
+    3,
+    3,
+    3
+   ],
+   [
+    0,
+    1,
+    2,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   [
+    0,
+    1,
+    2,
+    3,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ]
+  ],
+  "path": [
+   [
+    9,
+    9
+   ],
+   [
+    9,
+    8
+   ],
+   [
+    9,
+    7
+   ],
+   [
+    9,
+    6
+   ],
+   [
+    9,
+    5
+   ],
+   [
+    9,
+    4
+   ],
+   [
+    8,
+    3
+   ],
+   [
+    7,
+    2
+   ],
+   [
+    6,
+    1
+   ],
+   [
+    5,
+    1
+   ],
+   [
+    4,
+    1
+   ],
+   [
+    3,
+    1
+   ]
+  ]
+ },
+ {
+  "reference": "The build failed because the cache held an old library.",
+  "referenceWords": [
+   "the",
+   "build",
+   "failed",
+   "because",
+   "the",
+   "cache",
+   "held",
+   "an",
+   "old",
+   "library"
+  ],
+  "candidates": [
+   {
+    "name": "close",
+    "text": "The build broke because the cache kept an outdated library.",
+    "words": [
+     "the",
+     "build",
+     "broke",
+     "because",
+     "the",
+     "cache",
+     "kept",
+     "an",
+     "outdated",
+     "library"
+    ],
+    "shared": 7,
+    "inOrder": 7,
+    "overlap": "0.7000",
+    "rougeL": "0.7000",
+    "named": [
+     "the",
+     "build",
+     "because",
+     "the",
+     "cache",
+     "an",
+     "library"
+    ]
+   },
+   {
+    "name": "jumbled",
+    "text": "Cache library: the build because an old held, failed the.",
+    "words": [
+     "cache",
+     "library",
+     "the",
+     "build",
+     "because",
+     "an",
+     "old",
+     "held",
+     "failed",
+     "the"
+    ],
+    "shared": 10,
+    "inOrder": 5,
+    "overlap": "1.0000",
+    "rougeL": "0.5000",
+    "named": [
+     "the",
+     "build",
+     "because",
+     "an",
+     "old"
+    ]
+   },
+   {
+    "name": "short",
+    "text": "The build failed.",
+    "words": [
+     "the",
+     "build",
+     "failed"
+    ],
+    "shared": 3,
+    "inOrder": 3,
+    "overlap": "0.4615",
+    "rougeL": "0.4615",
+    "named": [
+     "the",
+     "build",
+     "failed"
+    ]
+   },
+   {
+    "name": "swapped",
+    "text": "The cache failed because the library held an old build.",
+    "words": [
+     "the",
+     "cache",
+     "failed",
+     "because",
+     "the",
+     "library",
+     "held",
+     "an",
+     "old",
+     "build"
+    ],
+    "shared": 10,
+    "inOrder": 7,
+    "overlap": "1.0000",
+    "rougeL": "0.7000",
+    "named": [
+     "the",
+     "failed",
+     "because",
+     "the",
+     "held",
+     "an",
+     "old"
+    ]
+   },
+   {
+    "name": "reversed",
+    "text": "Library old an held cache the because failed build the.",
+    "words": [
+     "library",
+     "old",
+     "an",
+     "held",
+     "cache",
+     "the",
+     "because",
+     "failed",
+     "build",
+     "the"
+    ],
+    "shared": 10,
+    "inOrder": 3,
+    "overlap": "1.0000",
+    "rougeL": "0.3000",
+    "named": [
+     "the",
+     "because",
+     "the"
+    ]
+   }
+  ],
+  "focus": "jumbled",
+  "table": [
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    1,
+    2
+   ],
+   [
+    0,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    2
+   ],
+   [
+    0,
+    1,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   [
+    0,
+    1,
+    2,
+    2,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ],
+   [
+    0,
+    1,
+    2,
+    2,
+    3,
+    3,
+    3,
+    3,
+    4,
+    4,
+    4
+   ],
+   [
+    0,
+    1,
+    2,
+    2,
+    3,
+    3,
+    3,
+    3,
+    4,
+    5,
+    5
+   ],
+   [
+    0,
+    1,
+    2,
+    2,
+    3,
+    3,
+    3,
+    4,
+    4,
+    5,
+    5
+   ],
+   [
+    0,
+    1,
+    2,
+    3,
+    3,
+    3,
+    3,
+    4,
+    4,
+    5,
+    5
+   ],
+   [
+    0,
+    1,
+    2,
+    3,
+    3,
+    4,
+    4,
+    4,
+    4,
+    5,
+    5
+   ]
+  ],
+  "path": [
+   [
+    10,
+    10
+   ],
+   [
+    9,
+    10
+   ],
+   [
+    8,
+    10
+   ],
+   [
+    7,
+    10
+   ],
+   [
+    7,
+    9
+   ],
+   [
+    6,
+    8
+   ],
+   [
+    5,
+    7
+   ],
+   [
+    5,
+    6
+   ],
+   [
+    5,
+    5
+   ],
+   [
+    5,
+    4
+   ],
+   [
+    4,
+    3
+   ],
+   [
+    4,
+    2
+   ],
+   [
+    3,
+    1
+   ]
+  ]
+ }
+]

@@ -1,0 +1,50 @@
+[
+ {
+  "reference": "The nurse gave the patient a second dose today.",
+  "candidates": [
+   {
+    "name": "close",
+    "text": "The nurse gave the patient a repeat injection today."
+   },
+   {
+    "name": "jumbled",
+    "text": "Second dose, the patient: today a nurse gave the."
+   },
+   {
+    "name": "short",
+    "text": "Second dose given."
+   },
+   {
+    "name": "swapped",
+    "text": "The patient gave the nurse a second dose today."
+   }
+  ],
+  "focus": "jumbled"
+ },
+ {
+  "reference": "The build failed because the cache held an old library.",
+  "candidates": [
+   {
+    "name": "close",
+    "text": "The build broke because the cache kept an outdated library."
+   },
+   {
+    "name": "jumbled",
+    "text": "Cache library: the build because an old held, failed the."
+   },
+   {
+    "name": "short",
+    "text": "The build failed."
+   },
+   {
+    "name": "swapped",
+    "text": "The cache failed because the library held an old build."
+   },
+   {
+    "name": "reversed",
+    "text": "Library old an held cache the because failed build the."
+   }
+  ],
+  "focus": "jumbled"
+ }
+]

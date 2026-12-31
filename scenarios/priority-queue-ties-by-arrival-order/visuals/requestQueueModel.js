@@ -4,6 +4,8 @@
 // reading-pace timeline, and turned into a drawable scene for any moment.
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
+// After each rest the figure replays two further bursts of requests, and
+// buildTrace refuses any requests it cannot draw truthfully.
 
 import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
 
@@ -70,7 +72,88 @@ export function served(requests, makeKey) {
   return order;
 }
 
+// ------------------------------------------------------------------ limits
+
+// The figure draws any requests whose steps it can tell truthfully and whose picture fits: the lesson's own and two
+// further bursts (python/fixtures/alternate-inputs.json), which it replays after each rest. Anything else is refused
+// here, with the first limit it breaks, and the Python suite mirrors every limit in the same order.
+export const PREFIX = 'these requests cannot be drawn truthfully: ';
+export const FIELDS = ['priority', 'requests', 'paid'];
+export const GATEWAY = { chat: 0, embed: 1, batch: 2 };   // the priorities of the gateway, which the lesson's functions read
+export const MOST_REQUESTS = 8;          // a row has room for 8 tiles: the eighth runs from 794 to 878 px; a ninth would run from 886 past the canvas at 900
+export const ID = /^[A-Za-z][A-Za-z0-9]{1,5}$/;   // 2 to 6 letters and digits that begin with a letter; one of them a digit
+export const LEAST_CHAT = 3;             // a step writes the first three keys the heap hands out as shipped with the priority of chat
+export const LONGEST_LINE = 133;         // a line of 133 characters, written from 28 px, ends at 865.9, within the canvas less its margin, 872
+
+const cannotDraw = (reason) => { throw new RangeError(PREFIX + reason); };
+const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+const keyed = (value, keys) => isRecord(value) && Object.keys(value).length === keys.length && keys.every((name) => Object.hasOwn(value, name));
+const shown = (value) => JSON.stringify(value) ?? String(value);
+const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
+
+function refuseInput(data) {
+  if (!keyed(data, FIELDS)) cannotDraw(`the input holds exactly ${and(FIELDS)}`);
+  const { priority, requests, paid } = data;
+  const kinds = Object.keys(GATEWAY);
+  if (!(keyed(priority, kinds) && Object.keys(priority).join() === kinds.join() && kinds.every((kind) => priority[kind] === GATEWAY[kind]))) {
+    cannotDraw(`the priorities are ${shown(priority)}: exactly chat 0, embed 1 and batch 2, in that order, the priorities of the gateway that the lesson's functions read, which the captions name in the order of service and the figure colours kind by kind`);
+  }
+  if (!(Array.isArray(requests) && requests.length <= MOST_REQUESTS)) {
+    cannotDraw(`${Array.isArray(requests) ? `there are ${plural(requests.length, 'request')}` : `the requests are ${shown(requests)}`}: a list of at most ${MOST_REQUESTS}, as a row has room for ${MOST_REQUESTS} tiles: the eighth runs from 794 to 878 px, and a ninth would run from 886 past the edge of the canvas at 900`);
+  }
+  const odd = requests.findIndex((request) => !keyed(request, ['id', 'kind']));
+  if (odd >= 0) cannotDraw(`request ${odd + 1} is ${shown(requests[odd])}: exactly an id and a kind`);
+  const unnamed = requests.findIndex(({ id }) => !(typeof id === 'string' && ID.test(id) && /[0-9]/.test(id)));
+  if (unnamed >= 0) {
+    cannotDraw(`the id of request ${unnamed + 1} is ${shown(requests[unnamed].id)}: 2 to 6 letters and digits that begin with a letter and hold a digit, so that it reads as an id and not as a word or a number, and its key with the rule, at most 14 characters, keeps clear of the key beside it`);
+  }
+  const unknown = requests.findIndex(({ kind }) => !kinds.includes(kind));
+  if (unknown >= 0) cannotDraw(`the kind of request ${unknown + 1} is ${shown(requests[unknown].kind)}: chat, embed or batch, the kinds of the gateway`);
+  // A key with the rule is written centred under its request, at 0.6 em of 10.5 px a character: under the last of eight
+  // requests, centred at 836 px, one of 11 characters ends at 870.65, and one of 12 would end past the margin.
+  requests.forEach(({ id, kind }, place) => {
+    const text = shownKey([priority[kind], place, id]);
+    const right = X0 + place * STEP + TILE / 2 + text.length * 0.6 * 10.5 / 2;
+    if (right > W - LEFT) cannotDraw(`the key with the rule under request ${place + 1}, ${text}, would end at ${right.toFixed(1)} px: within ${W - LEFT}, the canvas less its margin, as it is written centred under its request`);
+  });
+  const ids = requests.map(({ id }) => id);
+  const twice = ids.find((id, place) => ids.indexOf(id) !== place);
+  if (twice !== undefined) cannotDraw(`the id ${twice} is given twice: once, as the figure finds each request by its id`);
+  if (!(Array.isArray(paid) && paid.length >= 1 && paid.every((id) => typeof id === 'string' && ids.includes(id)) && new Set(paid).size === paid.length)) {
+    cannotDraw(`the paid requests are ${shown(paid)}: a list of the ids of one or more of the requests, none given twice, as the last step names them and serves them first inside their kind`);
+  }
+}
+
+// The two lines at the foot of the figure that grow with the requests, written by one function each for the drawing
+// and for the limit.
+export const shippedLineOf = ({ outOfTurn, arrived, kinds }) => `as shipped, ${outOfTurn} of ${arrived.length} requests are served out of their turn: ${kinds[0].kind} came ${kinds[0].arrived.join(' ')}, and is served ${kinds[0].shipped.join(' ')}`;
+export const practiceLineOf = (practice) => `practice: with ${practice.paid.join(' and ')} on the paid plan, the order is ${practice.order.join(' ')}`;
+
+// The steps tell of three chat requests at least, whose first three keys a step writes; of every kind in its places;
+// of a tie that the ids decide against the request that came first; and the lines at the foot fit the canvas.
+function refuseTrace(trace) {
+  const [chat, ...others] = trace.kinds;
+  if (chat.arrived.length < LEAST_CHAT) {
+    cannotDraw(`there ${chat.arrived.length === 1 ? 'is' : 'are'} ${plural(chat.arrived.length, 'chat request')}: ${LEAST_CHAT} at least, as a step writes the first three keys the heap hands out as shipped with the priority of chat`);
+  }
+  const empty = others.find((entry) => entry.arrived.length === 0);
+  if (empty) cannotDraw(`there are no ${empty.kind} requests: one at least, as every kind has its places in both orders, a line drawn under them, and its requests in the practice`);
+  if (chat.shipped[0] === chat.arrived[0]) {
+    cannotDraw(`as shipped the first chat request served, ${chat.shipped[0]}, is the first that came: another, as a step says that the ids decide and put a request before the one that came first`);
+  }
+  for (const [which, line] of [['as shipped', shippedLineOf(trace)], ['of the practice', practiceLineOf(trace.practice)]]) {
+    if (line.length > LONGEST_LINE) cannotDraw(`the line ${which} has ${line.length} characters: at most ${LONGEST_LINE}, which written from 28 px end at 865.9, within the canvas less its margin, 872`);
+  }
+}
+
 export function buildTrace(data) {
+  refuseInput(data);
+  const trace = traceOf(data);
+  refuseTrace(trace);
+  return trace;
+}
+
+function traceOf(data) {
   const { priority, requests, paid } = data;
   const arrived = requests.map((request) => request.id);
   const kindOf = Object.fromEntries(requests.map((request) => [request.id, request.kind]));
@@ -245,11 +328,10 @@ export function drawScene(ctx, scene) {
   say(scene.rule[0].shown, 'with the rule', LEFT, RULE_Y + 20, GREEN);
   scene.rule.forEach((entry, place) => { const [fx, fy] = travel(entry, place, RULE_Y, scene.flights.rule[place]); tile(ctx, fx, fy, 30, entry, entry.shown); });
 
-  const first = scene.kinds[0];
-  say(scene.shippedLine, `as shipped, ${scene.outOfTurn} of ${scene.arrived.length} requests are served out of their turn: ${first.kind} came ${first.arrived.join(' ')}, and is served ${first.shipped.join(' ')}`, LEFT, 306, RED);
+  say(scene.shippedLine, shippedLineOf(scene), LEFT, 306, RED);
   say(scene.kindsLine, `either way the kinds are served in the order ${scene.kinds.map((entry) => entry.kind).join(', ')}`, LEFT, 324, INK);
   say(scene.ruleLine, `with the rule, 0 requests are out of their turn: ${scene.kinds.map((entry) => `${entry.kind} ${entry.rule.join(' ')}`).join(', ')}`, LEFT, 342, GREEN);
-  say(scene.practiceLine, `practice: with ${scene.practice.paid.join(' and ')} on the paid plan, the order is ${scene.practice.order.join(' ')}`, LEFT, 360, AMBER);
+  say(scene.practiceLine, practiceLineOf(scene.practice), LEFT, 360, AMBER);
 
   // The key.
   let x = LEFT;

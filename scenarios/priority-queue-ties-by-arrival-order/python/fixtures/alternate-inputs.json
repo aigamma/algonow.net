@@ -1,0 +1,87 @@
+[
+ {
+  "priority": {
+   "chat": 0,
+   "embed": 1,
+   "batch": 2
+  },
+  "requests": [
+   {
+    "id": "r7",
+    "kind": "batch"
+   },
+   {
+    "id": "r8",
+    "kind": "chat"
+   },
+   {
+    "id": "r9",
+    "kind": "chat"
+   },
+   {
+    "id": "r10",
+    "kind": "embed"
+   },
+   {
+    "id": "r11",
+    "kind": "chat"
+   },
+   {
+    "id": "r12",
+    "kind": "embed"
+   },
+   {
+    "id": "r13",
+    "kind": "batch"
+   }
+  ],
+  "paid": [
+   "r12"
+  ]
+ },
+ {
+  "priority": {
+   "chat": 0,
+   "embed": 1,
+   "batch": 2
+  },
+  "requests": [
+   {
+    "id": "x2f",
+    "kind": "chat"
+   },
+   {
+    "id": "q6r",
+    "kind": "batch"
+   },
+   {
+    "id": "c8a",
+    "kind": "chat"
+   },
+   {
+    "id": "v4k",
+    "kind": "embed"
+   },
+   {
+    "id": "m5d",
+    "kind": "chat"
+   },
+   {
+    "id": "j3t",
+    "kind": "batch"
+   },
+   {
+    "id": "d7n",
+    "kind": "embed"
+   },
+   {
+    "id": "h1q",
+    "kind": "chat"
+   }
+  ],
+  "paid": [
+   "h1q",
+   "m5d"
+  ]
+ }
+]

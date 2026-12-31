@@ -98,6 +98,10 @@ export const content = {
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks how tuples are compared, the two keys of a request, both orders of service against an order made with a line for every kind and no heap, that the two orders differ only inside a kind, what a heap is, why a request itself cannot stand in a pair, and the practice variation with seven wrong versions of it and under several orders of its set, and pins the animation fixtures to the solution. The seeded property checks and the measurement of what shipped are in test_measurements.py, in the project download.' },
     { path: 'python/fixtures/requests.json', role: 'fixture', language: 'json',
       description: 'The priorities and the requests exactly as the lesson files define them, with the paid requests of the practice variation; the animation runs on this copy and a test pins it to the files.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further bursts of requests that the animation replays after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further burst; only the tests read it.' },
   ],
 
   evidence: (

@@ -96,6 +96,10 @@ export const content = {
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks every value of the corrected curve against a weighted mean written out in full, that the first value is the first loss, that a loss that does not change is its own average, that the shipped curve is the corrected one times the share that is filled, which betas are refused, that the counting loop refuses what would never end, and the practice variation with seven wrong versions of it, and pins the animation fixtures to the solution. The seeded property checks and the measurement of what shipped are in test_measurements.py, in the project download.' },
     { path: 'python/fixtures/losses.json', role: 'fixture', language: 'json',
       description: 'The losses and the beta exactly as the lesson files define them, with the tolerance and the two betas of the output and the run of the practice variation; the animation runs on this copy and a test pins it to the files.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further runs of losses that the animation replays after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further run; only the tests read it.' },
   ],
 
   evidence: (

@@ -4,7 +4,9 @@
 // out on a reading-pace timeline, and turned into a drawable scene for any
 // moment. Tests compare the trace with python/fixtures/expected-trace.json,
 // which the Python suite derives from the real functions, so the picture
-// cannot drift.
+// cannot drift. The same model draws the further runs of
+// python/fixtures/alternate-inputs.json, and refuses any input whose captions it
+// cannot state truthfully or whose picture would not fit.
 
 import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
 
@@ -57,10 +59,131 @@ export function spikes(losses, curve, factor) {
 
 const risesOf = (curve) => curve.filter((value, index) => index > 0 && value > curve[index - 1]).length;
 
+// ------------------------------------------------------------------ limits
+
+// The figure draws any run whose captions stay true and whose picture fits. buildTrace refuses every other input with
+// the first limit it breaks, in words that say what would go wrong.
+export const PREFIX = 'these losses cannot be drawn truthfully: ';
+export const FIELDS = ['beta', 'losses', 'tolerance', 'betas', 'run', 'factor'];
+export const BETA = 0.9;              // the step writes 1 - beta with one decimal, and with 0.8 the 83% of step 8 would reach into the title of the bars
+export const STEP_COUNT = 12;         // a thirteenth point would come after the rises are counted, and its labels past 664 px, where the panel starts
+export const SCALE_TOP = 2.5;         // the scale of the loss runs from 0 to 2.5
+export const TOLERANCE = 0.05;        // the steps say the curve from 0 is more than 5% too low
+export const FACTOR = 2;              // the practice's own factor, which the step does not say
+export const END_APART = 1200;        // ten-thousandths: the labels at the end of the curves are 10.5 px tall, and 1 on the scale is 90 px
+export const SPIKE_MAX = 100;         // the practice tells of one noisy loss, not of a run that diverged
+export const TIE = 0.0001;            // a loss nearer than this to twice the average before it is a spike or not by rounding alone
+export const PACE = 60;               // characters a second that a caption can be read at
+
+const cannotDraw = (reason) => { throw new RangeError(PREFIX + reason); };
+const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+const keyed = (value, keys) => isRecord(value) && Object.keys(value).length === keys.length && keys.every((key) => Object.hasOwn(value, key));
+const shown = (value) => JSON.stringify(value) ?? String(value);
+const isNumber = (value) => typeof value === 'number' && Number.isFinite(value);
+// A number written with at most `places` decimals: it reads back from its text.
+const hasDecimals = (value, places) => isNumber(value) && Number(value.toFixed(places)) === value;
+const four = (value) => value.toFixed(4);
+const tenThousandths = (text) => Math.round(Number(text) * 10000);
+const listed = (steps) => (steps.length === 1 ? `step ${steps[0]}` : `steps ${steps.slice(0, -1).join(', ')} and ${steps.at(-1)}`);
+
+function refuseInput(data) {
+  if (!keyed(data, FIELDS)) cannotDraw(`the input holds exactly ${FIELDS.slice(0, -1).join(', ')} and ${FIELDS.at(-1)}`);
+  const { beta, losses, tolerance, betas, factor } = data;
+  if (beta !== BETA) {
+    cannotDraw(`the beta is ${shown(beta)}: ${BETA}, as the step writes 1 - beta with one decimal, which leaves 0.9 and below, and with 0.8 or less the share of step 8 would reach into the title of the bars`);
+  }
+  if (!(Array.isArray(losses) && losses.length === STEP_COUNT)) {
+    cannotDraw(`the losses are ${Array.isArray(losses) ? losses.length : shown(losses)}: exactly ${STEP_COUNT}, as the chart is laid out for twelve steps: a thirteenth point would come after the rises are counted, and its labels past 664 px, where the panel starts`);
+  }
+  const bad = losses.findIndex((loss) => !hasDecimals(loss, 2) || !(loss > 0 && loss <= SCALE_TOP));
+  if (bad >= 0) cannotDraw(`the loss of step ${bad + 1} is ${shown(losses[bad])}: a number above 0 and at most ${SCALE_TOP}, with at most two decimals, as the scale runs from 0 to ${SCALE_TOP} and the losses are written with two decimals`);
+  if (!(losses[STEP_COUNT - 1] < losses[0])) {
+    cannotDraw(`the loss goes from ${losses[0].toFixed(2)} at the first step to ${losses[STEP_COUNT - 1].toFixed(2)} at the last: it falls, as the first step says`);
+  }
+  if (risesOf(losses) === 0) cannotDraw('the loss goes up at no step: at one step at least, as the first step says it goes up at some of them and still falls');
+  if (tolerance !== TOLERANCE) cannotDraw(`the tolerance is ${shown(tolerance)}: ${TOLERANCE}, as the steps say the curve from 0 is more than 5% too low`);
+  if (!(Array.isArray(betas) && betas.length === 2 && betas[0] === BETA)) {
+    cannotDraw(`the betas are ${shown(betas)}: two, the first the figure's own ${BETA}, as the step says how long the curve from 0 stays too low with each`);
+  }
+  if (!(hasDecimals(betas[1], 3) && betas[1] > BETA && betas[1] < 1)) {
+    cannotDraw(`the second beta is ${shown(betas[1])}: above ${BETA} and below 1, with at most three decimals, as the step compares ${BETA} with a beta nearer 1, written in full`);
+  }
+  if (factor !== FACTOR) cannotDraw(`the factor is ${shown(factor)}: ${FACTOR}, the practice's own, as the step does not say it`);
+}
+
+// The curves of the lesson's run, in the four decimals the trace keeps.
+function refuseCurves(losses, shipped, right) {
+  const old = shipped.map(four);
+  // From 0 it climbs at the first step, as every loss is at least 0.01: after one step the curve is at least 0.0010.
+  const climbed = old.findIndex((value, index) => index > 0 && !(Number(value) > Number(old[index - 1])));
+  if (climbed >= 0) {
+    cannotDraw(`as shipped the curve goes from ${old[climbed - 1]} to ${old[climbed]} at step ${climbed + 1}: it climbs at every step, as the step says`);
+  }
+  const corrected = right.map(four);
+  const held = corrected.findIndex((value, index) => index > 0 && value === corrected[index - 1]);
+  if (held >= 0) cannotDraw(`the corrected curve stays at ${corrected[held]} from step ${held} to step ${held + 1}: it moves at every step, as the step counts the steps at which it rises`);
+  for (const [name, values] of [['as shipped the curve', old], ['the corrected curve', corrected]]) {
+    const half = values.findIndex((value) => value.endsWith('50'));
+    if (half >= 0) {
+      cannotDraw(`${name} is ${values[half]} at step ${half + 1}: no value ends in 50, as halfway between two numbers of two decimals its two decimals would depend on digits the trace does not keep`);
+    }
+  }
+  const [first, last] = [Number(corrected[0]).toFixed(2), Number(corrected[STEP_COUNT - 1]).toFixed(2)];
+  if (!(Number(last) < Number(first))) cannotDraw(`the corrected curve goes from ${first} to ${last}: it falls, as the step says it falls as the loss does`);
+  const ends = [Math.round(losses[STEP_COUNT - 1] * 10000), tenThousandths(old[STEP_COUNT - 1]), tenThousandths(corrected[STEP_COUNT - 1])];
+  const sorted = [...ends].sort((a, b) => a - b);
+  if (sorted[1] - sorted[0] < END_APART || sorted[2] - sorted[1] < END_APART) {
+    cannotDraw(`the loss ends at ${losses[STEP_COUNT - 1].toFixed(2)}, the curve as shipped at ${old[STEP_COUNT - 1]} and the corrected one at ${corrected[STEP_COUNT - 1]}: at least 0.12 apart, as their labels at the end of the chart are 10.5 px tall and 1 on the scale is 90 px`);
+  }
+}
+
+// The practice run: the lesson's losses with one changed, the spike.
+function refusePractice(losses, run, beta, factor) {
+  if (!(Array.isArray(run) && run.length === STEP_COUNT && run.every(isNumber))) {
+    cannotDraw(`the practice run is ${shown(run)}: ${STEP_COUNT} numbers, the losses with one of them changed`);
+  }
+  const changed = run.map((value, index) => (value === losses[index] ? 0 : index + 1)).filter(Boolean);
+  if (changed.length !== 1 || changed[0] === 1) {
+    cannotDraw(`the practice run changes the loss of ${changed.length ? listed(changed) : 'no step'}: of exactly one step after the first, as the step shows one spike against the average before it`);
+  }
+  const [spike] = changed;
+  const value = run[spike - 1];
+  if (!(hasDecimals(value, 2) && value > SCALE_TOP && value < SPIKE_MAX)) {
+    cannotDraw(`the practice loss of step ${spike} is ${shown(value)}: above ${SCALE_TOP} and below ${SPIKE_MAX}, with at most two decimals, as it shoots up off the scale, which ends at ${SCALE_TOP}, and the practice tells of one noisy loss, not of a run that diverged`);
+  }
+  const curve = smoothed(run, beta);
+  const near = run.findIndex((loss, index) => index > 0 && Math.abs(loss - factor * curve[index - 1]) < TIE);
+  if (near >= 0) {
+    cannotDraw(`the loss of step ${near + 1} of the practice run, ${run[near].toFixed(2)}, is within ${TIE} of ${factor} times the average before it, ${curve[near - 1].toFixed(4)}: whether it is a spike would come down to rounding`);
+  }
+  const found = spikes(run, curve, factor);
+  if (!(found.length === 1 && found[0] === spike)) {
+    cannotDraw(`with a factor of ${factor} the practice finds ${found.length ? `the spikes of ${listed(found)}` : 'no spike'}: exactly one, at step ${spike}, whose loss it changes, as the step tells of one spike`);
+  }
+  const alarms = spikes(run, smoothedShipped(run, beta), factor);
+  if (!(alarms.length >= 2 && alarms.every((step, index) => step === alarms[0] + index))) {
+    cannotDraw(`against the curve from 0 the practice finds the spikes of ${listed(alarms)}: a run of two steps at least, one after the other, as the step names the first and the last of them and says they would all be spikes`);
+  }
+}
+
+function refusePace(timeline) {
+  const fast = timeline.beats.find((beat) => beat.caption.length / beat.duration > PACE);
+  if (fast) cannotDraw(`the caption of the step ${fast.kind} is read at ${(fast.caption.length / fast.duration).toFixed(1)} characters a second: at most ${PACE}`);
+}
+
 export function buildTrace(data) {
+  refuseInput(data);
+  const trace = traceOf(data);
+  refusePace(buildTimeline(trace));
+  return trace;
+}
+
+function traceOf(data) {
   const { beta, losses, run, factor } = data;
   const shipped = smoothedShipped(losses, beta);
   const right = smoothed(losses, beta);
+  refuseCurves(losses, shipped, right);
+  refusePractice(losses, run, beta, factor);
   const curve = smoothed(run, beta);
   const found = spikes(run, curve, factor);
   const spike = found[0];

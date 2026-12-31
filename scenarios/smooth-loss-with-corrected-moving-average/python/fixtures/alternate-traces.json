@@ -1,0 +1,241 @@
+[
+ {
+  "beta": 0.9,
+  "steps": [
+   {
+    "step": 1,
+    "loss": "1.62",
+    "shipped": "0.1620",
+    "filled": "0.1000",
+    "corrected": "1.6200"
+   },
+   {
+    "step": 2,
+    "loss": "1.55",
+    "shipped": "0.3008",
+    "filled": "0.1900",
+    "corrected": "1.5832"
+   },
+   {
+    "step": 3,
+    "loss": "1.58",
+    "shipped": "0.4287",
+    "filled": "0.2710",
+    "corrected": "1.5820"
+   },
+   {
+    "step": 4,
+    "loss": "1.47",
+    "shipped": "0.5328",
+    "filled": "0.3439",
+    "corrected": "1.5494"
+   },
+   {
+    "step": 5,
+    "loss": "1.43",
+    "shipped": "0.6226",
+    "filled": "0.4095",
+    "corrected": "1.5203"
+   },
+   {
+    "step": 6,
+    "loss": "1.46",
+    "shipped": "0.7063",
+    "filled": "0.4686",
+    "corrected": "1.5074"
+   },
+   {
+    "step": 7,
+    "loss": "1.38",
+    "shipped": "0.7737",
+    "filled": "0.5217",
+    "corrected": "1.4830"
+   },
+   {
+    "step": 8,
+    "loss": "1.33",
+    "shipped": "0.8293",
+    "filled": "0.5695",
+    "corrected": "1.4561"
+   },
+   {
+    "step": 9,
+    "loss": "1.36",
+    "shipped": "0.8824",
+    "filled": "0.6126",
+    "corrected": "1.4404"
+   },
+   {
+    "step": 10,
+    "loss": "1.29",
+    "shipped": "0.9231",
+    "filled": "0.6513",
+    "corrected": "1.4173"
+   },
+   {
+    "step": 11,
+    "loss": "1.24",
+    "shipped": "0.9548",
+    "filled": "0.6862",
+    "corrected": "1.3915"
+   },
+   {
+    "step": 12,
+    "loss": "1.21",
+    "shipped": "0.9803",
+    "filled": "0.7176",
+    "corrected": "1.3662"
+   }
+  ],
+  "rises": {
+   "loss": 3,
+   "shipped": 11,
+   "corrected": 0,
+   "of": 11
+  },
+  "until": [
+   {
+    "beta": 0.9,
+    "step": 29
+   },
+   {
+    "beta": 0.95,
+    "step": 59
+   }
+  ],
+  "practice": {
+   "factor": 2,
+   "spikes": [
+    3
+   ],
+   "loss": "3.40",
+   "before": "1.5832",
+   "alarms": [
+    2,
+    3,
+    4,
+    5
+   ]
+  }
+ },
+ {
+  "beta": 0.9,
+  "steps": [
+   {
+    "step": 1,
+    "loss": "2.21",
+    "shipped": "0.2210",
+    "filled": "0.1000",
+    "corrected": "2.2100"
+   },
+   {
+    "step": 2,
+    "loss": "2.19",
+    "shipped": "0.4179",
+    "filled": "0.1900",
+    "corrected": "2.1995"
+   },
+   {
+    "step": 3,
+    "loss": "2.22",
+    "shipped": "0.5981",
+    "filled": "0.2710",
+    "corrected": "2.2070"
+   },
+   {
+    "step": 4,
+    "loss": "2.16",
+    "shipped": "0.7543",
+    "filled": "0.3439",
+    "corrected": "2.1934"
+   },
+   {
+    "step": 5,
+    "loss": "2.18",
+    "shipped": "0.8969",
+    "filled": "0.4095",
+    "corrected": "2.1901"
+   },
+   {
+    "step": 6,
+    "loss": "2.13",
+    "shipped": "1.0202",
+    "filled": "0.4686",
+    "corrected": "2.1773"
+   },
+   {
+    "step": 7,
+    "loss": "2.15",
+    "shipped": "1.1332",
+    "filled": "0.5217",
+    "corrected": "2.1720"
+   },
+   {
+    "step": 8,
+    "loss": "2.10",
+    "shipped": "1.2298",
+    "filled": "0.5695",
+    "corrected": "2.1594"
+   },
+   {
+    "step": 9,
+    "loss": "2.08",
+    "shipped": "1.3149",
+    "filled": "0.6126",
+    "corrected": "2.1464"
+   },
+   {
+    "step": 10,
+    "loss": "2.11",
+    "shipped": "1.3944",
+    "filled": "0.6513",
+    "corrected": "2.1408"
+   },
+   {
+    "step": 11,
+    "loss": "2.03",
+    "shipped": "1.4579",
+    "filled": "0.6862",
+    "corrected": "2.1247"
+   },
+   {
+    "step": 12,
+    "loss": "1.97",
+    "shipped": "1.5091",
+    "filled": "0.7176",
+    "corrected": "2.1031"
+   }
+  ],
+  "rises": {
+   "loss": 4,
+   "shipped": 11,
+   "corrected": 1,
+   "of": 11
+  },
+  "until": [
+   {
+    "beta": 0.9,
+    "step": 29
+   },
+   {
+    "beta": 0.999,
+    "step": 2995
+   }
+  ],
+  "practice": {
+   "factor": 2,
+   "spikes": [
+    6
+   ],
+   "loss": "7.85",
+   "before": "2.1901",
+   "alarms": [
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  }
+ }
+]

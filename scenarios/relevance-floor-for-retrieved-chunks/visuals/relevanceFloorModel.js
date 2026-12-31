@@ -4,7 +4,8 @@
 // out on a reading-pace timeline, and turned into a drawable scene for any
 // moment. Tests compare the trace with python/fixtures/expected-trace.json,
 // which the Python suite derives from the real functions, so the picture
-// cannot drift.
+// cannot drift. After each rest the figure replays two further sets of
+// questions, and buildTrace refuses any questions it cannot draw truthfully.
 
 import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
 
@@ -41,7 +42,114 @@ export function topKClose(scores, k, floor, ratio) {
 
 const names = (hits) => hits.map(([chunk]) => chunk);
 
+// ------------------------------------------------------------------ limits
+
+// The figure draws any questions whose steps it can tell truthfully and whose picture fits: the lesson's own and two
+// further ones (python/fixtures/alternate-inputs.json), which it replays after each rest. Anything else is refused
+// here, with the first limit it breaks, and the Python suite mirrors every limit in the same order.
+export const PREFIX = 'these questions cannot be drawn truthfully: ';
+export const FIELDS = ['k', 'floor', 'ratio', 'questions'];
+export const QUESTION_FIELDS = ['id', 'text', 'scores'];
+export const LEAST_K = 3;           // a question keeps fewer than k chunks, two at least, one of which scores exactly the floor
+export const MOST_CHUNKS = 6;       // a panel has rows for 6 bars: a seventh would run from 132 to 145 px into it, over its line as shipped
+export const LEAST_QUESTIONS = 3, MOST_QUESTIONS = 4;   // a panel for each, in two rows of two
+export const MOST_NAME = 4;         // a name and its score, 9 characters, end at 56.7 px, before the outline of a bar at 59
+export const MOST_TITLE = 63;       // the id and the text of a question from the left of its panel: 63 characters end at 866.9 px on the right
+export const MOST_LINE = 133;       // a line of 133 characters written from 28 px ends at 865.9 px, within the canvas less its margin, 872
+export const PACE = 60;             // characters a second that a caption can be read at
+const WORD = /^[A-Za-z][A-Za-z0-9]*$/;
+const TEXT = /^[!-~][ -~]*\?$/;
+
+const cannotDraw = (reason) => { throw new RangeError(PREFIX + reason); };
+const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+const keyed = (value, keys) => isRecord(value) && Object.keys(value).length === keys.length && keys.every((key) => Object.hasOwn(value, key));
+const shown = (value) => JSON.stringify(value) ?? String(value);
+const isNumber = (value) => typeof value === 'number' && Number.isFinite(value);
+const isWord = (value) => typeof value === 'string' && WORD.test(value);
+// A number the captions write exactly: the number its text with that many decimals stands for. Python writes the
+// same text, and -0 is left out, as Python writes it -0.00.
+const written = (value, decimals) => Number(value.toFixed(decimals)) === value && !Object.is(value, -0);
+
+function refuseInput(data) {
+  if (!keyed(data, FIELDS)) cannotDraw(`the input holds exactly ${FIELDS.slice(0, -1).join(', ')} and ${FIELDS.at(-1)}`);
+  const { k, floor, ratio, questions } = data;
+  if (!(Number.isInteger(k) && k >= LEAST_K && k <= MOST_CHUNKS)) {
+    cannotDraw(`k is ${shown(k)}: a whole number from ${LEAST_K} to ${MOST_CHUNKS}, as a step names a question that keeps fewer than k chunks, two at least, and a panel has rows for ${MOST_CHUNKS} bars`);
+  }
+  if (!(isNumber(floor) && floor > 0 && floor <= 1 && written(floor, 2))) {
+    cannotDraw(`the floor is ${shown(floor)}: a number above 0 and at most 1 with at most two decimals, as it is drawn on the scale of the scores and written with two decimals, and a step says that a chunk scores exactly the floor`);
+  }
+  if (!(isNumber(ratio) && ratio > 0 && ratio <= 1 && written(ratio, 1))) {
+    cannotDraw(`the ratio is ${shown(ratio)}: a number above 0 and at most 1 with one decimal, as a line moves from the best score down to that share of it, and the share is written with one decimal`);
+  }
+  if (!(Array.isArray(questions) && questions.length >= LEAST_QUESTIONS && questions.length <= MOST_QUESTIONS)) {
+    cannotDraw(`the questions are ${Array.isArray(questions) ? `${questions.length} questions` : shown(questions)}: a list of ${LEAST_QUESTIONS} or ${MOST_QUESTIONS}, as each has a panel, in two rows of two, and the steps tell of one that no chunk is about, one that keeps fewer than k chunks and one that keeps k`);
+  }
+  questions.forEach((question, index) => {
+    if (!keyed(question, QUESTION_FIELDS)) cannotDraw(`question ${index + 1} is ${shown(question)}: exactly ${QUESTION_FIELDS.slice(0, -1).join(', ')} and ${QUESTION_FIELDS.at(-1)}`);
+    const { id, text, scores } = question;
+    if (!isWord(id)) cannotDraw(`question ${index + 1} has the id ${shown(id)}: letters and digits that begin with a letter, as the captions name the question by it, and an id that begins with a digit would read as a count`);
+    if (questions.slice(0, index).some((other) => other.id === id)) cannotDraw(`the id ${id} is given twice: once, as the captions name each question by its id`);
+    if (!(typeof text === 'string' && TEXT.test(text) && id.length + 2 + text.length <= MOST_TITLE)) {
+      cannotDraw(`the text of ${id} is ${shown(text)}: printable ASCII that ends with a question mark, as a step says what the question asks, and with its id at most ${MOST_TITLE} characters, as both are written across the top of its panel`);
+    }
+    if (!isRecord(scores)) cannotDraw(`the scores of ${id} are ${shown(scores)}: the score of each chunk, by its name`);
+    for (const name of Object.keys(scores)) {
+      if (!(isWord(name) && name.length <= MOST_NAME)) {
+        cannotDraw(`the scores of ${id} name the chunk ${shown(name)}: 1 to ${MOST_NAME} letters and digits that begin with a letter, as the name and the score are written in the ${BAR_X - 3} px before the outline of the bar, and the captions name chunks, where a name that begins with a digit would read as a count`);
+      }
+    }
+    for (const [name, score] of Object.entries(scores)) {
+      if (!(isNumber(score) && score >= 0 && score <= 1 && written(score, 2))) {
+        cannotDraw(`${id} gives ${name} the score ${shown(score)}: a number from 0 to 1 with at most two decimals, as its bar is drawn ${UNIT} px long for a score of 1 and the score is written with two decimals`);
+      }
+    }
+  });
+  const counts = questions.map((question) => Object.keys(question.scores).length);
+  if (!(counts.every((count) => count === counts[0]) && counts[0] >= k && counts[0] <= MOST_CHUNKS)) {
+    cannotDraw(`the questions have ${and(counts.map(String))} chunks: each the same number, from k, ${k}, to ${MOST_CHUNKS}, as the first step gives one number of chunks for every question, every question hands k of them over as shipped, and a panel has rows for ${MOST_CHUNKS} bars`);
+  }
+}
+
+// The steps tell of one question that no chunk is about, of questions that keep fewer than k chunks, the first of them
+// to keep a chunk at exactly the floor among them, of a question that keeps k, and of the chunks the practice cuts.
+function refuseTrace(trace) {
+  const { questions, k, floor, toPerson } = trace;
+  if (toPerson.length !== 1) {
+    cannotDraw(`${toPerson.length ? `${and(toPerson)} have no chunk at the floor` : 'every question has a chunk at the floor or above it'}: exactly one question has none, as a step tells of the question that no chunk is about, and says that it goes to a person`);
+  }
+  const answered = questions.filter((question) => question.kept.length > 0);
+  const atFloor = answered.find((question) => question.ranked.some(([chunk, score]) => score === floor && question.kept.includes(chunk)));
+  const exactly = atFloor ? atFloor.ranked.filter(([chunk, score]) => score === floor && atFloor.kept.includes(chunk)).length : 0;
+  if (!(atFloor && atFloor.kept.length >= 2 && atFloor.kept.length < k && exactly === 1)) {
+    cannotDraw(`${atFloor ? `${atFloor.id}, the first question that keeps a chunk at exactly the floor, keeps ${plural(atFloor.kept.length, 'chunk')}, ${exactly} of them at the floor` : `no question keeps a chunk at exactly the floor, ${floor}`}: two chunks or more and fewer than k, ${k}, one of them at the floor, as the step of what the floor keeps names the questions that keep fewer than k chunks and says that in this one, one of them scores exactly the floor`);
+  }
+  if (!answered.some((question) => question.kept.length === k)) cannotDraw(`no question keeps k chunks, ${k}: one at least, as the totals say that a question still gets k and the floor cuts nothing there`);
+  const cut = questions.filter((question) => question.close.length < question.kept.length);
+  if (!cut.length) cannotDraw('the practice variation cuts no chunk: one at least, as its step names the questions it cuts and what they keep');
+  const line = practiceLine(trace.ratio, cut);
+  if (line.length > MOST_LINE) {
+    cannotDraw(`the line of the practice has ${line.length} characters: at most ${MOST_LINE}, as it is written from ${LEFT} px and would end at ${(LEFT + line.length * 6.3).toFixed(1)} px, past ${W - LEFT}`);
+  }
+}
+
+function refusePace(timeline) {
+  const fast = timeline.beats.find((beat) => beat.caption.length / beat.duration > PACE);
+  if (fast) cannotDraw(`the caption of the step ${fast.kind} is read at ${(fast.caption.length / fast.duration).toFixed(1)} characters a second: at most ${PACE}`);
+}
+
+// The line of the practice under the panels, as drawScene writes it.
+const practiceLine = (ratio, cut) => `practice: within ${ratio} of the best score, ${cut.map((panel) => `${panel.id} keeps ${panel.close.join(' ')}`).join(', ')}`;
+
 export function buildTrace(data) {
+  refuseInput(data);
+  const trace = traceOf(data);
+  refuseTrace(trace);
+  refusePace(buildTimeline(trace));
+  return trace;
+}
+
+function traceOf(data) {
   const { k, floor, ratio } = data;
   const questions = data.questions.map((question) => ({ id: question.id, text: question.text,
     ranked: ranked(question.scores).map(([chunk, score]) => [chunk, score.toFixed(2)]),
@@ -139,7 +247,7 @@ export function sceneAt(timeline, trace, data, elapsed) {
 const INK = '#e9edf6', DIM = '#9aa5bd', BG = '#0d1119', BAR = '#2a3550';
 const GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c', FAR = '#d98ec2';
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
-const LEFT = 28;
+export const LEFT = 28;
 export const PANEL_X = [28, 470], PANEL_Y = [52, 220], BAR_X = 62, UNIT = 300, ROW = 18, BAR_H = 13;
 
 function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
@@ -215,7 +323,7 @@ export function drawScene(ctx, scene) {
   say(scene.belowLine, `as shipped, ${scene.below} of the ${scene.handed.shipped} chunks that went to the model are below the floor of ${scene.floor}`, LEFT, 400, RED);
   say(scene.totals, `with the floor, ${scene.handed.floor} chunks go to the model, and ${scene.toPerson.join(' ')} goes to a person`, LEFT, 416, GREEN);
   const cut = scene.panels.filter((panel) => panel.close.length < panel.kept.length);
-  say(scene.practiceLine, `practice: within ${scene.ratio} of the best score, ${cut.map((panel) => `${panel.id} keeps ${panel.close.join(' ')}`).join(', ')}`, LEFT, 432, AMBER);
+  say(scene.practiceLine, practiceLine(scene.ratio, cut), LEFT, 432, AMBER);
 
   // The key.
   ctx.strokeStyle = AMBER; ctx.lineWidth = 2; ctx.strokeRect(LEFT + 1, 451, 26, 12); ctx.lineWidth = 1;

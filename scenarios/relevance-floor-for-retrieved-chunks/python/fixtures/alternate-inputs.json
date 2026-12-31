@@ -1,0 +1,97 @@
+[
+ {
+  "k": 3,
+  "floor": 0.4,
+  "ratio": 0.7,
+  "questions": [
+   {
+    "id": "h1",
+    "text": "When is payroll run each month?",
+    "scores": {
+     "p1": 0.15,
+     "p2": 0.11,
+     "p3": 0.38,
+     "p4": 0.81,
+     "p5": 0.4
+    }
+   },
+   {
+    "id": "h2",
+    "text": "Can I bring my dog to the office?",
+    "scores": {
+     "p1": 0.09,
+     "p2": 0.14,
+     "p3": 0.33,
+     "p4": 0.07,
+     "p5": 0.26
+    }
+   },
+   {
+    "id": "h3",
+    "text": "How do I report a sick day?",
+    "scores": {
+     "p1": 0.66,
+     "p2": 0.44,
+     "p3": 0.61,
+     "p4": 0.28,
+     "p5": 0.12
+    }
+   }
+  ]
+ },
+ {
+  "k": 4,
+  "floor": 0.3,
+  "ratio": 0.9,
+  "questions": [
+   {
+    "id": "d1",
+    "text": "How do I rotate an API key?",
+    "scores": {
+     "s1": 0.3,
+     "s2": 0.74,
+     "s3": 0.18,
+     "s4": 0.33,
+     "s5": 0.09,
+     "s6": 0.22
+    }
+   },
+   {
+    "id": "d2",
+    "text": "Is there an SDK for COBOL?",
+    "scores": {
+     "s1": 0.12,
+     "s2": 0.08,
+     "s3": 0.27,
+     "s4": 0.19,
+     "s5": 0.24,
+     "s6": 0.11
+    }
+   },
+   {
+    "id": "d3",
+    "text": "Why does the webhook return 401?",
+    "scores": {
+     "s1": 0.66,
+     "s2": 0.35,
+     "s3": 0.41,
+     "s4": 0.7,
+     "s5": 0.12,
+     "s6": 0.31
+    }
+   },
+   {
+    "id": "d4",
+    "text": "How do I page through results?",
+    "scores": {
+     "s1": 0.22,
+     "s2": 0.17,
+     "s3": 0.29,
+     "s4": 0.14,
+     "s5": 0.58,
+     "s6": 0.55
+    }
+   }
+  ]
+ }
+]

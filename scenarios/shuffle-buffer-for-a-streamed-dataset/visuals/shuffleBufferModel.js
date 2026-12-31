@@ -7,7 +7,11 @@
 // every ticket that goes out while the stream runs, and the order of what is
 // left. A Python test recomputes them from the real generator. Tests compare
 // the trace with python/fixtures/expected-trace.json, which the Python suite
-// derives from the real functions, so the picture cannot drift.
+// derives from the real functions, so the picture cannot drift. The further
+// inputs of python/fixtures/alternate-inputs.json name their labels; an input
+// that names none has the lesson's: b is billing, o is outage, r is refund.
+// buildTrace refuses an input that the figure cannot draw truthfully, with
+// the first limit it breaks.
 
 import { ease, ramp } from '../../../src/viz/lessonMotion.js';
 
@@ -65,6 +69,82 @@ export function* interleaved(files) {
 
 const cut = (tickets, size) => [...batches(tickets, size)].map((batch) => ({ tickets: batch, labels: labelsOf(batch) }));
 
+// ------------------------------------------------------------------ limits
+
+export const PREFIX = 'these tickets cannot be drawn truthfully: ';
+export const FIELDS = ['files', 'size', 'batch', 'seed', 'draws', 'practiceDraws'];
+export const DRAW_FIELDS = ['spots', 'order'];
+export const LABELS = 3;             // one label a file: the key has room for three, and the captions count files, batches and labels as one number
+export const BATCH_MIN = 3;          // a batch of the practice holds all three labels
+export const BATCH_MAX = 4;          // three batches of 4 end at 754 px and their rings at 764; batches of 5 would ring past the edge, at 902
+export const SIZE_MIN = 3;           // a buffer of 3 moves a ticket up to 2 places early, which the captions count in the plural
+export const NAME_MAX = 10;          // the key writes a label and its name, as r: refund, 120 px apart: 13 characters end 10.1 px before the next
+export const LINES_MAX = 3;          // the lines of the limit are drawn 0.3 s apart from 1 s, and three are whole when the ring on the first batch closes at 2.3 s
+export const PACE = 60;              // characters a second that a caption can be read at
+// The lesson's labels, as the worked example names them.
+export const LESSON_NAMES = ['billing', 'outage', 'refund'];
+const LESSON_LETTERS = ['b', 'o', 'r'];
+const TICKET = /^[a-z][1-9]$/;       // a label's letter and a place in its file
+const WORD = new RegExp(`^[a-z]{2,${NAME_MAX}}$`);
+const why = (reason) => { throw new RangeError(PREFIX + reason); };
+const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+const keyed = (value, keys) => isRecord(value) && Object.keys(value).length === keys.length && keys.every((key) => Object.hasOwn(value, key));
+const shown = (value) => JSON.stringify(value) ?? String(value);
+const within = (value, least, most) => Number.isSafeInteger(value) && value >= least && value <= most;
+
+function refuseInput(data) {
+  if (!keyed(data, FIELDS) && !keyed(data, [...FIELDS, 'names'])) why(`the input holds exactly ${FIELDS.slice(0, -1).join(', ')} and ${FIELDS.at(-1)}, and may hold names`);
+  const { files, size, batch, seed, draws, practiceDraws } = data;
+  if (!within(batch, BATCH_MIN, BATCH_MAX)) why(`a batch is ${shown(batch)}: a whole number of tickets from ${BATCH_MIN}, so that a batch can hold all ${LABELS} labels, to ${BATCH_MAX}, so that the three batches fit in a row`);
+  if (!(Array.isArray(files) && files.length === LABELS && files.every((file) => Array.isArray(file)))) why(`the files are ${shown(files)}: ${LABELS} lists of tickets, one for each label, as the key has room for ${LABELS}`);
+  const uneven = files.find((file) => file.length !== batch);
+  if (uneven) why(`a file holds ${uneven.length} tickets: each holds exactly a batch, ${batch}, so that as shipped every batch is one file and holds one label`);
+  const odd = files.find((file) => !file.every((ticket, place) => typeof ticket === 'string' && TICKET.test(ticket) && ticket === `${file[0][0]}${place + 1}`));
+  if (odd) why(`a file holds ${shown(odd)}: a ticket is its label's letter, a to z, and its place in the file from 1, as b1, b2, b3`);
+  const letters = files.map((file) => file[0][0]);
+  if (new Set(letters).size !== LABELS) why(`the labels of the files are ${letters.join(', ')}: a different letter for each file`);
+  if (!within(size, SIZE_MIN, batch + 1)) {
+    why(`the buffer holds ${shown(size)}: a whole number from ${SIZE_MIN}, so that a ticket can come out 2 places early or more, as the captions count, to ${batch + 1}, one more than a batch, so that no ticket of the last file can reach the first batch, as the caption of the limit says`);
+  }
+  if (!within(seed, 0, Number.MAX_SAFE_INTEGER)) why(`the seed is ${shown(seed)}: a whole number from 0 that JavaScript holds exactly, with which the Python suite draws the spots and the order`);
+  if (!Object.hasOwn(data, 'names')) {
+    if (letters.join('') !== LESSON_LETTERS.join('')) why(`the labels ${letters.join(', ')} have no names: an input without names has the lesson's labels, b, o and r, which are ${LESSON_NAMES.join(', ')}`);
+  } else if (!(Array.isArray(data.names) && data.names.length === LABELS && data.names.every((name, index) => typeof name === 'string' && WORD.test(name) && name[0] === letters[index]))) {
+    why(`the names are ${shown(data.names)}: a word for each label, of 2 to ${NAME_MAX} letters a to z, that starts with its label's letter, which the key writes beside its color`);
+  }
+  if (!keyed(draws, DRAW_FIELDS)) why(`the draws are ${shown(draws)}: they hold exactly ${DRAW_FIELDS.join(' and ')}`);
+  const steps = LABELS * batch - size;
+  if (!(Array.isArray(draws.spots) && draws.spots.length === steps && draws.spots.every((spot) => within(spot, 0, size - 1)))) {
+    why(`the spots are ${shown(draws.spots)}: one for each of the ${steps} tickets that come in once the buffer is full, each a spot of the buffer from 0 to ${size - 1}`);
+  }
+  const { order } = draws;
+  if (!(Array.isArray(order) && order.length === size && order.every((index) => within(index, 0, size - 1)) && new Set(order).size === size)) {
+    why(`the order is ${shown(order)}: each spot of the buffer from 0 to ${size - 1} once, the order in which the shuffle at the end hands out what is left`);
+  }
+  const same = (one, two) => Array.isArray(two) && one.length === two.length && one.every((value, index) => value === two[index]);
+  if (!(keyed(practiceDraws, DRAW_FIELDS) && same(draws.spots, practiceDraws.spots) && same(order, practiceDraws.order))) {
+    why('the practice draws are not the draws: the practice runs the same buffer with the same seed, and what a seed draws does not depend on the tickets');
+  }
+}
+
+// The run, as the captions and the lines of the limit tell it.
+function refuseModel(trace) {
+  const { size, early } = trace;
+  if (early !== size - 1) why(`no ticket comes out more than ${early} places early, where a buffer of ${size} can move one ${size - 1}: the lines of the limit show the tickets that reach it`);
+  const furthest = trace.buffered.mixed.filter((ticket, place) => trace.plain.tickets.indexOf(ticket) - place === early);
+  if (furthest.length > LINES_MAX) why(`${furthest.length} tickets come out ${early} places early: their lines are drawn 0.3 s apart from 1 s, and only ${LINES_MAX} are whole when the ring on the first batch closes at 2.3 s`);
+  const thin = trace.practice.batches.findIndex((entry) => entry.labels.length < LABELS);
+  if (thin >= 0) why(`batch ${thin + 1} of the practice holds the labels ${trace.practice.batches[thin].labels.join(', ')}: its line says that with the files read in turn the same buffer mixes all ${LABELS} labels into every batch`);
+}
+
+function refusePace(timeline) {
+  const fast = timeline.beats.find((beat) => beat.caption.length / beat.duration > PACE);
+  if (fast) why(`the caption of the step ${fast.kind} is read at ${(fast.caption.length / fast.duration).toFixed(1)} characters a second: at most ${PACE}`);
+}
+
+// The labels of the files, in the order of the files, as the key shows them: a letter, its name and its color.
+export const keyOf = (trace) => trace.plain.batches.map((entry, index) => ({ letter: entry.labels[0], name: (trace.names ?? LESSON_NAMES)[index], tint: TINTS[index] }));
+
 // One pass of the buffer over a stream, with everything the animation shows.
 function runOf(stream, size, batch, draws) {
   const plain = [...stream];
@@ -80,18 +160,23 @@ function runOf(stream, size, batch, draws) {
 }
 
 export function buildTrace(data) {
+  refuseInput(data);
   const { files, size, batch } = data;
   const plain = [...inOrder(files)];
   const buffered = runOf(inOrder(files), size, batch, data.draws);
   let refused = null;
   try { [...shuffledWith(plain, 0, data.draws)]; } catch (error) { refused = error.message; }
-  return { size, batch,
+  const trace = { size, batch,
     plain: { tickets: plain, batches: cut(plain, batch), single: singleLabelBatches(plain, batch) },
     buffered,
     early: Math.max(...buffered.mixed.map((ticket, place) => plain.indexOf(ticket) - place)),
     late: Math.max(...buffered.mixed.map((ticket, place) => place - plain.indexOf(ticket))),
     refused,
-    practice: runOf(interleaved(files), size, batch, data.practiceDraws) };
+    practice: runOf(interleaved(files), size, batch, data.practiceDraws),
+    ...(Object.hasOwn(data, 'names') ? { names: [...data.names] } : {}) };
+  refuseModel(trace);
+  refusePace(buildTimeline(trace));
+  return trace;
 }
 
 // ---------------------------------------------------------------- timeline
@@ -110,7 +195,9 @@ export function buildTimeline(trace) {
   const [one, two] = buffered.steps;
   const kept = buffered.held.filter((ticket) => plain.tickets.slice(0, size).includes(ticket));
   const counts = buffered.batches.map((entry) => entry.labels.length);
-  push('intro', `${plain.batches.length} files of ${batch} tickets, read one after another: b is billing, o is outage, r is refund. As shipped, a batch is the next ${batch} tickets of the stream, so every batch holds one label.`);
+  const key = keyOf(trace);
+  const last = key.at(-1);
+  push('intro', `${plain.batches.length} files of ${batch} tickets, read one after another: ${key.map(({ letter, name }) => `${letter} is ${name}`).join(', ')}. As shipped, a batch is the next ${batch} tickets of the stream, so every batch holds one label.`);
   push('fill', `The buffer takes the first ${size} tickets, and hands out nothing yet.`);
   push('first', `The next ticket, ${one.in}, arrives. A spot is drawn at random: spot ${one.spot}. The ticket in it, ${one.out}, goes out, and ${one.in} takes its place.`);
   push('second', two.out === one.in
@@ -118,8 +205,8 @@ export function buildTimeline(trace) {
     : `${two.in} arrives, and spot ${two.spot} is drawn: ${two.out} goes out, and ${two.in} takes its place.`);
   push('rest', `And so on: one ticket out for every ticket in, until the stream ends.${kept.length ? ` ${kept[0]} has been in the buffer since the start: its spot was never drawn.` : ''}`);
   push('drain', `The stream has ended. What is left in the buffer is shuffled and handed out: ${buffered.last.join(', ')}.`);
-  push('result', `The batches now hold ${counts.slice(0, -1).join(', ')}, and ${counts[counts.length - 1]} labels. ${buffered.single} of ${counts.length} hold one label only, where it was ${plain.single} of ${counts.length}.`);
-  push('limit', `But no ticket came out more than ${trace.early} places early, because the buffer holds ${size}.${buffered.batches[0].labels.includes('r') ? '' : ' The first batch has no refund ticket: none was within reach yet.'} A buffer mixes neighbors, and no more.`);
+  push('result', `The batches now hold ${counts.slice(0, -1).join(', ')}, and ${counts[counts.length - 1]} labels. ${buffered.single} of ${counts.length} ${buffered.single === 1 ? 'holds' : 'hold'} one label only, where it was ${plain.single} of ${counts.length}.`);
+  push('limit', `But no ticket came out more than ${trace.early} places early, because the buffer holds ${size}.${buffered.batches[0].labels.includes(last.letter) ? '' : ` The first batch has no ${last.name} ticket: none was within reach yet.`} A buffer mixes neighbors, and no more.`);
   push('practice', `Practice variation: read the files in turn, ${practice.plain.slice(0, 3).join(' ')} and so on. Through the same buffer, ${practice.batches.every((entry) => entry.labels.length === plain.batches.length) ? `every batch then holds all ${plain.batches.length} labels` : `${practice.single} of ${practice.batches.length} batches hold one label only`}.`);
 
   // Every move of a ticket, with the second at which it starts and ends:
@@ -206,7 +293,7 @@ export function sceneAt(timeline, trace, data, elapsed) {
   }
   if (beat.kind === 'practice') practice.batches.forEach((_, k) => ring(batchBox(k, trace.batch, PRACTICE_Y), AMBER, 2.1 + k * 0.3, 2.6 + k * 0.3));
 
-  return { t, beatIndex, beat: beat.kind, caption: beat.caption, size, batch: trace.batch, rings, links,
+  return { t, beatIndex, beat: beat.kind, caption: beat.caption, size, batch: trace.batch, key: keyOf(trace), rings, links,
     stream: plain.tickets.map((ticket, index) => ({ ticket, shown: state('intro', 0.3 + index * 0.12, 0.3), left: left[index] })),
     shippedMarks: plain.batches.map((entry, index) => ({ labels: entry.labels, alpha: state('intro', 2.4 + index * 0.4, 0.4) })),
     bufferShown: state('fill', 0.1, 0.3), slots, flying, pick: pick ? pick.spot : null, outs,
@@ -222,7 +309,7 @@ export function sceneAt(timeline, trace, data, elapsed) {
 
 const INK = '#e9edf6', DIM = '#9aa5bd', LINE = '#232c40', BG = '#0d1119', CELL = '#151c2b';
 const GREEN = '#62d98a', AMBER = '#f0b94b';
-const TINTS = { b: '#8696b8', o: '#5fd4d0', r: '#d98ec2' };
+const TINTS = ['#8696b8', '#5fd4d0', '#d98ec2'];      // the labels of the first, second and third file: b, o and r in the lesson
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
 const LEFT = 28, ROW_X = 176, CHIP_W = 40, CHIP_H = 22, PITCH = 46, GAP = 16;
 const STREAM_Y = 58, BUFFER_Y = 132, SLOT_W = 56, SLOT_H = 30, SLOT_PITCH = 66, OUT_Y = 214, PRACTICE_Y = 334;
@@ -247,17 +334,17 @@ export { rowX };
 export const batchBox = (index, batch, y) => [rowX(index * batch, batch) - 4, y - 4, batch * PITCH - (PITCH - CHIP_W) + 8, CHIP_H + 8];
 export const linkEnds = (from, to, batch) => [[rowX(from, batch) + CHIP_W / 2, STREAM_Y + CHIP_H + 3], [rowX(to, batch) + CHIP_W / 2, OUT_Y - 3]];
 
-function ticket(ctx, text, x, y, alpha = 1, ghost = false) {
+function ticket(ctx, tint, text, x, y, alpha = 1, ghost = false) {
   if (alpha <= 0) return;
   ctx.globalAlpha = alpha * (ghost ? 0.55 : 1);
   if (ghost) {
-    ctx.strokeStyle = TINTS[text[0]] || DIM;
+    ctx.strokeStyle = tint;
     ctx.strokeRect(x + 0.5, y + 0.5, CHIP_W - 1, CHIP_H - 1);
   } else {
-    ctx.fillStyle = TINTS[text[0]] || DIM;
+    ctx.fillStyle = tint;
     ctx.fillRect(x, y, CHIP_W, CHIP_H);
   }
-  label(ctx, text, x + CHIP_W / 2, y + 15, ghost ? (TINTS[text[0]] || DIM) : BG, 10.5, 'center');
+  label(ctx, text, x + CHIP_W / 2, y + 15, ghost ? tint : BG, 10.5, 'center');
   ctx.globalAlpha = 1;
 }
 
@@ -275,6 +362,9 @@ export function drawScene(ctx, scene) {
   };
   const { size, batch, stream } = scene;
   const count = stream.length;
+  // A ticket in the color of its label.
+  const tints = Object.fromEntries(scene.key.map(({ letter, tint }) => [letter, tint]));
+  const chip = (text, ...rest) => ticket(ctx, tints[text[0]] || DIM, text, ...rest);
   // The middle of a place, for a ticket that is on its way from one to another.
   const place = ([kind, index]) => {
     if (kind === 'stream') return [rowX(index, batch), STREAM_Y];
@@ -285,7 +375,7 @@ export function drawScene(ctx, scene) {
 
   // The stream, in the order of the files, cut into the batches that shipped.
   say(stream[0].shown, 'the stream', LEFT, STREAM_Y + 15, INK);
-  stream.forEach((entry, index) => ticket(ctx, entry.ticket, rowX(index, batch), STREAM_Y - away(entry.shown), entry.shown, entry.left));   // each drops into place
+  stream.forEach((entry, index) => chip(entry.ticket, rowX(index, batch), STREAM_Y - away(entry.shown), entry.shown, entry.left));   // each drops into place
   scene.shippedMarks.forEach((mark, index) => say(mark.alpha, mark.labels.length === 1 ? 'one label' : `labels: ${mark.labels.join(' ')}`, batchMiddle(index, batch), STREAM_Y + 40 - away(mark.alpha), AMBER, 10.5, 'center'));
 
   // The buffer: its spots, the one that was drawn, and the tickets in them.
@@ -307,13 +397,13 @@ export function drawScene(ctx, scene) {
       ctx.strokeRect(slotX(scene.pick, size, count, batch) - 2, BUFFER_Y - 2, SLOT_W + 4, SLOT_H + 4);
       ctx.lineWidth = 1;
     }
-    scene.slots.forEach((held, spot) => { if (held) ticket(ctx, held, ...place(['slot', spot])); });
+    scene.slots.forEach((held, spot) => { if (held) chip(held, ...place(['slot', spot])); });
   }
 
   // The tickets that came out, cut into batches, and what the batches hold.
   say(scene.bufferShown, 'with the buffer', LEFT, OUT_Y + 15, GREEN);
   scene.outs.forEach((out, index) => {
-    if (out) ticket(ctx, out, rowX(index, batch), OUT_Y);
+    if (out) chip(out, rowX(index, batch), OUT_Y);
     else if (scene.bufferShown > 0) {
       ctx.globalAlpha = scene.bufferShown;
       ctx.strokeStyle = LINE;
@@ -326,7 +416,7 @@ export function drawScene(ctx, scene) {
     const [fromX, fromY] = place(move.from);
     const [toX, toY] = place(move.to);
     const eased = move.progress * move.progress * (3 - 2 * move.progress);
-    ticket(ctx, move.ticket, fromX + (toX - fromX) * eased, fromY + (toY - fromY) * eased);
+    chip(move.ticket, fromX + (toX - fromX) * eased, fromY + (toY - fromY) * eased);
   });
 
   const { counts, limit, practice } = scene;
@@ -335,19 +425,19 @@ export function drawScene(ctx, scene) {
 
   // The practice variation: the files read in turn, through the same buffer.
   say(practice.row[0], 'files in turn', LEFT, PRACTICE_Y + 15, AMBER);
-  practice.tickets.forEach((entry, index) => ticket(ctx, entry, rowX(index, batch), PRACTICE_Y - away(practice.row[index]), practice.row[index]));
+  practice.tickets.forEach((entry, index) => chip(entry, rowX(index, batch), PRACTICE_Y - away(practice.row[index]), practice.row[index]));
   practice.batches.forEach((entry, index) => say(practice.marks[index], `labels: ${entry.labels.join(' ')}`, batchMiddle(index, batch), PRACTICE_Y + 40 - away(practice.marks[index]), AMBER, 10.5, 'center'));
   say(practice.line, 'practice: read the files in turn first, and the same buffer mixes all the labels', LEFT, 398 + away(practice.line), AMBER);
 
-  // The key.
-  [['b', 'billing'], ['o', 'outage'], ['r', 'refund']].forEach(([letter, name], index) => {
-    ctx.fillStyle = TINTS[letter];
+  // The key: each label with its name, in the order of the files.
+  scene.key.forEach(({ letter, name, tint }, index) => {
+    ctx.fillStyle = tint;
     ctx.fillRect(LEFT + index * 120, 448, 20, 14);
     label(ctx, `${letter}: ${name}`, LEFT + index * 120 + 28, 459);
   });
   ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.strokeRect(404, 449, 22, 12); ctx.lineWidth = 1;
   label(ctx, 'the spot that was drawn', 436, 459);
-  ctx.strokeStyle = TINTS.b; ctx.globalAlpha = 0.55; ctx.strokeRect(620.5, 448.5, 21, 13); ctx.globalAlpha = 1;
+  ctx.strokeStyle = scene.key[0].tint; ctx.globalAlpha = 0.55; ctx.strokeRect(620.5, 448.5, 21, 13); ctx.globalAlpha = 1;
   label(ctx, 'a ticket that has left the stream', 652, 459);
   ctx.globalAlpha = 1;
 

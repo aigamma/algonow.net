@@ -104,6 +104,10 @@ export const content = {
       description: 'Runs the three lesson files alone and compares their output byte for byte, replays the random draws of the seed through a buffer written another way, checks that every ticket comes out once and never more than the size of the buffer less one places early, that nothing is read before the first ticket is asked for and never more than the buffer holds, the refusal of a buffer below 1, the batches, the labels, and the practice variation with two wrong versions of it, and pins the animation fixtures to the solution. The seeded property checks and the measurement of what shipped are in test_measurements.py, in the project download.' },
     { path: 'python/fixtures/tickets.json', role: 'fixture', language: 'json',
       description: 'The three files and the settings exactly as the lesson files define them, with the random draws of the seed, which a browser cannot make; the animation runs on this copy and a test recomputes it from the files.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further sets of tickets that the animation replays after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further set of tickets; only the tests read it.' },
   ],
 
   evidence: (

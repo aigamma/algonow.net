@@ -1,0 +1,178 @@
+[
+ {
+  "classOf": {
+   "late": "delivery",
+   "missing item": "delivery",
+   "wrong order": "delivery",
+   "refund": "payment",
+   "overcharged": "payment",
+   "promo code": "payment",
+   "login": "account",
+   "address": "account",
+   "delete": "account"
+  },
+  "tickets": [
+   {
+    "text": "my food came late and two items were missing",
+    "probabilities": [
+     0.23,
+     0.19,
+     0.17,
+     0.29,
+     0.03,
+     0.02,
+     0.03,
+     0.03,
+     0.01
+    ]
+   },
+   {
+    "text": "the promo code did not work at checkout",
+    "probabilities": [
+     0.02,
+     0.02,
+     0.01,
+     0.06,
+     0.12,
+     0.55,
+     0.15,
+     0.03,
+     0.04
+    ]
+   },
+   {
+    "text": "refund my order, it arrived cold and late",
+    "probabilities": [
+     0.22,
+     0.03,
+     0.17,
+     0.48,
+     0.02,
+     0.01,
+     0.03,
+     0.02,
+     0.02
+    ]
+   },
+   {
+    "text": "I can't log in since the app update",
+    "probabilities": [
+     0.06,
+     0.05,
+     0.05,
+     0.03,
+     0.02,
+     0.02,
+     0.71,
+     0.04,
+     0.02
+    ]
+   }
+  ],
+  "logits": [
+   2.2,
+   1.9,
+   1.8,
+   2.5,
+   -0.6,
+   -1.1,
+   -0.5,
+   -0.4,
+   -1.4
+  ],
+  "random": {
+   "seed": 2211,
+   "runs": 1000,
+   "alpha": 1.0,
+   "flips": 208
+  }
+ },
+ {
+  "classOf": {
+   "pending": "transfers",
+   "wrong payee": "transfers",
+   "fees": "transfers",
+   "lost card": "cards",
+   "declined": "cards",
+   "limit": "cards",
+   "fraud": "security",
+   "login": "security",
+   "locked": "security"
+  },
+  "tickets": [
+   {
+    "text": "an unknown fee, and my transfer is stuck",
+    "probabilities": [
+     0.21,
+     0.17,
+     0.2,
+     0.03,
+     0.04,
+     0.02,
+     0.28,
+     0.03,
+     0.02
+    ]
+   },
+   {
+    "text": "my card was declined at the shop today",
+    "probabilities": [
+     0.04,
+     0.03,
+     0.03,
+     0.05,
+     0.4,
+     0.25,
+     0.15,
+     0.02,
+     0.03
+    ]
+   },
+   {
+    "text": "someone used my card details abroad",
+    "probabilities": [
+     0.03,
+     0.03,
+     0.02,
+     0.33,
+     0.04,
+     0.02,
+     0.22,
+     0.18,
+     0.13
+    ]
+   },
+   {
+    "text": "how much does an international wire cost",
+    "probabilities": [
+     0.05,
+     0.02,
+     0.45,
+     0.02,
+     0.08,
+     0.2,
+     0.08,
+     0.06,
+     0.04
+    ]
+   }
+  ],
+  "logits": [
+   2.0,
+   1.7,
+   1.9,
+   -0.8,
+   -0.4,
+   -1.2,
+   2.3,
+   -0.7,
+   -1.1
+  ],
+  "random": {
+   "seed": 3301,
+   "runs": 5000,
+   "alpha": 1.0,
+   "flips": 887
+  }
+ }
+]

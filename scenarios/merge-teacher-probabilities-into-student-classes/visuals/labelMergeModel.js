@@ -4,11 +4,14 @@
 // reading-pace timeline, and turned into a drawable scene for any moment.
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
+// After each rest the figure replays two further inputs
+// (alternate-inputs.json), traced the same way (alternate-traces.json);
+// buildTrace refuses any input it cannot draw truthfully, with the reason.
 //
-// One honest shortcut: the two thousand random teacher outputs come from
-// Python's seeded random generator, which JavaScript cannot replay. The count
-// of outputs whose top class changes is carried in tickets.json, pinned by a
-// Python test that draws them again.
+// One honest shortcut: the random teacher outputs come from Python's seeded
+// random generator, which JavaScript cannot replay. The count of outputs
+// whose top class changes is carried in the input (tickets.json for the
+// lesson's two thousand), pinned by a Python test that draws them again.
 
 import { ease, ramp } from '../../../src/viz/lessonMotion.js';
 
@@ -74,7 +77,146 @@ export function mergeLogits(logits, classOf) {
 const four = (shares) => Object.values(shares).map((share) => share.toFixed(4));
 const zip = (names, values) => Object.fromEntries(names.map((name, index) => [name, values[index]]));
 
+// ------------------------------------------------------------------ limits
+
+// The inputs the figure can draw truthfully. Any other is refused with the first limit it breaks, in words that say
+// what would go wrong.
+export const PREFIX = 'these tickets cannot be drawn truthfully: ';
+export const FIELDS = ['classOf', 'tickets', 'logits', 'random'];
+export const INTENT_MAX = 12;         // two names of 12 characters under bars 78 px apart keep 2.4 px apart, and two of 13 would touch
+export const CLASS_MAX = 12;          // a class of 12 characters and its share, at 330 px in a row of the tickets, end at 437 px, 13 px before what shipped at 450
+export const TEXT_MAX = 46;           // a ticket of 46 characters ends at 318 px, 12 px before its class at 330
+export const TALLEST = 30;            // in hundredths: the ring that closes in on a bar of 0.30 keeps clear of the line of the ticket above the bars, and on one of 0.31 it would touch that line
+export const FIFTH = [17, 23];        // in hundredths: what the captions call about a fifth
+export const RUNS = [100, 5000];
+export const FLIPS_MAX = 999;         // the captions write the count of changed outputs without a comma
+export const LOGIT_MAX = 20;
+export const SEED_MAX = 2147483647;
+// A name of small letters, its words one space apart; a ticket of words of letters, digits and , . ' ? ! -.
+const NAME = /^[a-z]+(?: [a-z]+)*$/;
+const TEXT = /^[A-Za-z0-9,.'?!-]+(?: [A-Za-z0-9,.'?!-]+)*$/;
+const NAMES = 'named in small letters, its words one space apart';
+const NEAR = 1e-6;
+const HALVES = [0.125, 0.375, 0.625, 0.875];
+const why = (reason) => { throw new RangeError(PREFIX + reason); };
+// A value as JSON writes it, but for -0, which JSON writes 0 and the limits tell apart from 0.
+const NEGATIVE_ZERO = '<negative zero>';
+const shown = (value) => JSON.stringify(value, (key, inner) => (Object.is(inner, -0) ? NEGATIVE_ZERO : inner))?.replaceAll(`"${NEGATIVE_ZERO}"`, '-0.0') ?? String(value);
+const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+const keyed = (value, keys) => isRecord(value) && Object.keys(value).length === keys.length && keys.every((key) => Object.hasOwn(value, key));
+const isNumber = (value) => typeof value === 'number' && Number.isFinite(value);
+const share = (part) => (part / 100).toFixed(2);
+// A probability as a whole number of hundredths, or null when it is not one from 0 to 1. JSON's -0.0 is none, as
+// Python writes it -0.00.
+const hundredths = (value) => {
+  if (!(isNumber(value) && value >= 0 && value <= 1 && !Object.is(value, -0))) return null;
+  const whole = Math.round(value * 100);
+  return whole / 100 === value ? whole : null;
+};
+// Where JavaScript and Python could write a number apart: so near halfway at `digits` decimals that a last bit could
+// turn it, as Python adds up with exact rounding and its exp and log may differ in the last bit; or exactly halfway at
+// one decimal, where JavaScript rounds up and Python to the even digit.
+const nearHalf = (value, digits) => { const scaled = Math.abs(value) * 10 ** digits; return Math.abs(scaled - Math.floor(scaled) - 0.5) < NEAR; };
+const exactHalf = (value) => Number.isInteger(4 * value) && (4 * value) % 2 === 1;
+// The two merges of every ticket, as the trace writes them.
+const mergedTickets = (data) => {
+  const labels = Object.keys(data.classOf);
+  return data.tickets.map(({ probabilities }) => {
+    const fine = zip(labels, probabilities);
+    return { fine, added: merge(fine, data.classOf), shipped: mergeByMax(fine, data.classOf) };
+  });
+};
+
+function refuseTickets(data) {
+  if (!keyed(data, FIELDS)) why('the input is an object of exactly classOf, tickets, logits and random');
+  const { classOf } = data;
+  if (!(isRecord(classOf) && Object.keys(classOf).length === 9 && Object.keys(classOf).every((label) => label.length <= INTENT_MAX && NAME.test(label)))) {
+    why(`the teacher has nine intents, each ${NAMES}, at most 12 characters: nine bars stand for them, each with its name under it`);
+  }
+  const coarse = Object.values(classOf);
+  const classes = coarse.every((name) => typeof name === 'string') ? [...new Set(coarse)] : [];
+  if (!(classes.length === 3 && classes.every((name) => name.length <= CLASS_MAX && NAME.test(name) && name !== 'constructor')
+    && coarse.every((name, index) => name === classes[Math.floor(index / 3)]))) {
+    why(`the classes of the intents are ${shown(coarse)}: three classes of three intents each, the intents of a class one after another, each class ${NAMES}, at most 12 characters and not constructor: the bars stand in three groups of three, and the captions say three intents belong to each class`);
+  }
+  const { tickets } = data;
+  if (!(Array.isArray(tickets) && tickets.length === 4 && tickets.every((entry) => keyed(entry, ['text', 'probabilities']) && typeof entry.text === 'string'
+    && entry.text.length <= TEXT_MAX && TEXT.test(entry.text)) && new Set(tickets.map((entry) => entry.text)).size === 4)) {
+    why("the tickets are a list of four, each a text and probabilities, the texts different, each of words of letters, digits and , . ' ? ! - one space apart, at most 46 characters: the table has a row for each of four, and a text runs up to the class of its row");
+  }
+  const parts = tickets.map((entry) => (Array.isArray(entry.probabilities) && entry.probabilities.length === 9 ? entry.probabilities.map(hundredths) : null));
+  const bad = parts.findIndex((row) => !(row && row.every((part) => part !== null) && row.reduce((total, part) => total + part, 0) === 100));
+  if (bad >= 0) {
+    why(`the probabilities of ticket ${bad + 1} are ${shown(tickets[bad].probabilities)}: nine, one for each intent, each a whole number of hundredths from 0 to 1, adding up to 1: the figure writes them with two decimals, and its sums add up what it writes`);
+  }
+  const first = parts[0];
+  const groups = [first.slice(0, 3), first.slice(3, 6), first.slice(6, 9)];
+  if (Math.max(...first) > TALLEST) why(`the first ticket gives an intent ${share(Math.max(...first))}: at most 0.30, as the ring that closes in on a taller bar would run into the line of the ticket above the bars`);
+  if (!groups[0].every((part) => part >= FIFTH[0] && part <= FIFTH[1])) {
+    why(`the first ticket gives the intents of ${classes[0]} ${groups[0].map(share).join(', ')}: each from 0.17 to 0.23, as the captions say that each got about a fifth, and that most of the weight went to ${classes[0]}`);
+  }
+  const most = (group) => Math.max(...groups[group]);
+  const picked = [0, 1, 2].reduce((best, group) => (most(group) > most(best) ? group : best), 0);
+  if (picked === 0) why(`the largest intent of the first ticket is one of ${classes[0]}: it has to be one of another class, as the captions say that what shipped taught another class than the one where the weight went`);
+  const at = groups[picked].indexOf(most(picked));
+  if (!groups[picked].every((part, position) => position === at || 3 * part <= most(picked))) {
+    why(`the first ticket gives the intents of ${classes[picked]} ${groups[picked].map(share).join(', ')}: next to the largest each is at most a third of it, as the captions call that the one large piece of ${classes[picked]}`);
+  }
+  const tied = parts.findIndex((row) => [[0, 3, 6].map((from) => row[from] + row[from + 1] + row[from + 2]), [0, 3, 6].map((from) => Math.max(row[from], row[from + 1], row[from + 2]))]
+    .some((values) => { const sorted = [...values].sort((a, b) => b - a); return sorted[0] === sorted[1]; }));
+  if (tied >= 0) why(`ticket ${tied + 1} gives two classes the same top share, added up or as shipped: the figure names one top class for each ticket`);
+  const entries = mergedTickets(data).map(({ added, shipped }) => ({ added: four(added), shipped: four(shipped), topAdded: top(added), topShipped: top(shipped) }));
+  if (rightClassWrongShare({ classes, tickets: entries }) < 0) {
+    why('no ticket gets the right class from what shipped with a probability more than 0.05 off: the captions show one, where the class is right and the probability still wrong');
+  }
+  if (!(Array.isArray(data.logits) && data.logits.length === 9 && data.logits.every((value) => isNumber(value) && Math.abs(value) <= LOGIT_MAX))) {
+    why(`the logits of the practice are ${shown(data.logits)}: nine numbers from -20 to 20, one for each intent`);
+  }
+  const { random } = data;
+  if (!(keyed(random, ['seed', 'runs', 'alpha', 'flips']) && Number.isInteger(random.seed) && random.seed >= 0 && random.seed <= SEED_MAX
+    && Number.isInteger(random.runs) && random.runs >= RUNS[0] && random.runs <= RUNS[1] && random.alpha === 1
+    && Number.isInteger(random.flips) && random.flips >= 0 && random.flips <= Math.min(random.runs, FLIPS_MAX))) {
+    why(`the random outputs are ${shown(random)}: a seed, a whole number from 0 to 2,147,483,647, from 100 to 5,000 runs, alpha 1, so that they are drawn evenly, and the count that changed a whole number up to the runs and below 1,000, as the captions write it without a comma`);
+  }
+}
+
+// Numbers JavaScript and Python could write apart: a probability as shipped exactly halfway at two decimals; a
+// probability as shipped or a number of the practice so near halfway at four decimals that a last bit could turn it
+// (a gap can be near halfway only when a probability as shipped is, as the added up ones have two decimals); or the
+// largest gap or the share of the random outputs that changed, as a percent, exactly halfway at one decimal.
+function refusePrinting(data, trace) {
+  const halved = trace.tickets.flatMap((entry) => entry.shipped).find((text) => HALVES.includes(Number(text)));
+  if (halved !== undefined) why(`a probability as shipped is ${halved}, exactly halfway at two decimals: JavaScript writes it rounded up, and Python to the even digit`);
+  const logits = zip(Object.keys(data.classOf), data.logits);
+  const merged = mergeLogits(logits, data.classOf);
+  const values = [...mergedTickets(data).flatMap(({ shipped }) => Object.values(shipped)), ...Object.values(merged), ...Object.values(softmax(merged)),
+    ...Object.values(softmax(addUp(logits, data.classOf)))];
+  const close = values.find((value) => nearHalf(value, 4));
+  if (close !== undefined) why(`the trace holds ${close}, so near halfway at four decimals that JavaScript and Python could write it apart`);
+  const percent = [100 * Number(trace.gap), 100 * data.random.flips / data.random.runs].find(exactHalf);
+  if (percent !== undefined) why(`a caption states ${percent} with one decimal, exactly halfway: JavaScript writes it rounded up, and Python to the even digit`);
+}
+
+// The caption of the tickets writes the largest gap as a percent with one decimal, from the four decimals of the
+// trace. Where that rounds otherwise than the gap itself, it would state the gap wrong: 20.4 points for 20.45.
+function refuseRounding(data, trace) {
+  let gap = 0;
+  for (const { added, shipped } of mergedTickets(data)) for (const name of Object.keys(added)) gap = Math.max(gap, Math.abs(shipped[name] - added[name]));
+  const stated = Number((100 * Number(trace.gap)).toFixed(1));
+  if (Math.abs(stated - 100 * gap) > 0.05 + 1e-9) {
+    why(`the largest gap is ${(100 * gap).toFixed(3)} points, and the caption, which writes it from the four decimals ${trace.gap}, would state ${stated.toFixed(1)}: not the gap rounded`);
+  }
+}
+
+// With the longest names the limits allow, no caption comes near 60 characters a second, so this check refuses
+// nothing that the limits above let through and stands behind them.
+function refusePace(trace) {
+  const fastest = Math.max(...buildTimeline(trace).beats.map((beat) => beat.caption.length / beat.duration));
+  if (fastest > 60) why(`a caption would be read at ${fastest.toFixed(1)} characters a second, more than the 60 the captions keep to`);
+}
+
 export function buildTrace(data) {
+  refuseTickets(data);
   const { classOf } = data;
   const labels = Object.keys(classOf);
   let wrong = 0;
@@ -89,7 +231,7 @@ export function buildTrace(data) {
   });
   const logits = zip(labels, data.logits);
   const merged = mergeLogits(logits, classOf);
-  return {
+  const trace = {
     classes: [...new Set(Object.values(classOf))],
     intents: labels.map((name) => ({ name, class: classOf[name] })),
     tickets,
@@ -98,6 +240,10 @@ export function buildTrace(data) {
     random: { runs: data.random.runs, flips: data.random.flips, percent: (100 * data.random.flips / data.random.runs).toFixed(1) },
     practice: { logits: four(merged), shares: four(softmax(merged)), addedUp: four(softmax(addUp(logits, classOf))) },
   };
+  refusePrinting(data, trace);
+  refuseRounding(data, trace);
+  refusePace(trace);
+  return trace;
 }
 
 // ---------------------------------------------------------------- timeline
@@ -330,7 +476,7 @@ export function drawScene(ctx, scene) {
   // The student's three probabilities: added up, and as shipped.
   const started = scene.student.some((entry) => entry.shippedGrown > 0 || entry.addedGrown > 0);
   if (started) {
-    // The labels drop in as the first bar grows: the amber one first, the green one when billing is added up.
+    // The labels drop in as the first bar grows: the amber one first, the green one when the first class is added up.
     const headIn = scene.student[0].shippedGrown;
     say(headIn, 'the student', LEFT, 262 - away(headIn), DIM);
     if (scene.student.some((entry) => entry.addedGrown > 0)) say(scene.student[0].addedGrown, 'added up', LEFT, 283 - away(scene.student[0].addedGrown), GREEN);

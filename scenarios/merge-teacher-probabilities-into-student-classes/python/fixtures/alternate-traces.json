@@ -1,0 +1,352 @@
+[
+ {
+  "classes": [
+   "delivery",
+   "payment",
+   "account"
+  ],
+  "intents": [
+   {
+    "name": "late",
+    "class": "delivery"
+   },
+   {
+    "name": "missing item",
+    "class": "delivery"
+   },
+   {
+    "name": "wrong order",
+    "class": "delivery"
+   },
+   {
+    "name": "refund",
+    "class": "payment"
+   },
+   {
+    "name": "overcharged",
+    "class": "payment"
+   },
+   {
+    "name": "promo code",
+    "class": "payment"
+   },
+   {
+    "name": "login",
+    "class": "account"
+   },
+   {
+    "name": "address",
+    "class": "account"
+   },
+   {
+    "name": "delete",
+    "class": "account"
+   }
+  ],
+  "tickets": [
+   {
+    "text": "my food came late and two items were missing",
+    "fine": [
+     "0.23",
+     "0.19",
+     "0.17",
+     "0.29",
+     "0.03",
+     "0.02",
+     "0.03",
+     "0.03",
+     "0.01"
+    ],
+    "added": [
+     "0.5900",
+     "0.3400",
+     "0.0700"
+    ],
+    "shipped": [
+     "0.4182",
+     "0.5273",
+     "0.0545"
+    ],
+    "topAdded": "delivery",
+    "topShipped": "payment"
+   },
+   {
+    "text": "the promo code did not work at checkout",
+    "fine": [
+     "0.02",
+     "0.02",
+     "0.01",
+     "0.06",
+     "0.12",
+     "0.55",
+     "0.15",
+     "0.03",
+     "0.04"
+    ],
+    "added": [
+     "0.0500",
+     "0.7300",
+     "0.2200"
+    ],
+    "shipped": [
+     "0.0278",
+     "0.7639",
+     "0.2083"
+    ],
+    "topAdded": "payment",
+    "topShipped": "payment"
+   },
+   {
+    "text": "refund my order, it arrived cold and late",
+    "fine": [
+     "0.22",
+     "0.03",
+     "0.17",
+     "0.48",
+     "0.02",
+     "0.01",
+     "0.03",
+     "0.02",
+     "0.02"
+    ],
+    "added": [
+     "0.4200",
+     "0.5100",
+     "0.0700"
+    ],
+    "shipped": [
+     "0.3014",
+     "0.6575",
+     "0.0411"
+    ],
+    "topAdded": "payment",
+    "topShipped": "payment"
+   },
+   {
+    "text": "I can't log in since the app update",
+    "fine": [
+     "0.06",
+     "0.05",
+     "0.05",
+     "0.03",
+     "0.02",
+     "0.02",
+     "0.71",
+     "0.04",
+     "0.02"
+    ],
+    "added": [
+     "0.1600",
+     "0.0700",
+     "0.7700"
+    ],
+    "shipped": [
+     "0.0750",
+     "0.0375",
+     "0.8875"
+    ],
+    "topAdded": "account",
+    "topShipped": "account"
+   }
+  ],
+  "wrong": 1,
+  "gap": "0.1873",
+  "random": {
+   "runs": 1000,
+   "flips": 208,
+   "percent": "20.8"
+  },
+  "practice": {
+   "logits": [
+    "3.0801",
+    "2.5699",
+    "0.4210"
+   ],
+   "shares": [
+    "0.5987",
+    "0.3594",
+    "0.0419"
+   ],
+   "addedUp": [
+    "0.9937",
+    "0.0061",
+    "0.0003"
+   ]
+  }
+ },
+ {
+  "classes": [
+   "transfers",
+   "cards",
+   "security"
+  ],
+  "intents": [
+   {
+    "name": "pending",
+    "class": "transfers"
+   },
+   {
+    "name": "wrong payee",
+    "class": "transfers"
+   },
+   {
+    "name": "fees",
+    "class": "transfers"
+   },
+   {
+    "name": "lost card",
+    "class": "cards"
+   },
+   {
+    "name": "declined",
+    "class": "cards"
+   },
+   {
+    "name": "limit",
+    "class": "cards"
+   },
+   {
+    "name": "fraud",
+    "class": "security"
+   },
+   {
+    "name": "login",
+    "class": "security"
+   },
+   {
+    "name": "locked",
+    "class": "security"
+   }
+  ],
+  "tickets": [
+   {
+    "text": "an unknown fee, and my transfer is stuck",
+    "fine": [
+     "0.21",
+     "0.17",
+     "0.20",
+     "0.03",
+     "0.04",
+     "0.02",
+     "0.28",
+     "0.03",
+     "0.02"
+    ],
+    "added": [
+     "0.5800",
+     "0.0900",
+     "0.3300"
+    ],
+    "shipped": [
+     "0.3962",
+     "0.0755",
+     "0.5283"
+    ],
+    "topAdded": "transfers",
+    "topShipped": "security"
+   },
+   {
+    "text": "my card was declined at the shop today",
+    "fine": [
+     "0.04",
+     "0.03",
+     "0.03",
+     "0.05",
+     "0.40",
+     "0.25",
+     "0.15",
+     "0.02",
+     "0.03"
+    ],
+    "added": [
+     "0.1000",
+     "0.7000",
+     "0.2000"
+    ],
+    "shipped": [
+     "0.0678",
+     "0.6780",
+     "0.2542"
+    ],
+    "topAdded": "cards",
+    "topShipped": "cards"
+   },
+   {
+    "text": "someone used my card details abroad",
+    "fine": [
+     "0.03",
+     "0.03",
+     "0.02",
+     "0.33",
+     "0.04",
+     "0.02",
+     "0.22",
+     "0.18",
+     "0.13"
+    ],
+    "added": [
+     "0.0800",
+     "0.3900",
+     "0.5300"
+    ],
+    "shipped": [
+     "0.0517",
+     "0.5690",
+     "0.3793"
+    ],
+    "topAdded": "security",
+    "topShipped": "cards"
+   },
+   {
+    "text": "how much does an international wire cost",
+    "fine": [
+     "0.05",
+     "0.02",
+     "0.45",
+     "0.02",
+     "0.08",
+     "0.20",
+     "0.08",
+     "0.06",
+     "0.04"
+    ],
+    "added": [
+     "0.5200",
+     "0.3000",
+     "0.1800"
+    ],
+    "shipped": [
+     "0.6164",
+     "0.2740",
+     "0.1096"
+    ],
+    "topAdded": "transfers",
+    "topShipped": "transfers"
+   }
+  ],
+  "wrong": 2,
+  "gap": "0.1983",
+  "random": {
+   "runs": 5000,
+   "flips": 887,
+   "percent": "17.7"
+  },
+  "practice": {
+   "logits": [
+    "2.9729",
+    "0.3513",
+    "2.3799"
+   ],
+   "shares": [
+    "0.6153",
+    "0.0447",
+    "0.3400"
+   ],
+   "addedUp": [
+    "0.9936",
+    "0.0003",
+    "0.0061"
+   ]
+  }
+ }
+]

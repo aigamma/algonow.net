@@ -104,6 +104,10 @@ export const content = {
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks every merged probability against an independent sum that goes through the student classes one at a time, that merging in two stages is merging once, the two refusals, what shipped, and the practice variation with two wrong versions of it, and pins the animation fixtures to the solution. The seeded property checks and the measurement of what shipped are in test_measurements.py, in the project download.' },
     { path: 'python/fixtures/tickets.json', role: 'fixture', language: 'json',
       description: 'The class map, the four tickets, and the logits of the practice exactly as the lesson files define them, and the count from two thousand random teacher outputs drawn with a seeded generator; the animation runs on this copy, and a test pins it to the files and draws the outputs again.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further sets of tickets that the animation replays after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further set of tickets; only the tests read it.' },
   ],
 
   evidence: (

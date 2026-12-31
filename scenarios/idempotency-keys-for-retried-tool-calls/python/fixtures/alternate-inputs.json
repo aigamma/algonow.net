@@ -1,0 +1,73 @@
+[
+ {
+  "refunds": [
+   {
+    "ticket": "A-17",
+    "cents": 1999,
+    "lost": 2
+   },
+   {
+    "ticket": "A-18",
+    "cents": 450,
+    "lost": 0
+   },
+   {
+    "ticket": "A-19",
+    "cents": 12000,
+    "lost": 0
+   },
+   {
+    "ticket": "A-20",
+    "cents": 899,
+    "lost": 2
+   },
+   {
+    "ticket": "A-21",
+    "cents": 3000,
+    "lost": 1
+   },
+   {
+    "ticket": "A-22",
+    "cents": 250,
+    "lost": 0
+   }
+  ],
+  "practice": {
+   "ticket": "A-17",
+   "key": "f41e717253202b8c"
+  }
+ },
+ {
+  "refunds": [
+   {
+    "ticket": "C-301",
+    "cents": 1500,
+    "lost": 0
+   },
+   {
+    "ticket": "C-302",
+    "cents": 499,
+    "lost": 0
+   },
+   {
+    "ticket": "C-303",
+    "cents": 9900,
+    "lost": 0
+   },
+   {
+    "ticket": "C-304",
+    "cents": 2500,
+    "lost": 2
+   },
+   {
+    "ticket": "C-305",
+    "cents": 12000,
+    "lost": 0
+   }
+  ],
+  "practice": {
+   "ticket": "C-305",
+   "key": "61182849154cfb76"
+  }
+ }
+]

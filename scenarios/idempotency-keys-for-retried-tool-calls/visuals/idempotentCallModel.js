@@ -7,6 +7,13 @@
 // One honest shortcut: the key of the practice variation, a sha256 of the
 // request, comes from the fixture, where a Python test pins it to hashlib (the
 // hash is not reimplemented here).
+//
+// After each rest the figure replays further sets of refunds
+// (python/fixtures/alternate-inputs.json), each traced the same way by the
+// Python suite in alternate-traces.json, which also pins the key of each
+// practice line to hashlib. refuseInput() and refuse() turn away refunds the
+// captions cannot state truthfully or the canvas has no room for; the
+// lesson's own refunds pass every check.
 
 import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
 
@@ -55,6 +62,7 @@ export function run(refunds, withKeys) {
 }
 
 export function buildTrace(data) {
+  refuseInput(data);
   const { refunds } = data;
   const shipped = run(refunds, false);
   const keyed = run(refunds, true);
@@ -67,7 +75,9 @@ export function buildTrace(data) {
   };
   const rows = refunds.map((refund) => ({ ticket: refund.ticket, amount: money(refund.cents), attempts: refund.lost + 1, shipped: times(shipped, refund.ticket), keyed: times(keyed, refund.ticket) }));
   const requests = rows.reduce((sum, row) => sum + row.attempts, 0);
-  return { refunds: rows, owed: money(owed), requests, lost: requests - refunds.length, shipped: side(shipped), keyed: side(keyed), practice: { ...data.practice } };
+  const trace = { refunds: rows, owed: money(owed), requests, lost: requests - refunds.length, shipped: side(shipped), keyed: side(keyed), practice: { ...data.practice } };
+  refuse(trace);
+  return trace;
 }
 
 // ---------------------------------------------------------------- timeline
@@ -228,4 +238,50 @@ export function drawScene(ctx, scene) {
   label(ctx, 'a repeat, answered from the record', 620, 445);
   label(ctx, 'the server does the work before it replies, so a lost reply does not mean that nothing happened', LEFT, 470);
   ctx.globalAlpha = 1;
+}
+
+// ------------------------------------------------------------------ limits
+
+// refuseInput() and refuse() turn away refunds the figure cannot draw truthfully: the captions would say what is not
+// so, or the canvas has no room for them. refuseInput() looks at the input before the lesson's functions run on it,
+// and refuse() at what they give. The lesson's own refunds pass every check, and so do the further inputs.
+export const MAX_REFUNDS = 8;      // with a ninth the bar of the payments with keys would finish growing at 4.64 s, after its step of 4.6 s ends
+export const MAX_CENTS = 9999999;  // 99999.99, right-aligned at 136 px, starts at 86 px, 7 px after a ticket of eight ends at 78 px
+export const MAX_REQUESTS = 18;    // as a bar of 10 px a payment from 400 px, 18 end at 580 px, 10 px before the bar at 590 px
+const plural = (count, one, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
+const why = (text) => { throw new Error(`these refunds cannot be drawn truthfully: ${text}`); };
+const TICKET = /^[A-Za-z0-9-]{1,8}$/;
+const KEY = /^[0-9a-f]{16}$/;
+const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+const hasFields = (value, fields) => isObject(value) && Object.keys(value).length === fields.length && fields.every((name) => Object.hasOwn(value, name));
+
+export function refuseInput(data) {
+  const refunds = isObject(data) ? data.refunds : undefined;
+  // One row a refund, 0.36 s after the one before: with a ninth, the bar of the payments made with keys would start at
+  // 3.84 s and grow for 0.8 s, past the end of its step at 4.6 s. And the captions count the refunds in the plural.
+  const count = Array.isArray(refunds) ? refunds.length : 0;
+  if (count < 2 || count > MAX_REFUNDS) why(`it has ${plural(count, 'refund')}: the figure draws two to eight, one to a row, as the captions count them in the plural, and with a ninth the bar of the payments made with keys would finish growing at 4.64 s, after its step of 4.6 s ends`);
+  const shapeless = refunds.find((refund) => !hasFields(refund, ['ticket', 'cents', 'lost']));
+  if (shapeless !== undefined) why(`the refund ${JSON.stringify(shapeless)} is not a ticket, an amount in cents and a count of lost replies`);
+  const badTicket = refunds.find(({ ticket }) => typeof ticket !== 'string' || !TICKET.test(ticket));
+  if (badTicket !== undefined) why(`the ticket ${JSON.stringify(badTicket.ticket)} is not one of one to eight letters, digits or hyphens: the captions list the tickets between commas and spaces, and a ticket is written from 28 px at 6.3 px a character, so that eight end at 78 px, more than a character's width before the widest amount starts at 86 px`);
+  const badCents = refunds.find(({ cents }) => !Number.isInteger(cents) || cents < 1 || cents > MAX_CENTS);
+  if (badCents !== undefined) why(`the refund on ${badCents.ticket} is ${JSON.stringify(badCents.cents)} cents: an amount is a whole number of cents from 1 to 9999999: a refund pays at least a cent, and 99999.99, right-aligned at 136 px, starts at 86 px, more than a character's width after a ticket of eight ends at 78 px, where 100000.00 would start at 79 px, touching it`);
+  const badLost = refunds.find(({ lost }) => !Number.isInteger(lost) || lost < 0 || lost > 2);
+  if (badLost !== undefined) why(`the refund on ${badLost.ticket} lost ${JSON.stringify(badLost.lost)} replies: a refund loses none, one or two, as its requests stand 62 px apart from 170 px, and a fourth would end at 412 px, past the column of what shipped at 400 px`);
+  const tickets = refunds.map(({ ticket }) => ticket);
+  const twice = tickets.find((ticket, index) => tickets.indexOf(ticket) !== index);
+  if (twice !== undefined) why(`the ticket ${twice} is in the refunds twice: its requests would share a key, and a row counts the payments on its ticket`);
+}
+
+export function refuse(trace) {
+  // What the captions say: the network lost replies, in the plural, and the client sent requests again.
+  if (trace.lost < 2) why(`the network lost ${plural(trace.lost, 'reply', 'replies')}: the captions tell of replies lost, in the plural, and of requests sent again`);
+  if (trace.requests > MAX_REQUESTS) why(`the client sends ${trace.requests} requests: as a bar of ${PAY.per} px a payment from ${SHIPPED_X} px, more than ${MAX_REQUESTS} end past ${SHIPPED_X + MAX_REQUESTS * PAY.per} px, less than 10 px before the bar of the payments with keys at ${KEYED_X} px`);
+  // The practice line names a refund and its key; a Python test pins the key to hashlib.
+  const { practice } = trace;
+  if (!hasFields(practice, ['ticket', 'key']) || !trace.refunds.some((row) => row.ticket === practice.ticket) || typeof practice.key !== 'string' || !KEY.test(practice.key)) why('the practice line needs the ticket of one of these refunds and its key, of sixteen lowercase hexadecimal digits');
+  // Under these limits a refund is sent once, twice or three times, which the captions write as words; the totals of
+  // what shipped end by 545 px, before the column with a key at 590 px; and no caption is read faster than sixty
+  // characters a second: a test fills the captions with the longest tickets and amounts.
 }

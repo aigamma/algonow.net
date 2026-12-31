@@ -54,6 +54,16 @@
    "path": "python/fixtures/expected-trace.json",
    "description": "Every refund with its attempts and the payments each server makes for it, the money owed, the requests and lost replies, both totals with the tickets paid more than once, and the practice key, all derived from the Python files; the animation must replay it exactly.",
    "sha256": "9b4a5aa3ed940ed30c4e9ed2ef85f77d7bfb181fe32bbc174a45547138252afd"
+  },
+  {
+    "path": "python/fixtures/alternate-inputs.json",
+    "description": "Two further sets of refunds, each with the ticket, the amount in cents and the lost replies of every refund, and the practice key of one of them, which the animation replays after each rest.",
+    "sha256": "21bc27e6ed131c0d418feb4bf68aaaec2339e9e903cce52566d71e1a9c0086af"
+  },
+  {
+    "path": "python/fixtures/alternate-traces.json",
+    "description": "The trace that pay, handle, handle_once, run and the practice answer's key_of produce for each further set of refunds in alternate-inputs.json. A test derives every trace from the real code; only the tests read this file.",
+    "sha256": "443ea6c3723037fdfcdcaeeecab341a706232993bf7fb8d3025c4c3591cc4d45"
   }
  ],
  "checks": [
@@ -205,6 +215,13 @@
    "function": "test_expected_trace_is_what_the_solution_does"
   },
   {
+    "id": "further-inputs",
+    "kind": "correctness",
+    "description": "alternate-traces.json holds the traces the lesson's functions produce for the two further sets of refunds in alternate-inputs.json. What each server pays agrees with plain arithmetic on the refunds, every row with its attempts, and the key of each practice line with hashlib. Each set fits the figure and its captions: two to eight refunds, each with a ticket of one to eight letters, digits or hyphens, named once, a whole amount from one cent to 99999.99, and none, one or two lost replies; two lost replies or more in all, so that the captions speak of replies in the plural; eighteen requests at most, so that the bar of what shipped ends 10 px before the bar with keys; and a practice line on one of the refunds, with a key of sixteen lowercase hexadecimal digits. The second set has six refunds, where A-17 and A-20 are sent three times and A-21 twice, so that the client sends 11 requests and what shipped pays 273.94 for 185.98 owed, 87.96 too much, while the keys pay 6 times; the third has five refunds, where only C-304 is sent again, three times, so that the client sends 7 requests and what shipped pays 313.99 for 263.99 owed, 50.00 too much, and its practice line is on C-305, a refund sent once. Every caption of both sets is pinned, each limit is tested at its edge, and every pattern of lost replies on two to eight refunds is gone through: the figure draws 8832 of them.",
+    "file": "python/tests/test_lesson.py",
+    "function": "test_further_inputs_of_the_animation_are_what_the_solution_does"
+  },
+  {
    "id": "arithmetic-on-random-refunds",
    "kind": "correctness",
    "description": "On three hundred seeded random lists of refunds, at four rates of lost replies, both servers pay what plain arithmetic on the refunds says.",
@@ -273,7 +290,7 @@
    "kind": "canvas",
    "path": "visuals/IdempotentCallViz.jsx",
    "description": "A short animation of the worked example, a little under half a minute in all. Each of the eight refunds is a row with its ticket and its amount. A first column shows the requests the client sent for it: a box marked reply for the one whose reply came back, and before it a dashed red box marked lost for each reply the network dropped. A second column shows what shipped paid: a box marked paid, and a filled red box marked again for every repeat, with the totals 12 payments, 459.25, and 181.75 too much. A third column shows the server with a key for each refund: one green box marked paid, and a dashed box marked kept reply for every repeat, with the totals 8 payments, 277.50, and 4 answered from the record. The last step states the practice variation with the key it gives one refund. Step buttons, pause, restart; the site's motion preference sets the pace and the two-minute rest between repeats; the still setting paints the finished state once.",
-   "correctness": "The animation is driven by visuals/idempotentCallModel.js, a JavaScript port of pay, handle, handle_once, and run, that runs on python/fixtures/refunds.json; the key of the practice variation is read from that fixture, where a Python test pins it to hashlib. tests/idempotency-keys-for-retried-tool-calls-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that the port refuses a key that comes back with another request and keeps a copy in its record, that each column fills in from the top down and in the order of the story, that every row draws one request for each attempt, one payment for each as shipped and one with a key, that the payments counted are the payments drawn, that the captions carry the measured results, and that no step takes anything back. drawScene is exercised against a bare context at sampled moments.",
+   "correctness": "The animation is driven by visuals/idempotentCallModel.js, a JavaScript port of pay, handle, handle_once, and run, that runs on python/fixtures/refunds.json; the key of the practice variation is read from that fixture, where a Python test pins it to hashlib. tests/idempotency-keys-for-retried-tool-calls-viz.test.mjs asserts that its trace equals python/fixtures/expected-trace.json, which the cited Python check derives from the real functions, that the port refuses a key that comes back with another request and keeps a copy in its record, that each column fills in from the top down and in the order of the story, that every row draws one request for each attempt, one payment for each as shipped and one with a key, that the payments counted are the payments drawn, that the captions carry the measured results, and that no step takes anything back. drawScene is exercised against a bare context at sampled moments. After each rest the figure replays the next of two further inputs (python/fixtures/alternate-inputs.json), whose traces (python/fixtures/alternate-traces.json) the further-inputs check derives from the same functions; tests/idempotency-keys-for-retried-tool-calls-viz.test.mjs replays each exactly, derives every row and total again without the lesson's functions and every practice key with node's sha256, and pins every caption in order and the lesson's own published captions and finished picture. It checks that the model refuses refunds the captions cannot state truthfully and what the canvas has no room for, each limit at its edge; that for every pattern of lost replies on two to eight refunds the figure draws, every caption is true word for word; and that every text, with the widest refunds the limits allow, is on the canvas and apart. For each further input it checks that each column fills from the top down in the order of the story; that every request slides in and every attempt travels on to its column, solid while in flight, and rests there; that the finished picture holds a box for every attempt in each column, both totals and the practice line; and that the bars grow within their steps to 10 px a payment.",
    "check": "trace-fixture"
   }
  ]

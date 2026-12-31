@@ -1,0 +1,143 @@
+[
+ {
+  "refunds": [
+   {
+    "ticket": "A-17",
+    "amount": "19.99",
+    "attempts": 3,
+    "shipped": 3,
+    "keyed": 1
+   },
+   {
+    "ticket": "A-18",
+    "amount": "4.50",
+    "attempts": 1,
+    "shipped": 1,
+    "keyed": 1
+   },
+   {
+    "ticket": "A-19",
+    "amount": "120.00",
+    "attempts": 1,
+    "shipped": 1,
+    "keyed": 1
+   },
+   {
+    "ticket": "A-20",
+    "amount": "8.99",
+    "attempts": 3,
+    "shipped": 3,
+    "keyed": 1
+   },
+   {
+    "ticket": "A-21",
+    "amount": "30.00",
+    "attempts": 2,
+    "shipped": 2,
+    "keyed": 1
+   },
+   {
+    "ticket": "A-22",
+    "amount": "2.50",
+    "attempts": 1,
+    "shipped": 1,
+    "keyed": 1
+   }
+  ],
+  "owed": "185.98",
+  "requests": 11,
+  "lost": 5,
+  "shipped": {
+   "payments": 11,
+   "paid": "273.94",
+   "tooMuch": "87.96",
+   "repeats": [
+    [
+     "A-17",
+     3
+    ],
+    [
+     "A-20",
+     3
+    ],
+    [
+     "A-21",
+     2
+    ]
+   ]
+  },
+  "keyed": {
+   "payments": 6,
+   "paid": "185.98",
+   "tooMuch": "0.00",
+   "repeats": []
+  },
+  "practice": {
+   "ticket": "A-17",
+   "key": "f41e717253202b8c"
+  }
+ },
+ {
+  "refunds": [
+   {
+    "ticket": "C-301",
+    "amount": "15.00",
+    "attempts": 1,
+    "shipped": 1,
+    "keyed": 1
+   },
+   {
+    "ticket": "C-302",
+    "amount": "4.99",
+    "attempts": 1,
+    "shipped": 1,
+    "keyed": 1
+   },
+   {
+    "ticket": "C-303",
+    "amount": "99.00",
+    "attempts": 1,
+    "shipped": 1,
+    "keyed": 1
+   },
+   {
+    "ticket": "C-304",
+    "amount": "25.00",
+    "attempts": 3,
+    "shipped": 3,
+    "keyed": 1
+   },
+   {
+    "ticket": "C-305",
+    "amount": "120.00",
+    "attempts": 1,
+    "shipped": 1,
+    "keyed": 1
+   }
+  ],
+  "owed": "263.99",
+  "requests": 7,
+  "lost": 2,
+  "shipped": {
+   "payments": 7,
+   "paid": "313.99",
+   "tooMuch": "50.00",
+   "repeats": [
+    [
+     "C-304",
+     3
+    ]
+   ]
+  },
+  "keyed": {
+   "payments": 5,
+   "paid": "263.99",
+   "tooMuch": "0.00",
+   "repeats": []
+  },
+  "practice": {
+   "ticket": "C-305",
+   "key": "61182849154cfb76"
+  }
+ }
+]

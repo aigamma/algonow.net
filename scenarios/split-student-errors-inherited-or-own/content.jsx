@@ -98,6 +98,10 @@ export const content = {
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks the five outcomes against an independent table for every combination of three answers, the breakdown and the shares of the lesson, the refusal of an empty list, and the practice variation, and pins the animation fixtures to the solution. The seeded property checks and the measurement of what shipped are in test_measurements.py, in the project download.' },
     { path: 'python/fixtures/rows.json', role: 'fixture', language: 'json',
       description: 'The twenty rows and the meanings of the five outcomes exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further test sets that the animation replays after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further test set; only the tests read it.' },
   ],
 
   evidence: (

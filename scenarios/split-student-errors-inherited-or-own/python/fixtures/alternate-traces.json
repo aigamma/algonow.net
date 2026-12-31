@@ -1,0 +1,289 @@
+[
+ {
+  "tickets": [
+   {
+    "label": "booking",
+    "teacher": "booking",
+    "student": "booking",
+    "outcome": "right"
+   },
+   {
+    "label": "seat",
+    "teacher": "booking",
+    "student": "booking",
+    "outcome": "inherited"
+   },
+   {
+    "label": "bags",
+    "teacher": "bags",
+    "student": "bags",
+    "outcome": "right"
+   },
+   {
+    "label": "booking",
+    "teacher": "booking",
+    "student": "booking",
+    "outcome": "right"
+   },
+   {
+    "label": "seat",
+    "teacher": "seat",
+    "student": "seat",
+    "outcome": "right"
+   },
+   {
+    "label": "bags",
+    "teacher": "booking",
+    "student": "seat",
+    "outcome": "both wrong"
+   },
+   {
+    "label": "seat",
+    "teacher": "seat",
+    "student": "booking",
+    "outcome": "own"
+   },
+   {
+    "label": "seat",
+    "teacher": "booking",
+    "student": "booking",
+    "outcome": "inherited"
+   },
+   {
+    "label": "bags",
+    "teacher": "bags",
+    "student": "bags",
+    "outcome": "right"
+   },
+   {
+    "label": "bags",
+    "teacher": "seat",
+    "student": "bags",
+    "outcome": "fixed"
+   },
+   {
+    "label": "booking",
+    "teacher": "booking",
+    "student": "booking",
+    "outcome": "right"
+   },
+   {
+    "label": "seat",
+    "teacher": "seat",
+    "student": "seat",
+    "outcome": "right"
+   },
+   {
+    "label": "bags",
+    "teacher": "bags",
+    "student": "booking",
+    "outcome": "own"
+   },
+   {
+    "label": "booking",
+    "teacher": "booking",
+    "student": "booking",
+    "outcome": "right"
+   },
+   {
+    "label": "seat",
+    "teacher": "booking",
+    "student": "booking",
+    "outcome": "inherited"
+   },
+   {
+    "label": "bags",
+    "teacher": "bags",
+    "student": "bags",
+    "outcome": "right"
+   },
+   {
+    "label": "seat",
+    "teacher": "bags",
+    "student": "booking",
+    "outcome": "both wrong"
+   },
+   {
+    "label": "booking",
+    "teacher": "booking",
+    "student": "booking",
+    "outcome": "right"
+   }
+  ],
+  "shipped": {
+   "teacher": "67",
+   "student": "61",
+   "lost": "6"
+  },
+  "counts": {
+   "right": 10,
+   "inherited": 3,
+   "own": 2,
+   "both wrong": 2,
+   "fixed": 1
+  },
+  "notes": {
+   "right": "both are right",
+   "inherited": "the student gives the teacher's wrong answer",
+   "own": "the teacher is right, and the student is not",
+   "both wrong": "both are wrong, with different answers",
+   "fixed": "the student is right where the teacher is wrong"
+  },
+  "agree": 13,
+  "agreePercent": "72",
+  "errors": 7,
+  "copy": 12,
+  "studentRight": 11,
+  "practice": {
+   "bags": {
+    "right": 3,
+    "own": 1,
+    "both wrong": 1,
+    "fixed": 1
+   },
+   "booking": {
+    "right": 5
+   },
+   "seat": {
+    "right": 2,
+    "inherited": 3,
+    "own": 1,
+    "both wrong": 1
+   }
+  }
+ },
+ {
+  "tickets": [
+   {
+    "label": "card",
+    "teacher": "card",
+    "student": "card",
+    "outcome": "right"
+   },
+   {
+    "label": "fees",
+    "teacher": "card",
+    "student": "card",
+    "outcome": "inherited"
+   },
+   {
+    "label": "loan",
+    "teacher": "loan",
+    "student": "loan",
+    "outcome": "right"
+   },
+   {
+    "label": "fees",
+    "teacher": "card",
+    "student": "card",
+    "outcome": "inherited"
+   },
+   {
+    "label": "card",
+    "teacher": "card",
+    "student": "loan",
+    "outcome": "own"
+   },
+   {
+    "label": "loan",
+    "teacher": "loan",
+    "student": "fees",
+    "outcome": "own"
+   },
+   {
+    "label": "fees",
+    "teacher": "fees",
+    "student": "fees",
+    "outcome": "right"
+   },
+   {
+    "label": "fees",
+    "teacher": "card",
+    "student": "card",
+    "outcome": "inherited"
+   },
+   {
+    "label": "loan",
+    "teacher": "card",
+    "student": "loan",
+    "outcome": "fixed"
+   },
+   {
+    "label": "card",
+    "teacher": "card",
+    "student": "card",
+    "outcome": "right"
+   },
+   {
+    "label": "loan",
+    "teacher": "fees",
+    "student": "card",
+    "outcome": "both wrong"
+   },
+   {
+    "label": "card",
+    "teacher": "card",
+    "student": "fees",
+    "outcome": "own"
+   },
+   {
+    "label": "fees",
+    "teacher": "card",
+    "student": "card",
+    "outcome": "inherited"
+   },
+   {
+    "label": "fees",
+    "teacher": "fees",
+    "student": "fees",
+    "outcome": "right"
+   },
+   {
+    "label": "fees",
+    "teacher": "fees",
+    "student": "fees",
+    "outcome": "right"
+   }
+  ],
+  "shipped": {
+   "teacher": "60",
+   "student": "47",
+   "lost": "13"
+  },
+  "counts": {
+   "right": 6,
+   "inherited": 4,
+   "own": 3,
+   "both wrong": 1,
+   "fixed": 1
+  },
+  "notes": {
+   "right": "both are right",
+   "inherited": "the student gives the teacher's wrong answer",
+   "own": "the teacher is right, and the student is not",
+   "both wrong": "both are wrong, with different answers",
+   "fixed": "the student is right where the teacher is wrong"
+  },
+  "agree": 10,
+  "agreePercent": "67",
+  "errors": 8,
+  "copy": 9,
+  "studentRight": 7,
+  "practice": {
+   "card": {
+    "right": 2,
+    "own": 2
+   },
+   "fees": {
+    "right": 3,
+    "inherited": 4
+   },
+   "loan": {
+    "right": 1,
+    "own": 1,
+    "both wrong": 1,
+    "fixed": 1
+   }
+  }
+ }
+]

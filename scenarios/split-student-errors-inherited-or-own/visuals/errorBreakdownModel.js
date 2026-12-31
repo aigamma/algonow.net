@@ -5,6 +5,12 @@
 // scene for any moment. Tests compare the trace with
 // python/fixtures/expected-trace.json, which the Python suite derives from the
 // real functions, so the picture cannot drift.
+//
+// After each rest the figure replays two further test sets of its own
+// (python/fixtures/alternate-inputs.json), each traced by the Python suite. A
+// test set that the captions cannot state truthfully, or that the canvas has
+// no room for, is refused with the reason (see the limits at the end), and so
+// is any input that breaks them; the lesson's own tickets pass every check.
 
 import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
 
@@ -33,13 +39,18 @@ export function shareRight(rows, who) {
 }
 
 // breakdown_by_label from practice_answer.py: one breakdown for each label.
+// The tickets of each label are kept in a Map, so that a label such as constructor is a label like any other.
 export function breakdownByLabel(rows) {
-  const byLabel = {};
-  for (const row of rows) (byLabel[row[0]] ??= []).push(row);
-  return Object.fromEntries(Object.entries(byLabel).map(([label, own]) => [label, breakdown(own)]));
+  const byLabel = new Map();
+  for (const row of rows) {
+    if (!byLabel.has(row[0])) byLabel.set(row[0], []);
+    byLabel.get(row[0]).push(row);
+  }
+  return Object.fromEntries([...byLabel].map(([label, own]) => [label, breakdown(own)]));
 }
 
 export function buildTrace(data) {
+  refuseInput(data);
   const { rows, notes } = data;
   const counts = breakdown(rows);
   const count = (name) => counts[name] ?? 0;
@@ -47,7 +58,7 @@ export function buildTrace(data) {
   const student = shareRight(rows, 2);
   const byLabel = breakdownByLabel(rows);
   const ordered = (found) => Object.fromEntries(Object.keys(notes).filter((name) => found[name]).map((name) => [name, found[name]]));
-  return {
+  const trace = {
     tickets: rows.map(([label, teacherAnswer, studentAnswer]) => ({ label, teacher: teacherAnswer, student: studentAnswer, outcome: outcome(label, teacherAnswer, studentAnswer) })),
     shipped: { teacher: (100 * teacher).toFixed(0), student: (100 * student).toFixed(0), lost: (100 * (teacher - student)).toFixed(0) },
     counts: Object.fromEntries(Object.keys(notes).map((name) => [name, count(name)])),
@@ -57,6 +68,9 @@ export function buildTrace(data) {
     copy: count('right') + count('own'), studentRight: count('right') + count('fixed'),
     practice: Object.fromEntries(Object.keys(byLabel).sort().map((label) => [label, ordered(byLabel[label])])),
   };
+  refuseRun(trace);
+  refusePace(trace);
+  return trace;
 }
 
 // ---------------------------------------------------------------- timeline
@@ -135,6 +149,10 @@ const INK = '#e9edf6', DIM = '#9aa5bd', LINE = '#232c40', BG = '#0d1119', CELL =
 const GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c';
 export const COLOR = { right: '#8696b8', inherited: '#5fd4d0', own: RED, 'both wrong': '#b78cff', fixed: GREEN, cell: CELL, amber: AMBER };
 const SHORT = { billing: 'bill', bug: 'bug', access: 'acc' };
+// What a box shows of an answer: its short name, or its first four characters.
+export const cellText = (word) => (Object.hasOwn(SHORT, word) ? SHORT[word] : word.slice(0, 4));
+// The practice line: the breakdown of each label, in the order of the outcomes.
+export const practiceLine = (practice) => `practice, by label: ${Object.entries(practice).map(([name, found]) => `${name}: ${Object.entries(found).map(([kind, count]) => `${count} ${kind}`).join(', ')}`).join('   ')}`;
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
 export const LEFT = 28, GRID_X = 96, PITCH = 39, CELL_W = 35, CELL_H = 19;
 export const ROW_Y = { label: 66, teacher: 90, student: 114 }, MARK_Y = 142, MARK_H = 16, BAR_Y = 206, BAR_PITCH = 24, BAR_X = GRID_X + 28, UNIT = 20, UNIT_H = 15;
@@ -173,7 +191,7 @@ export function drawScene(ctx, scene) {
       ctx.fillRect(x, ROW_Y[row] - dy, CELL_W, CELL_H);
       ctx.strokeStyle = wrong ? RED : LINE;
       ctx.strokeRect(x + 0.5, ROW_Y[row] + 0.5 - dy, CELL_W - 1, CELL_H - 1);
-      label(ctx, SHORT[ticket[row]] ?? ticket[row].slice(0, 4), x + CELL_W / 2, ROW_Y[row] + 13 - dy, wrong ? INK : DIM, 10.5, 'center');
+      label(ctx, cellText(ticket[row]), x + CELL_W / 2, ROW_Y[row] + 13 - dy, wrong ? INK : DIM, 10.5, 'center');
     }
     ctx.globalAlpha = 1;
     if (ticket.marked > 0) {
@@ -214,10 +232,7 @@ export function drawScene(ctx, scene) {
   const { verdict } = scene;
   say(verdict.alpha, `the student agrees with the teacher on ${verdict.agree} of ${scene.tickets.length} tickets (${verdict.agreePercent}%)`, LEFT, 344 - fall(verdict.alpha), GREEN);
   say(scene.verdictLate, `of its ${verdict.errors} errors, ${verdict.inherited} are inherited and ${verdict.own} are its own; a perfect copy of the teacher gets ${verdict.copy} right, the student ${verdict.studentRight}`, LEFT, 362 - fall(scene.verdictLate), GREEN);
-  if (scene.practice > 0) {
-    const text = Object.entries(scene.practiceTrace).map(([name, found]) => `${name}: ${Object.entries(found).map(([kind, count]) => `${count} ${kind}`).join(', ')}`).join('   ');
-    say(scene.practice, `practice, by label: ${text}`, LEFT, 392 - fall(scene.practice), AMBER);
-  }
+  if (scene.practice > 0) say(scene.practice, practiceLine(scene.practiceTrace), LEFT, 392 - fall(scene.practice), AMBER);
 
   // The key.
   ctx.strokeStyle = RED; ctx.strokeRect(LEFT + 0.5, 432.5, 21, 12);
@@ -225,3 +240,100 @@ export function drawScene(ctx, scene) {
   label(ctx, 'an inherited error can only be cured where it came from: in the teacher, or in its labels', LEFT, 468);
   ctx.globalAlpha = 1;
 }
+
+// ------------------------------------------------------------------- limits
+
+// The edges of what this figure can draw truthfully. Each further test set is
+// checked against them before it is drawn, and so is the lesson's own.
+export const MAX_TICKETS = 20;      // 20 columns 39 px apart from 96 px end at 872 px of the 900; a 21st would end at 911
+export const MAX_ERRORS_STEP = 5;   // that step sets a mark every 0.8 s from 0.5 s: the fifth lands at 4.4 s of its 4.6, a sixth at 5.2
+// The five outcomes that outcome() names, in the order of their bars, each with what it means.
+export const NOTES = {
+  right: 'both are right',
+  inherited: "the student gives the teacher's wrong answer",
+  own: 'the teacher is right, and the student is not',
+  'both wrong': 'both are wrong, with different answers',
+  fixed: 'the student is right where the teacher is wrong',
+};
+const WORD = /^[A-Za-z][A-Za-z0-9]*$/;
+const CHAR = 10.5 * 0.6;            // the width of a character of the practice line
+const isObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
+const hasFields = (value, fields) => isObject(value) && Object.keys(value).length === fields.length && fields.every((name) => Object.hasOwn(value, name));
+const why = (text) => { throw new Error(`these tickets cannot be drawn truthfully: ${text}`); };
+const shown = (value) => JSON.stringify(value);
+// A count of n tickets is exactly halfway between two whole percents when 200 times it is an odd multiple of n. There
+// toFixed rounds up and Python's format to the even one, so the two print it apart when the lower one is even: 62.5
+// prints as 63 and as 62, while 37.5 prints as 38 in both. 200 times the count is then n times a number 1 above a
+// multiple of 4.
+const apart = (count, n) => (200 * Math.abs(count)) % n === 0 && ((200 * Math.abs(count)) / n) % 4 === 1;
+
+// The input, before anything is counted.
+function refuseInput(data) {
+  if (!hasFields(data, ['rows', 'notes'])) why('the input is an object of exactly rows and notes');
+  const { rows, notes } = data;
+  if (!(isObject(notes) && JSON.stringify(Object.entries(notes)) === JSON.stringify(Object.entries(NOTES)))) {
+    why(`the notes are the five outcomes that outcome() names, ${Object.keys(NOTES).join(', ')}, in the order of their bars, each with what it means`);
+  }
+  if (!Array.isArray(rows)) why(`the tickets are ${shown(rows)}, where a list is drawn as one column for each ticket`);
+  if (rows.length > MAX_TICKETS) why(`${rows.length} tickets: ${MAX_TICKETS} columns fill the width, and the boxes of a 21st would end at 911 px of the 900`);
+  const malformed = rows.find((row) => !(Array.isArray(row) && row.length === 3 && row.every((word) => typeof word === 'string' && WORD.test(word))));
+  if (malformed !== undefined) {
+    why(`the ticket ${shown(malformed)}: a ticket is its label, the teacher's answer and the student's, each a word of letters and digits that starts with a letter, which its box shows by its short name or its first four characters`);
+  }
+  const words = [...new Set(rows.flat())];
+  const alike = words.find((word, index) => words.findIndex((other) => cellText(other) === cellText(word)) !== index);
+  if (alike !== undefined) why(`${words.find((other) => cellText(other) === cellText(alike))} and ${alike} both show as ${cellText(alike)}: each box names one answer`);
+  const counts = breakdown(rows);
+  const count = (name) => counts[name] ?? 0;
+  const plural = (value, word) => `${value} ${word}${value === 1 ? '' : 's'}`;
+  if (!(count('own') >= 2)) why(`the student has ${plural(count('own'), 'error')} of its own: the caption speaks of those errors, so two or more`);
+  if (!(count('inherited') > count('own'))) {
+    why(`${plural(count('inherited'), 'inherited error')} against ${count('own')} of the student's own: the caption says only ${count('own')} are its own, and the lesson that more of the errors are inherited`);
+  }
+  if (!(count('both wrong') >= 1)) why(`${plural(count('both wrong'), 'ticket')} where both are wrong in different ways: the caption says that on so many more the teacher is wrong as well, at least one`);
+  if (!(count('fixed') >= 1 && count('fixed') < count('own'))) {
+    why(`the student fixes ${plural(count('fixed'), 'ticket')} against ${plural(count('own'), 'error')} of its own: the caption counts the tickets it fixes, at least one, and says points were lost, so fewer than its own errors`);
+  }
+  if (!(count('right') >= 1)) why(`${plural(count('right'), 'ticket')} where both are right: the caption counts them, at least one`);
+  if (!(count('inherited') + count('both wrong') <= MAX_ERRORS_STEP)) {
+    why(`${count('inherited') + count('both wrong')} errors where the teacher is wrong as well: the step that marks them, one every 0.8 s, has room for ${MAX_ERRORS_STEP}, and a sixth would still be flying when it ends`);
+  }
+  const labels = [...new Set(rows.map((row) => row[0]))];
+  if (labels.length < 2) why(`${plural(labels.length, 'label')}: the practice variation makes the breakdown for each label, and its caption sets the tickets of one apart from the others, so two or more`);
+  const weak = [...new Set(rows.filter((row) => outcome(...row) === 'inherited').map((row) => row[0]))];
+  if (weak.length > 1) why(`inherited errors on tickets of ${weak.join(' and ')}: the caption says they are all tickets of one label`);
+  const n = rows.length;
+  const shares = [["the teacher's share", count('right') + count('own')], ["the student's share", count('right') + count('fixed')],
+    ['where the two agree', count('right') + count('inherited')], ['the points lost', count('own') - count('fixed')]];
+  const tie = shares.find(([, value]) => apart(value, n));
+  if (tie) {
+    const lower = Math.floor((100 * tie[1]) / n);
+    why(`${tie[1]} of ${n} tickets, ${tie[0]}, is ${lower}.5%, exactly halfway between two whole percents: JavaScript rounds it up to ${lower + 1} and Python to the even ${lower}, so the two would print it apart`);
+  }
+}
+
+// The trace, once it is counted: what the captions and the practice line print of it.
+function refuseRun(trace) {
+  const { teacher, student, lost } = trace.shipped;
+  if (Number(lost) !== Number(teacher) - Number(student)) {
+    why(`the teacher is right on ${teacher}% and the student on ${student}%, ${Number(teacher) - Number(student)} points apart, and the points lost print as ${lost}: the caption would say that ${lost} points were lost between those two numbers`);
+  }
+  const line = practiceLine(trace.practice);
+  if (LEFT + line.length * CHAR > W - LEFT) why(`the practice line is ${line.length} characters, which end at ${(LEFT + line.length * CHAR).toFixed(1)} px, past ${W - LEFT}: it keeps the margin of ${LEFT} px on the right that it keeps on the left`);
+}
+
+// The captions, read at the calm pace.
+function refusePace(trace) {
+  const fastest = Math.max(...buildTimeline(trace).beats.map((beat) => beat.caption.length / beat.duration));
+  if (fastest > 60) why(`a caption would be read at ${fastest.toFixed(1)} characters a second, more than the 60 the captions keep to`);
+}
+
+// Within these limits the rest of the picture fits: at least six errors and a
+// ticket the student fixes leave at most 13 where both are right, so the count
+// beside the longest bar ends 21 px before the meanings; the student's own
+// errors, fewer than the at most 4 inherited, are at most 3, and the step that
+// marks them lands the third by 2.8 s of its 4.2; the rest of the tickets, at
+// most 14, land by 2.76 s of 4.0; the twentieth column has dropped in by 3.5 s
+// of the first step's 4.0; and no caption can be read faster than
+// 45.7 characters a second (the suites pin the widest), so the check of the
+// pace above stands behind the other limits.

@@ -1,0 +1,86 @@
+[
+ {
+  "hits": [
+   [
+    "rate-limits.md",
+    "Each API key may send 60 requests per minute."
+   ],
+   [
+    "rate-limits-faq.md",
+    "Limits count per key, not per user, so a team that shares one key shares one limit, and one busy script can use up the minute for all."
+   ],
+   [
+    "errors.md",
+    "A request over the limit gets status 429."
+   ],
+   [
+    "retry-after.md",
+    "The Retry-After header says how many seconds to wait."
+   ],
+   [
+    "enterprise.md",
+    "Enterprise plans can ask support for a higher limit on any key."
+   ]
+  ],
+  "budget": 30,
+  "answer": "A key may send 60 requests a minute [1], and the next one gets a 429 [2]. Wait as long as Retry-After says [3], or ask for a higher limit [5].",
+  "practice": {
+   "answer": "Keep under 60 requests a minute [1, 3]. A 429 means wait [2][4]. See the table [1, y] and the note [z].",
+   "sources": {
+    "1": "rate-limits.md",
+    "2": "errors.md",
+    "3": "retry-after.md"
+   }
+  },
+  "random": {
+   "lists": 2000,
+   "prompts": 1990,
+   "withWrong": 780,
+   "numbers": 5181,
+   "wrong": 968,
+   "empty": 10
+  }
+ },
+ {
+  "hits": [
+   [
+    "leave-policy.md",
+    "Parents get 16 weeks of paid leave."
+   ],
+   [
+    "leave-start.md",
+    "Leave can start up to 4 weeks before the due date."
+   ],
+   [
+    "leave-faq.md",
+    "Leave belongs to each parent, so two parents who both work here each get their own weeks, and neither has to give any of them up."
+   ],
+   [
+    "leave-pay.md",
+    "Pay during leave is the full base salary, bonuses and all."
+   ],
+   [
+    "leave-abroad.md",
+    "Staff abroad follow the leave rules of the country they work in."
+   ]
+  ],
+  "budget": 34,
+  "answer": "Leave can start 4 weeks early [2]. Parents get 16 weeks [1], at full pay [3], even abroad [5].",
+  "practice": {
+   "answer": "Leave is 16 weeks at full pay [ 1 , 3 ]. It can start early [2]. Some teams differ [4, 6] [n].",
+   "sources": {
+    "1": "leave-policy.md",
+    "2": "leave-start.md",
+    "3": "leave-pay.md"
+   }
+  },
+  "random": {
+   "lists": 500,
+   "prompts": 500,
+   "withWrong": 204,
+   "numbers": 1280,
+   "wrong": 254,
+   "empty": 0
+  }
+ }
+]

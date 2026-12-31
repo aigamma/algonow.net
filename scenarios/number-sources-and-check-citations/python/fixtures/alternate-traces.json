@@ -1,0 +1,243 @@
+[
+ {
+  "budget": 30,
+  "used": 26,
+  "hits": [
+   {
+    "doc": "rate-limits.md",
+    "text": "Each API key may send 60 requests per minute.",
+    "words": 9,
+    "before": 0,
+    "fits": true,
+    "number": 1
+   },
+   {
+    "doc": "rate-limits-faq.md",
+    "text": "Limits count per key, not per user, so a team that shares one key shares one limit, and one busy script can use up the minute for all.",
+    "words": 28,
+    "before": 9,
+    "fits": false,
+    "number": null
+   },
+   {
+    "doc": "errors.md",
+    "text": "A request over the limit gets status 429.",
+    "words": 8,
+    "before": 9,
+    "fits": true,
+    "number": 2
+   },
+   {
+    "doc": "retry-after.md",
+    "text": "The Retry-After header says how many seconds to wait.",
+    "words": 9,
+    "before": 17,
+    "fits": true,
+    "number": 3
+   },
+   {
+    "doc": "enterprise.md",
+    "text": "Enterprise plans can ask support for a higher limit on any key.",
+    "words": 12,
+    "before": 26,
+    "fits": false,
+    "number": null
+   }
+  ],
+  "context": [
+   "[1] Each API key may send 60 requests per minute.",
+   "[2] A request over the limit gets status 429.",
+   "[3] The Retry-After header says how many seconds to wait."
+  ],
+  "sources": [
+   {
+    "number": 1,
+    "doc": "rate-limits.md"
+   },
+   {
+    "number": 2,
+    "doc": "errors.md"
+   },
+   {
+    "number": 3,
+    "doc": "retry-after.md"
+   }
+  ],
+  "answer": "A key may send 60 requests a minute [1], and the next one gets a 429 [2]. Wait as long as Retry-After says [3], or ask for a higher limit [5].",
+  "citations": [
+   {
+    "number": 1,
+    "shipped": "rate-limits.md",
+    "right": "rate-limits.md",
+    "same": true
+   },
+   {
+    "number": 2,
+    "shipped": "rate-limits-faq.md",
+    "right": "errors.md",
+    "same": false
+   },
+   {
+    "number": 3,
+    "shipped": "errors.md",
+    "right": "retry-after.md",
+    "same": false
+   },
+   {
+    "number": 5,
+    "shipped": "enterprise.md",
+    "right": "no such source",
+    "same": false
+   }
+  ],
+  "wrong": 3,
+  "unknown": [
+   5
+  ],
+  "random": {
+   "lists": 2000,
+   "prompts": 1990,
+   "withWrong": 780,
+   "numbers": 5181,
+   "wrong": 968,
+   "empty": 10,
+   "percent": "18.7"
+  },
+  "practice": {
+   "cited": [
+    1,
+    3,
+    2,
+    4
+   ],
+   "worked": [
+    2,
+    4
+   ],
+   "unknown": [
+    4
+   ]
+  }
+ },
+ {
+  "budget": 34,
+  "used": 29,
+  "hits": [
+   {
+    "doc": "leave-policy.md",
+    "text": "Parents get 16 weeks of paid leave.",
+    "words": 7,
+    "before": 0,
+    "fits": true,
+    "number": 1
+   },
+   {
+    "doc": "leave-start.md",
+    "text": "Leave can start up to 4 weeks before the due date.",
+    "words": 11,
+    "before": 7,
+    "fits": true,
+    "number": 2
+   },
+   {
+    "doc": "leave-faq.md",
+    "text": "Leave belongs to each parent, so two parents who both work here each get their own weeks, and neither has to give any of them up.",
+    "words": 26,
+    "before": 18,
+    "fits": false,
+    "number": null
+   },
+   {
+    "doc": "leave-pay.md",
+    "text": "Pay during leave is the full base salary, bonuses and all.",
+    "words": 11,
+    "before": 18,
+    "fits": true,
+    "number": 3
+   },
+   {
+    "doc": "leave-abroad.md",
+    "text": "Staff abroad follow the leave rules of the country they work in.",
+    "words": 12,
+    "before": 29,
+    "fits": false,
+    "number": null
+   }
+  ],
+  "context": [
+   "[1] Parents get 16 weeks of paid leave.",
+   "[2] Leave can start up to 4 weeks before the due date.",
+   "[3] Pay during leave is the full base salary, bonuses and all."
+  ],
+  "sources": [
+   {
+    "number": 1,
+    "doc": "leave-policy.md"
+   },
+   {
+    "number": 2,
+    "doc": "leave-start.md"
+   },
+   {
+    "number": 3,
+    "doc": "leave-pay.md"
+   }
+  ],
+  "answer": "Leave can start 4 weeks early [2]. Parents get 16 weeks [1], at full pay [3], even abroad [5].",
+  "citations": [
+   {
+    "number": 2,
+    "shipped": "leave-start.md",
+    "right": "leave-start.md",
+    "same": true
+   },
+   {
+    "number": 1,
+    "shipped": "leave-policy.md",
+    "right": "leave-policy.md",
+    "same": true
+   },
+   {
+    "number": 3,
+    "shipped": "leave-faq.md",
+    "right": "leave-pay.md",
+    "same": false
+   },
+   {
+    "number": 5,
+    "shipped": "leave-abroad.md",
+    "right": "no such source",
+    "same": false
+   }
+  ],
+  "wrong": 2,
+  "unknown": [
+   5
+  ],
+  "random": {
+   "lists": 500,
+   "prompts": 500,
+   "withWrong": 204,
+   "numbers": 1280,
+   "wrong": 254,
+   "empty": 0,
+   "percent": "19.8"
+  },
+  "practice": {
+   "cited": [
+    1,
+    3,
+    2,
+    4,
+    6
+   ],
+   "worked": [
+    2
+   ],
+   "unknown": [
+    4,
+    6
+   ]
+  }
+ }
+]

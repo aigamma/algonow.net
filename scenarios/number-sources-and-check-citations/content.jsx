@@ -107,6 +107,10 @@ export const content = {
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks the packing against an independent walk over the hits, that the numbers of the context are the numbers of the list, the citations found against a regular expression, a character that only looks like a digit, the refusal of a budget that nothing fits, and the practice variation with three wrong versions of it, and pins the animation fixtures to the solution. The seeded property checks and the measurement of what shipped are in test_measurements.py, in the project download.' },
     { path: 'python/fixtures/hits.json', role: 'fixture', language: 'json',
       description: 'The five hits, the budget, the answer, and the practice answer exactly as the lesson files define them, and the counts from a thousand random result lists drawn with a seeded generator; the animation runs on this copy, and a test pins it to the files and draws the lists again.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further sets of hits that the animation replays after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further set of hits; only the tests read it.' },
   ],
 
   evidence: (

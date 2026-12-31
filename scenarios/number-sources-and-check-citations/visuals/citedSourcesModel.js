@@ -4,11 +4,15 @@
 // recorded as a trace, laid out on a reading-pace timeline, and turned into a
 // drawable scene for any moment. Tests compare the trace with
 // python/fixtures/expected-trace.json, which the Python suite derives from the
-// real functions, so the picture cannot drift.
+// real functions, so the picture cannot drift. After each rest the figure
+// replays two further inputs (alternate-inputs.json), traced the same way
+// (alternate-traces.json); buildTrace refuses any input it cannot draw
+// truthfully, with the reason.
 //
-// One honest shortcut: the thousand random result lists come from Python's
-// seeded random generator, which JavaScript cannot replay. Their counts are
-// carried in hits.json, pinned by a Python test that draws the lists again.
+// One honest shortcut: the random result lists come from Python's seeded
+// random generator, which JavaScript cannot replay. Their counts are carried
+// in the input (hits.json for the lesson's thousand), pinned by a Python test
+// that draws the lists again.
 
 import { clamp01, ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
 
@@ -73,7 +77,119 @@ export function unknownCitations(answer, sources) {
 // shipped_link from solution.py: a citation is looked up in the retriever's hits.
 export const shippedLink = (number, hits) => hits[number - 1][0];
 
+// ------------------------------------------------------------------ limits
+
+// The inputs the figure can draw truthfully. Any other is refused with the first limit it breaks, in words that say
+// what would go wrong.
+export const PREFIX = 'these hits cannot be drawn truthfully: ';
+export const FIELDS = ['hits', 'budget', 'answer', 'practice', 'random'];
+export const RANDOM_FIELDS = ['lists', 'prompts', 'withWrong', 'numbers', 'wrong', 'empty'];
+export const HITS = 5;               // the packing tries a hit every 0.8 s, and its cursor leaves at 4.4 s, after the fifth
+export const DOC_MAX = 21;           // a document of 21 characters at 80 px ends at 212 px, 10 px before its word count at 222
+export const WORDS_MAX = 99;         // a skipped hit's sum, "99 + 99 = 198, over 99: skipped" at 300 px, ends at 495 px, inside the frame of the cursor at 512 px
+export const LINE_MAX = 75;          // a line of the context of 75 characters ends at 501 px, 19 px before the sources at 520
+export const ANSWER_MAX = 180;       // typed at 55 characters a second from 0.6 s, the answer is written out by 3.9 s of its 4-second step
+export const ANSWER_LINE = 130;      // a line of the answer of 130 characters ends at 847 px, inside the margin at 872
+export const ANSWER_LINES = 3;       // a fourth line would run into the row of the first citation
+export const CITATIONS = [2, 4];     // the captions name the last citation apart from one or more before it; a fifth row would run into the counts
+export const NUMBER_MAX = Number.MAX_SAFE_INTEGER;   // a number of the practice that JavaScript holds exactly
+export const WIDE = 130;             // a line across the figure of 130 characters ends at 847 px, inside the margin at 872
+export const COUNT_MAX = 999999;     // the counts of the random lists: six digits at most
+export const PACE = 60;              // characters a second that a caption can be read at
+const DOC = /^[a-z0-9][a-z0-9._-]*$/;
+const TEXT = /^[!-~]+(?: [!-~]+)*$/;  // words of printable ASCII one space apart: both languages split, count and read them alike
+const why = (reason) => { throw new RangeError(PREFIX + reason); };
+const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+const keyed = (value, keys) => isRecord(value) && Object.keys(value).length === keys.length && keys.every((key) => Object.hasOwn(value, key));
+const isText = (value) => typeof value === 'string' && TEXT.test(value);
+const shown = (value) => JSON.stringify(value) ?? String(value);
+
+function refuseInput(data) {
+  if (!keyed(data, FIELDS)) why(`the input holds exactly ${FIELDS.join(', ')}`);
+  const { hits, budget, answer, practice, random } = data;
+  if (!(Array.isArray(hits) && hits.length === HITS && hits.every((hit) => Array.isArray(hit) && hit.length === 2 && hit.every((part) => typeof part === 'string')))) {
+    why(`the hits are ${HITS} pairs of a document and its text: the packing tries a hit every 0.8 s, and its cursor leaves after the fifth`);
+  }
+  // The documents and the texts of the hits.
+  const docs = hits.map(([doc]) => doc);
+  const name = docs.find((doc) => !(doc.length <= DOC_MAX && DOC.test(doc)));
+  if (name !== undefined) why(`a hit comes from ${shown(name)}: a document is named with small letters, digits and . _ -, from a letter or a digit, in at most ${DOC_MAX} characters, so that it ends before its word count`);
+  if (new Set(docs).size !== HITS) why('two hits come from one document: the figure finds the number of a hit by its document');
+  const odd = hits.find(([, text]) => !TEXT.test(text));
+  if (odd) why(`the text of ${odd[0]} is ${shown(odd[1])}: words of printable ASCII one space apart, which both languages count alike`);
+  const long = hits.find(([, text]) => wordsOf(text) > WORDS_MAX);
+  if (long) why(`${long[0]} has ${wordsOf(long[1])} words: at most ${WORDS_MAX}, so that the sum of a skipped hit ends inside the frame of the cursor`);
+  if (!(Number.isInteger(budget) && budget >= 1 && budget <= WORDS_MAX)) why(`the budget is ${shown(budget)}: a whole number of words from 1 to ${WORDS_MAX}, so that the sum of a skipped hit ends inside the frame of the cursor`);
+  // The packing, as the captions tell it: the first hit fits, then one is skipped, and a later one fits.
+  if (wordsOf(hits[0][1]) > budget) why(`the first hit has ${wordsOf(hits[0][1])} words, over the budget of ${budget}: the captions say a later hit does not fit beside the first`);
+  const kept = pack(hits, budget);
+  const fits = docs.map((doc) => kept.some(([held]) => held === doc));
+  const skip = fits.indexOf(false);
+  if (skip < 0) why(`every hit fits into ${budget} words: the captions name the first that does not`);
+  if (!fits.slice(skip + 1).some(Boolean)) why(`no hit after the ${ORDINAL[skip]}, the first one skipped, fits: the captions name a hit that becomes a passage of another number`);
+  const line = kept.map(([, text], index) => `[${index + 1}] ${text}`).find((entry) => entry.length > LINE_MAX);
+  if (line) why(`a line of the context has ${line.length} characters: at most ${LINE_MAX}, so that it ends before the sources at 520 px`);
+  // The answer, typed out on at most three lines.
+  if (!isText(answer)) why(`the answer is ${shown(answer)}: words of printable ASCII one space apart, which both languages read alike`);
+  if (answer.length > ANSWER_MAX) why(`the answer has ${answer.length} characters: at most ${ANSWER_MAX}, so that it is typed out by 3.9 s of its step`);
+  const lines = answerLines(answer);
+  const wide = lines.find((entry) => entry.length > ANSWER_LINE);
+  if (wide) why(`a line of the answer has ${wide.length} characters: at most ${ANSWER_LINE}, so that it ends inside the margin`);
+  if (lines.length > ANSWER_LINES) why(`the answer takes ${lines.length} lines: at most ${ANSWER_LINES}, as a fourth would run into the first citation`);
+  // The citations, as the captions tell them: the last has no passage, and what shipped opens a skipped hit for it;
+  // the first that shipped wrong opens the long passage that was skipped.
+  const numbers = cited(answer);
+  if (numbers.length < CITATIONS[0] || numbers.length > CITATIONS[1]) why(`the answer cites ${numbers.length} numbers: from ${CITATIONS[0]} to ${CITATIONS[1]}, as the captions name the last apart from one or more before it, and a fifth row would run into the counts`);
+  const outside = numbers.find((number) => number < 1 || number > HITS);
+  if (outside !== undefined) why(`the answer cites ${outside}: what shipped looks a number up among the ${HITS} hits`);
+  const last = numbers.at(-1);
+  if (last <= kept.length) why(`the last citation, ${last}, has a passage: the captions call it the one that no passage has`);
+  if (fits[last - 1]) why(`the last citation, ${last}, opens as shipped a hit that is in the prompt: the figure calls it a link to a passage that is not`);
+  const early = numbers.slice(0, -1).find((number) => number > kept.length);
+  if (early !== undefined) why(`the answer cites ${early} before its last citation: the captions say that only the last has no passage`);
+  const wrong = numbers.find((number) => hits[number - 1][0] !== kept[number - 1]?.[0]);
+  if (wrong - 1 !== skip) why(`the first citation that shipped wrong, ${wrong}, opens the ${ORDINAL[wrong - 1]} hit: the captions call it the long passage that was skipped, the ${ORDINAL[skip]}`);
+  const longest = wordsOf(hits[skip][1]);
+  if (hits.some(([, text], index) => index !== skip && wordsOf(text) >= longest)) why(`the ${ORDINAL[skip]} hit, the first one skipped, has ${longest} words, and another hit as many or more: the captions call it the long passage`);
+  // The practice: the same list, and an answer where the worked example finds only part of what it cites.
+  if (!keyed(practice, ['answer', 'sources'])) why('the practice holds exactly an answer and its sources');
+  if (!isText(practice.answer)) why(`the answer of the practice is ${shown(practice.answer)}: words of printable ASCII one space apart, which both languages read alike`);
+  const listed = kept.map(([doc], index) => [String(index + 1), doc]);
+  if (!(keyed(practice.sources, listed.map(([number]) => number)) && listed.every(([number, doc]) => practice.sources[number] === doc))) {
+    why(`the sources of the practice are ${shown(practice.sources)}: the list that the prompt was numbered with`);
+  }
+  const found = citedLists(practice.answer);
+  const worked = cited(practice.answer);
+  const big = found.find((number) => number > NUMBER_MAX);
+  if (big !== undefined) why(`the practice cites ${big}: at most ${NUMBER_MAX}, a number that JavaScript holds exactly`);
+  if (!worked.length) why('the worked example finds no citation in the answer of the practice: the captions name what it finds');
+  if (found.length === worked.length) why('the practice finds no more than the worked example: the captions say that the worked example finds only part');
+  const drawn = practiceText({ cited: found, worked });
+  if (drawn.length > WIDE) why(`the line of the practice has ${drawn.length} characters: at most ${WIDE}, inside the margin`);
+  // The counts of the random result lists: one measurement whose parts agree.
+  if (!(keyed(random, RANDOM_FIELDS) && RANDOM_FIELDS.every((key) => Number.isInteger(random[key]) && random[key] >= 0 && random[key] <= COUNT_MAX))) {
+    why(`the counts of the random lists are ${shown(random)}: ${RANDOM_FIELDS.join(', ')}, each a whole number from 0 to ${COUNT_MAX}`);
+  }
+  if (random.lists !== random.prompts + random.empty) why(`${random.lists} random lists are not the ${random.prompts} that made a prompt and the ${random.empty} that did not`);
+  if (random.prompts < 1) why('no random list made a prompt: the counts need one');
+  if (random.prompts > random.numbers) why(`${random.prompts} prompts hold ${random.numbers} numbers: every prompt numbers a passage`);
+  if (random.withWrong > random.prompts) why(`${random.withWrong} prompts with a wrong link, of ${random.prompts}`);
+  if (random.withWrong > random.wrong) why(`${random.withWrong} prompts with a wrong link hold ${random.wrong} wrong numbers`);
+  if (random.wrong > random.numbers) why(`${random.wrong} of ${random.numbers} numbers point at the wrong passage: more than there are`);
+  // The percent, which the two languages would round apart exactly halfway.
+  const percent = 100 * random.wrong / random.numbers;
+  if (Number.isInteger(4 * percent) && (4 * percent) % 2 === 1) {
+    why(`${random.wrong} of ${random.numbers} numbers is ${percent}%, exactly halfway at one decimal, which JavaScript rounds up and Python to the even digit`);
+  }
+}
+
+function refusePace(timeline) {
+  const fast = timeline.beats.find((beat) => beat.caption.length / beat.duration > PACE);
+  if (fast) why(`the caption of the step ${fast.kind} is read at ${(fast.caption.length / fast.duration).toFixed(1)} characters a second: at most ${PACE}`);
+}
+
 export function buildTrace(data) {
+  refuseInput(data);
   const kept = pack(data.hits, data.budget);
   const [context, sources] = numberedContext(kept);
   let used = 0;
@@ -91,7 +207,7 @@ export function buildTrace(data) {
   });
   const practiceSources = new Map(Object.entries(data.practice.sources).map(([number, doc]) => [Number(number), doc]));
   const found = citedLists(data.practice.answer);
-  return {
+  const trace = {
     budget: data.budget,
     used,
     hits,
@@ -104,6 +220,8 @@ export function buildTrace(data) {
     random: { ...data.random, percent: (100 * data.random.wrong / data.random.numbers).toFixed(1) },
     practice: { cited: found, worked: cited(data.practice.answer), unknown: [...new Set(found)].filter((number) => !practiceSources.has(number)).sort((a, b) => a - b) },
   };
+  refusePace(buildTimeline(trace));
+  return trace;
 }
 
 // ---------------------------------------------------------------- timeline
@@ -116,6 +234,11 @@ const DURATION = { intro: 4.0, pack: 4.8, number: 4.4, answer: 4.0, shipped: 4.6
 const thousands = (count) => count.toLocaleString('en-US');
 const list = (parts) => (parts.length > 2 ? `${parts.slice(0, -1).join(', ')}, and ${parts.at(-1)}` : parts.join(' and '));
 const ORDINAL = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth'];
+const BESIDE = ['', 'the first', 'the first two', 'the first three', 'the first four'];
+const capital = (text) => text[0].toUpperCase() + text.slice(1);
+// The two lines across the figure: the counts on the random lists, and the practice.
+export const randomText = (random) => `${thousands(random.lists)} random result lists: as shipped, ${thousands(random.wrong)} of ${thousands(random.numbers)} numbers point at the wrong passage (${random.percent}%)`;
+export const practiceText = (practice) => `practice: read [1, 2] as two citations. Then an answer cites ${practice.cited.join(', ')}, where the worked example finds ${practice.worked.join(', ')}`;
 
 export function buildTimeline(trace) {
   const beats = [];
@@ -127,12 +250,15 @@ export function buildTimeline(trace) {
   const firstWrong = citations.find((entry) => !entry.same);
   const numbers = citations.map((entry) => entry.number);
   push('intro', `The retriever returns ${hits.length} hits, best first. The prompt has room for ${budget} words of context.`);
-  push('pack', `Take each hit if it still fits. The ${ORDINAL[skipped[0].index]} one has ${skipped[0].hit.words} words and does not fit beside the first, so it is skipped. The ${ORDINAL[skipped[0].index + 1]} fits, the ${ORDINAL[skipped[1].index]} does not, and the ${ORDINAL[skipped[1].index + 1]} fits: ${trace.used} words in all.`);
+  // Every hit before the first one skipped fits; each after it fits or does not.
+  const first = skipped[0].index;
+  const fates = hits.slice(first + 1).map((hit, k) => `the ${ORDINAL[first + 1 + k]} ${hit.fits ? 'fits' : 'does not'}`);
+  push('pack', `Take each hit if it still fits. The ${ORDINAL[first]} one has ${skipped[0].hit.words} words and does not fit beside ${BESIDE[first]}, so it is skipped. ${capital(list(fates))}: ${trace.used} words in all.`);
   push('number', `One loop numbers the passages that were kept, and writes down the source behind each number. ${list(moved.map(({ hit, index }) => `the ${ORDINAL[index]} hit is passage ${hit.number} of the prompt`)).replace(/^t/, 'T')}.`);
   push('answer', `The model answers, and cites by number: ${list(numbers.slice(0, -1).map(String))}, and also ${trace.unknown.join(', ')}, which no passage in the prompt has.`);
   push('shipped', `What shipped looked each number up among the retriever's ${hits.length} hits. Number ${firstWrong.number} is the ${ORDINAL[firstWrong.number - 1]} hit there: the long passage that was skipped, which the model never saw.`);
   push('list', `Looked up in the list that was built with the prompt, ${list(trace.sources.slice(1).map((entry) => `${entry.number} is ${entry.doc}`))}. And ${trace.unknown.join(', ')} is in no list: it is reported, and gets no link.`);
-  push('count', `In this answer, ${trace.wrong} of ${citations.length} links were wrong as shipped. On ${thousands(random.lists)} random result lists, ${random.wrong} of ${thousands(random.numbers)} numbers point at the wrong passage: ${random.percent}%.`);
+  push('count', `In this answer, ${trace.wrong} of ${citations.length} links were wrong as shipped. On ${thousands(random.lists)} random result lists, ${thousands(random.wrong)} of ${thousands(random.numbers)} numbers point at the wrong passage: ${random.percent}%.`);
   push('practice', `Practice variation: read a pair of brackets that holds several numbers. The answer of the practice cites ${list(practice.cited.map(String))}, and the worked example finds only ${list(practice.worked.map(String))}.`);
   return { beats, duration: t, markers: beats.map((beat) => beat.start) };
 }
@@ -319,8 +445,8 @@ export function drawScene(ctx, scene) {
   const { count } = scene;
   const drop = (alpha) => DROP * (1 - ease(alpha));
   say(count.alpha, `as shipped, ${count.wrong} of ${scene.citations.length} links in this answer open something the citation does not stand for`, LEFT, 422 - drop(count.alpha), AMBER);
-  say(count.measured, `${thousands(count.random.lists)} random result lists: as shipped, ${count.random.wrong} of ${thousands(count.random.numbers)} numbers point at the wrong passage (${count.random.percent}%)`, LEFT, 440 - drop(count.measured), INK);
+  say(count.measured, randomText(count.random), LEFT, 440 - drop(count.measured), INK);
   const { practiceTrace } = scene;
-  say(scene.practice, `practice: read [1, 2] as two citations. Then an answer cites ${practiceTrace.cited.join(', ')}, where the worked example finds ${practiceTrace.worked.join(', ')}`, LEFT, 462 - drop(scene.practice), AMBER);
+  say(scene.practice, practiceText(practiceTrace), LEFT, 462 - drop(scene.practice), AMBER);
   ctx.globalAlpha = 1;
 }

@@ -5,6 +5,9 @@
 // reading-pace timeline, and turned into a drawable scene for any moment.
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
+// After each rest the figure replays two further inputs
+// (python/fixtures/alternate-inputs.json), and buildTrace refuses any input it
+// could not draw truthfully, with the reason.
 
 import { ease, ramp } from '../../../src/viz/lessonMotion.js';
 
@@ -46,7 +49,120 @@ export const kept = (steps, rate, decay) => (1 - rate * decay) ** steps;
 // A shape as Python prints a tuple: a tuple of one has a comma.
 export const shapeText = (shape) => (shape.length === 1 ? `(${shape[0]},)` : `(${shape.join(', ')})`);
 
+// ------------------------------------------------------------------ limits
+
+// The inputs the figure can draw truthfully. Any other is refused with the first limit it breaks, in words that say
+// what would go wrong.
+export const PREFIX = 'these parameters cannot be drawn truthfully: ';
+export const FIELDS = ['pieces', 'rate', 'decay', 'steps', 'parameters'];
+export const PARAMETER_FIELDS = ['name', 'shape'];
+export const ROWS_MAX = 12;          // the twelfth row ends at 341 px; a thirteenth would reach 362, into the sums, whose text starts at 351.8
+export const NAME_MAX = 17;          // a name of 17 characters at 28 px ends at 135.1 px, inside the box that walks the names, which ends at 140
+export const SHAPE_MAX = 12;         // a shape written in 12 characters at 150 px ends at 225.6 px, 10.4 px before its picture at 236
+export const FIRST_MAX = 4;          // the first piece in quotes, at 130 px, ends 8.2 px before what it is in, at 176
+export const SECOND_MAX = 18;        // the second piece in quotes, at 300 px, ends 10 px before what it is in, at 436
+export const PULL_MAX = 0.001;       // a step multiplies a decayed weight by 1 - rate * decay, which the captions call a little less than 1
+export const PULL_MIN = 1e-10;       // rounding 1 - rate * decay moves what is left by at most 2e-15 / (rate * decay) points of a percent: 2e-5 here, inside the 0.001 that HALF keeps
+export const RINGS_MAX = 5;          // the rings of the rows that differ close 0.5 s apart from 0.5 s, and leave together at 3.2 s
+export const MARKS_MAX = 11;         // a mark grows as the walking box reaches its row; those of the first eleven rows have grown by 2.5 s, when the count is written
+export const HALF = 0.006;           // points of a percent: the four places the trace keeps are within 0.005 of the weight left
+export const TIE = 1e-6;             // of a fourth place: JavaScript and Python write a number apart only on a tie
+export const PACE = 60;              // characters a second that a caption can be read at
+const NAME = /^[A-Za-z0-9_]+(?:\.[A-Za-z0-9_]+)*$/;   // parts of letters, digits and _ joined by dots, as PyTorch names a parameter
+const PIECE = /^[A-Za-z0-9_.]+$/;                     // a piece of such a name
+const NORM = /(^|_)ln|norm/i;                         // a layer named for normalization: ln at the start of its name or after _, or norm
+const why = (reason) => { throw new RangeError(PREFIX + reason); };
+const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+const keyed = (value, keys) => isRecord(value) && Object.keys(value).length === keys.length && keys.every((key) => Object.hasOwn(value, key));
+const shown = (value) => JSON.stringify(value) ?? String(value);
+const positive = (value) => typeof value === 'number' && Number.isFinite(value) && value > 0;
+const whole = (value, least) => Number.isSafeInteger(value) && value >= least;
+const counted = (count, word, words = `${word}s`) => `${count} ${count === 1 ? word : words}`;
+// The weight of a normalization layer: a name that ends in weight, after a layer named for normalization.
+export const isNormWeight = (name) => {
+  const parts = name.split('.');
+  return parts.length >= 2 && parts.at(-1) === 'weight' && NORM.test(parts.at(-2));
+};
+// The layers that the parameters decayed by mistake belong to, each named once, in the order of the model.
+export const layersOf = (mistaken) => [...new Set(mistaken.map((name) => name.split('.').at(-2)))];
+const listed = (items) => (items.length < 3 ? items.join(' and ') : `${items.slice(0, -1).join(', ')}, and ${items.at(-1)}`);
+
+function refuseInput(data) {
+  if (!keyed(data, FIELDS)) why(`the input holds exactly ${FIELDS.slice(0, -1).join(', ')} and ${FIELDS.at(-1)}`);
+  const { pieces, rate, decay, steps, parameters } = data;
+  if (!(Array.isArray(pieces) && pieces.length === 2 && pieces.every((piece) => typeof piece === 'string' && PIECE.test(piece)))) {
+    why(`the old list is ${shown(pieces)}: two pieces of names, each of letters, digits, _ and dots, which the figure tries one after the other`);
+  }
+  const [first, second] = pieces;
+  if (first.length > FIRST_MAX) why(`the first piece, ${first}, has ${first.length} characters: at most ${FIRST_MAX}, which end in quotes before what it is in`);
+  if (second.length > SECOND_MAX) why(`the second piece, ${second}, has ${second.length} characters: at most ${SECOND_MAX}, which end in quotes before what it is in`);
+  const setting = ['rate', 'decay'].find((key) => !positive(data[key]));
+  if (setting) why(`the ${setting} is ${shown(data[setting])}: a number above 0`);
+  if (rate * decay > PULL_MAX) why(`a step multiplies a decayed weight by 1 - ${rate} times ${decay}, ${1 - rate * decay}: the captions call it a little less than 1, at least ${1 - PULL_MAX}`);
+  if (rate * decay < PULL_MIN) why(`rate times decay is ${rate * decay}: at least ${PULL_MIN}, or rounding 1 - rate * decay could change the percent the figure writes`);
+  if (!whole(steps, 2)) why(`the steps are ${shown(steps)}: a whole number from 2, which the captions count in the plural, that JavaScript holds exactly`);
+  if (!(Array.isArray(parameters) && parameters.length >= 2 && parameters.length <= ROWS_MAX && parameters.every((parameter) => keyed(parameter, PARAMETER_FIELDS)))) {
+    why(`the parameters are 2 to ${ROWS_MAX} records of a name and a shape: the twelfth row is the last above the sums`);
+  }
+  const odd = parameters.find(({ name }) => !(typeof name === 'string' && NAME.test(name)));
+  if (odd) why(`a parameter is named ${shown(odd.name)}: parts of letters, digits and _ joined by dots, as PyTorch names a parameter`);
+  const long = parameters.find(({ name }) => name.length > NAME_MAX);
+  if (long) why(`the name ${long.name} has ${long.name.length} characters: at most ${NAME_MAX}, which end inside the box that walks the names`);
+  if (new Set(parameters.map(({ name }) => name)).size !== parameters.length) why('two parameters have the same name: each is in the groups once');
+  const loose = parameters.find(({ shape }) => !(Array.isArray(shape) && shape.length >= 1 && shape.length <= 2 && shape.every((size) => whole(size, 1))));
+  if (loose) why(`the shape of ${loose.name} is ${shown(loose.shape)}: one or two whole numbers from 1 that JavaScript holds exactly, two for a matrix and one for a vector, as the captions say`);
+  const wide = parameters.find(({ shape }) => shapeText(shape).length > SHAPE_MAX);
+  if (wide) why(`the shape of ${wide.name} is written ${shapeText(wide.shape)}, in ${shapeText(wide.shape).length} characters: at most ${SHAPE_MAX}, which end before its picture`);
+}
+
+// The model and its run, as the captions tell them.
+function refuseModel(trace, data) {
+  const [first, second] = trace.pieces;
+  if (first.matched < 2) why(`the piece ${first.piece} is in ${counted(first.matched, 'name')}: the captions say it is in two or more`);
+  if (second.matched > 0) why(`the piece ${second.piece} is in ${counted(second.matched, 'name')}: the captions say it is in none, as this model names its normalization layers another way`);
+  const spared = trace.parameters.find((row) => row.dims === 2 && row.shipped === 'no decay');
+  if (spared) why(`the old list spares the matrix ${spared.name}: the captions say the two rules differ only where a vector is decayed by mistake`);
+  const { mistaken } = trace;
+  if (mistaken.length < 2) why(`the old list decays ${counted(mistaken.length, 'vector')} by mistake: the captions count two or more`);
+  const stray = mistaken.find((name) => !isNormWeight(name));
+  if (stray) why(`${stray} is decayed by mistake and is not the weight of a normalization layer, one named with ln or norm: the captions say every one is`);
+  const missed = trace.parameters.find((row) => isNormWeight(row.name) && !mistaken.includes(row.name));
+  if (missed) why(`${missed.name} is the weight of a normalization layer and is not decayed by mistake: the captions name the layers of all of them`);
+  const matrices = trace.parameters.filter((row) => row.dims === 2);
+  if (matrices.length < 3) why(`the model has ${counted(matrices.length, 'matrix', 'matrices')}: at least 3, so that with the embeddings spared the practice still counts parameters with decay`);
+  const tables = matrices.filter((row) => row.name.startsWith('embed.')).length;
+  if (tables !== 1) why(`${tables === 0 ? 'no matrix has' : `${tables} matrices have`} a name that starts with embed.: the practice spares one table of embeddings, a matrix`);
+  if (matrices.at(-1).name !== 'head.weight') why(`the last matrix is ${matrices.at(-1).name}: the captions say a grouping that forgets the head, head.weight, is refused`);
+  const left = kept(data.steps, data.rate, data.decay);
+  const percent = left * 100;
+  if (Math.abs(percent - Math.floor(percent) - 0.5) < HALF) {
+    why(`decay alone leaves ${percent.toFixed(4)}% of a weight, within ${HALF} of a half: the caption rounds the four places the trace keeps, and the figure and Python round the weight itself, so they could write different percents`);
+  }
+  if (Math.round(percent) < 1 || Math.round(percent) > 99) why(`decay alone leaves ${percent.toFixed(4)}% of a weight: the bar shows what is left, a share that rounds to 1% to 99%`);
+  const places = left * 1e4;
+  if (Math.abs(places - Math.floor(places) - 0.5) < TIE) why(`decay alone leaves ${left} of a weight, on a tie at four places: JavaScript and Python could write it apart`);
+}
+
+// The figure as it moves: a ring closes in on each row where the rules differ, one after another, and a mark grows
+// beside each name that holds the first piece as the box walking down the names reaches it.
+function refuseDrawing(trace) {
+  if (trace.mistaken.length > RINGS_MAX) {
+    why(`${trace.mistaken.length} rows differ: their rings close 0.5 s apart from 0.5 s, and only ${RINGS_MAX} have closed when the rings leave at 3.2 s`);
+  }
+  const [first] = trace.pieces;
+  const last = trace.parameters.map((row) => row.name.includes(first.piece)).lastIndexOf(true);
+  if (last >= MARKS_MAX) {
+    why(`the last name that holds ${first.piece}, ${trace.parameters[last].name}, is row ${last + 1}: its mark grows as the walking box reaches it, and only those of the first ${MARKS_MAX} rows have grown when the count is written`);
+  }
+}
+
+function refusePace(timeline) {
+  const fast = timeline.beats.find((beat) => beat.caption.length / beat.duration > PACE);
+  if (fast) why(`the caption of the step ${fast.kind} is read at ${(fast.caption.length / fast.duration).toFixed(1)} characters a second: at most ${PACE}`);
+}
+
 export function buildTrace(data) {
+  refuseInput(data);
   const { parameters, pieces } = data;
   const shipped = splitByName(parameters, pieces);
   const shaped = splitByShape(parameters);
@@ -54,7 +170,7 @@ export function buildTrace(data) {
   const word = (name, group) => (group.includes(name) ? 'decay' : 'no decay');
   let refused = null;
   try { checkGroups(parameters, [shaped[0].slice(0, -1), shaped[1]]); } catch (error) { refused = error.message; }
-  return {
+  const trace = {
     pieces: pieces.map((piece) => ({ piece, matched: matched(parameters, piece) })),
     parameters: parameters.map(({ name, shape }) => ({ name, shape, shapeText: shapeText(shape), dims: shape.length, values: shape.reduce((product, size) => product * size, 1),
       shipped: word(name, shipped[0]), byShape: word(name, shaped[0]), sparing: word(name, sparing[0]) })),
@@ -64,6 +180,10 @@ export function buildTrace(data) {
     kept: kept(data.steps, data.rate, data.decay).toFixed(4),
     refused,
   };
+  refuseModel(trace, data);
+  refuseDrawing(trace);
+  refusePace(buildTimeline(trace));
+  return trace;
 }
 
 // ---------------------------------------------------------------- timeline
@@ -84,7 +204,7 @@ export function buildTimeline(trace) {
   const { parameters, pieces, counts, mistaken, steps } = trace;
   const [first, second] = pieces;
   push('intro', `The ${parameters.length} parameters of a small model. Each has a name and a shape: two numbers for a matrix, one for a vector, such as a bias or the weight of a normalization layer.`);
-  push('list', `What shipped goes by name, with a list from an older project. Its piece ${first.piece} is in ${first.matched} names. Its piece ${second.piece} is in ${second.matched}: this model calls its normalization layers ln_1, ln_2, and ln_f.`);
+  push('list', `What shipped goes by name, with a list from an older project. Its piece ${first.piece} is in ${first.matched} names. Its piece ${second.piece} is in ${second.matched}: this model calls its normalization layers ${listed(layersOf(mistaken))}.`);
   push('shipped', `So ${counts.shipped[1]} parameters get no decay and ${counts.shipped[0]} get it. ${mistaken.length} of those ${counts.shipped[0]} are normalization weights, and nothing in the run says so.`);
   push('shape', `The worked example counts the dimensions of a shape. Two or more: a matrix, which gets decay. Fewer: no decay. That gives ${counts.byShape[0]} parameters with decay and ${counts.byShape[1]} without.`);
   push('differ', `The two rules differ for ${mistaken.length} parameters: ${mistaken.join(', ')}. As shipped they were decayed by mistake.`);

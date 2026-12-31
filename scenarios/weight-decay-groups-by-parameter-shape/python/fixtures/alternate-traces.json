@@ -1,0 +1,359 @@
+[
+ {
+  "pieces": [
+   {
+    "piece": "bias",
+    "matched": 4
+   },
+   {
+    "piece": "layer_norm.weight",
+    "matched": 0
+   }
+  ],
+  "parameters": [
+   {
+    "name": "embed.weight",
+    "shape": [
+     8000,
+     96
+    ],
+    "shapeText": "(8000, 96)",
+    "dims": 2,
+    "values": 768000,
+    "shipped": "decay",
+    "byShape": "decay",
+    "sparing": "no decay"
+   },
+   {
+    "name": "h.0.norm1.weight",
+    "shape": [
+     96
+    ],
+    "shapeText": "(96,)",
+    "dims": 1,
+    "values": 96,
+    "shipped": "decay",
+    "byShape": "no decay",
+    "sparing": "no decay"
+   },
+   {
+    "name": "h.0.attn.weight",
+    "shape": [
+     288,
+     96
+    ],
+    "shapeText": "(288, 96)",
+    "dims": 2,
+    "values": 27648,
+    "shipped": "decay",
+    "byShape": "decay",
+    "sparing": "decay"
+   },
+   {
+    "name": "h.0.attn.bias",
+    "shape": [
+     288
+    ],
+    "shapeText": "(288,)",
+    "dims": 1,
+    "values": 288,
+    "shipped": "no decay",
+    "byShape": "no decay",
+    "sparing": "no decay"
+   },
+   {
+    "name": "h.0.norm2.weight",
+    "shape": [
+     96
+    ],
+    "shapeText": "(96,)",
+    "dims": 1,
+    "values": 96,
+    "shipped": "decay",
+    "byShape": "no decay",
+    "sparing": "no decay"
+   },
+   {
+    "name": "h.0.fc1.weight",
+    "shape": [
+     384,
+     96
+    ],
+    "shapeText": "(384, 96)",
+    "dims": 2,
+    "values": 36864,
+    "shipped": "decay",
+    "byShape": "decay",
+    "sparing": "decay"
+   },
+   {
+    "name": "h.0.fc1.bias",
+    "shape": [
+     384
+    ],
+    "shapeText": "(384,)",
+    "dims": 1,
+    "values": 384,
+    "shipped": "no decay",
+    "byShape": "no decay",
+    "sparing": "no decay"
+   },
+   {
+    "name": "h.0.fc2.weight",
+    "shape": [
+     96,
+     384
+    ],
+    "shapeText": "(96, 384)",
+    "dims": 2,
+    "values": 36864,
+    "shipped": "decay",
+    "byShape": "decay",
+    "sparing": "decay"
+   },
+   {
+    "name": "h.0.fc2.bias",
+    "shape": [
+     96
+    ],
+    "shapeText": "(96,)",
+    "dims": 1,
+    "values": 96,
+    "shipped": "no decay",
+    "byShape": "no decay",
+    "sparing": "no decay"
+   },
+   {
+    "name": "head.weight",
+    "shape": [
+     4,
+     96
+    ],
+    "shapeText": "(4, 96)",
+    "dims": 2,
+    "values": 384,
+    "shipped": "decay",
+    "byShape": "decay",
+    "sparing": "decay"
+   },
+   {
+    "name": "head.bias",
+    "shape": [
+     4
+    ],
+    "shapeText": "(4,)",
+    "dims": 1,
+    "values": 4,
+    "shipped": "no decay",
+    "byShape": "no decay",
+    "sparing": "no decay"
+   }
+  ],
+  "counts": {
+   "shipped": [
+    7,
+    4
+   ],
+   "byShape": [
+    5,
+    6
+   ],
+   "sparing": [
+    4,
+    7
+   ]
+  },
+  "mistaken": [
+   "h.0.norm1.weight",
+   "h.0.norm2.weight"
+  ],
+  "steps": 3000,
+  "kept": "0.8607",
+  "refused": "head.weight is in the groups 0 times, and has to be there exactly once"
+ },
+ {
+  "pieces": [
+   {
+    "piece": "bias",
+    "matched": 4
+   },
+   {
+    "piece": "norm",
+    "matched": 0
+   }
+  ],
+  "parameters": [
+   {
+    "name": "embed.weight",
+    "shape": [
+     50257,
+     64
+    ],
+    "shapeText": "(50257, 64)",
+    "dims": 2,
+    "values": 3216448,
+    "shipped": "decay",
+    "byShape": "decay",
+    "sparing": "no decay"
+   },
+   {
+    "name": "embed_ln.weight",
+    "shape": [
+     64
+    ],
+    "shapeText": "(64,)",
+    "dims": 1,
+    "values": 64,
+    "shipped": "decay",
+    "byShape": "no decay",
+    "sparing": "no decay"
+   },
+   {
+    "name": "embed_ln.bias",
+    "shape": [
+     64
+    ],
+    "shapeText": "(64,)",
+    "dims": 1,
+    "values": 64,
+    "shipped": "no decay",
+    "byShape": "no decay",
+    "sparing": "no decay"
+   },
+   {
+    "name": "h.0.ln_1.weight",
+    "shape": [
+     64
+    ],
+    "shapeText": "(64,)",
+    "dims": 1,
+    "values": 64,
+    "shipped": "decay",
+    "byShape": "no decay",
+    "sparing": "no decay"
+   },
+   {
+    "name": "h.0.ln_1.bias",
+    "shape": [
+     64
+    ],
+    "shapeText": "(64,)",
+    "dims": 1,
+    "values": 64,
+    "shipped": "no decay",
+    "byShape": "no decay",
+    "sparing": "no decay"
+   },
+   {
+    "name": "h.0.attn.weight",
+    "shape": [
+     192,
+     64
+    ],
+    "shapeText": "(192, 64)",
+    "dims": 2,
+    "values": 12288,
+    "shipped": "decay",
+    "byShape": "decay",
+    "sparing": "decay"
+   },
+   {
+    "name": "h.0.ln_2.weight",
+    "shape": [
+     64
+    ],
+    "shapeText": "(64,)",
+    "dims": 1,
+    "values": 64,
+    "shipped": "decay",
+    "byShape": "no decay",
+    "sparing": "no decay"
+   },
+   {
+    "name": "h.0.ln_2.bias",
+    "shape": [
+     64
+    ],
+    "shapeText": "(64,)",
+    "dims": 1,
+    "values": 64,
+    "shipped": "no decay",
+    "byShape": "no decay",
+    "sparing": "no decay"
+   },
+   {
+    "name": "h.0.mlp.weight",
+    "shape": [
+     256,
+     64
+    ],
+    "shapeText": "(256, 64)",
+    "dims": 2,
+    "values": 16384,
+    "shipped": "decay",
+    "byShape": "decay",
+    "sparing": "decay"
+   },
+   {
+    "name": "ln_f.weight",
+    "shape": [
+     64
+    ],
+    "shapeText": "(64,)",
+    "dims": 1,
+    "values": 64,
+    "shipped": "decay",
+    "byShape": "no decay",
+    "sparing": "no decay"
+   },
+   {
+    "name": "ln_f.bias",
+    "shape": [
+     64
+    ],
+    "shapeText": "(64,)",
+    "dims": 1,
+    "values": 64,
+    "shipped": "no decay",
+    "byShape": "no decay",
+    "sparing": "no decay"
+   },
+   {
+    "name": "head.weight",
+    "shape": [
+     50257,
+     64
+    ],
+    "shapeText": "(50257, 64)",
+    "dims": 2,
+    "values": 3216448,
+    "shipped": "decay",
+    "byShape": "decay",
+    "sparing": "decay"
+   }
+  ],
+  "counts": {
+   "shipped": [
+    8,
+    4
+   ],
+   "byShape": [
+    4,
+    8
+   ],
+   "sparing": [
+    3,
+    9
+   ]
+  },
+  "mistaken": [
+   "embed_ln.weight",
+   "h.0.ln_1.weight",
+   "h.0.ln_2.weight",
+   "ln_f.weight"
+  ],
+  "steps": 50000,
+  "kept": "0.0498",
+  "refused": "head.weight is in the groups 0 times, and has to be there exactly once"
+ }
+]

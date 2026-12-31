@@ -1,0 +1,171 @@
+[
+ {
+  "pieces": [
+   "bias",
+   "layer_norm.weight"
+  ],
+  "rate": 0.001,
+  "decay": 0.05,
+  "steps": 3000,
+  "parameters": [
+   {
+    "name": "embed.weight",
+    "shape": [
+     8000,
+     96
+    ]
+   },
+   {
+    "name": "h.0.norm1.weight",
+    "shape": [
+     96
+    ]
+   },
+   {
+    "name": "h.0.attn.weight",
+    "shape": [
+     288,
+     96
+    ]
+   },
+   {
+    "name": "h.0.attn.bias",
+    "shape": [
+     288
+    ]
+   },
+   {
+    "name": "h.0.norm2.weight",
+    "shape": [
+     96
+    ]
+   },
+   {
+    "name": "h.0.fc1.weight",
+    "shape": [
+     384,
+     96
+    ]
+   },
+   {
+    "name": "h.0.fc1.bias",
+    "shape": [
+     384
+    ]
+   },
+   {
+    "name": "h.0.fc2.weight",
+    "shape": [
+     96,
+     384
+    ]
+   },
+   {
+    "name": "h.0.fc2.bias",
+    "shape": [
+     96
+    ]
+   },
+   {
+    "name": "head.weight",
+    "shape": [
+     4,
+     96
+    ]
+   },
+   {
+    "name": "head.bias",
+    "shape": [
+     4
+    ]
+   }
+  ]
+ },
+ {
+  "pieces": [
+   "bias",
+   "norm"
+  ],
+  "rate": 0.0006,
+  "decay": 0.1,
+  "steps": 50000,
+  "parameters": [
+   {
+    "name": "embed.weight",
+    "shape": [
+     50257,
+     64
+    ]
+   },
+   {
+    "name": "embed_ln.weight",
+    "shape": [
+     64
+    ]
+   },
+   {
+    "name": "embed_ln.bias",
+    "shape": [
+     64
+    ]
+   },
+   {
+    "name": "h.0.ln_1.weight",
+    "shape": [
+     64
+    ]
+   },
+   {
+    "name": "h.0.ln_1.bias",
+    "shape": [
+     64
+    ]
+   },
+   {
+    "name": "h.0.attn.weight",
+    "shape": [
+     192,
+     64
+    ]
+   },
+   {
+    "name": "h.0.ln_2.weight",
+    "shape": [
+     64
+    ]
+   },
+   {
+    "name": "h.0.ln_2.bias",
+    "shape": [
+     64
+    ]
+   },
+   {
+    "name": "h.0.mlp.weight",
+    "shape": [
+     256,
+     64
+    ]
+   },
+   {
+    "name": "ln_f.weight",
+    "shape": [
+     64
+    ]
+   },
+   {
+    "name": "ln_f.bias",
+    "shape": [
+     64
+    ]
+   },
+   {
+    "name": "head.weight",
+    "shape": [
+     50257,
+     64
+    ]
+   }
+  ]
+ }
+]

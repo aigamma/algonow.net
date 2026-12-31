@@ -1,0 +1,78 @@
+[
+ {
+  "timeout": 2500,
+  "firstWait": 100,
+  "deadline": 3600,
+  "reserve": 250,
+  "requests": [
+   {
+    "name": "a short phrase",
+    "attempts": [
+     700
+    ]
+   },
+   {
+    "name": "a stuck replica, then fine",
+    "attempts": [
+     8000,
+     500
+    ]
+   },
+   {
+    "name": "stuck twice, then fine",
+    "attempts": [
+     8000,
+     8000,
+     1200
+    ]
+   },
+   {
+    "name": "the provider is down",
+    "attempts": [
+     60000,
+     60000,
+     60000
+    ]
+   }
+  ]
+ },
+ {
+  "timeout": 2200,
+  "firstWait": 250,
+  "deadline": 4000,
+  "reserve": 1000,
+  "requests": [
+   {
+    "name": "set a timer",
+    "attempts": [
+     800
+    ]
+   },
+   {
+    "name": "busy, then free",
+    "attempts": [
+     9000,
+     700
+    ]
+   },
+   {
+    "name": "busy thrice, then free",
+    "attempts": [
+     9000,
+     9000,
+     9000,
+     1200
+    ]
+   },
+   {
+    "name": "the model is down",
+    "attempts": [
+     60000,
+     60000,
+     60000,
+     60000
+    ]
+   }
+  ]
+ }
+]

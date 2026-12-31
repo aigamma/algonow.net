@@ -5,6 +5,9 @@
 // reading-pace timeline, and turned into a drawable scene for any moment.
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
+// After each rest the figure replays two further inputs
+// (python/fixtures/alternate-inputs.json), and buildTrace refuses any input it
+// could not draw truthfully, with the reason.
 
 export const W = 900;
 export const H = 486;
@@ -59,7 +62,109 @@ export function runWithFallback(attempts, deadline, reserve, settings) {
   return run.outcome === 'answered' ? run : { outcome: 'fallback', elapsed: run.elapsed + reserve, log: run.log };
 }
 
+// ------------------------------------------------------------------ limits
+
+// The inputs the figure can draw truthfully. Any other is refused with the first limit it breaks, in words that say
+// what would go wrong.
+export const PREFIX = 'these requests cannot be drawn truthfully: ';
+export const FIELDS = ['timeout', 'firstWait', 'deadline', 'reserve', 'requests'];
+export const REQUEST_FIELDS = ['name', 'attempts'];
+export const REQUEST_COUNT = 4;      // the steps play four requests, each in the part the captions give it
+export const ATTEMPTS_MAX = 4;       // the client makes four attempts at most
+export const MS_MAX = 99999;         // a number of milliseconds of at most five digits
+export const NAME_MAX = 26;          // a name of 26 characters at 28 px ends at 191.8 px, 8.2 px before what the model would take at 200
+export const PAD = 4;                // px between the number written in a bar and each end of the bar
+export const REST = 0.1;             // seconds between a result that is in and what comes after it
+export const PACE = 60;              // characters a second that a caption can be read at
+const CHAR = 6.3;                    // px of a character of the labels, at 10.5 px in the monospace font
+const NAME = /^[!-~]+(?: [!-~]+)*$/;  // words of printable ASCII one space apart: every character as wide as the others
+const SIDE = { shipped: 'as shipped', shared: 'with the deadline' };
+const why = (reason) => { throw new RangeError(PREFIX + reason); };
+const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+const keyed = (value, keys) => isRecord(value) && Object.keys(value).length === keys.length && keys.every((key) => Object.hasOwn(value, key));
+const shown = (value) => JSON.stringify(value) ?? String(value);
+const whole = (value) => Number.isInteger(value) && value >= 1 && value <= MS_MAX;
+const listed = (attempts) => `${attempts.map(fmt).join(', ')} ms`;
+
+function refuseInput(data) {
+  if (!keyed(data, FIELDS)) why(`the input holds exactly ${FIELDS.slice(0, -1).join(', ')} and ${FIELDS.at(-1)}`);
+  const setting = FIELDS.slice(0, 4).find((key) => !whole(data[key]));
+  if (setting) why(`${setting} is ${shown(data[setting])}: a whole number of milliseconds from 1 to ${fmt(MS_MAX)}`);
+  const { timeout, firstWait, deadline, reserve, requests } = data;
+  if (!(Array.isArray(requests) && requests.length === REQUEST_COUNT && requests.every((request) => keyed(request, REQUEST_FIELDS)))) {
+    why(`the requests are ${REQUEST_COUNT} records of a name and the attempts: the steps play a healthy request, one that needs its second attempt, one answered too late as shipped, and one whose model is down`);
+  }
+  const odd = requests.find(({ name }) => !(typeof name === 'string' && NAME.test(name)));
+  if (odd) why(`a request is named ${shown(odd.name)}: words of printable ASCII one space apart, every character as wide as the others`);
+  const long = requests.find(({ name }) => name.length > NAME_MAX);
+  if (long) why(`the name "${long.name}" has ${long.name.length} characters: at most ${NAME_MAX}, which end before what the model would take`);
+  if (new Set(requests.map(({ name }) => name)).size !== REQUEST_COUNT) why('two requests have the same name: the figure names each request once');
+  const loose = requests.find(({ attempts }) => !(Array.isArray(attempts) && attempts.length >= 1 && attempts.length <= ATTEMPTS_MAX && attempts.every(whole)));
+  if (loose) why(`the attempts of "${loose.name}" are ${shown(loose.attempts)}: for each attempt the client makes, one to ${ATTEMPTS_MAX}, what the model would take, a whole number of milliseconds from 1 to ${fmt(MS_MAX)}`);
+  // The settings, as the captions tell them: after an attempt that times out and its wait, a second attempt starts
+  // before the deadline, and is allowed less than an attempt may take.
+  if (timeout + firstWait >= deadline) why(`an attempt of ${fmt(timeout)} ms and a wait of ${fmt(firstWait)} ms end at ${fmt(timeout + firstWait)} ms, not before the deadline at ${fmt(deadline)}: the captions say that a second attempt starts in time`);
+  const left = deadline - timeout - firstWait;
+  if (left >= timeout) why(`after an attempt and its wait ${fmt(left)} ms are left, as much as an attempt may take: the captions say that the deadline cuts the time of the second attempt`);
+  if (reserve >= deadline) why(`a reserve of ${fmt(reserve)} ms leaves the attempts nothing of the deadline at ${fmt(deadline)}: the practice says they share what is left`);
+  // The four requests, as the captions tell them, each listing only the attempts the client makes as shipped.
+  const [healthy, second, third, down] = requests;
+  if (!(healthy.attempts.length === 1 && healthy.attempts[0] <= timeout)) {
+    why(`the first request, "${healthy.name}", would take ${listed(healthy.attempts)}: the captions call it healthy, answered by its one attempt`);
+  }
+  if (!(second.attempts.length === 2 && second.attempts[0] > timeout && second.attempts[1] <= left)) {
+    why(`the second request, "${second.name}", would take ${listed(second.attempts)}: the captions say its first attempt times out, and its second and last needs no more than the ${fmt(left)} ms left`);
+  }
+  if (!(third.attempts.length >= 3 && third.attempts.slice(0, -1).every((needed) => needed > timeout) && third.attempts.at(-1) <= timeout)) {
+    why(`the third request, "${third.name}", would take ${listed(third.attempts)}: the captions say every attempt but its last, the third or the fourth, times out, and the last answers as shipped`);
+  }
+  if (!(down.attempts.length >= 2 && down.attempts.every((needed) => needed > timeout))) {
+    why(`the last request, "${down.name}", would take ${listed(down.attempts)}: the captions say the model is down, so that each of its attempts, two or more, times out`);
+  }
+}
+
+// The runs as the steps play them, at CLOCK ms of a request a second: the result of each is in, a rest before what
+// comes after it, the run with the deadline in the same step or the end of the step. The figure: the time each
+// attempt is allowed ends inside the axis, and the number written in each part of a bar fits inside the part.
+function refuseDrawing(trace) {
+  const runs = trace.requests.flatMap((request, index) => ['shipped', 'shared'].map((side) => {
+    const [kind, from] = PLAN[index][side];
+    const [otherKind, otherFrom] = PLAN[index].shared;
+    const before = side === 'shipped' && otherKind === kind && otherFrom > from;
+    const due = before ? otherFrom - 0.3 - REST : DURATION[kind] - REST;
+    return { request, side, before, most: Math.round((due - from - 0.4) * CLOCK), layout: layoutRun(request[side], trace, side === 'shared') };
+  }));
+  const slow = runs.find(({ request, side, most }) => request[side].elapsed > most);
+  if (slow) {
+    why(`the run of "${slow.request.name}" ${SIDE[slow.side]} lasts ${fmt(slow.request[slow.side].elapsed)} ms: played at ${fmt(CLOCK)} ms a second, a run has its result in ${slow.before ? 'before the run with the deadline starts' : 'before its step ends'} only if it lasts at most ${fmt(slow.most)} ms`);
+  }
+  const axisMs = Math.max(...trace.requests.map((request) => Math.max(request.shipped.elapsed, request.shared.elapsed)));
+  let reach = null;
+  for (const run of runs) for (const attempt of run.layout) if (!reach || attempt.windowEnd > reach.end) reach = { run, end: attempt.windowEnd };
+  if (reach.end > axisMs) {
+    why(`the time an attempt of "${reach.run.request.name}" is allowed ${SIDE[reach.run.side]} ends at ${fmt(reach.end)} ms, after the axis ends at ${fmt(axisMs)}: its outline would run into the results`);
+  }
+  const scale = (AXIS_END - AXIS_X) / axisMs;
+  for (const { request, side, layout } of runs) {
+    for (const attempt of layout) {
+      for (const part of attempt.parts) {
+        const text = fmt(part.to - part.from);
+        const width = (part.to - part.from) * scale;
+        if (width - text.length * CHAR < 2 * PAD) {
+          why(`a part of ${text} ms of "${request.name}" ${SIDE[side]} is drawn ${width.toFixed(2)} px wide: its number needs ${(text.length * CHAR + 2 * PAD).toFixed(2)}, with ${PAD} px at each end`);
+        }
+      }
+    }
+  }
+}
+
+function refusePace(timeline) {
+  const fast = timeline.beats.find((beat) => beat.caption.length / beat.duration > PACE);
+  if (fast) why(`the caption of the step ${fast.kind} is read at ${(fast.caption.length / fast.duration).toFixed(1)} characters a second: at most ${PACE}`);
+}
+
 export function buildTrace(data) {
+  refuseInput(data);
   const { timeout, firstWait, deadline, reserve } = data;
   const settings = { timeout, firstWait };
   const totals = { inTimeShipped: 0, inTimeShared: 0, lateShipped: 0, lateShared: 0 };
@@ -80,7 +185,10 @@ export function buildTrace(data) {
       shared: { ...shared, inTime: inTime(shared, deadline), late: lateWork(shared, deadline) },
       fallback: kept };
   });
-  return { timeout, firstWait, deadline, reserve, requests, totals, practice };
+  const trace = { timeout, firstWait, deadline, reserve, requests, totals, practice };
+  refuseDrawing(trace);
+  refusePace(buildTimeline(trace));
+  return trace;
 }
 
 // How one run is drawn. For each attempt: the time it was allowed (as shipped

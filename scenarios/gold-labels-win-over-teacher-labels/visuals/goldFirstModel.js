@@ -4,7 +4,9 @@
 // out on a reading-pace timeline, and turned into a drawable scene for any
 // moment. Tests compare the trace with python/fixtures/expected-trace.json,
 // which the Python suite derives from the real functions, so the picture
-// cannot drift.
+// cannot drift. The same model draws the further inputs of
+// python/fixtures/alternate-inputs.json, and refuses any labels whose steps it
+// cannot tell truthfully or whose picture it cannot hold.
 
 import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
 
@@ -44,7 +46,99 @@ export function trainingTable(gold, teacher, heldOut) {
   return table;
 }
 
+// ------------------------------------------------------------------ limits
+
+// The figure draws any two sets of labels and tickets held out whose steps stay true and whose picture fits: a row for
+// every ticket, two gold labels or more that the teacher's replace as shipped, tickets held out and a training table
+// that the steps name, and lines that stay on the canvas. buildTrace refuses every other input with the first limit it
+// breaks, in words that say what would go wrong.
+export const PREFIX = 'these labels cannot be drawn truthfully: ';
+export const FIELDS = ['teacher', 'gold', 'heldOut'];
+export const MOST_ID = 10;          // an id is written from 28 px, and 10 characters end at 91 px, before the teacher's column at 96
+export const MOST_LABEL = 14;       // a label is written in the middle of its box of 96 px, and 14 characters take 88.2 px of it
+export const MOST_TICKETS = 11;     // a twelfth row would end at 376 px, below the line of the counts and its bar at 370
+export const MOST_LINE = 133;       // a line of 133 characters written from 28 px ends at 865.9 px, within the canvas less its margin, 872
+export const PACE = 60;             // characters a second that a caption can be read at
+// With the rule the gold labels are written 0.5 s apart from 0.5 s into the step, each in 0.25 s, as sceneAt writes
+// them, and the count that says all of them are in the table comes in at 3.3 s.
+export const GOLD_FROM = 0.5, GOLD_PACE = 0.5, WRITING = 0.25, COUNTED_AT = 3.3;
+const ID = /^[a-z][a-z0-9]*$/;
+const LABEL = /^[A-Za-z0-9_-]+$/;
+
+const cannotDraw = (reason) => { throw new RangeError(PREFIX + reason); };
+const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+const keyed = (value, keys) => isRecord(value) && Object.keys(value).length === keys.length && keys.every((key) => Object.hasOwn(value, key));
+const shown = (value) => JSON.stringify(value) ?? String(value);
+const isId = (id) => typeof id === 'string' && id.length <= MOST_ID && ID.test(id);
+
+// The ids of a set of labels are checked before its labels, so that JavaScript, which puts a key of digits alone first,
+// and Python, which keeps the order of the file, refuse the same set for the same reason.
+function refuseLabels(labels, whose) {
+  if (!isRecord(labels)) cannotDraw(`${whose} are ${shown(labels)}: the label of each ticket, by its id`);
+  for (const id of Object.keys(labels)) {
+    if (!isId(id)) {
+      cannotDraw(`${whose} name the ticket ${shown(id)}: an id of 1 to ${MOST_ID} lowercase letters and digits that begins with a letter, as an id is written in the ${X_TEACHER - LEFT} px before the teacher's column, an id of digits alone would be put first by JavaScript, out of the order the labels came in, and no such id is the name of a property every object has, such as toString`);
+    }
+  }
+  for (const [id, text] of Object.entries(labels)) {
+    if (!(typeof text === 'string' && text.length <= MOST_LABEL && LABEL.test(text))) {
+      cannotDraw(`${whose} give ${id} the label ${shown(text)}: 1 to ${MOST_LABEL} letters, digits, underscores and hyphens, as a label is written in the middle of its box of ${PILL} px`);
+    }
+  }
+}
+
+function refuseInput(data) {
+  if (!keyed(data, FIELDS)) cannotDraw(`the input holds exactly ${FIELDS.slice(0, -1).join(', ')} and ${FIELDS.at(-1)}`);
+  refuseLabels(data.teacher, "the teacher's labels");
+  refuseLabels(data.gold, 'the gold labels');
+  const { heldOut } = data;
+  if (!Array.isArray(heldOut)) cannotDraw(`the tickets held out are ${shown(heldOut)}: a list of ids`);
+  heldOut.forEach((id, index) => {
+    if (!(typeof id === 'string' && (Object.hasOwn(data.teacher, id) || Object.hasOwn(data.gold, id)))) {
+      cannotDraw(`ticket ${index + 1} held out is ${shown(id)}: a ticket that has a label, as its row is marked and the step says it stays out of the training table`);
+    }
+    if (heldOut.indexOf(id) < index) cannotDraw(`the ticket ${id} is held out twice: once, as the step names each ticket held out`);
+  });
+}
+
+function refuseTrace(trace) {
+  const { tickets, gold, differ, practice } = trace;
+  if (tickets.length > MOST_TICKETS) {
+    cannotDraw(`there are ${tickets.length} tickets: at most ${MOST_TICKETS}, as a row is drawn for each, and row ${MOST_TICKETS + 1} would end at ${ROW_Y + MOST_TICKETS * ROW_STEP + ROW_H} px, below the line of the counts at 370`);
+  }
+  const lastGold = GOLD_FROM + (gold.count - 1) * GOLD_PACE + WRITING;
+  if (lastGold > COUNTED_AT) {
+    cannotDraw(`there are ${gold.count} gold labels: with the rule the last would be written ${lastGold} s into its step, after the count that says all of them are in the table, at ${COUNTED_AT} s`);
+  }
+  const replaced = tickets.filter((ticket) => ticket.replaced).map((ticket) => ticket.id);
+  if (replaced.length < 2) {
+    cannotDraw(`the teacher's labels replace ${replaced.length ? `the gold label of ${replaced[0]} alone` : 'no gold label'} as shipped: two or more, as the step says the tickets that lose the label a person gave them, and the count calls the others corrections`);
+  }
+  if (practice.heldOut.length < 2) cannotDraw(`${practice.heldOut.length ? `only ${practice.heldOut[0]} is` : 'no ticket is'} held out: two or more, as the step says the tickets held out stay out of the training table`);
+  if (practice.tickets < 2) cannotDraw(`the training table has ${practice.tickets === 1 ? 'one ticket' : 'no tickets'}: two or more, as the step counts its tickets`);
+  const lines = [['disagreements', `both labeled ${trace.both} tickets, and disagree on ${differ.length}: ${differ.map((entry) => `${entry.id} (gold ${entry.gold}, the teacher ${entry.teacher})`).join(', ')}`],
+    ['practice', `practice: ${and(practice.heldOut)} are held out for evaluation, and the training table has ${practice.tickets} tickets`]];
+  for (const [what, line] of lines) {
+    if (line.length > MOST_LINE) {
+      cannotDraw(`the line of the ${what} has ${line.length} characters: at most ${MOST_LINE}, as it is written from ${LEFT} px and would end at ${(LEFT + line.length * 6.3).toFixed(1)} px, past ${W - LEFT}`);
+    }
+  }
+}
+
+function refusePace(timeline) {
+  const fast = timeline.beats.find((beat) => beat.caption.length / beat.duration > PACE);
+  if (fast) cannotDraw(`the caption of the step ${fast.kind} is read at ${(fast.caption.length / fast.duration).toFixed(1)} characters a second: at most ${PACE}`);
+}
+
 export function buildTrace(data) {
+  refuseInput(data);
+  const trace = traceOf(data);
+  refuseTrace(trace);
+  refusePace(buildTimeline(trace));
+  return trace;
+}
+
+function traceOf(data) {
   const { gold, teacher, heldOut } = data;
   const shipped = mergedShipped(gold, teacher);
   const labels = merged(gold, teacher);

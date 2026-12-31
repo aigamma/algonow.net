@@ -1,0 +1,48 @@
+[
+ {
+  "teacher": {
+   "a01": "baggage",
+   "a02": "loyalty",
+   "a03": "rebooking",
+   "a04": "seat",
+   "a05": "seat",
+   "a06": "refund",
+   "a07": "refund",
+   "a08": "baggage"
+  },
+  "gold": {
+   "a07": "rebooking",
+   "a01": "baggage",
+   "a09": "delay",
+   "a03": "refund",
+   "a10": "baggage",
+   "a05": "seat"
+  },
+  "heldOut": [
+   "a02",
+   "a07",
+   "a10"
+  ]
+ },
+ {
+  "teacher": {
+   "s05": "access",
+   "s01": "billing",
+   "s02": "billing",
+   "s07": "bug",
+   "s03": "bug",
+   "s04": "access",
+   "s06": "bug"
+  },
+  "gold": {
+   "s06": "feature",
+   "s02": "billing",
+   "s08": "access",
+   "s03": "outage"
+  },
+  "heldOut": [
+   "s01",
+   "s08"
+  ]
+ }
+]

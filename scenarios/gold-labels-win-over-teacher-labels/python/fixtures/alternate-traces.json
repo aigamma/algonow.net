@@ -1,0 +1,227 @@
+[
+ {
+  "tickets": [
+   {
+    "id": "a01",
+    "teacher": "baggage",
+    "gold": "baggage",
+    "shipped": "baggage",
+    "rule": "baggage",
+    "source": "gold",
+    "replaced": false
+   },
+   {
+    "id": "a02",
+    "teacher": "loyalty",
+    "gold": null,
+    "shipped": "loyalty",
+    "rule": "loyalty",
+    "source": "teacher",
+    "replaced": false
+   },
+   {
+    "id": "a03",
+    "teacher": "rebooking",
+    "gold": "refund",
+    "shipped": "rebooking",
+    "rule": "refund",
+    "source": "gold",
+    "replaced": true
+   },
+   {
+    "id": "a04",
+    "teacher": "seat",
+    "gold": null,
+    "shipped": "seat",
+    "rule": "seat",
+    "source": "teacher",
+    "replaced": false
+   },
+   {
+    "id": "a05",
+    "teacher": "seat",
+    "gold": "seat",
+    "shipped": "seat",
+    "rule": "seat",
+    "source": "gold",
+    "replaced": false
+   },
+   {
+    "id": "a06",
+    "teacher": "refund",
+    "gold": null,
+    "shipped": "refund",
+    "rule": "refund",
+    "source": "teacher",
+    "replaced": false
+   },
+   {
+    "id": "a07",
+    "teacher": "refund",
+    "gold": "rebooking",
+    "shipped": "refund",
+    "rule": "rebooking",
+    "source": "gold",
+    "replaced": true
+   },
+   {
+    "id": "a08",
+    "teacher": "baggage",
+    "gold": null,
+    "shipped": "baggage",
+    "rule": "baggage",
+    "source": "teacher",
+    "replaced": false
+   },
+   {
+    "id": "a09",
+    "teacher": null,
+    "gold": "delay",
+    "shipped": "delay",
+    "rule": "delay",
+    "source": "gold",
+    "replaced": false
+   },
+   {
+    "id": "a10",
+    "teacher": null,
+    "gold": "baggage",
+    "shipped": "baggage",
+    "rule": "baggage",
+    "source": "gold",
+    "replaced": false
+   }
+  ],
+  "gold": {
+   "count": 6,
+   "shipped": 4,
+   "rule": 6
+  },
+  "both": 4,
+  "differ": [
+   {
+    "id": "a07",
+    "gold": "rebooking",
+    "teacher": "refund"
+   },
+   {
+    "id": "a03",
+    "gold": "refund",
+    "teacher": "rebooking"
+   }
+  ],
+  "practice": {
+   "heldOut": [
+    "a02",
+    "a07",
+    "a10"
+   ],
+   "tickets": 7,
+   "gold": 4,
+   "teacher": 3
+  }
+ },
+ {
+  "tickets": [
+   {
+    "id": "s01",
+    "teacher": "billing",
+    "gold": null,
+    "shipped": "billing",
+    "rule": "billing",
+    "source": "teacher",
+    "replaced": false
+   },
+   {
+    "id": "s02",
+    "teacher": "billing",
+    "gold": "billing",
+    "shipped": "billing",
+    "rule": "billing",
+    "source": "gold",
+    "replaced": false
+   },
+   {
+    "id": "s03",
+    "teacher": "bug",
+    "gold": "outage",
+    "shipped": "bug",
+    "rule": "outage",
+    "source": "gold",
+    "replaced": true
+   },
+   {
+    "id": "s04",
+    "teacher": "access",
+    "gold": null,
+    "shipped": "access",
+    "rule": "access",
+    "source": "teacher",
+    "replaced": false
+   },
+   {
+    "id": "s05",
+    "teacher": "access",
+    "gold": null,
+    "shipped": "access",
+    "rule": "access",
+    "source": "teacher",
+    "replaced": false
+   },
+   {
+    "id": "s06",
+    "teacher": "bug",
+    "gold": "feature",
+    "shipped": "bug",
+    "rule": "feature",
+    "source": "gold",
+    "replaced": true
+   },
+   {
+    "id": "s07",
+    "teacher": "bug",
+    "gold": null,
+    "shipped": "bug",
+    "rule": "bug",
+    "source": "teacher",
+    "replaced": false
+   },
+   {
+    "id": "s08",
+    "teacher": null,
+    "gold": "access",
+    "shipped": "access",
+    "rule": "access",
+    "source": "gold",
+    "replaced": false
+   }
+  ],
+  "gold": {
+   "count": 4,
+   "shipped": 2,
+   "rule": 4
+  },
+  "both": 3,
+  "differ": [
+   {
+    "id": "s06",
+    "gold": "feature",
+    "teacher": "bug"
+   },
+   {
+    "id": "s03",
+    "gold": "outage",
+    "teacher": "bug"
+   }
+  ],
+  "practice": {
+   "heldOut": [
+    "s01",
+    "s08"
+   ],
+   "tickets": 6,
+   "gold": 3,
+   "teacher": 3
+  }
+ }
+]

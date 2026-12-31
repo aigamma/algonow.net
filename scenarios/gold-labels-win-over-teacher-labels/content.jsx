@@ -100,6 +100,10 @@ export const content = {
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks which dictionary wins in a merge and where a key stands afterwards, both merges against the same merge stated ticket by ticket, that every label has its source, which gold labels the shipped merge keeps, the disagreements and their order, that the two tables differ exactly where the sources disagree, and the practice variation with six wrong versions of it and under several orders of its set, and pins the animation fixtures to the solution. The seeded property checks and the measurement of what shipped are in test_measurements.py, in the project download.' },
     { path: 'python/fixtures/labels.json', role: 'fixture', language: 'json',
       description: 'The two sets of labels exactly as the lesson files define them, in their order, and the tickets held out in the practice variation; the animation runs on this copy and a test pins it to the files.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further sets of labels that the animation replays after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further input; only the tests read it.' },
   ],
 
   evidence: (

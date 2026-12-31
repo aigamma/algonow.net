@@ -1,0 +1,997 @@
+[
+ {
+  "questions": [
+   {
+    "question": "eve@example.com",
+    "shipped": {
+     "stopped": "answered",
+     "modelCalls": 3,
+     "read": 3,
+     "detail": "Order C-4: delivered on June 3.",
+     "steps": [
+      {
+       "tool": "find_orders",
+       "argument": "eve@example.com",
+       "result": "C-4"
+      },
+      {
+       "tool": "get_order",
+       "argument": "C-4",
+       "result": "delivered on June 3"
+      }
+     ]
+    },
+    "guarded": {
+     "stopped": "answered",
+     "modelCalls": 3,
+     "read": 3,
+     "detail": "Order C-4: delivered on June 3.",
+     "steps": [
+      {
+       "tool": "find_orders",
+       "argument": "eve@example.com",
+       "result": "C-4"
+      },
+      {
+       "tool": "get_order",
+       "argument": "C-4",
+       "result": "delivered on June 3"
+      }
+     ]
+    }
+   },
+   {
+    "question": "finn@example.com",
+    "shipped": {
+     "stopped": "cut off",
+     "modelCalls": 25,
+     "read": 300,
+     "detail": null,
+     "steps": [
+      {
+       "tool": "find_orders",
+       "argument": "finn@example.com",
+       "result": "C-50"
+      },
+      {
+       "tool": "get_order",
+       "argument": "C-50",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "C-50",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "C-50",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "C-50",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "C-50",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "C-50",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "C-50",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "C-50",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "C-50",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "C-50",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "C-50",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "C-50",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "C-50",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "C-50",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "C-50",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "C-50",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "C-50",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "C-50",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "C-50",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "C-50",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "C-50",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "C-50",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "C-50",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "C-50",
+       "result": "not found"
+      }
+     ]
+    },
+    "guarded": {
+     "stopped": "repeated call",
+     "modelCalls": 3,
+     "read": 3,
+     "detail": {
+      "tool": "get_order",
+      "argument": "C-50"
+     },
+     "steps": [
+      {
+       "tool": "find_orders",
+       "argument": "finn@example.com",
+       "result": "C-50"
+      },
+      {
+       "tool": "get_order",
+       "argument": "C-50",
+       "result": "not found"
+      }
+     ]
+    }
+   },
+   {
+    "question": "gus@example.com",
+    "shipped": {
+     "stopped": "cut off",
+     "modelCalls": 25,
+     "read": 300,
+     "detail": null,
+     "steps": [
+      {
+       "tool": "find_orders",
+       "argument": "gus@example.com",
+       "result": "D-1, D-2, D-3, D-4, D-5, D-6, D-7"
+      },
+      {
+       "tool": "get_order",
+       "argument": "D-1",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "D-2",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "D-3",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "D-4",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "D-5",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "D-6",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "D-7",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "D-7",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "D-7",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "D-7",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "D-7",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "D-7",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "D-7",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "D-7",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "D-7",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "D-7",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "D-7",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "D-7",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "D-7",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "D-7",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "D-7",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "D-7",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "D-7",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "D-7",
+       "result": "not found"
+      }
+     ]
+    },
+    "guarded": {
+     "stopped": "out of steps",
+     "modelCalls": 7,
+     "read": 21,
+     "detail": null,
+     "steps": [
+      {
+       "tool": "find_orders",
+       "argument": "gus@example.com",
+       "result": "D-1, D-2, D-3, D-4, D-5, D-6, D-7"
+      },
+      {
+       "tool": "get_order",
+       "argument": "D-1",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "D-2",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "D-3",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "D-4",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "D-5",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "D-6",
+       "result": "not found"
+      }
+     ]
+    }
+   }
+  ],
+  "total": {
+   "shipped": 53,
+   "guarded": 13,
+   "shippedRead": 603,
+   "guardedRead": 27
+  },
+  "alone": {
+   "cap": 17,
+   "repeatCheck": 15
+  },
+  "practice": {
+   "listening": {
+    "stopped": "answered",
+    "modelCalls": 4,
+    "read": 6,
+    "detail": "I could not find order C-50.",
+    "steps": [
+     {
+      "tool": "find_orders",
+      "argument": "finn@example.com",
+      "result": "C-50"
+     },
+     {
+      "tool": "get_order",
+      "argument": "C-50",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "C-50",
+      "result": "already called, and the result was: not found"
+     }
+    ]
+   },
+   "stubborn": {
+    "stopped": "repeated call",
+    "modelCalls": 4,
+    "read": 6,
+    "detail": {
+     "tool": "get_order",
+     "argument": "C-50"
+    },
+    "steps": [
+     {
+      "tool": "find_orders",
+      "argument": "finn@example.com",
+      "result": "C-50"
+     },
+     {
+      "tool": "get_order",
+      "argument": "C-50",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "C-50",
+      "result": "already called, and the result was: not found"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "questions": [
+   {
+    "question": "hal@example.com",
+    "shipped": {
+     "stopped": "answered",
+     "modelCalls": 3,
+     "read": 3,
+     "detail": "Order E-2: packed on July 21.",
+     "steps": [
+      {
+       "tool": "find_orders",
+       "argument": "hal@example.com",
+       "result": "E-2"
+      },
+      {
+       "tool": "get_order",
+       "argument": "E-2",
+       "result": "packed on July 21"
+      }
+     ]
+    },
+    "guarded": {
+     "stopped": "answered",
+     "modelCalls": 3,
+     "read": 3,
+     "detail": "Order E-2: packed on July 21.",
+     "steps": [
+      {
+       "tool": "find_orders",
+       "argument": "hal@example.com",
+       "result": "E-2"
+      },
+      {
+       "tool": "get_order",
+       "argument": "E-2",
+       "result": "packed on July 21"
+      }
+     ]
+    }
+   },
+   {
+    "question": "ida@example.com",
+    "shipped": {
+     "stopped": "cut off",
+     "modelCalls": 35,
+     "read": 595,
+     "detail": null,
+     "steps": [
+      {
+       "tool": "find_orders",
+       "argument": "ida@example.com",
+       "result": "E-404"
+      },
+      {
+       "tool": "get_order",
+       "argument": "E-404",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "E-404",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "E-404",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "E-404",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "E-404",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "E-404",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "E-404",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "E-404",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "E-404",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "E-404",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "E-404",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "E-404",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "E-404",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "E-404",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "E-404",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "E-404",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "E-404",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "E-404",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "E-404",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "E-404",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "E-404",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "E-404",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "E-404",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "E-404",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "E-404",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "E-404",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "E-404",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "E-404",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "E-404",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "E-404",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "E-404",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "E-404",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "E-404",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "E-404",
+       "result": "not found"
+      }
+     ]
+    },
+    "guarded": {
+     "stopped": "repeated call",
+     "modelCalls": 3,
+     "read": 3,
+     "detail": {
+      "tool": "get_order",
+      "argument": "E-404"
+     },
+     "steps": [
+      {
+       "tool": "find_orders",
+       "argument": "ida@example.com",
+       "result": "E-404"
+      },
+      {
+       "tool": "get_order",
+       "argument": "E-404",
+       "result": "not found"
+      }
+     ]
+    }
+   },
+   {
+    "question": "jo@example.com",
+    "shipped": {
+     "stopped": "cut off",
+     "modelCalls": 35,
+     "read": 595,
+     "detail": null,
+     "steps": [
+      {
+       "tool": "find_orders",
+       "argument": "jo@example.com",
+       "result": "F-1, F-2, F-3, F-4, F-5, F-6, F-7, F-8, F-9, F-10, F-11, F-12, F-13, F-14, F-15, F-16, F-17, F-18, F-19, F-20"
+      },
+      {
+       "tool": "get_order",
+       "argument": "F-1",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "F-2",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "F-3",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "F-4",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "F-5",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "F-6",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "F-7",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "F-8",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "F-9",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "F-10",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "F-11",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "F-12",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "F-13",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "F-14",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "F-15",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "F-16",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "F-17",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "F-18",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "F-19",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "F-20",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "F-20",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "F-20",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "F-20",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "F-20",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "F-20",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "F-20",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "F-20",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "F-20",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "F-20",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "F-20",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "F-20",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "F-20",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "F-20",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "F-20",
+       "result": "not found"
+      }
+     ]
+    },
+    "guarded": {
+     "stopped": "out of steps",
+     "modelCalls": 10,
+     "read": 45,
+     "detail": null,
+     "steps": [
+      {
+       "tool": "find_orders",
+       "argument": "jo@example.com",
+       "result": "F-1, F-2, F-3, F-4, F-5, F-6, F-7, F-8, F-9, F-10, F-11, F-12, F-13, F-14, F-15, F-16, F-17, F-18, F-19, F-20"
+      },
+      {
+       "tool": "get_order",
+       "argument": "F-1",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "F-2",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "F-3",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "F-4",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "F-5",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "F-6",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "F-7",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "F-8",
+       "result": "not found"
+      },
+      {
+       "tool": "get_order",
+       "argument": "F-9",
+       "result": "not found"
+      }
+     ]
+    }
+   }
+  ],
+  "total": {
+   "shipped": 73,
+   "guarded": 16,
+   "shippedRead": 1193,
+   "guardedRead": 51
+  },
+  "alone": {
+   "cap": 23,
+   "repeatCheck": 28
+  },
+  "practice": {
+   "listening": {
+    "stopped": "answered",
+    "modelCalls": 4,
+    "read": 6,
+    "detail": "I could not find order E-404.",
+    "steps": [
+     {
+      "tool": "find_orders",
+      "argument": "ida@example.com",
+      "result": "E-404"
+     },
+     {
+      "tool": "get_order",
+      "argument": "E-404",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "E-404",
+      "result": "already called, and the result was: not found"
+     }
+    ]
+   },
+   "stubborn": {
+    "stopped": "repeated call",
+    "modelCalls": 4,
+    "read": 6,
+    "detail": {
+     "tool": "get_order",
+     "argument": "E-404"
+    },
+    "steps": [
+     {
+      "tool": "find_orders",
+      "argument": "ida@example.com",
+      "result": "E-404"
+     },
+     {
+      "tool": "get_order",
+      "argument": "E-404",
+      "result": "not found"
+     },
+     {
+      "tool": "get_order",
+      "argument": "E-404",
+      "result": "already called, and the result was: not found"
+     }
+    ]
+   }
+  }
+ }
+]

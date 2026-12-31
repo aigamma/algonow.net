@@ -104,6 +104,10 @@ export const content = {
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks where the loop stops against an independent reading of the actions the model takes, that no call runs twice, that the order of the arguments does not matter, the refusal of a cap below one, and the practice variation with six wrong versions of it, and pins the animation fixtures to the solution. The seeded property checks and the measurement of what shipped are in test_measurements.py, in the project download.' },
     { path: 'python/fixtures/agent.json', role: 'fixture', language: 'json',
       description: 'The store, the search index, the three questions, and the two limits exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further sets of questions that the animation replays after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further set of questions; only the tests read it.' },
   ],
 
   evidence: (

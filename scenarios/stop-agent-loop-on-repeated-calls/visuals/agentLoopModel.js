@@ -12,11 +12,13 @@ export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
 
-// The two tools of solution.py, over the same inline data. Each takes the dictionary of its arguments.
+// The two tools of solution.py, over the same inline data. Each takes the dictionary of its arguments. An order is
+// looked up among the store's own orders, as Python's dict.get looks it up, so that an order named constructor is
+// not found either. A question is always one that the index lists, as the limits below ask.
 export function toolsFor(data) {
   return {
     find_orders: ({ email }) => data.index[email] ?? [],
-    get_order: ({ order }) => data.orders[order] ?? 'not found',
+    get_order: ({ order }) => (Object.hasOwn(data.orders, order) ? data.orders[order] : 'not found'),
   };
 }
 
@@ -108,12 +110,13 @@ function summary(run) {
 }
 
 export function buildTrace(data) {
+  refuseInput(data);
   const tools = toolsFor(data);
   const sum = (values) => values.reduce((total, value) => total + value, 0);
   const questions = data.questions.map((question) => ({ question,
     shipped: summary(runUntilAnswer(model, question, tools, data.hardStop)), guarded: summary(runAgent(model, question, tools, data.maxSteps)) }));
   const stuck = data.questions[1];
-  return {
+  const trace = {
     questions,
     total: { shipped: sum(questions.map((entry) => entry.shipped.modelCalls)), guarded: sum(questions.map((entry) => entry.guarded.modelCalls)),
       shippedRead: sum(questions.map((entry) => entry.shipped.read)), guardedRead: sum(questions.map((entry) => entry.guarded.read)) },
@@ -121,6 +124,9 @@ export function buildTrace(data) {
       repeatCheck: sum(data.questions.map((question) => runAgent(model, question, tools, data.hardStop).modelCalls)) },
     practice: { listening: summary(runAgentWithWarning(listeningModel, stuck, tools, data.maxSteps)), stubborn: summary(runAgentWithWarning(model, stuck, tools, data.maxSteps)) },
   };
+  refuseRun(trace, data);
+  refusePace(trace, data);
+  return trace;
 }
 
 // ---------------------------------------------------------------- timeline
@@ -238,16 +244,21 @@ function box(ctx, x, y, { letter, kind }) {
   label(ctx, letter, x + BOX / 2, y + 12, kind === 'call' ? DIM : (kind === 'refused' ? RED : BG), 10.5, 'center');
 }
 
+const plural = (count, noun) => `${count} ${noun}${count === 1 ? '' : 's'}`;
+
 // What a run came to, in a few words.
 function outcome(name, run) {
   if (run.stopped === 'answered') return `${name}: answered at call ${run.modelCalls}`;
   if (run.stopped === 'cut off') {
     const orders = new Set(run.steps.filter((step) => step.tool === 'get_order').map((step) => step.argument)).size;
     const calls = run.steps.filter((step) => step.tool === 'get_order').length;
-    return orders === 1 ? `${name}: cut off at call ${run.modelCalls}, the same order ${calls} times` : `${name}: cut off at call ${run.modelCalls}, ${orders} orders and ${calls - orders} repeats`;
+    return orders === 1 ? `${name}: cut off at call ${run.modelCalls}, the same order ${calls} times` : `${name}: cut off at call ${run.modelCalls}, ${orders} orders and ${plural(calls - orders, 'repeat')}`;
   }
   return `${name}: stopped at call ${run.modelCalls}, ${run.stopped === 'repeated call' ? 'a repeated call' : 'out of steps'}`;
 }
+
+// The practice line: what a model that listens to the warning does.
+const practiceLine = (listening) => `practice: warn once before stopping. A model that listens then answers at call ${listening.modelCalls}: ${listening.detail}`;
 
 export function drawScene(ctx, scene) {
   ctx.globalAlpha = 1;
@@ -299,8 +310,11 @@ export function drawScene(ctx, scene) {
       if (run.stopped === 'out of steps') say(run.done, `the loop stops: ${scene.maxSteps} steps are the cap`, end + 10, top + 12 - fall(run.done), GREEN);
     });
   });
+  // The scale is marked at the first call and at every fifth, up to the call at which the gateway cuts a request off.
   label(ctx, 'model call', LEFT, 274);
-  for (const call of [1, 5, 10, 15, 20, 25, 30, 35, 40]) label(ctx, String(call), LANE_X + (call - 1) * PITCH + BOX / 2, 274, DIM, 10.5, 'center');
+  const marks = [1];
+  for (let call = 5; call <= scene.hardStop; call += 5) marks.push(call);
+  for (const call of marks) label(ctx, String(call), LANE_X + (call - 1) * PITCH + BOX / 2, 274, DIM, 10.5, 'center');
 
   // What the three questions cost together, and what each guard does by itself.
   const { cost } = scene;
@@ -326,7 +340,7 @@ export function drawScene(ctx, scene) {
   say(cost.grown, `both: ${cost.total.guarded}`, 640, 356 - fall(cost.grown), GREEN);
 
   const { listening } = scene.practiceTrace;
-  say(scene.practice, `practice: warn once before stopping. A model that listens then answers at call ${listening.modelCalls}: ${listening.detail}`, LEFT, 410 - fall(scene.practice), AMBER);
+  say(scene.practice, practiceLine(listening), LEFT, 410 - fall(scene.practice), AMBER);
 
   // The key.
   box(ctx, LEFT, 430, { letter: 'f', kind: 'call' });
@@ -341,4 +355,83 @@ export function drawScene(ctx, scene) {
   label(ctx, 'a repeat the guard refused', 622, 442);
   label(ctx, 'the cap bounds every request, and the set ends a stuck one long before the cap', LEFT, 468);
   ctx.globalAlpha = 1;
+}
+
+// ------------------------------------------------------------------ limits
+
+// What the captions can state truthfully and the canvas has room for. buildTrace turns away anything else, with the
+// reason, so a further input cannot draw a false picture.
+const PREFIX = 'these questions cannot be drawn truthfully: ';
+const why = (reason) => { throw new RangeError(`${PREFIX}${reason}`); };
+const isObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
+const shown = (value) => JSON.stringify(value) ?? String(value);
+const isOrder = (value) => typeof value === 'string' && /^[A-Za-z0-9-]+$/.test(value);
+const CHAR = 6.3;                     // a character of the 10.5 px labels
+export const EMAIL_MAX = 19;          // a question of 19 characters ends at 147.7 px, short of the outcomes of its lanes at 150
+export const STEPS_MIN = 6;           // the set ends a stuck request at call 3: at half the cap or sooner, long before it, as the key says
+export const STEPS_MAX = 27;          // 'the loop stops: 27 steps are the cap' ends at 861.8 px, inside the margin at 872
+export const GATEWAY_MAX = 40;        // forty boxes fill a lane to 869 px, and a mark at 45 would stand at 956 px, past the canvas
+
+function refuseInput(data) {
+  const fields = ['orders', 'index', 'questions', 'maxSteps', 'hardStop'];
+  if (!(isObject(data) && Object.keys(data).length === fields.length && fields.every((name) => Object.hasOwn(data, name)))) {
+    why('the input is an object of exactly orders, index, questions, maxSteps and hardStop');
+  }
+  const { orders, index, questions, maxSteps, hardStop } = data;
+  if (!(isObject(orders) && Object.entries(orders).every(([order, status]) => isOrder(order) && typeof status === 'string'))) {
+    why(`the orders are ${shown(orders)}: an object from order numbers, of letters, digits and hyphens, to the status of each`);
+  }
+  if (!(isObject(index) && Object.values(index).every((listed) => Array.isArray(listed) && listed.every(isOrder)))) {
+    why(`the index is ${shown(index)}: an object from email addresses to the lists of order numbers it holds for them`);
+  }
+  if (!(Array.isArray(questions) && questions.length === 3 && questions.every((question) => typeof question === 'string' && question.length <= EMAIL_MAX
+    && /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+$/.test(question) && Object.hasOwn(index, question)) && new Set(questions).size === 3)) {
+    why(`the questions are ${shown(questions)}: three different email addresses that the index lists, each of at most ${EMAIL_MAX} characters, so that it ends short of the outcomes of its lanes at 150 px`);
+  }
+  if (!(Number.isInteger(maxSteps) && maxSteps >= STEPS_MIN && maxSteps <= STEPS_MAX)) {
+    why(`the cap is ${shown(maxSteps)} steps: a whole number from ${STEPS_MIN}, so that the set ends a stuck request at half the cap or sooner, to ${STEPS_MAX}, so that the words of the cap end inside the margin at 872 px`);
+  }
+  if (!(Number.isInteger(hardStop) && hardStop % 5 === 0 && hardStop <= GATEWAY_MAX)) {
+    why(`the gateway cuts a request off at call ${shown(hardStop)}: the scale of model calls is marked at every fifth call up to it, and a mark past ${GATEWAY_MAX} would stand past the canvas`);
+  }
+  const [healthy, stuck, wandering] = questions.map((question) => index[question]);
+  if (!(healthy.length === 1 && Object.hasOwn(orders, healthy[0]))) {
+    why(`${questions[0]} lists ${shown(healthy)}: the captions say the model finds its one order in the store, reads it, and answers`);
+  }
+  const status = orders[healthy[0]];
+  if (!(/^[\x20-\x7e]+$/.test(status) && status === status.trim() && !status.includes('not found'))) {
+    why(`the status of ${healthy[0]} is ${shown(status)}: the answer prints it, as printable text with no space around it, and a status that says not found would send the model asking again`);
+  }
+  if (!(stuck.length === 1 && !Object.hasOwn(orders, stuck[0]))) {
+    why(`${questions[1]} lists ${shown(stuck)}: the captions say it lists one order, which is gone from the store`);
+  }
+  if (!(new Set(wandering).size === wandering.length && wandering.every((order) => !Object.hasOwn(orders, order)))) {
+    why(`${questions[2]} lists ${shown(wandering)}: the captions say every order it lists is gone, and the model tries each in turn`);
+  }
+  if (wandering.length < maxSteps - 1) {
+    why(`${questions[2]} lists ${plural(wandering.length, 'order')}: the guarded loop would stop before its cap of ${maxSteps}, and the captions say the cap stops it while every call is new`);
+  }
+  if (wandering.length + 2 > hardStop) {
+    why(`${questions[2]} lists ${plural(wandering.length, 'order')}: as shipped, the loop would not try them all and repeat one before the gateway cuts it off at call ${hardStop}, as the captions say it does`);
+  }
+}
+
+function refuseRun(trace, data) {
+  const answer = trace.questions[0].shipped.detail;
+  const answerEnd = LANE_X + 3 * PITCH + 6 + answer.length * CHAR;
+  if (answerEnd > W - LEFT) why(`the answer ${shown(answer)} would end at ${answerEnd.toFixed(1)} px, past the margin at ${W - LEFT}`);
+  const lineEnd = LEFT + practiceLine(trace.practice.listening).length * CHAR;
+  if (lineEnd > W - LEFT) why(`the practice line would end at ${lineEnd.toFixed(1)} px, past the margin at ${W - LEFT}`);
+  // The orders the questions list fix how each loop ends: the first answers at call 3, the second repeats its call at
+  // call 3, the third runs into the cap, and the gateway cuts both off as shipped; the model that listens to the
+  // warning answers. So this check refuses nothing that the limits above let through, and stands behind them.
+  const ends = [...trace.questions.map((entry) => [entry.shipped.stopped, entry.shipped.modelCalls, entry.guarded.stopped, entry.guarded.modelCalls]),
+    [trace.practice.listening.stopped]];
+  const told = [['answered', 3, 'answered', 3], ['cut off', data.hardStop, 'repeated call', 3], ['cut off', data.hardStop, 'out of steps', data.maxSteps], ['answered']];
+  if (JSON.stringify(ends) !== JSON.stringify(told)) why(`the loops end ${shown(ends)}: the captions say they end ${shown(told)}`);
+}
+
+function refusePace(trace, data) {
+  const fastest = Math.max(...buildTimeline(trace, data).beats.map((beat) => beat.caption.length / beat.duration));
+  if (fastest > 60) why(`a caption would be read at ${fastest.toFixed(1)} characters a second, more than the 60 the captions keep to`);
 }

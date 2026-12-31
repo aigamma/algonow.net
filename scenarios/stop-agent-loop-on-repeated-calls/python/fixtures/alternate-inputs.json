@@ -1,0 +1,75 @@
+[
+ {
+  "orders": {
+   "C-4": "delivered on June 3",
+   "C-8": "returned on June 11"
+  },
+  "index": {
+   "eve@example.com": [
+    "C-4"
+   ],
+   "finn@example.com": [
+    "C-50"
+   ],
+   "gus@example.com": [
+    "D-1",
+    "D-2",
+    "D-3",
+    "D-4",
+    "D-5",
+    "D-6",
+    "D-7"
+   ]
+  },
+  "questions": [
+   "eve@example.com",
+   "finn@example.com",
+   "gus@example.com"
+  ],
+  "maxSteps": 7,
+  "hardStop": 25
+ },
+ {
+  "orders": {
+   "E-2": "packed on July 21",
+   "E-9": "out for delivery"
+  },
+  "index": {
+   "hal@example.com": [
+    "E-2"
+   ],
+   "ida@example.com": [
+    "E-404"
+   ],
+   "jo@example.com": [
+    "F-1",
+    "F-2",
+    "F-3",
+    "F-4",
+    "F-5",
+    "F-6",
+    "F-7",
+    "F-8",
+    "F-9",
+    "F-10",
+    "F-11",
+    "F-12",
+    "F-13",
+    "F-14",
+    "F-15",
+    "F-16",
+    "F-17",
+    "F-18",
+    "F-19",
+    "F-20"
+   ]
+  },
+  "questions": [
+   "hal@example.com",
+   "ida@example.com",
+   "jo@example.com"
+  ],
+  "maxSteps": 10,
+  "hardStop": 35
+ }
+]

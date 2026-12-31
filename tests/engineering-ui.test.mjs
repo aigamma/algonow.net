@@ -203,6 +203,30 @@ test('ScenarioPage renders the brief, evidence, visual, and working files withou
   assert.doesNotMatch(html, /<audio|class="listen-player|Text Narration/);
 });
 
+test('the figure comes first, directly under the section buttons, with its captions, and no button leads to it', () => {
+  const primaryContent = { ...content, files: content.files.map(file =>
+    file.role === 'starter' || file.role === 'reference'
+      ? { ...file, path: `python/src/example/${file.path}`, primary: true } : file) };
+  for (const [layout, page, order, heading, chips] of [
+    ['worked', primaryContent, ['visual', 'brief', 'solution', 'evidence', 'tradeoffs', 'starter', 'files'], 'Watch it run', ['brief', 'solution', 'evidence', 'tradeoffs', 'starter']],
+    ['multi-file', content, ['visual', 'brief', 'starter', 'files', 'evidence', 'solution', 'tradeoffs'], 'System view', ['brief', 'starter', 'solution', 'evidence', 'files']],
+  ]) {
+    const html = render(ScenarioPage, { scenario: metadata, content: page });
+    assert.deepEqual([...html.matchAll(/<section id="([^"]+)"/g)].map(match => match[1]), order, `${layout}: the order of the sections`);
+    const buttons = html.match(/<nav class="cat-strip" aria-label="Scenario sections">([\s\S]*?)<\/nav>/);
+    assert.ok(buttons, `${layout}: the section buttons`);
+    const after = html.slice(buttons.index + buttons[0].length);
+    assert.ok(after.startsWith('<section id="visual" aria-labelledby="visual-heading">'), `${layout}: the figure directly under the buttons`);
+    const visual = sectionHtml(html, 'visual');
+    assert.match(visual, new RegExp(`<h2 class="eyebrow" id="visual-heading">${heading}</h2><div class="scenario-visual"><figure><figcaption>VISUAL_FIXTURE</figcaption></figure></div>`),
+      `${layout}: the figure and its caption together, in the figure's section`);
+    const targets = [...buttons[1].matchAll(/href="#([^"]+)"/g)].map(match => match[1]);
+    assert.ok(!targets.includes('visual') && !/Watch it run|System view/.test(buttons[1]), `${layout}: no button leads to the figure: ${targets}`);
+    assert.deepEqual(targets, chips, `${layout}: the buttons lead to the sections below the figure`);
+    assert.deepEqual(targets.filter(id => !order.includes(id)), [], `${layout}: every button leads to a section of the page`);
+  }
+});
+
 test('reference code, solution reasoning, and tradeoffs require closed native disclosures', () => {
   const html = render(ScenarioPage, { scenario: metadata, content });
   for (const marker of ['SOLUTION_FIXTURE', 'REFERENCE_SOURCE_FIXTURE', 'ALTERNATIVE_FIXTURE', 'PREFERENCE_FIXTURE', 'COST_FIXTURE']) {
@@ -260,7 +284,7 @@ test('primary files show the worked solution first and keep practice optional', 
   assert.match(solution, /<details open=""><summary>Complete Python code and explanation<\/summary>/);
   assert.match(html, /href="#solution">Worked solution<\/a>/);
   assert.deepEqual([...html.matchAll(/<section id="([^"]+)"/g)].map(match => match[1]),
-    ['brief', 'visual', 'solution', 'evidence', 'tradeoffs', 'starter', 'files']);
+    ['visual', 'brief', 'solution', 'evidence', 'tradeoffs', 'starter', 'files']);
   assert.doesNotMatch(sectionHtml(html, 'tradeoffs'), /<details/);
   for (const marker of ['ALTERNATIVE_FIXTURE', 'PREFERENCE_FIXTURE', 'COST_FIXTURE']) {
     assert.equal(disclosureAncestors(html, marker).length, 0, 'architectural comparisons stay visible');

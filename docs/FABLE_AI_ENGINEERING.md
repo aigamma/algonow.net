@@ -111,10 +111,15 @@ imported using `?raw` from the actual Python files, including when those files
 live under `python/src/<package>/` for compatibility with the full suite.
 Every primary script must also work after copying that file alone elsewhere.
 Other file roles and the existing package/fixture/test contract are preserved.
-The shared page renders the brief, then the visual (a slow animation of the
+The shared page renders the visual first (a slow animation of the
 example's process when the lesson has one, otherwise the checked diagram),
-then the complete solution, and the optional practice file after the
-alternatives. Supporting files remain in the repository and advanced download;
+directly under the row of section buttons and together with its step caption
+and its figure caption, so that a reader sees the lesson run before reading
+it and can decide from the animation whether to explore the problem (owner
+direction, December 31, 2026). No section button leads to it. Then come the
+brief, the complete solution, and the optional practice file after the
+alternatives. A figure caption or a brief that places the figure on the page
+says so truthfully: the figure stands above the brief and the code. Supporting files remain in the repository and advanced download;
 their paths and source are not rendered as a lesson-page inventory. So on a
 worked lesson every record but the two primary ones leaves `source` out (unless
 the page uses that text elsewhere, as the practice answer and the expected

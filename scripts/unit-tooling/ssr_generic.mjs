@@ -42,7 +42,12 @@ const primaryStarter = mod.content.files.find((f) => f.primary && f.role === 'st
 const refName = primaryReference?.path.split('/').pop();
 const starterName = primaryStarter?.path.split('/').pop();
 const checks = {
-  order: order.join(',') === 'brief,visual,solution,evidence,tradeoffs,starter,files',
+  order: order.join(',') === 'visual,brief,solution,evidence,tradeoffs,starter,files',
+  // The figure in the first view: directly under the section buttons, which no longer lead to it, with its step
+  // caption and its figure caption in its own section (owner direction, December 31, 2026).
+  visualFirst: /<\/nav><section id="visual" aria-labelledby="visual-heading">/.test(html),
+  noVisualButton: !/href="#visual"/.test((html.match(/<nav class="cat-strip"[\s\S]*?<\/nav>/) || [''])[0]),
+  captionWithFigure: section('visual').includes('<figcaption') && section('visual').includes('class="viz-caption"'),
   solutionOpen: /<section id="solution"[^>]*>[\s\S]*?<details open=""/.test(section('solution')),
   solutionHasDownload: Boolean(refName) && section('solution').includes(`download="${refName}"`) && section('solution').includes(`>${refName}<`),
   practiceClosed: /<details><summary>Open optional practice<\/summary>/.test(section('starter')) && Boolean(starterName) && section('starter').includes(`download="${starterName}"`),

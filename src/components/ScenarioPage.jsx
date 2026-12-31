@@ -38,9 +38,12 @@ export default function ScenarioPage({ scenario, content, narrationPlayer }) {
   const primaryReference = referenceFiles.find((file) => file.primary);
   const singleFile = Boolean(primaryStarter && primaryReference);
   const workingFiles = content.files.filter((file) => file.role !== 'reference');
+  // The figure comes first, directly under these buttons, with its step caption and its figure caption, so that
+  // the first view shows the lesson running and a reader can decide from it whether to explore the problem (owner
+  // direction, December 31, 2026). It is already in view, so no button leads to it.
   const sections = singleFile
-    ? [['brief', 'Brief'], ['visual', 'Watch it run'], ['solution', 'Worked solution'], ['evidence', 'Validation'], ['tradeoffs', 'Alternatives'], ['starter', 'Practice']]
-    : [['brief', 'Brief'], ['starter', 'Get started'], ['solution', 'Solution'], ['visual', 'System view'], ['evidence', 'Validation'], ['files', 'Files']];
+    ? [['brief', 'Brief'], ['solution', 'Worked solution'], ['evidence', 'Validation'], ['tradeoffs', 'Alternatives'], ['starter', 'Practice']]
+    : [['brief', 'Brief'], ['starter', 'Get started'], ['solution', 'Solution'], ['evidence', 'Validation'], ['files', 'Files']];
   const tradeoffs = <ul className="scenario-tradeoffs">{content.tradeoffs.map((alternative) => <li key={alternative.name}>
     <strong>{alternative.name}</strong><p>{alternative.preferWhen}</p><p>{alternative.cost}</p>
   </li>)}</ul>;
@@ -75,10 +78,9 @@ export default function ScenarioPage({ scenario, content, narrationPlayer }) {
         <nav className="cat-strip" aria-label="Scenario sections">
           {sections.map(([id, label]) => <a className="chip" href={`#${id}`} key={id}>{label}</a>)}
         </nav>
+        {visual}
         <section id="brief" aria-labelledby="brief-heading"><h2 className="eyebrow" id="brief-heading">The engineering task</h2>{content.brief}</section>
-        {singleFile && visual}
         {singleFile && solution}
-        {!singleFile && visual}
         {!singleFile && starter}
         {!singleFile && files}
         <section id="evidence" aria-labelledby="evidence-heading"><h2 className="eyebrow" id="evidence-heading">Check your result</h2>{content.evidence}</section>

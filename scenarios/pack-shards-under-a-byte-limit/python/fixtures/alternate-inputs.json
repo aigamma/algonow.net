@@ -1,0 +1,98 @@
+[
+ {
+  "limit": 160,
+  "records": [
+   {
+    "id": "h1",
+    "text": "Can I check in early on Friday?"
+   },
+   {
+    "id": "h2",
+    "text": "La camera è prenotata per due notti, giusto?"
+   },
+   {
+    "id": "h3",
+    "text": "Proszę o fakturę na firmę, dziękuję."
+   },
+   {
+    "id": "h4",
+    "text": "駐車場はありますか？予約番号は5521、到着は夜です。"
+   },
+   {
+    "id": "h5",
+    "text": "¿El desayuno está incluido?"
+   },
+   {
+    "id": "h6",
+    "text": "Channel sync: rate plan BAR-FLEX failed to update for 14 nights; retried at 02:00, 02:15 and 02:30; inventory left unchanged; see job 77310."
+   },
+   {
+    "id": "h7",
+    "text": "Ευχαριστούμε πολύ!"
+   },
+   {
+    "id": "h8",
+    "text": "수건을 더 주실 수 있나요?"
+   },
+   {
+    "id": "h9",
+    "text": "See you next summer 🌊"
+   }
+  ],
+  "digests": [
+   "f7d33fc97440572ada126788ca0ed86f65827bec32ff21c2af0119e389f61216",
+   "c83f4beac5121f94faf8bae671e77ae93e1d5e409eac57bf51ce0575a27170a4",
+   "af54721d5139c82567526bc9ca7c71a2b81c20c99bb8c8e65c0bb456981e8b7b",
+   "1e7c873a470bb5c11d195233df4de9ae2a95fbc1468d626da7534d6a6ee6cbef",
+   "a65b9b9d07d5a9f81294de1591b1d08c0630cc8c61d129f3f93c9983ae966d1e"
+  ]
+ },
+ {
+  "limit": 140,
+  "records": [
+   {
+    "id": "p1",
+    "text": "Stuck on level 12 after the update."
+   },
+   {
+    "id": "p2",
+    "text": "O jogo trava quando abro o inventário."
+   },
+   {
+    "id": "p3",
+    "text": "ログインできません。エラー番号は404です。"
+   },
+   {
+    "id": "p4",
+    "text": "Le son coupe pendant les cinématiques."
+   },
+   {
+    "id": "p5",
+    "text": "Lost my save file again."
+   },
+   {
+    "id": "p6",
+    "text": "Crash dump: GPU device removed in frame 18832; shader cache rebuilt twice; driver 551.86; save slot 3 intact; uploaded as report 6610."
+   },
+   {
+    "id": "p7",
+    "text": "Не могу войти в клан."
+   },
+   {
+    "id": "p8",
+    "text": "Sohbet açılmıyor."
+   },
+   {
+    "id": "p9",
+    "text": "धन्यवाद, अब ठीक है"
+   }
+  ],
+  "digests": [
+   "7a80e7fb606e97394cc0895079e9089eb5d41b1bd9395a41b62363d99c3ba9fe",
+   "6ba4f055cd4b5949969ea9024086405e998d2f2cb91ca07b33c2bf82714754c7",
+   "6a176924bc5aa3852b665975887da3e2d6590eb253e6937c73ce697b399d4f6c",
+   "4533a8382029614dba4c5a2388fa6d96079c79f014e0fc44c800deefb8fb1cc2",
+   "58b1dfb153efc2a33260d0050853d9afd3501915c2af755b8f75578f229d7da8"
+  ]
+ }
+]

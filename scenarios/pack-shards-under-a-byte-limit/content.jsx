@@ -109,6 +109,10 @@ export const content = {
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks that a character is one to four bytes, that no shard is over the limit, that the shards together are exactly the lines that fit, in order, that a new shard starts only when the next line would not fit, the edges of the limit, the record that is too big, what shipped, that both packers agree on plain English text, that a shard has to be split as bytes, and the practice variation with nine wrong versions of it, and pins the animation fixtures to the solution. The seeded property checks and the measurement of what shipped are in test_measurements.py, in the project download.' },
     { path: 'python/fixtures/records.json', role: 'fixture', language: 'json',
       description: 'The records and the limit exactly as the lesson files define them, with the checksums of the five shards for the last step of the animation; the animation runs on this copy and a test pins it to the files.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further sets of records that the animation replays after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further input; only the tests read it.' },
   ],
 
   evidence: (

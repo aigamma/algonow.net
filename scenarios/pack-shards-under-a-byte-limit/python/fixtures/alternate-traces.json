@@ -1,0 +1,362 @@
+[
+ {
+  "limit": 160,
+  "lines": [
+   {
+    "id": "h1",
+    "chars": 56,
+    "bytes": 56
+   },
+   {
+    "id": "h2",
+    "chars": 69,
+    "bytes": 70
+   },
+   {
+    "id": "h3",
+    "chars": 61,
+    "bytes": 66
+   },
+   {
+    "id": "h4",
+    "chars": 52,
+    "bytes": 98
+   },
+   {
+    "id": "h5",
+    "chars": 52,
+    "bytes": 54
+   },
+   {
+    "id": "h6",
+    "chars": 165,
+    "bytes": 165
+   },
+   {
+    "id": "h7",
+    "chars": 43,
+    "bytes": 59
+   },
+   {
+    "id": "h8",
+    "chars": 40,
+    "bytes": 60
+   },
+   {
+    "id": "h9",
+    "chars": 46,
+    "bytes": 49
+   }
+  ],
+  "shipped": [
+   {
+    "ids": [
+     "h1",
+     "h2"
+    ],
+    "chars": 125,
+    "bytes": 126,
+    "over": false
+   },
+   {
+    "ids": [
+     "h3",
+     "h4"
+    ],
+    "chars": 113,
+    "bytes": 164,
+    "over": true
+   },
+   {
+    "ids": [
+     "h5"
+    ],
+    "chars": 52,
+    "bytes": 54,
+    "over": false
+   },
+   {
+    "ids": [
+     "h6"
+    ],
+    "chars": 165,
+    "bytes": 165,
+    "over": true
+   },
+   {
+    "ids": [
+     "h7",
+     "h8",
+     "h9"
+    ],
+    "chars": 129,
+    "bytes": 168,
+    "over": true
+   }
+  ],
+  "packed": [
+   {
+    "ids": [
+     "h1",
+     "h2"
+    ],
+    "chars": 125,
+    "bytes": 126,
+    "over": false
+   },
+   {
+    "ids": [
+     "h3"
+    ],
+    "chars": 61,
+    "bytes": 66,
+    "over": false
+   },
+   {
+    "ids": [
+     "h4",
+     "h5"
+    ],
+    "chars": 104,
+    "bytes": 152,
+    "over": false
+   },
+   {
+    "ids": [
+     "h7",
+     "h8"
+    ],
+    "chars": 83,
+    "bytes": 119,
+    "over": false
+   },
+   {
+    "ids": [
+     "h9"
+    ],
+    "chars": 46,
+    "bytes": 49,
+    "over": false
+   }
+  ],
+  "tooBig": [
+   "h6"
+  ],
+  "over": {
+   "shipped": 3,
+   "packed": 0
+  },
+  "manifest": [
+   {
+    "name": "shard-000.jsonl",
+    "records": 2,
+    "bytes": 126,
+    "sha256": "f7d33fc97440"
+   },
+   {
+    "name": "shard-001.jsonl",
+    "records": 1,
+    "bytes": 66,
+    "sha256": "c83f4beac512"
+   },
+   {
+    "name": "shard-002.jsonl",
+    "records": 2,
+    "bytes": 152,
+    "sha256": "af54721d5139"
+   },
+   {
+    "name": "shard-003.jsonl",
+    "records": 2,
+    "bytes": 119,
+    "sha256": "1e7c873a470b"
+   },
+   {
+    "name": "shard-004.jsonl",
+    "records": 1,
+    "bytes": 49,
+    "sha256": "a65b9b9d07d5"
+   }
+  ]
+ },
+ {
+  "limit": 140,
+  "lines": [
+   {
+    "id": "p1",
+    "chars": 60,
+    "bytes": 60
+   },
+   {
+    "id": "p2",
+    "chars": 63,
+    "bytes": 64
+   },
+   {
+    "id": "p3",
+    "chars": 47,
+    "bytes": 85
+   },
+   {
+    "id": "p4",
+    "chars": 63,
+    "bytes": 64
+   },
+   {
+    "id": "p5",
+    "chars": 49,
+    "bytes": 49
+   },
+   {
+    "id": "p6",
+    "chars": 159,
+    "bytes": 159
+   },
+   {
+    "id": "p7",
+    "chars": 46,
+    "bytes": 62
+   },
+   {
+    "id": "p8",
+    "chars": 42,
+    "bytes": 45
+   },
+   {
+    "id": "p9",
+    "chars": 43,
+    "bytes": 71
+   }
+  ],
+  "shipped": [
+   {
+    "ids": [
+     "p1",
+     "p2"
+    ],
+    "chars": 123,
+    "bytes": 124,
+    "over": false
+   },
+   {
+    "ids": [
+     "p3",
+     "p4"
+    ],
+    "chars": 110,
+    "bytes": 149,
+    "over": true
+   },
+   {
+    "ids": [
+     "p5"
+    ],
+    "chars": 49,
+    "bytes": 49,
+    "over": false
+   },
+   {
+    "ids": [
+     "p6"
+    ],
+    "chars": 159,
+    "bytes": 159,
+    "over": true
+   },
+   {
+    "ids": [
+     "p7",
+     "p8",
+     "p9"
+    ],
+    "chars": 131,
+    "bytes": 178,
+    "over": true
+   }
+  ],
+  "packed": [
+   {
+    "ids": [
+     "p1",
+     "p2"
+    ],
+    "chars": 123,
+    "bytes": 124,
+    "over": false
+   },
+   {
+    "ids": [
+     "p3"
+    ],
+    "chars": 47,
+    "bytes": 85,
+    "over": false
+   },
+   {
+    "ids": [
+     "p4",
+     "p5"
+    ],
+    "chars": 112,
+    "bytes": 113,
+    "over": false
+   },
+   {
+    "ids": [
+     "p7",
+     "p8"
+    ],
+    "chars": 88,
+    "bytes": 107,
+    "over": false
+   },
+   {
+    "ids": [
+     "p9"
+    ],
+    "chars": 43,
+    "bytes": 71,
+    "over": false
+   }
+  ],
+  "tooBig": [
+   "p6"
+  ],
+  "over": {
+   "shipped": 3,
+   "packed": 0
+  },
+  "manifest": [
+   {
+    "name": "shard-000.jsonl",
+    "records": 2,
+    "bytes": 124,
+    "sha256": "7a80e7fb606e"
+   },
+   {
+    "name": "shard-001.jsonl",
+    "records": 1,
+    "bytes": 85,
+    "sha256": "6ba4f055cd4b"
+   },
+   {
+    "name": "shard-002.jsonl",
+    "records": 2,
+    "bytes": 113,
+    "sha256": "6a176924bc5a"
+   },
+   {
+    "name": "shard-003.jsonl",
+    "records": 2,
+    "bytes": 107,
+    "sha256": "4533a8382029"
+   },
+   {
+    "name": "shard-004.jsonl",
+    "records": 1,
+    "bytes": 71,
+    "sha256": "58b1dfb153ef"
+   }
+  ]
+ }
+]

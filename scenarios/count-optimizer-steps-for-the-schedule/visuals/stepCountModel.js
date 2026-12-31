@@ -4,7 +4,10 @@
 // recorded as a trace, laid out on a reading-pace timeline, and turned into a
 // drawable scene for any moment. Tests compare the trace with
 // python/fixtures/expected-trace.json, which the Python suite derives from the
-// real functions, so the picture cannot drift.
+// real functions, so the picture cannot drift. After each rest the figure
+// replays a further run (python/fixtures/alternate-inputs.json, whose traces
+// the Python suite derives in alternate-traces.json), and it refuses a run it
+// cannot draw truthfully with the first limit that run breaks.
 
 import { ease, ramp } from '../../../src/viz/lessonMotion.js';
 
@@ -42,22 +45,132 @@ export function learningRate(step, total, warmup) {
 }
 
 export function buildTrace(data) {
+  refuseInput(data);
   const { examples, batchSize, accumulate, epochs, warmupShare, samples } = data;
   const batches = groups(examples, batchSize);
   const steps = optimizerSteps(examples, batchSize, accumulate, epochs);
-  const schedule = (total) => {
+  const count = { batches, lastBatch: examples % batchSize, inEpoch: groups(batches, accumulate), lastGroup: batches % accumulate, steps };
+  refuseCount(data, count);
+  // Each schedule as the trace prints it, and the numbers it prints from, which the limits check for rounding.
+  const exact = {};
+  const schedule = (name, total) => {
     const warmup = Math.round(warmupShare * total);
     const rates = Array.from({ length: steps }, (_, step) => learningRate(step, total, warmup));
-    return { steps: total, warmup, warmupShare: (warmup / steps).toFixed(4), last: rates.at(-1).toFixed(4), mean: (rates.reduce((sum, rate) => sum + rate, 0) / steps).toFixed(4),
+    const mean = rates.reduce((sum, rate) => sum + rate, 0) / steps;
+    exact[name] = { tenth: warmupShare * total, share: warmup / steps, last: rates.at(-1), mean, samples: samples.map((step) => [step, rates[step]]) };
+    return { steps: total, warmup, warmupShare: (warmup / steps).toFixed(4), last: rates.at(-1).toFixed(4), mean: mean.toFixed(4),
       samples: Object.fromEntries(samples.map((step) => [String(step), rates[step].toFixed(4)])) };
   };
-  return {
+  const trace = {
     run: { examples, batchSize, accumulate, epochs },
-    count: { batches, lastBatch: examples % batchSize, inEpoch: groups(batches, accumulate), lastGroup: batches % accumulate, steps },
-    shipped: schedule(shippedSteps(examples, batchSize, epochs)),
-    counted: schedule(steps),
+    count,
+    shipped: schedule('shipped', shippedSteps(examples, batchSize, epochs)),
+    counted: schedule('counted', steps),
     practice: { dropping: optimizerStepsDropping(examples, batchSize, accumulate, epochs), tiny: optimizerStepsDropping(30, batchSize, accumulate, 2) },
   };
+  refuseRun(trace, exact);
+  refusePace(trace);
+  return trace;
+}
+
+// ------------------------------------------------------------------ limits
+
+// The runs the figure can draw truthfully. Any other is refused with the
+// first limit it breaks, in words that say what would go wrong.
+export const PREFIX = 'this run cannot be drawn truthfully: ';
+export const EXAMPLES_MAX = 99999;    // "99,999 examples in micro-batches of 999:" ends at 280 px, short of its division at 290
+export const BATCH_MAX = 999;         // the captions write the size of a micro-batch without a comma
+export const ACCUMULATE_MAX = 8;      // the words for the part of the schedule that ran end at an eighth
+export const EPOCHS_MIN = 2;          // the captions count the epochs in the plural
+export const EPOCHS_MAX = 9;          // the schedule that shipped has at most 299,997 steps, a point at every third of them drawn in each frame
+export const FRACTION = { 3: 'a third', 4: 'a quarter', 5: 'a fifth', 6: 'a sixth', 7: 'a seventh', 8: 'an eighth' };
+const FIELDS = ['examples', 'batchSize', 'accumulate', 'epochs', 'warmupShare', 'samples'];
+const why = (reason) => { throw new RangeError(PREFIX + reason); };
+const shown = (value) => JSON.stringify(value) ?? String(value);
+const plural = (count, noun) => `${thousands(count)} ${count === 1 ? noun : `${noun}s`}`;
+const isObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
+const whole = (value, low, high) => Number.isInteger(value) && value >= low && value <= high;
+
+// A number that JavaScript and Python print apart at `digits` decimals, or may. Exactly halfway, after an even digit,
+// toFixed and Math.round round up and Python rounds to the even digit. A number computed with a cosine, or as the mean
+// of the rates of a run, can also come out a little apart in the two, and print the other way when it lies that near
+// halfway: `near` is how near, in digits after its last decimal. A cosine one bit apart moves a rate less than a ten
+// billionth of its last decimal (10), and the rates of up to 99,999 steps summed in order rather than as Python sums
+// them move their mean less than a millionth (6). A rate of the warmup is one division, the same in both, and is held
+// only to the exact halfway. toFixed(70) writes a double's exact value.
+export function printsApart(value, digits, near = 0) {
+  const exact = value.toFixed(70);
+  const point = exact.indexOf('.');
+  const before = digits ? exact[point + digits] : exact[point - 1];
+  const rest = exact.slice(point + 1 + digits);
+  if (/^50*$/.test(rest)) return Number(before) % 2 === 0;
+  return near > 0 && (rest.startsWith(`5${'0'.repeat(near - 1)}`) || rest.startsWith(`4${'9'.repeat(near - 1)}`));
+}
+export const NEAR_COSINE = 10, NEAR_MEAN = 6;
+
+function refuseInput(data) {
+  if (!(isObject(data) && Object.keys(data).length === FIELDS.length && FIELDS.every((name) => Object.hasOwn(data, name)))) {
+    why('the input is an object of exactly examples, batchSize, accumulate, epochs, warmupShare and samples');
+  }
+  const { examples, batchSize, accumulate, epochs, warmupShare, samples } = data;
+  if (!whole(examples, 1, EXAMPLES_MAX)) why(`the run has ${shown(examples)} examples: a whole number from 1 to 99,999, so that the first line of the count ends short of its division at 290 px`);
+  if (!whole(batchSize, 1, BATCH_MAX)) why(`a micro-batch holds ${shown(batchSize)} examples: a whole number from 1 to 999, which the captions write without a comma`);
+  if (!whole(accumulate, 1, ACCUMULATE_MAX)) why(`gradients are accumulated over ${shown(accumulate)} micro-batches: a whole number from 1 to 8, as the words for the part of the schedule that ran end at an eighth`);
+  if (!whole(epochs, EPOCHS_MIN, EPOCHS_MAX)) why(`the number of epochs is ${shown(epochs)}: a whole number from 2, as the captions count them in the plural, to 9, so that the schedule that shipped has at most 299,997 steps to draw`);
+  if (warmupShare !== 0.1) why(`the warmup share is ${shown(warmupShare)}: the figure draws the lesson's schedules, which warm up for a tenth of their steps, 0.1`);
+  const steps = optimizerSteps(examples, batchSize, accumulate, epochs);
+  if (!(Array.isArray(samples) && samples.length > 0 && samples.every((step, index) => Number.isInteger(step) && step >= 0 && (index === 0 || step > samples[index - 1])) && samples.at(-1) < steps)) {
+    why(`the samples are ${shown(samples)}: steps of the run's ${thousands(steps)}, whole numbers from 0, one or more, in increasing order`);
+  }
+}
+
+// The count, before any schedule: once it passes, the run has at least two full groups of three micro-batches or more
+// and two micro-batches over, so the schedule that shipped is more than twice as long as the run and holds its steps.
+function refuseCount(data, count) {
+  const { examples, batchSize, accumulate } = data;
+  if (count.lastBatch < 2) why(`${thousands(examples)} examples in micro-batches of ${batchSize} leave ${plural(count.lastBatch, 'example')} over: the caption says two or more are left for one more micro-batch`);
+  if (count.batches - 1 < 2) why(`${thousands(examples)} examples make ${count.batches - 1} full ${count.batches - 1 === 1 ? 'micro-batch' : 'micro-batches'} of ${batchSize}: the caption counts the full micro-batches in the plural, two or more`);
+  if (count.lastGroup < 2) why(`${thousands(count.batches)} micro-batches in groups of ${accumulate} leave ${count.lastGroup} over: the caption says two or more are left for one more step`);
+  if (count.inEpoch - 1 < 2) why(`${thousands(count.batches)} micro-batches make ${count.inEpoch - 1} full ${count.inEpoch - 1 === 1 ? 'group' : 'groups'} of ${accumulate}: the caption counts the full groups in the plural, two or more`);
+}
+
+function refuseRun(trace, exact) {
+  const { run, count, shipped, counted, practice } = trace;
+  // Within half a point of a fraction 1/n, in whole numbers, so that a part exactly half a point away is let through.
+  const named = Math.round(shipped.steps / count.steps);
+  if (!(Object.hasOwn(FRACTION, named) && 200 * Math.abs(named * count.steps - shipped.steps) <= named * shipped.steps)) {
+    const part = count.steps / shipped.steps;
+    why(`the run takes ${thousands(count.steps)} steps of the ${thousands(shipped.steps)} that shipped, ${(100 * part).toFixed(2)}%: the caption names the part of the schedule that ran as a third, a quarter, a fifth, a sixth, a seventh or an eighth, to within half a point`);
+  }
+  if (percent(counted.last) !== '0.0%') why(`the schedule built from the count ends at ${percent(counted.last)} of the peak at the last step: the caption says the learning rate comes down to zero there`);
+  if (practice.tiny !== 0) {
+    why(`a loop that drops what is left over takes ${plural(practice.tiny, 'step')} on the practice's 30 examples, in 2 epochs of micro-batches of ${run.batchSize} and ${run.accumulate} for a step: the caption names no epochs, and is true of every number of them only when the loop takes none`);
+  }
+  const ties = [];
+  for (const [name, schedule, key] of [['that shipped', shipped, 'shipped'], ['built from the count', counted, 'counted']]) {
+    const values = exact[key];
+    ties.push([`a tenth of the ${thousands(schedule.steps)} steps of the schedule ${name}`, values.tenth, 0],
+      [`the share of the run that the schedule ${name} warms up`, values.share, 4], [`the rate of the schedule ${name} at the last step`, values.last, 4, NEAR_COSINE],
+      [`the mean rate of the schedule ${name}`, values.mean, 4, NEAR_MEAN], ...values.samples.map(([step, rate]) => [`the rate of the schedule ${name} at step ${step}`, rate, 4, step < schedule.warmup ? 0 : NEAR_COSINE]));
+  }
+  for (const [name, schedule] of [['that shipped', shipped], ['built from the count', counted]]) {
+    ties.push([`in percent, the share of the run that the schedule ${name} warms up`, 100 * Number(schedule.warmupShare), 0],
+      [`in percent, the rate of the schedule ${name} at the last step`, 100 * Number(schedule.last), 1], [`in percent, the mean rate of the schedule ${name}`, 100 * Number(schedule.mean), 1]);
+  }
+  const tie = ties.find(([, value, digits, near]) => printsApart(value, digits, near));
+  if (tie) {
+    const [what, value, digits, near] = tie;
+    const between = digits ? `numbers of ${plural(digits, 'decimal')}` : 'whole numbers';
+    if (printsApart(value, digits)) why(`${what} is ${value} exactly, halfway between two ${between}: JavaScript rounds it up and Python to the even digit, so the two would print it apart`);
+    why(`${what} is ${value}, so near halfway between two ${between} that ${near === NEAR_MEAN ? 'a sum taken in another order, as Python takes it,' : 'a cosine one bit apart'} could print it the other way`);
+  }
+}
+
+// With the widest numbers the limits allow, no caption comes near 60 characters a second, so this check refuses
+// nothing that the limits above let through and stands behind them.
+function refusePace(trace) {
+  const fastest = Math.max(...buildTimeline(trace).beats.map((beat) => beat.caption.length / beat.duration));
+  if (fastest > 60) why(`a caption would be read at ${fastest.toFixed(1)} characters a second, more than the 60 the captions keep to`);
 }
 
 // ---------------------------------------------------------------- timeline
@@ -77,12 +190,12 @@ export function buildTimeline(trace) {
   const { run, count, shipped, counted, practice } = trace;
   push('intro', `A run: ${thousands(run.examples)} examples, micro-batches of ${run.batchSize}, gradients accumulated over ${run.accumulate} micro-batches, ${run.epochs} epochs. The schedule has to be told how many steps the optimizer will take.`);
   push('batches', `First the micro-batches. ${thousands(run.examples)} examples fill ${thousands(count.batches - 1)} micro-batches of ${run.batchSize}, and ${count.lastBatch} examples are left for one more: ${thousands(count.batches)} in an epoch.`);
-  push('steps', `The optimizer steps once for every ${run.accumulate} micro-batches. ${thousands(count.batches)} make ${count.inEpoch - 1} full groups, and ${count.lastGroup} are left for one more step: ${count.inEpoch} in an epoch, and ${count.steps} in ${run.epochs} epochs.`);
-  push('shipped', `What shipped divided examples times epochs by the batch size: ${thousands(shipped.steps)}. That counts micro-batches, not steps. Its schedule warms up for ${shipped.warmup} steps and then falls slowly to zero at step ${thousands(shipped.steps)}.`);
-  push('cut', `But the run has ${count.steps} steps, and training ends here, with the schedule a quarter done. Warmup took ${percent(shipped.warmupShare, 0)} of the run, and the last step runs at ${percent(shipped.last)} of the peak.`);
-  push('counted', `With the right count the schedule fits the run: warmup for ${counted.warmup} steps, and the learning rate comes down to zero at the last step.`);
+  push('steps', `The optimizer steps once for every ${run.accumulate} micro-batches. ${thousands(count.batches)} make ${thousands(count.inEpoch - 1)} full groups, and ${count.lastGroup} are left for one more step: ${thousands(count.inEpoch)} in an epoch, and ${thousands(count.steps)} in ${run.epochs} epochs.`);
+  push('shipped', `What shipped divided examples times epochs by the batch size: ${thousands(shipped.steps)}. That counts micro-batches, not steps. Its schedule warms up for ${thousands(shipped.warmup)} steps and then falls slowly to zero at step ${thousands(shipped.steps)}.`);
+  push('cut', `But the run has ${thousands(count.steps)} steps, and training ends here, with the schedule ${FRACTION[Math.round(shipped.steps / count.steps)]} done. Warmup took ${percent(shipped.warmupShare, 0)} of the run, and the last step runs at ${percent(shipped.last)} of the peak.`);
+  push('counted', `With the right count the schedule fits the run: warmup for ${thousands(counted.warmup)} steps, and the learning rate comes down to zero at the last step.`);
   push('mean', `Over the whole run the model trained at ${percent(shipped.mean)} of the peak rate on average. The schedule was designed for ${percent(counted.mean)}.`);
-  push('practice', `Practice variation: count for a loop that drops what is left over. It takes ${practice.dropping} steps here, and on 30 examples it takes ${practice.tiny === 0 ? 'none' : practice.tiny}.`);
+  push('practice', `Practice variation: count for a loop that drops what is left over. It takes ${thousands(practice.dropping)} steps here, and on 30 examples it takes ${practice.tiny === 0 ? 'none' : practice.tiny}.`);
   return { beats, duration: t, markers: beats.map((beat) => beat.start) };
 }
 
@@ -120,7 +233,7 @@ export function sceneAt(timeline, trace, data, elapsed) {
   }
   if (beat.kind === 'steps') {
     rings.push(ring({ kind: 'text', line: 'found1a', part: `one of ${count.lastGroup}`, color: 'ink' }, 1.4, 3.8));
-    rings.push(ring({ kind: 'text', line: 'found2', part: `${count.steps} optimizer steps`, color: 'green' }, 3.0, 3.8));
+    rings.push(ring({ kind: 'text', line: 'found2', part: `${thousands(count.steps)} optimizer steps`, color: 'green' }, 3.0, 3.8));
   }
   if (beat.kind === 'shipped') {
     rings.push(ring({ kind: 'point', step: shipped.warmup, rate: 1, color: 'amber' }, 0.9, 2.0));
@@ -138,7 +251,7 @@ export function sceneAt(timeline, trace, data, elapsed) {
     rings.push(ring({ kind: 'text', line: 'meanLine', part: `${percent(counted.mean)} as the schedule was designed`, color: 'green' }, 1.6, 3.0));
   }
   if (beat.kind === 'practice') {
-    rings.push(ring({ kind: 'text', line: 'practiceLine', part: `${practice.dropping} steps`, color: 'amber' }, 1.4, 2.9));
+    rings.push(ring({ kind: 'text', line: 'practiceLine', part: `${thousands(practice.dropping)} steps`, color: 'amber' }, 1.4, 2.9));
     rings.push(ring({ kind: 'text', line: 'practiceLine', part: practice.tiny === 0 ? 'none at all' : String(practice.tiny), color: 'amber' }, 1.8, 2.9));
   }
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace, rings, meanLines,
@@ -170,15 +283,15 @@ export function linesOf(trace) {
     found0a: { text: `${thousands(count.batches - 1)} full, and one of ${count.lastBatch}`, x: 290, y: 64, color: DIM },
     found0b: { text: `= ${thousands(count.batches)} micro-batches in an epoch`, x: 500, y: 64, color: INK },
     asked1: { text: `${thousands(count.batches)} micro-batches, ${run.accumulate} for a step:`, x: LEFT, y: 82, color: INK },
-    found1a: { text: `${count.inEpoch - 1} full groups, and one of ${count.lastGroup}`, x: 290, y: 82, color: DIM },
-    found1b: { text: `= ${count.inEpoch} optimizer steps in an epoch`, x: 500, y: 82, color: INK },
-    asked2: { text: `${count.inEpoch} steps in an epoch, ${run.epochs} epochs:`, x: LEFT, y: 100, color: INK },
-    found2: { text: `= ${count.steps} optimizer steps in the run`, x: 500, y: 100, color: GREEN },
+    found1a: { text: `${thousands(count.inEpoch - 1)} full groups, and one of ${count.lastGroup}`, x: 290, y: 82, color: DIM },
+    found1b: { text: `= ${thousands(count.inEpoch)} optimizer steps in an epoch`, x: 500, y: 82, color: INK },
+    asked2: { text: `${thousands(count.inEpoch)} steps in an epoch, ${run.epochs} epochs:`, x: LEFT, y: 100, color: INK },
+    found2: { text: `= ${thousands(count.steps)} optimizer steps in the run`, x: 500, y: 100, color: GREEN },
     scale: { text: `step ${thousands(shipped.steps)}`, x: PLOT_END, y: PLOT_BASE + 18, color: AMBER, align: 'right' },
-    shippedLine: { text: `as shipped, for ${thousands(shipped.steps)} steps: warmup is ${shipped.warmup} of the ${count.steps} steps that ran (${percent(shipped.warmupShare, 0)}), and the last step runs at ${percent(shipped.last)} of the peak`, x: LEFT, y: 372, color: AMBER },
-    countedLine: { text: `with the count, for ${counted.steps} steps: warmup is ${counted.warmup} steps (${percent(counted.warmupShare, 0)}), and the last step runs at ${percent(counted.last)} of the peak`, x: LEFT, y: 390, color: GREEN },
+    shippedLine: { text: `as shipped, for ${thousands(shipped.steps)} steps: warmup is ${thousands(shipped.warmup)} of the ${thousands(count.steps)} steps that ran (${percent(shipped.warmupShare, 0)}), and the last step runs at ${percent(shipped.last)} of the peak`, x: LEFT, y: 372, color: AMBER },
+    countedLine: { text: `with the count, for ${thousands(counted.steps)} steps: warmup is ${thousands(counted.warmup)} steps (${percent(counted.warmupShare, 0)}), and the last step runs at ${percent(counted.last)} of the peak`, x: LEFT, y: 390, color: GREEN },
     meanLine: { text: `mean learning rate over the run: ${percent(shipped.mean)} of the peak as shipped, ${percent(counted.mean)} as the schedule was designed`, x: LEFT, y: 408, color: INK },
-    practiceLine: { text: `practice: a loop that drops what is left over takes ${practice.dropping} steps, and ${practice.tiny === 0 ? 'none at all' : practice.tiny} on 30 examples`, x: LEFT, y: 432, color: AMBER },
+    practiceLine: { text: `practice: a loop that drops what is left over takes ${thousands(practice.dropping)} steps, and ${practice.tiny === 0 ? 'none at all' : practice.tiny} on 30 examples`, x: LEFT, y: 432, color: AMBER },
   };
 }
 // How far a thing that comes in still is from its place.
@@ -298,7 +411,7 @@ export function drawScene(ctx, scene) {
     ctx.moveTo(x, PLOT_TOP - 14); ctx.lineTo(x, PLOT_TOP - 14 + (PLOT_BASE + 20 - PLOT_TOP) * ease(scene.cut));     // the end of the run is drawn down the chart
     ctx.stroke();
     ctx.globalAlpha = 1;
-    say(scene.cut, `the run ends at step ${count.steps}`, x + 8, PLOT_TOP - 6 - away(scene.cut), INK);
+    say(scene.cut, `the run ends at step ${thousands(count.steps)}`, x + 8, PLOT_TOP - 6 - away(scene.cut), INK);
   }
   const dot = (alpha, rate, color, text, dy) => {
     if (alpha <= 0) return;

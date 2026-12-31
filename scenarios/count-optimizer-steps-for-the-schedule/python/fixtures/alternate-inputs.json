@@ -1,0 +1,34 @@
+[
+ {
+  "examples": 4013,
+  "batchSize": 16,
+  "accumulate": 3,
+  "epochs": 5,
+  "warmupShare": 0.1,
+  "samples": [
+   0,
+   41,
+   42,
+   124,
+   125,
+   294,
+   419
+  ]
+ },
+ {
+  "examples": 15495,
+  "batchSize": 6,
+  "accumulate": 8,
+  "epochs": 4,
+  "warmupShare": 0.1,
+  "samples": [
+   0,
+   128,
+   129,
+   904,
+   1032,
+   1033,
+   1291
+  ]
+ }
+]

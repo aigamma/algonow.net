@@ -101,6 +101,10 @@ export const content = {
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks every Wilson interval of the lesson against the two roots of the equation it solves, found by bisection, the two ends at a perfect score and at no passes, the refusal of impossible counts, overlap, and the practice variation with three wrong versions of it, and pins the animation fixtures to the solution. The property checks, the exact coverage of both intervals, and the seeded simulation are in test_measurements.py, in the project download.' },
     { path: 'python/fixtures/evals.json', role: 'fixture', language: 'json',
       description: 'The cases and counts exactly as the lesson files define them, and the histogram of ten thousand simulated evals from a seeded random generator; the animation runs on this copy, and a test pins it to the files and runs the simulation again.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further evals that the animation replays after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further eval; only the tests read it.' },
   ],
 
   evidence: (

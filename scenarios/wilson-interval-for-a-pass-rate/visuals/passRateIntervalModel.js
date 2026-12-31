@@ -82,9 +82,11 @@ export function measure(data) {
 }
 
 export function buildTrace(data) {
+  refuseInput(data);
   const found = measure(data);
+  refuseRun(data, found);
   const { simulation } = data;
-  return {
+  const trace = {
     cases: found.cases,
     rows: found.rows.map((row) => ({ passed: row.passed, rate: row.rate.toFixed(4), textbook: four(row.textbook), wilson: four(row.wilson) })),
     shared: four(found.shared),
@@ -95,6 +97,8 @@ export function buildTrace(data) {
       textbookHolds: found.textbookHolds, wilsonHolds: found.wilsonHolds },
     practice: { perfect: found.practice.perfect, usual: found.practice.usual, points: (100 * (found.fresh[1] - found.fresh[0])).toFixed(1) },
   };
+  refusePace(trace, data);
+  return trace;
 }
 
 // ---------------------------------------------------------------- timeline
@@ -107,7 +111,16 @@ const DURATION = { intro: 4.0, shipped: 4.4, luck: 4.6, wilson: 4.6, shared: 4.2
 
 export const percent = (value) => `${(100 * value).toFixed(1)}%`;
 const range = (pair) => `${percent(pair[0])} to ${percent(pair[1])}`;
+const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
 const thousands = (count) => count.toLocaleString('en-US');
+// A whole number from 1 to 99 in words, as a caption says it: twenty, twenty-five, forty.
+const ONES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen',
+  'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+export const inWords = (count) => (count < 20 ? ONES[count] : `${TENS[Math.floor(count / 10)]}${count % 10 ? `-${ONES[count % 10]}` : ''}`);
+const capitalized = (text) => `${text[0].toUpperCase()}${text.slice(1)}`;
+const evals = (count, kind = '') => `${thousands(count)} ${kind}${count === 1 ? 'eval' : 'evals'}`;
+const times = (count) => `${thousands(count)} ${count === 1 ? 'time' : 'times'}`;
 
 export function buildTimeline(trace, data) {
   const values = measure(data);
@@ -121,10 +134,10 @@ export function buildTimeline(trace, data) {
   const place = ['most', 'second most', 'third most'][counts.indexOf(cases)];
   push('intro', `An eval of ${cases} cases. The old prompt passed ${old.passed} of them, and the new one passes all ${cases}. How much does ${cases} of ${cases} say about the true pass rate?`);
   push('shipped', `What shipped is the rate plus or minus 1.96 standard errors. For ${rows[0].passed} and ${rows[1].passed} of ${cases} it runs past 100%, and for ${cases} of ${cases} it has no width at all: ${range(fresh.textbook)}.`);
-  push('luck', `Is a perfect score proof? Suppose the true rate is ${(100 * data.simulation.trueRate).toFixed(0)}%. Of ${thousands(simulation.runs)} simulated evals of ${cases} cases, ${thousands(simulation.allPass)} pass every case. That is the ${place} likely result.`);
+  push('luck', `Is a perfect score proof? Suppose the true rate is ${(100 * data.simulation.trueRate).toFixed(0)}%. Of ${evals(simulation.runs, 'simulated ')} of ${cases} cases, ${thousands(simulation.allPass)} ${simulation.allPass === 1 ? 'passes' : 'pass'} every case. That is the ${place} likely result.`);
   push('wilson', `The Wilson interval is the range of true rates that fit a count. For ${cases} of ${cases} it runs from ${percent(fresh.wilson[0])} to ${percent(fresh.wilson[1])}: there may be as much as 1 failure in ${trace.failureIn}.`);
-  push('shared', `The intervals for ${old.passed} of ${cases} and ${cases} of ${cases} share the range from ${percent(values.shared[0])} to ${percent(values.shared[1])}. Twenty cases cannot tell the old prompt from the new one.`);
-  push('coverage', `How often does each interval hold the true rate? In the same ${thousands(simulation.runs)} evals, what the dashboard showed holds it ${thousands(simulation.textbookHolds)} times, and the Wilson interval ${thousands(simulation.wilsonHolds)} times.`);
+  push('shared', `The intervals for ${old.passed} of ${cases} and ${cases} of ${cases} share the range from ${percent(values.shared[0])} to ${percent(values.shared[1])}. ${capitalized(inWords(cases))} cases cannot tell the old prompt from the new one.`);
+  push('coverage', `How often does each interval hold the true rate? In the same ${evals(simulation.runs)}, what the dashboard showed holds it ${times(simulation.textbookHolds)}, and the Wilson interval ${times(simulation.wilsonHolds)}.`);
   push('more', `Ten times the cases narrow the intervals. ${more.passed} of ${more.cases} gives ${range(more.old)}, and ${more.cases} of ${more.cases} gives ${range(more.new)}. Now the two are apart.`);
   push('practice', `Practice variation: turn the question around. How many cases does a perfect score need before it shows a true rate above 95%? The answer is ${trace.practice.perfect}.`);
   return { beats, duration: t, markers: beats.map((beat) => beat.start), values };
@@ -292,7 +305,7 @@ export function drawScene(ctx, scene) {
 
   // Ten thousand simulated evals: how many come out with each number of passes.
   const { simulation, histogram, coverage } = scene;
-  say(simulation.alpha, `${thousands(simulation.runs)} evals of ${scene.cases} cases, when the true rate is ${(100 * simulation.trueRate).toFixed(0)}%:`, LEFT, 306 - fall(simulation.alpha), INK);
+  say(simulation.alpha, `${evals(simulation.runs)} of ${scene.cases} cases, when the true rate is ${(100 * simulation.trueRate).toFixed(0)}%:`, LEFT, 306 - fall(simulation.alpha), INK);
   const most = Math.max(...histogram.map((entry) => entry.evals));
   histogram.forEach((entry, index) => {
     if (entry.grown <= 0) return;
@@ -360,4 +373,111 @@ export function drawScene(ctx, scene) {
   ctx.fillStyle = GREEN; ctx.fillRect(548, 458, 21, 9);
   label(ctx, 'the true rates that fit the count', 578, 467);
   ctx.globalAlpha = 1;
+}
+
+// ------------------------------------------------------------------ limits
+
+// What the captions can state truthfully and the canvas has room for. buildTrace turns away anything else, with the
+// reason, so a further eval cannot draw a false picture.
+const PREFIX = 'this eval cannot be drawn truthfully: ';
+const why = (reason) => { throw new RangeError(`${PREFIX}${reason}`); };
+const isObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
+const hasFields = (value, fields) => isObject(value) && Object.keys(value).length === fields.length && fields.every((name) => Object.hasOwn(value, name));
+const shown = (value) => JSON.stringify(value) ?? String(value);
+const isCount = (value) => Number.isInteger(value) && value >= 0;
+const fine = (value) => `${(100 * value).toFixed(2)}%`;   // a percent to two decimals, where one would hide an edge
+export const CASES_MAX = 99;          // the caption names the cases in words, from one to ninety-nine
+export const RUNS_MAX = 999999;       // every count above a bar is at most seven characters, 44.1 px of its 58
+export const BARS_MAX = 7;            // the seventh bar ends at 430 px, short of the counts at 470
+export const SWEEP_MIN = 8;           // the practice counts up through eight numbers of cases or more
+const CHAR = 6.3;                     // a character of the 10.5 px labels
+const ORDINAL = ['', 'second ', 'third ', 'fourth ', 'fifth ', 'sixth ', 'seventh '];
+
+// A number that JavaScript and Python print apart at `digits` decimals: exactly halfway, after an even digit, where
+// toFixed rounds up and Python's format rounds to the even digit. toFixed(70) writes a double's exact value.
+export function printsApart(value, digits) {
+  const exact = value.toFixed(70);
+  const point = exact.indexOf('.');
+  const before = digits ? exact[point + digits] : exact[point - 1];
+  return /^50*$/.test(exact.slice(point + 1 + digits)) && Number(before) % 2 === 0;
+}
+
+function refuseInput(data) {
+  if (!hasFields(data, ['cases', 'passed', 'z', 'simulation']) || !hasFields(data.simulation, ['seed', 'runs', 'trueRate', 'histogram'])) {
+    why('the input is an object of exactly cases, passed, z and simulation, and the simulation one of exactly seed, runs, trueRate and histogram');
+  }
+  const { cases, passed, z, simulation } = data;
+  if (!(Number.isInteger(cases) && cases >= 1 && cases <= CASES_MAX)) why(`the eval has ${shown(cases)} cases: a whole number from 1 to ${CASES_MAX}, as a caption names it in words`);
+  if (!(Array.isArray(passed) && passed.length === 3 && passed.every(isCount) && passed[0] < passed[1] && passed[1] < passed[2] && passed[2] === cases)) {
+    why(`the counts are ${shown(passed)}: three whole numbers of passes, the old prompt's, one in between, and the new prompt's, which passes all ${plural(cases, 'case')}`);
+  }
+  if (z !== 1.96) why(`z is ${shown(z)}: the captions and the key say 1.96 standard errors, and the practice measures with 1.96`);
+  const { runs, trueRate, histogram } = simulation;
+  if (!(Number.isInteger(runs) && runs >= 1 && runs <= RUNS_MAX)) why(`the simulation has ${shown(runs)} runs: a whole number from 1 to 999,999, so that every count above a bar is at most seven characters, 44.1 px, and keeps clear of the next`);
+  if (!(typeof trueRate === 'number' && Math.abs(100 * trueRate - Math.round(100 * trueRate)) < 1e-9 && Math.round(100 * trueRate) >= 1 && Math.round(100 * trueRate) <= 99)) {
+    why(`the true rate is ${shown(trueRate)}: the captions say it in whole percents, and it is a rate at which a case can pass and can fail, from 1% to 99%`);
+  }
+  if (!(isObject(histogram) && Object.keys(histogram).length > 0 && Object.entries(histogram).every(([key, count]) => String(Number(key)) === key && isCount(Number(key)) && Number(key) <= cases && Number.isInteger(count) && count >= 1))) {
+    why(`the histogram is ${shown(histogram)}: for numbers of passes from 0 to ${cases}, each written as a plain whole number, how many evals came out with it, one or more`);
+  }
+  const keys = Object.keys(histogram).map(Number);
+  if (keys.length > BARS_MAX) why(`the histogram has ${keys.length} bars: the eighth would end at ${histX(BARS_MAX) + 42} px, past the counts of the intervals at 470`);
+  if (!(keys.at(-1) === cases && keys.every((key, index) => index === 0 || key === keys[index - 1] + 1))) {
+    why(`the histogram counts the evals with ${keys.join(', ')} passes: its bars stand side by side for every number from the fewest to ${cases}, the perfect score, which the ring marks`);
+  }
+  const total = Object.values(histogram).reduce((sum, count) => sum + count, 0);
+  if (total !== runs) why(`the histogram holds ${evals(total)}, and the simulation ran ${thousands(runs)}: the captions count every run`);
+}
+
+function refuseRun(data, found) {
+  const { cases, rows, shared, fresh, more } = found;
+  const { histogram, trueRate } = data.simulation;
+  const [old, middle] = rows;
+  // First the shared range, which only a count far below the new one leaves out: once the old count runs past 100%,
+  // as the next limit asks, it is at most three short of the new one, and the two intervals always share a range.
+  if (!shared) why(`the Wilson intervals for ${old.passed} and ${cases} of ${cases} run from ${range(old.wilson)} and from ${range(fresh)}, and share nothing: the caption says the two share a range`);
+  // The middle count passes more cases than the old one, so it runs past 100% whenever the old count does.
+  if (!(old.textbook[1] > 1 && middle.textbook[1] > 1)) {
+    why(`what the dashboard showed for ${old.passed} and ${middle.passed} of ${cases} ends at ${percent(old.textbook[1])} and ${percent(middle.textbook[1])}: the caption says both run past 100%`);
+  }
+  // The intervals on the scale. Ten times the cases only raise a low end, so their bars stay on the scale as well.
+  for (const row of rows) {
+    for (const [name, [low, high]] of [['what the dashboard showed', row.textbook], ['the Wilson interval', row.wilson]]) {
+      if (low < AXIS_FROM || high > AXIS_TO) why(`${name} for ${row.passed} of ${cases} runs from ${fine(low)} to ${fine(high)}: the scale runs from 60% to 105%`);
+    }
+  }
+  // With the old count two passes or more short of the new one, ten times the cases always set the two apart, in every
+  // eval of up to 99 cases, so this check refuses nothing that the limits above let through and stands behind them.
+  if (!more.apart) why(`on ${more.cases} cases the intervals run from ${range(more.old)} and from ${range(more.new)}, and still share a range: the caption says ten times the cases set them apart`);
+  const counts = Object.entries(histogram).sort((a, b) => b[1] - a[1]).map(([passed]) => Number(passed));
+  const allPass = histogram[String(cases)];
+  const alike = Object.values(histogram).filter((count) => count === allPass).length - 1;
+  if (counts.indexOf(cases) > 2 || alike) {
+    why(`${evals(allPass)} ${allPass === 1 ? 'passes' : 'pass'} every case, ${alike ? `as many as come out with ${plural(alike, 'other number')} of passes` : `the ${ORDINAL[counts.indexOf(cases)]}most common result`}: the caption names its place among the three most common results, and a place of its own`);
+  }
+  if (found.practice.perfect - cases < SWEEP_MIN - 1) why(`the practice's sweep would run from ${cases} cases to the ${found.practice.perfect} it finds: it counts up through ${SWEEP_MIN} numbers of cases or more`);
+  const printed = [
+    ...rows.flatMap((row) => [[`the rate of ${row.passed} of ${cases}`, row.rate], [`what the dashboard showed for ${row.passed} of ${cases}, at its low end`, row.textbook[0]],
+      [`what the dashboard showed for ${row.passed} of ${cases}, at its high end`, row.textbook[1]], [`the Wilson interval for ${row.passed} of ${cases}, at its low end`, row.wilson[0]],
+      [`the Wilson interval for ${row.passed} of ${cases}, at its high end`, row.wilson[1]]]),
+    ['the shared range, at its low end', shared[0]], ['the shared range, at its high end', shared[1]],
+    [`the interval for ${more.passed} of ${more.cases}, at its low end`, more.old[0]], [`the interval for ${more.passed} of ${more.cases}, at its high end`, more.old[1]],
+    [`the interval for ${more.cases} of ${more.cases}, at its low end`, more.new[0]], [`the interval for ${more.cases} of ${more.cases}, at its high end`, more.new[1]],
+  ];
+  const ties = [
+    ...printed.flatMap(([name, value]) => [[name, value, 4], [`${name}, in percent`, 100 * value, 1]]),
+    [`the chance that a prompt with a true rate of ${(100 * trueRate).toFixed(0)}% passes all ${cases}`, trueRate ** cases, 4], ['the true rate', trueRate, 4],
+    ['the points of doubt', 100 * (fresh[1] - fresh[0]), 1], ['one failure in so many cases', 1 / (1 - fresh[0]), 0],
+  ];
+  const tie = ties.find(([, value, digits]) => printsApart(value, digits));
+  if (tie) why(`${tie[0]} is ${tie[1]} exactly, halfway between two numbers of ${plural(tie[2], 'decimal')}: toFixed rounds it up and Python's format to the even digit, so the two would print it apart`);
+  const label = `both prompts fit a true rate from ${percent(shared[0])} to ${percent(shared[1])}`;
+  const middleX = (xOf(shared[0]) + xOf(shared[1])) / 2;
+  const [left, right] = [middleX - label.length * CHAR / 2, middleX + label.length * CHAR / 2];
+  if (left < LEFT || right > W - LEFT) why(`the label of the shared range would run from ${left.toFixed(1)} px to ${right.toFixed(1)} px: it keeps ${LEFT} px from either edge`);
+}
+
+function refusePace(trace, data) {
+  const fastest = Math.max(...buildTimeline(trace, data).beats.map((beat) => beat.caption.length / beat.duration));
+  if (fastest > 60) why(`a caption would be read at ${fastest.toFixed(1)} characters a second, more than the 60 the captions keep to`);
 }

@@ -107,6 +107,10 @@ export const content = {
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks parts and the versions it refuses, the order of text against the order of tuples, the newest version of each document against a choice made by padding the parts with zeros, that the order of the store does not matter, that the first of two equal versions is kept, that a bad version stops the job, and the practice variation with three wrong versions of it, and pins the animation fixtures to the solution. The seeded property checks and the measurement of what shipped are in test_measurements.py, in the project download.' },
     { path: 'python/fixtures/documents.json', role: 'fixture', language: 'json',
       description: 'The ten versions exactly as the lesson files define them, with the dates and the day of the practice variation; the animation runs on this copy and a test pins it to the files.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further document stores that the animation replays after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further store; only the tests read it.' },
   ],
 
   evidence: (

@@ -1,0 +1,236 @@
+[
+ {
+  "docs": [
+   {
+    "doc": "baggage",
+    "version": "4.6",
+    "text": "One bag of 23 kg is included, paid at the desk."
+   },
+   {
+    "doc": "baggage",
+    "version": "4.7",
+    "text": "One bag of 23 kg is included."
+   },
+   {
+    "doc": "baggage",
+    "version": "4.10",
+    "text": "One bag of 20 kg is included."
+   },
+   {
+    "doc": "baggage",
+    "version": "4.12",
+    "text": "Hand luggage only, and a bag of 20 kg costs 30 euros."
+   },
+   {
+    "doc": "changes",
+    "version": "3.8",
+    "text": "A change costs 50 euros."
+   },
+   {
+    "doc": "changes",
+    "version": "3.10",
+    "text": "A change is free up to a day before the flight."
+   },
+   {
+    "doc": "pets",
+    "version": "8",
+    "text": "Pets travel in the hold."
+   },
+   {
+    "doc": "pets",
+    "version": "9",
+    "text": "Pets up to 8 kg travel in the cabin."
+   },
+   {
+    "doc": "pets",
+    "version": "12",
+    "text": "Pets up to 8 kg travel in the cabin, in a soft bag."
+   },
+   {
+    "doc": "meals",
+    "version": "2.0",
+    "text": "A meal is served on flights over 3 hours."
+   },
+   {
+    "doc": "seats",
+    "version": "4.1",
+    "text": "A seat can be chosen at check-in."
+   },
+   {
+    "doc": "seats",
+    "version": "4.1.1",
+    "text": "A seat can be chosen at check-in, or for 10 euros before."
+   }
+  ],
+  "today": "2027-03-01",
+  "from": [
+   {
+    "doc": "baggage",
+    "version": "4.6",
+    "date": "2024-01-01"
+   },
+   {
+    "doc": "baggage",
+    "version": "4.7",
+    "date": "2025-01-01"
+   },
+   {
+    "doc": "baggage",
+    "version": "4.10",
+    "date": "2026-06-01"
+   },
+   {
+    "doc": "baggage",
+    "version": "4.12",
+    "date": "2027-04-01"
+   },
+   {
+    "doc": "changes",
+    "version": "3.8",
+    "date": "2025-06-01"
+   },
+   {
+    "doc": "changes",
+    "version": "3.10",
+    "date": "2026-09-01"
+   },
+   {
+    "doc": "pets",
+    "version": "8",
+    "date": "2024-05-01"
+   },
+   {
+    "doc": "pets",
+    "version": "9",
+    "date": "2025-02-01"
+   },
+   {
+    "doc": "pets",
+    "version": "12",
+    "date": "2026-12-01"
+   },
+   {
+    "doc": "meals",
+    "version": "2.0",
+    "date": "2027-05-01"
+   },
+   {
+    "doc": "seats",
+    "version": "4.1",
+    "date": "2026-01-01"
+   },
+   {
+    "doc": "seats",
+    "version": "4.1.1",
+    "date": "2027-03-01"
+   }
+  ]
+ },
+ {
+  "docs": [
+   {
+    "doc": "fees",
+    "version": "5.8",
+    "text": "A transfer abroad costs 5 euros."
+   },
+   {
+    "doc": "fees",
+    "version": "5.8.1",
+    "text": "A transfer abroad costs 5 euros, and none within the EU."
+   },
+   {
+    "doc": "fees",
+    "version": "5.12",
+    "text": "A transfer abroad costs 3 euros."
+   },
+   {
+    "doc": "savings",
+    "version": "2",
+    "text": "Savings earn 1.5% a year."
+   },
+   {
+    "doc": "savings",
+    "version": "3",
+    "text": "Savings earn 2% a year."
+   },
+   {
+    "doc": "savings",
+    "version": "10",
+    "text": "Savings earn 2.5% a year."
+   },
+   {
+    "doc": "savings",
+    "version": "11",
+    "text": "Savings earn 3% a year."
+   },
+   {
+    "doc": "loans",
+    "version": "1.0",
+    "text": "Loans go up to 20,000 euros."
+   },
+   {
+    "doc": "loans",
+    "version": "1.1",
+    "text": "Loans go up to 25,000 euros."
+   },
+   {
+    "doc": "cards",
+    "version": "7.2",
+    "text": "A lost card is blocked within an hour."
+   }
+  ],
+  "today": "2027-01-15",
+  "from": [
+   {
+    "doc": "fees",
+    "version": "5.8",
+    "date": "2024-03-01"
+   },
+   {
+    "doc": "fees",
+    "version": "5.8.1",
+    "date": "2025-07-01"
+   },
+   {
+    "doc": "fees",
+    "version": "5.12",
+    "date": "2027-02-01"
+   },
+   {
+    "doc": "savings",
+    "version": "2",
+    "date": "2023-01-01"
+   },
+   {
+    "doc": "savings",
+    "version": "3",
+    "date": "2024-01-01"
+   },
+   {
+    "doc": "savings",
+    "version": "10",
+    "date": "2025-01-01"
+   },
+   {
+    "doc": "savings",
+    "version": "11",
+    "date": "2026-01-01"
+   },
+   {
+    "doc": "loans",
+    "version": "1.0",
+    "date": "2025-01-01"
+   },
+   {
+    "doc": "loans",
+    "version": "1.1",
+    "date": "2027-03-01"
+   },
+   {
+    "doc": "cards",
+    "version": "7.2",
+    "date": "2026-01-01"
+   }
+  ]
+ }
+]

@@ -1,0 +1,318 @@
+[
+ {
+  "entries": [
+   {
+    "doc": "baggage",
+    "version": "4.6",
+    "parts": [
+     4,
+     6
+    ]
+   },
+   {
+    "doc": "baggage",
+    "version": "4.7",
+    "parts": [
+     4,
+     7
+    ]
+   },
+   {
+    "doc": "baggage",
+    "version": "4.10",
+    "parts": [
+     4,
+     10
+    ]
+   },
+   {
+    "doc": "baggage",
+    "version": "4.12",
+    "parts": [
+     4,
+     12
+    ]
+   },
+   {
+    "doc": "changes",
+    "version": "3.8",
+    "parts": [
+     3,
+     8
+    ]
+   },
+   {
+    "doc": "changes",
+    "version": "3.10",
+    "parts": [
+     3,
+     10
+    ]
+   },
+   {
+    "doc": "pets",
+    "version": "8",
+    "parts": [
+     8
+    ]
+   },
+   {
+    "doc": "pets",
+    "version": "9",
+    "parts": [
+     9
+    ]
+   },
+   {
+    "doc": "pets",
+    "version": "12",
+    "parts": [
+     12
+    ]
+   },
+   {
+    "doc": "meals",
+    "version": "2.0",
+    "parts": [
+     2,
+     0
+    ]
+   },
+   {
+    "doc": "seats",
+    "version": "4.1",
+    "parts": [
+     4,
+     1
+    ]
+   },
+   {
+    "doc": "seats",
+    "version": "4.1.1",
+    "parts": [
+     4,
+     1,
+     1
+    ]
+   }
+  ],
+  "documents": [
+   {
+    "doc": "baggage",
+    "shipped": "4.7",
+    "newest": "4.12",
+    "inForce": "4.10"
+   },
+   {
+    "doc": "changes",
+    "shipped": "3.8",
+    "newest": "3.10",
+    "inForce": "3.10"
+   },
+   {
+    "doc": "pets",
+    "shipped": "9",
+    "newest": "12",
+    "inForce": "12"
+   },
+   {
+    "doc": "meals",
+    "shipped": "2.0",
+    "newest": "2.0",
+    "inForce": null
+   },
+   {
+    "doc": "seats",
+    "shipped": "4.1.1",
+    "newest": "4.1.1",
+    "inForce": "4.1.1"
+   }
+  ],
+  "old": [
+   "baggage",
+   "changes",
+   "pets"
+  ],
+  "compared": {
+   "first": "4.7",
+   "second": "4.12",
+   "characters": [
+    [
+     "4",
+     "4"
+    ],
+    [
+     ".",
+     "."
+    ],
+    [
+     "7",
+     "1"
+    ]
+   ],
+   "numbers": [
+    [
+     4,
+     4
+    ],
+    [
+     7,
+     12
+    ]
+   ],
+   "firstIsLaterAsText": true,
+   "firstIsLaterAsNumbers": false
+  },
+  "answers": {
+   "shipped": "One bag of 23 kg is included.",
+   "newest": "Hand luggage only, and a bag of 20 kg costs 30 euros."
+  },
+  "today": "2027-03-01"
+ },
+ {
+  "entries": [
+   {
+    "doc": "fees",
+    "version": "5.8",
+    "parts": [
+     5,
+     8
+    ]
+   },
+   {
+    "doc": "fees",
+    "version": "5.8.1",
+    "parts": [
+     5,
+     8,
+     1
+    ]
+   },
+   {
+    "doc": "fees",
+    "version": "5.12",
+    "parts": [
+     5,
+     12
+    ]
+   },
+   {
+    "doc": "savings",
+    "version": "2",
+    "parts": [
+     2
+    ]
+   },
+   {
+    "doc": "savings",
+    "version": "3",
+    "parts": [
+     3
+    ]
+   },
+   {
+    "doc": "savings",
+    "version": "10",
+    "parts": [
+     10
+    ]
+   },
+   {
+    "doc": "savings",
+    "version": "11",
+    "parts": [
+     11
+    ]
+   },
+   {
+    "doc": "loans",
+    "version": "1.0",
+    "parts": [
+     1,
+     0
+    ]
+   },
+   {
+    "doc": "loans",
+    "version": "1.1",
+    "parts": [
+     1,
+     1
+    ]
+   },
+   {
+    "doc": "cards",
+    "version": "7.2",
+    "parts": [
+     7,
+     2
+    ]
+   }
+  ],
+  "documents": [
+   {
+    "doc": "fees",
+    "shipped": "5.8.1",
+    "newest": "5.12",
+    "inForce": "5.8.1"
+   },
+   {
+    "doc": "savings",
+    "shipped": "3",
+    "newest": "11",
+    "inForce": "11"
+   },
+   {
+    "doc": "loans",
+    "shipped": "1.1",
+    "newest": "1.1",
+    "inForce": "1.0"
+   },
+   {
+    "doc": "cards",
+    "shipped": "7.2",
+    "newest": "7.2",
+    "inForce": "7.2"
+   }
+  ],
+  "old": [
+   "fees",
+   "savings"
+  ],
+  "compared": {
+   "first": "5.8.1",
+   "second": "5.12",
+   "characters": [
+    [
+     "5",
+     "5"
+    ],
+    [
+     ".",
+     "."
+    ],
+    [
+     "8",
+     "1"
+    ]
+   ],
+   "numbers": [
+    [
+     5,
+     5
+    ],
+    [
+     8,
+     12
+    ]
+   ],
+   "firstIsLaterAsText": true,
+   "firstIsLaterAsNumbers": false
+  },
+  "answers": {
+   "shipped": "A transfer abroad costs 5 euros, and none within the EU.",
+   "newest": "A transfer abroad costs 3 euros."
+  },
+  "today": "2027-01-15"
+ }
+]

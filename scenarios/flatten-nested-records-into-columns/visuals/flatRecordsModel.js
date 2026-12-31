@@ -4,11 +4,17 @@
 // recorded as a trace, laid out on a reading-pace timeline, and turned into a
 // drawable scene for any moment. Tests compare the trace with
 // python/fixtures/expected-trace.json, which the Python suite derives from the
-// real functions, so the picture cannot drift.
+// real functions, so the picture cannot drift. After each rest the figure
+// replays two further sets of records (alternate-inputs.json), traced the same
+// way (alternate-traces.json); buildTrace refuses any set it cannot draw
+// truthfully, with the reason.
 //
 // One honest shortcut: what shipped wrote a nested value as the text Python
 // gives a dictionary, which JavaScript does not produce. Those cells are
 // carried in records.json, pinned by a Python test that writes them again.
+// Within the limits below (texts of letters, digits, _, . and -, and whole
+// numbers) that text follows a few plain rules, and buildTrace writes it by
+// them to refuse cells that are not what Python wrote.
 
 import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
 
@@ -77,12 +83,87 @@ export function toCsv(rows, names) {
   return [names.join(','), ...rows.map((row) => names.map((name) => cell(row.get(name))).join(','))].map((line) => `${line}\n`).join('');
 }
 
+// ------------------------------------------------------------------ limits
+
+// The sets of records the figure can draw truthfully. Any other is refused
+// with the first limit it breaks, in words that say what would go wrong.
+export const PREFIX = 'these records cannot be drawn truthfully: ';
+export const TEXT_MAX = 14;           // 14 characters in the last record's cells end at 868 px, inside the margin at 872
+export const COUNT_MAX = 999999;      // four counts of six digits add up to 3,999,996, and every line still ends inside the margin
+export const TOOLS_MAX = 2;           // two calls make the twelve lines of the table; a third would run it into the line about empty cells
+export const CACHED_MAX = 3;          // a fourth value read from a cache would still be on its way when the line that adds them up appears
+export const NAMES = ['id', 'model', 'usage', 'tools'];
+// A text of letters, digits, _, . and -, starting with a letter or a digit: Python writes it in single quotes with
+// nothing escaped, CSV needs no quotes for it, and no cell of it reads as the - of an empty one.
+const TEXT = /^[A-Za-z0-9][A-Za-z0-9_.-]*$/;
+const TEXTS = 'letters, digits, _, . and -, from 1 to 14 of them, starting with a letter or a digit';
+const COUNTS = 'whole numbers from 0 to 999,999';
+const why = (reason) => { throw new RangeError(PREFIX + reason); };
+const shown = (value) => JSON.stringify(value) ?? String(value);
+const isText = (value) => typeof value === 'string' && value.length <= TEXT_MAX && TEXT.test(value);
+const isCount = (value) => Number.isInteger(value) && value >= 0 && value <= COUNT_MAX;
+const keyed = (value, keys) => isRecord(value) && Object.keys(value).length === keys.length && Object.keys(value).every((key, index) => key === keys[index]);
+const sameCells = (one, other) => Array.isArray(one) && one.length === other.length
+  && one.every((item, index) => (Array.isArray(other[index]) ? sameCells(item, other[index]) : item === other[index]));
+
+// What shipped_csv in solution.py writes, read back as cells: the names of the first record are the columns, a text
+// is its cell as it is, and any other value is the text Python gives it. Within the limits that text is plain: a name
+// in single quotes, a number in digits, a dictionary in braces, a list in brackets, the parts after ', '.
+const pythonText = (value) => (Array.isArray(value) ? `[${value.map(pythonText).join(', ')}]`
+  : (isRecord(value) ? `{${Object.entries(value).map(([key, inner]) => `'${key}': ${pythonText(inner)}`).join(', ')}}`
+    : (typeof value === 'string' ? `'${value}'` : String(value))));
+function shippedOf(records) {
+  const names = Object.keys(records[0]);
+  return { columns: names, rows: records.map((record) => names.map((name) => (typeof record[name] === 'string' ? record[name] : pythonText(record[name])))) };
+}
+
+function refuseRecords(data) {
+  if (!(isRecord(data) && Object.keys(data).length === 2 && Object.hasOwn(data, 'records') && Object.hasOwn(data, 'shipped'))) why('the input is an object of exactly records and shipped');
+  const { records } = data;
+  if (!(Array.isArray(records) && records.length === 4 && records.every(isRecord))) why('the records are a list of four dictionaries: the table has room for four across');
+  if (!records.every((record, index) => keyed(record, index === 3 ? [...NAMES, 'error'] : NAMES))) {
+    why('each record has the names id, model, usage and tools, in that order, and the last one also error: what shipped takes its four columns from the first record, and the captions say that the last record alone brings the columns of an error');
+  }
+  const ids = records.map((record) => record.id);
+  if (!(ids.every(isText) && new Set(ids).size === 4)) why(`the ids are ${shown(ids)}: four different texts of ${TEXTS}, one to head each record in the table`);
+  const models = records.map((record) => record.model);
+  if (!models.every(isText)) why(`the models are ${shown(models)}: texts of ${TEXTS}`);
+  const usage = records.find((record) => !((keyed(record.usage, ['input', 'output']) || keyed(record.usage, ['input', 'output', 'cache'])) && isCount(record.usage.input) && isCount(record.usage.output)));
+  if (usage) why(`a usage is ${shown(usage.usage)}: input and output, then perhaps cache, in that order, the counts ${COUNTS}`);
+  const cache = records.find((record) => Object.hasOwn(record.usage, 'cache') && !(keyed(record.usage.cache, ['read', 'write']) && isCount(record.usage.cache.read) && isCount(record.usage.cache.write)));
+  if (cache) why(`a cache is ${shown(cache.usage.cache)}: read and write, in that order, ${COUNTS}`);
+  const tools = records.find((record) => !(Array.isArray(record.tools) && record.tools.length <= TOOLS_MAX && record.tools.every((call) => keyed(call, ['name', 'ms']) && isText(call.name) && isCount(call.ms))));
+  if (tools) why(`the tool calls are ${shown(tools.tools)}: a list of at most two, each a name and ms, in that order, the name a text of ${TEXTS} and ms a whole number from 0 to 999,999, as a third call would run the table into the line about empty cells`);
+  const walked = records[SHOWN];
+  if (!(Object.hasOwn(walked.usage, 'cache') && walked.tools.length === TOOLS_MAX)) {
+    why(`the third record, whose walk is shown, has ${Object.hasOwn(walked.usage, 'cache') ? 'a cache' : 'no cache'} and ${shown(walked.tools.length)} tool ${walked.tools.length === 1 ? 'call' : 'calls'}: the captions follow its walk into a cache and through two tool calls`);
+  }
+  const { error } = records[3];
+  if (!(keyed(error, ['type', 'after_ms']) && isText(error.type) && isCount(error.after_ms))) why(`the error is ${shown(error)}: a type and after_ms, in that order, the type a text of ${TEXTS} and after_ms a whole number from 0 to 999,999`);
+  if (records.filter((record) => Object.hasOwn(record.usage, 'cache')).length > CACHED_MAX) {
+    why('all four records have a cache: the fourth value read from it would still be on its way when the line that adds them up appears');
+  }
+  const wrote = shippedOf(records);
+  const { shipped } = data;
+  if (!(isRecord(shipped) && Object.keys(shipped).length === 2 && sameCells(shipped.columns, wrote.columns) && sameCells(shipped.rows, wrote.rows))) {
+    why('what shipped is not what shipped_csv writes for these records: the columns of the first record, and in each cell a text as it is, or the text Python gives a value');
+  }
+}
+
+// With the widest texts and numbers the limits allow, no caption comes near 60 characters a second, so this check
+// refuses nothing that the limits above let through and stands behind them.
+function refusePace(trace, data) {
+  const fastest = Math.max(...buildTimeline(trace, data).beats.map((beat) => beat.caption.length / beat.duration));
+  if (fastest > 60) why(`a caption would be read at ${fastest.toFixed(1)} characters a second, more than the 60 the captions keep to`);
+}
+
 export function buildTrace(data) {
+  refuseRecords(data);
   const rows = data.records.map(flatten);
   const names = columns(rows);
   const counted = data.records.map(flattenCounting);
   const sum = (values) => values.reduce((total, value) => total + value, 0);
-  return {
+  const trace = {
     columns: names,
     rows: rows.map((row) => ({ id: row.get('id'), cells: names.map((name) => (row.has(name) ? String(row.get(name)) : '')) })),
     walk: [...rows[2]].map(([name, value]) => ({ path: name.split('.'), value: String(value) })),
@@ -92,6 +173,8 @@ export function buildTrace(data) {
       failed: rows.filter((row) => row.has('error.type')).map((row) => row.get('id')) },
     practice: { columns: columns(counted), counts: counted.map((row) => row.get('tools.count')), total: sum(counted.map((row) => row.get('tools.count'))) },
   };
+  refusePace(trace, data);
+  return trace;
 }
 
 // ---------------------------------------------------------------- timeline
@@ -161,7 +244,7 @@ export function buildTimeline(trace, data) {
   });
   const own = trace.columns.filter((column, position) => trace.rows.filter((row) => row.cells[position] !== '').length === 1 && trace.rows.at(-1).cells[position] !== '');
   push('others', DURATION.others, `The other ${trace.rows.length - 1} records fill the same table. A record without a value gets an empty cell, and the last one brings ${own.length} columns that only it has: ${list(own)}.`);
-  push('totals', DURATION.totals, `Now a column can be added up: ${thousands(totals.input)} input tokens, and ${totals.cached} read from the cache. And the request with an error is in the table: ${totals.failed.join(', ')}.`);
+  push('totals', DURATION.totals, `Now a column can be added up: ${thousands(totals.input)} input tokens, and ${thousands(totals.cached)} read from the cache. And the request with an error is in the table: ${totals.failed.join(', ')}.`);
   push('practice', DURATION.practice, `Practice variation: a list becomes one column with its length. Then the table has ${practice.columns.length} columns, and a record with fifty tool calls adds one column, where it would add a hundred.`);
   return { beats, duration: t, markers: beats.map((beat) => beat.start), readAt, tree: treeOf(data.records[SHOWN]) };
 }
@@ -339,7 +422,7 @@ export function drawScene(ctx, scene) {
     const e = ease(add.p);
     say(1 - 0.5 * add.p, scene.records[add.record].cells[add.position], lerp(RECORD_X[add.record], sums[add.which], e), lerp(lineY(add.position), TOTALS_Y, e), GREEN);
   }
-  say(totals.alpha, `a column can now be added up: usage.input = ${thousands(totals.input)} tokens, usage.cache.read = ${totals.cached}; with an error: ${totals.failed.join(', ')}`, LEFT, TOTALS_Y - fall(totals.alpha), GREEN);
+  say(totals.alpha, `a column can now be added up: usage.input = ${thousands(totals.input)} tokens, usage.cache.read = ${thousands(totals.cached)}; with an error: ${totals.failed.join(', ')}`, LEFT, TOTALS_Y - fall(totals.alpha), GREEN);
   const { practiceTrace } = scene;
   say(scene.practice, `practice: a list becomes one column with its length: tools.count = ${practiceTrace.counts.join(', ')}; ${practiceTrace.columns.length} columns in place of ${scene.columnsInAll}`, LEFT, PRACTICE_Y - fall(scene.practice), AMBER);
 

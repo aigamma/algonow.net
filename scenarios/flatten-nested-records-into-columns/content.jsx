@@ -96,6 +96,10 @@ export const content = {
       description: 'Runs the three lesson files alone and compares their output byte for byte, reads every value of a flat row back out of its record by walking the dotted name, compares the row with a walk that uses a stack and never calls itself, checks the refusal of two values for one column, the CSV text with cells that need quoting, and the practice variation with three wrong versions of it, and pins the animation fixtures to the solution. The seeded property checks and the measurement of what shipped are in test_measurements.py, in the project download.' },
     { path: 'python/fixtures/records.json', role: 'fixture', language: 'json', source: recordsFixture,
       description: 'The four records exactly as the lesson files define them, and the cells of the CSV that shipped, which hold the text Python gives a dictionary; the animation runs on this copy, and a test pins it to the files and writes those cells again.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further sets of records that the animation replays after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further set of records; only the tests read it.' },
   ],
 
   evidence: (

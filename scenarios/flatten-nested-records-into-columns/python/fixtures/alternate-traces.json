@@ -1,0 +1,450 @@
+[
+ {
+  "columns": [
+   "id",
+   "model",
+   "usage.input",
+   "usage.output",
+   "usage.cache.read",
+   "usage.cache.write",
+   "tools.0.name",
+   "tools.0.ms",
+   "tools.1.name",
+   "tools.1.ms",
+   "error.type",
+   "error.after_ms"
+  ],
+  "rows": [
+   {
+    "id": "s1",
+    "cells": [
+     "s1",
+     "mini",
+     "640",
+     "72",
+     "0",
+     "640",
+     "search_kb",
+     "55",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   {
+    "id": "s2",
+    "cells": [
+     "s2",
+     "mini",
+     "31",
+     "140",
+     "640",
+     "0",
+     "search_kb",
+     "47",
+     "open_ticket",
+     "88",
+     "",
+     ""
+    ]
+   },
+   {
+    "id": "s3",
+    "cells": [
+     "s3",
+     "pro",
+     "2210",
+     "415",
+     "640",
+     "1570",
+     "search_kb",
+     "61",
+     "refund",
+     "230",
+     "",
+     ""
+    ]
+   },
+   {
+    "id": "s4",
+    "cells": [
+     "s4",
+     "mini",
+     "18",
+     "0",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "rate_limit",
+     "1200"
+    ]
+   }
+  ],
+  "walk": [
+   {
+    "path": [
+     "id"
+    ],
+    "value": "s3"
+   },
+   {
+    "path": [
+     "model"
+    ],
+    "value": "pro"
+   },
+   {
+    "path": [
+     "usage",
+     "input"
+    ],
+    "value": "2210"
+   },
+   {
+    "path": [
+     "usage",
+     "output"
+    ],
+    "value": "415"
+   },
+   {
+    "path": [
+     "usage",
+     "cache",
+     "read"
+    ],
+    "value": "640"
+   },
+   {
+    "path": [
+     "usage",
+     "cache",
+     "write"
+    ],
+    "value": "1570"
+   },
+   {
+    "path": [
+     "tools",
+     "0",
+     "name"
+    ],
+    "value": "search_kb"
+   },
+   {
+    "path": [
+     "tools",
+     "0",
+     "ms"
+    ],
+    "value": "61"
+   },
+   {
+    "path": [
+     "tools",
+     "1",
+     "name"
+    ],
+    "value": "refund"
+   },
+   {
+    "path": [
+     "tools",
+     "1",
+     "ms"
+    ],
+    "value": "230"
+   }
+  ],
+  "csv": "id,model,usage.input,usage.output,usage.cache.read,usage.cache.write,tools.0.name,tools.0.ms,tools.1.name,tools.1.ms,error.type,error.after_ms\ns1,mini,640,72,0,640,search_kb,55,,,,\ns2,mini,31,140,640,0,search_kb,47,open_ticket,88,,\ns3,pro,2210,415,640,1570,search_kb,61,refund,230,,\ns4,mini,18,0,,,,,,,rate_limit,1200\n",
+  "shipped": {
+   "columns": [
+    "id",
+    "model",
+    "usage",
+    "tools"
+   ],
+   "rows": [
+    [
+     "s1",
+     "mini",
+     "{'input': 640, 'output': 72, 'cache': {'read': 0, 'write': 640}}",
+     "[{'name': 'search_kb', 'ms': 55}]"
+    ],
+    [
+     "s2",
+     "mini",
+     "{'input': 31, 'output': 140, 'cache': {'read': 640, 'write': 0}}",
+     "[{'name': 'search_kb', 'ms': 47}, {'name': 'open_ticket', 'ms': 88}]"
+    ],
+    [
+     "s3",
+     "pro",
+     "{'input': 2210, 'output': 415, 'cache': {'read': 640, 'write': 1570}}",
+     "[{'name': 'search_kb', 'ms': 61}, {'name': 'refund', 'ms': 230}]"
+    ],
+    [
+     "s4",
+     "mini",
+     "{'input': 18, 'output': 0}",
+     "[]"
+    ]
+   ]
+  },
+  "totals": {
+   "input": 2899,
+   "cached": 1280,
+   "failed": [
+    "s4"
+   ]
+  },
+  "practice": {
+   "columns": [
+    "id",
+    "model",
+    "usage.input",
+    "usage.output",
+    "usage.cache.read",
+    "usage.cache.write",
+    "tools.count",
+    "error.type",
+    "error.after_ms"
+   ],
+   "counts": [
+    1,
+    2,
+    2,
+    0
+   ],
+   "total": 5
+  }
+ },
+ {
+  "columns": [
+   "id",
+   "model",
+   "usage.input",
+   "usage.output",
+   "tools.0.name",
+   "tools.0.ms",
+   "usage.cache.read",
+   "usage.cache.write",
+   "tools.1.name",
+   "tools.1.ms",
+   "error.type",
+   "error.after_ms"
+  ],
+  "rows": [
+   {
+    "id": "e1",
+    "cells": [
+     "e1",
+     "fast",
+     "3050",
+     "210",
+     "read_pdf",
+     "940",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   {
+    "id": "e2",
+    "cells": [
+     "e2",
+     "fast",
+     "2980",
+     "198",
+     "",
+     "",
+     "0",
+     "2980",
+     "",
+     "",
+     "",
+     ""
+    ]
+   },
+   {
+    "id": "e3",
+    "cells": [
+     "e3",
+     "deep",
+     "4120",
+     "655",
+     "read_pdf",
+     "870",
+     "2980",
+     "1140",
+     "ocr_page",
+     "1530",
+     "",
+     ""
+    ]
+   },
+   {
+    "id": "e4",
+    "cells": [
+     "e4",
+     "fast",
+     "77",
+     "0",
+     "read_pdf",
+     "15",
+     "2980",
+     "0",
+     "",
+     "",
+     "overloaded",
+     "5000"
+    ]
+   }
+  ],
+  "walk": [
+   {
+    "path": [
+     "id"
+    ],
+    "value": "e3"
+   },
+   {
+    "path": [
+     "model"
+    ],
+    "value": "deep"
+   },
+   {
+    "path": [
+     "usage",
+     "input"
+    ],
+    "value": "4120"
+   },
+   {
+    "path": [
+     "usage",
+     "output"
+    ],
+    "value": "655"
+   },
+   {
+    "path": [
+     "usage",
+     "cache",
+     "read"
+    ],
+    "value": "2980"
+   },
+   {
+    "path": [
+     "usage",
+     "cache",
+     "write"
+    ],
+    "value": "1140"
+   },
+   {
+    "path": [
+     "tools",
+     "0",
+     "name"
+    ],
+    "value": "read_pdf"
+   },
+   {
+    "path": [
+     "tools",
+     "0",
+     "ms"
+    ],
+    "value": "870"
+   },
+   {
+    "path": [
+     "tools",
+     "1",
+     "name"
+    ],
+    "value": "ocr_page"
+   },
+   {
+    "path": [
+     "tools",
+     "1",
+     "ms"
+    ],
+    "value": "1530"
+   }
+  ],
+  "csv": "id,model,usage.input,usage.output,tools.0.name,tools.0.ms,usage.cache.read,usage.cache.write,tools.1.name,tools.1.ms,error.type,error.after_ms\ne1,fast,3050,210,read_pdf,940,,,,,,\ne2,fast,2980,198,,,0,2980,,,,\ne3,deep,4120,655,read_pdf,870,2980,1140,ocr_page,1530,,\ne4,fast,77,0,read_pdf,15,2980,0,,,overloaded,5000\n",
+  "shipped": {
+   "columns": [
+    "id",
+    "model",
+    "usage",
+    "tools"
+   ],
+   "rows": [
+    [
+     "e1",
+     "fast",
+     "{'input': 3050, 'output': 210}",
+     "[{'name': 'read_pdf', 'ms': 940}]"
+    ],
+    [
+     "e2",
+     "fast",
+     "{'input': 2980, 'output': 198, 'cache': {'read': 0, 'write': 2980}}",
+     "[]"
+    ],
+    [
+     "e3",
+     "deep",
+     "{'input': 4120, 'output': 655, 'cache': {'read': 2980, 'write': 1140}}",
+     "[{'name': 'read_pdf', 'ms': 870}, {'name': 'ocr_page', 'ms': 1530}]"
+    ],
+    [
+     "e4",
+     "fast",
+     "{'input': 77, 'output': 0, 'cache': {'read': 2980, 'write': 0}}",
+     "[{'name': 'read_pdf', 'ms': 15}]"
+    ]
+   ]
+  },
+  "totals": {
+   "input": 10227,
+   "cached": 5960,
+   "failed": [
+    "e4"
+   ]
+  },
+  "practice": {
+   "columns": [
+    "id",
+    "model",
+    "usage.input",
+    "usage.output",
+    "tools.count",
+    "usage.cache.read",
+    "usage.cache.write",
+    "error.type",
+    "error.after_ms"
+   ],
+   "counts": [
+    1,
+    0,
+    2,
+    1
+   ],
+   "total": 4
+  }
+ }
+]

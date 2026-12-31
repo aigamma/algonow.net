@@ -1,0 +1,224 @@
+[
+ {
+  "records": [
+   {
+    "id": "s1",
+    "model": "mini",
+    "usage": {
+     "input": 640,
+     "output": 72,
+     "cache": {
+      "read": 0,
+      "write": 640
+     }
+    },
+    "tools": [
+     {
+      "name": "search_kb",
+      "ms": 55
+     }
+    ]
+   },
+   {
+    "id": "s2",
+    "model": "mini",
+    "usage": {
+     "input": 31,
+     "output": 140,
+     "cache": {
+      "read": 640,
+      "write": 0
+     }
+    },
+    "tools": [
+     {
+      "name": "search_kb",
+      "ms": 47
+     },
+     {
+      "name": "open_ticket",
+      "ms": 88
+     }
+    ]
+   },
+   {
+    "id": "s3",
+    "model": "pro",
+    "usage": {
+     "input": 2210,
+     "output": 415,
+     "cache": {
+      "read": 640,
+      "write": 1570
+     }
+    },
+    "tools": [
+     {
+      "name": "search_kb",
+      "ms": 61
+     },
+     {
+      "name": "refund",
+      "ms": 230
+     }
+    ]
+   },
+   {
+    "id": "s4",
+    "model": "mini",
+    "usage": {
+     "input": 18,
+     "output": 0
+    },
+    "tools": [],
+    "error": {
+     "type": "rate_limit",
+     "after_ms": 1200
+    }
+   }
+  ],
+  "shipped": {
+   "columns": [
+    "id",
+    "model",
+    "usage",
+    "tools"
+   ],
+   "rows": [
+    [
+     "s1",
+     "mini",
+     "{'input': 640, 'output': 72, 'cache': {'read': 0, 'write': 640}}",
+     "[{'name': 'search_kb', 'ms': 55}]"
+    ],
+    [
+     "s2",
+     "mini",
+     "{'input': 31, 'output': 140, 'cache': {'read': 640, 'write': 0}}",
+     "[{'name': 'search_kb', 'ms': 47}, {'name': 'open_ticket', 'ms': 88}]"
+    ],
+    [
+     "s3",
+     "pro",
+     "{'input': 2210, 'output': 415, 'cache': {'read': 640, 'write': 1570}}",
+     "[{'name': 'search_kb', 'ms': 61}, {'name': 'refund', 'ms': 230}]"
+    ],
+    [
+     "s4",
+     "mini",
+     "{'input': 18, 'output': 0}",
+     "[]"
+    ]
+   ]
+  }
+ },
+ {
+  "records": [
+   {
+    "id": "e1",
+    "model": "fast",
+    "usage": {
+     "input": 3050,
+     "output": 210
+    },
+    "tools": [
+     {
+      "name": "read_pdf",
+      "ms": 940
+     }
+    ]
+   },
+   {
+    "id": "e2",
+    "model": "fast",
+    "usage": {
+     "input": 2980,
+     "output": 198,
+     "cache": {
+      "read": 0,
+      "write": 2980
+     }
+    },
+    "tools": []
+   },
+   {
+    "id": "e3",
+    "model": "deep",
+    "usage": {
+     "input": 4120,
+     "output": 655,
+     "cache": {
+      "read": 2980,
+      "write": 1140
+     }
+    },
+    "tools": [
+     {
+      "name": "read_pdf",
+      "ms": 870
+     },
+     {
+      "name": "ocr_page",
+      "ms": 1530
+     }
+    ]
+   },
+   {
+    "id": "e4",
+    "model": "fast",
+    "usage": {
+     "input": 77,
+     "output": 0,
+     "cache": {
+      "read": 2980,
+      "write": 0
+     }
+    },
+    "tools": [
+     {
+      "name": "read_pdf",
+      "ms": 15
+     }
+    ],
+    "error": {
+     "type": "overloaded",
+     "after_ms": 5000
+    }
+   }
+  ],
+  "shipped": {
+   "columns": [
+    "id",
+    "model",
+    "usage",
+    "tools"
+   ],
+   "rows": [
+    [
+     "e1",
+     "fast",
+     "{'input': 3050, 'output': 210}",
+     "[{'name': 'read_pdf', 'ms': 940}]"
+    ],
+    [
+     "e2",
+     "fast",
+     "{'input': 2980, 'output': 198, 'cache': {'read': 0, 'write': 2980}}",
+     "[]"
+    ],
+    [
+     "e3",
+     "deep",
+     "{'input': 4120, 'output': 655, 'cache': {'read': 2980, 'write': 1140}}",
+     "[{'name': 'read_pdf', 'ms': 870}, {'name': 'ocr_page', 'ms': 1530}]"
+    ],
+    [
+     "e4",
+     "fast",
+     "{'input': 77, 'output': 0, 'cache': {'read': 2980, 'write': 0}}",
+     "[{'name': 'read_pdf', 'ms': 15}]"
+    ]
+   ]
+  }
+ }
+]

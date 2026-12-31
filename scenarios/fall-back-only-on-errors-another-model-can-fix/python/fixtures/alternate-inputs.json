@@ -1,0 +1,84 @@
+[
+ {
+  "models": [
+   "pro",
+   "standard",
+   "lite"
+  ],
+  "requests": [
+   {
+    "id": "q1",
+    "what": "the lite model is busy",
+    "does": {
+     "lite": "is busy"
+    }
+   },
+   {
+    "id": "q2",
+    "what": "the pro model is busy",
+    "does": {
+     "pro": "is busy"
+    }
+   },
+   {
+    "id": "q3",
+    "what": "no messages field",
+    "does": {
+     "pro": "times out",
+     "standard": "refuses"
+    }
+   },
+   {
+    "id": "q4",
+    "what": "pro and standard fail",
+    "does": {
+     "pro": "times out",
+     "standard": "is busy"
+    }
+   }
+  ],
+  "floor": "standard"
+ },
+ {
+  "models": [
+   "primary",
+   "backup",
+   "local"
+  ],
+  "requests": [
+   {
+    "id": "a1",
+    "what": "only primary is up",
+    "does": {
+     "backup": "times out",
+     "local": "is busy"
+    }
+   },
+   {
+    "id": "a2",
+    "what": "primary is slow",
+    "does": {
+     "primary": "times out",
+     "local": "is busy"
+    }
+   },
+   {
+    "id": "a3",
+    "what": "built without messages",
+    "does": {
+     "primary": "refuses",
+     "backup": "is busy"
+    }
+   },
+   {
+    "id": "a4",
+    "what": "only local is up",
+    "does": {
+     "primary": "is busy",
+     "backup": "times out"
+    }
+   }
+  ],
+  "floor": "backup"
+ }
+]

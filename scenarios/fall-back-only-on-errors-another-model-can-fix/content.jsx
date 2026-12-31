@@ -102,6 +102,10 @@ export const content = {
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks every walk down the chain against one read off what each model does with the request, that a wrong request and an unexpected error are passed on at once, that what shipped hides both, the error when nobody answers, which kinds of error an except clause catches, and the practice variation with four wrong versions of it, and pins the animation fixtures to the solution. The seeded property checks and the measurement of what shipped are in test_measurements.py, in the project download.' },
     { path: 'python/fixtures/requests.json', role: 'fixture', language: 'json',
       description: 'The models and the four requests exactly as the lesson files define them, and the weakest model of the practice variation; the animation runs on this copy and a test pins it to the files.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further chains of requests that the animation replays after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further chain; only the tests read it.' },
   ],
 
   evidence: (

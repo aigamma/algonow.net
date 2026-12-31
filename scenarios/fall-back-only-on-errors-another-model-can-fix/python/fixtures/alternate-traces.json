@@ -1,0 +1,354 @@
+[
+ {
+  "models": [
+   "pro",
+   "standard",
+   "lite"
+  ],
+  "requests": [
+   {
+    "id": "q1",
+    "what": "the lite model is busy",
+    "does": [
+     "answers",
+     "answers",
+     "is busy"
+    ],
+    "shipped": {
+     "outcome": "answered",
+     "model": "pro",
+     "called": [
+      "pro"
+     ],
+     "failed": [],
+     "error": null
+    },
+    "rule": {
+     "outcome": "answered",
+     "model": "pro",
+     "called": [
+      "pro"
+     ],
+     "failed": [],
+     "error": null
+    },
+    "floor": {
+     "outcome": "answered",
+     "model": "pro",
+     "called": [
+      "pro"
+     ],
+     "failed": [],
+     "error": null
+    }
+   },
+   {
+    "id": "q2",
+    "what": "the pro model is busy",
+    "does": [
+     "is busy",
+     "answers",
+     "answers"
+    ],
+    "shipped": {
+     "outcome": "answered",
+     "model": "standard",
+     "called": [
+      "pro",
+      "standard"
+     ],
+     "failed": [],
+     "error": null
+    },
+    "rule": {
+     "outcome": "answered",
+     "model": "standard",
+     "called": [
+      "pro",
+      "standard"
+     ],
+     "failed": [
+      "pro: ConnectionError"
+     ],
+     "error": null
+    },
+    "floor": {
+     "outcome": "answered",
+     "model": "standard",
+     "called": [
+      "pro",
+      "standard"
+     ],
+     "failed": [
+      "pro: ConnectionError"
+     ],
+     "error": null
+    }
+   },
+   {
+    "id": "q3",
+    "what": "no messages field",
+    "does": [
+     "times out",
+     "refuses",
+     "answers"
+    ],
+    "shipped": {
+     "outcome": "answered",
+     "model": "lite",
+     "called": [
+      "pro",
+      "standard",
+      "lite"
+     ],
+     "failed": [],
+     "error": null
+    },
+    "rule": {
+     "outcome": "passed on",
+     "model": null,
+     "called": [
+      "pro",
+      "standard"
+     ],
+     "failed": [],
+     "error": "standard refused the request: the field messages is missing"
+    },
+    "floor": {
+     "outcome": "passed on",
+     "model": null,
+     "called": [
+      "pro",
+      "standard"
+     ],
+     "failed": [],
+     "error": "standard refused the request: the field messages is missing"
+    }
+   },
+   {
+    "id": "q4",
+    "what": "pro and standard fail",
+    "does": [
+     "times out",
+     "is busy",
+     "answers"
+    ],
+    "shipped": {
+     "outcome": "answered",
+     "model": "lite",
+     "called": [
+      "pro",
+      "standard",
+      "lite"
+     ],
+     "failed": [],
+     "error": null
+    },
+    "rule": {
+     "outcome": "answered",
+     "model": "lite",
+     "called": [
+      "pro",
+      "standard",
+      "lite"
+     ],
+     "failed": [
+      "pro: TimeoutError",
+      "standard: ConnectionError"
+     ],
+     "error": null
+    },
+    "floor": {
+     "outcome": "no model answered",
+     "model": null,
+     "called": [
+      "pro",
+      "standard"
+     ],
+     "failed": [],
+     "error": null
+    }
+   }
+  ],
+  "floor": "standard",
+  "calls": {
+   "shipped": 9,
+   "rule": 8
+  }
+ },
+ {
+  "models": [
+   "primary",
+   "backup",
+   "local"
+  ],
+  "requests": [
+   {
+    "id": "a1",
+    "what": "only primary is up",
+    "does": [
+     "answers",
+     "times out",
+     "is busy"
+    ],
+    "shipped": {
+     "outcome": "answered",
+     "model": "primary",
+     "called": [
+      "primary"
+     ],
+     "failed": [],
+     "error": null
+    },
+    "rule": {
+     "outcome": "answered",
+     "model": "primary",
+     "called": [
+      "primary"
+     ],
+     "failed": [],
+     "error": null
+    },
+    "floor": {
+     "outcome": "answered",
+     "model": "primary",
+     "called": [
+      "primary"
+     ],
+     "failed": [],
+     "error": null
+    }
+   },
+   {
+    "id": "a2",
+    "what": "primary is slow",
+    "does": [
+     "times out",
+     "answers",
+     "is busy"
+    ],
+    "shipped": {
+     "outcome": "answered",
+     "model": "backup",
+     "called": [
+      "primary",
+      "backup"
+     ],
+     "failed": [],
+     "error": null
+    },
+    "rule": {
+     "outcome": "answered",
+     "model": "backup",
+     "called": [
+      "primary",
+      "backup"
+     ],
+     "failed": [
+      "primary: TimeoutError"
+     ],
+     "error": null
+    },
+    "floor": {
+     "outcome": "answered",
+     "model": "backup",
+     "called": [
+      "primary",
+      "backup"
+     ],
+     "failed": [
+      "primary: TimeoutError"
+     ],
+     "error": null
+    }
+   },
+   {
+    "id": "a3",
+    "what": "built without messages",
+    "does": [
+     "refuses",
+     "is busy",
+     "answers"
+    ],
+    "shipped": {
+     "outcome": "answered",
+     "model": "local",
+     "called": [
+      "primary",
+      "backup",
+      "local"
+     ],
+     "failed": [],
+     "error": null
+    },
+    "rule": {
+     "outcome": "passed on",
+     "model": null,
+     "called": [
+      "primary"
+     ],
+     "failed": [],
+     "error": "primary refused the request: the field messages is missing"
+    },
+    "floor": {
+     "outcome": "passed on",
+     "model": null,
+     "called": [
+      "primary"
+     ],
+     "failed": [],
+     "error": "primary refused the request: the field messages is missing"
+    }
+   },
+   {
+    "id": "a4",
+    "what": "only local is up",
+    "does": [
+     "is busy",
+     "times out",
+     "answers"
+    ],
+    "shipped": {
+     "outcome": "answered",
+     "model": "local",
+     "called": [
+      "primary",
+      "backup",
+      "local"
+     ],
+     "failed": [],
+     "error": null
+    },
+    "rule": {
+     "outcome": "answered",
+     "model": "local",
+     "called": [
+      "primary",
+      "backup",
+      "local"
+     ],
+     "failed": [
+      "primary: ConnectionError",
+      "backup: TimeoutError"
+     ],
+     "error": null
+    },
+    "floor": {
+     "outcome": "no model answered",
+     "model": null,
+     "called": [
+      "primary",
+      "backup"
+     ],
+     "failed": [],
+     "error": null
+    }
+   }
+  ],
+  "floor": "backup",
+  "calls": {
+   "shipped": 9,
+   "rule": 7
+  }
+ }
+]

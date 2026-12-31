@@ -4,6 +4,9 @@
 // reading-pace timeline, and turned into a drawable scene for any moment.
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
+// The same model draws the further requests of
+// python/fixtures/alternate-inputs.json, and refuses any input whose captions it
+// cannot state truthfully or whose picture would not fit.
 
 import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
 
@@ -14,10 +17,14 @@ export const STEP_MS = 50;             // one animation tick; the motion prefere
 // An error with the name of the Python error it stands for.
 const fail = (name, message) => Object.assign(new Error(message), { name });
 
+// What a model does with a request: what the request names for it, and a model that is not named answers. Only the
+// request's own names count, as with the get of a Python dict.
+const doesOf = (request, model) => (Object.hasOwn(request.does, model) ? request.does[model] : 'answers');
+
 // call from solution.py: a stand-in for the model API that writes every call down.
 export function call(model, request, calls) {
   calls.push(model);
-  const does = request.does[model] ?? 'answers';
+  const does = doesOf(request, model);
   if (does === 'times out') throw fail('TimeoutError', `${model} did not answer in time`);
   if (does === 'is busy') throw fail('ConnectionError', `${model} is busy`);
   if (does === 'refuses') throw fail('ValueError', `${model} refused the request: the field messages is missing`);
@@ -62,14 +69,103 @@ function told(walk) {
   }
 }
 
+// ------------------------------------------------------------------ limits
+
+// The figure draws any chain and requests whose captions stay true and whose picture fits. buildTrace refuses every
+// other input with the first limit it breaks, in words that say what would go wrong.
+export const PREFIX = 'these requests cannot be drawn truthfully: ';
+export const FIELDS = ['models', 'requests', 'floor'];
+export const REQUEST_FIELDS = ['id', 'what', 'does'];
+export const MODEL_COUNT = 3;         // the request two models fail needs a third to answer it, and a fourth column would end at 740 px, past the outcomes at 624
+export const REQUEST_COUNT = 4;       // the steps play a healthy request, a slow one, a wrong one and one that two models fail, in turn
+export const NAME_MAX = 16;           // a header of 16 letters, its number and the name, is 119.7 px wide, so two side by side keep 10.3 px apart
+export const LABEL_MAX = 27;          // a label of 27 characters ends at 198.1 px, 11.9 px before the boxes of the first model as they slide in from 210
+export const ERRORS = ['times out', 'is busy', 'refuses'];
+export const PACE = 60;               // characters a second that a caption can be read at
+const NAME = /^[a-z]+$/;
+const ID = /^[a-z][a-z0-9]*$/;
+const WORDS = /^[\x21-\x7e](?:[\x20-\x7e]*[\x21-\x7e])?$/;
+const ORDINAL = ['first', 'second', 'third', 'fourth'];
+
+const refuse = (reason) => { throw new RangeError(PREFIX + reason); };
+const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+const keyed = (value, keys) => isRecord(value) && Object.keys(value).length === keys.length && keys.every((key) => Object.hasOwn(value, key));
+const shown = (value) => JSON.stringify(value) ?? String(value);
+
+function refuseInput(data) {
+  if (!keyed(data, FIELDS)) refuse(`the input holds exactly ${FIELDS.slice(0, -1).join(', ')} and ${FIELDS.at(-1)}`);
+  const { models, requests, floor } = data;
+  if (!(Array.isArray(models) && models.length === MODEL_COUNT)) {
+    refuse(`the models are ${Array.isArray(models) ? models.length : shown(models)}: exactly ${MODEL_COUNT}, as the request that two models fail needs a third to answer it, and a fourth column would end at 740 px, past the outcomes at 624`);
+  }
+  const badName = models.findIndex((model) => typeof model !== 'string' || !NAME.test(model) || model.length > NAME_MAX);
+  if (badName >= 0) refuse(`a model is named ${shown(models[badName])}: letters a to z, at most ${NAME_MAX}, as a header of 16 is 119.7 px wide and two side by side keep 10.3 px apart`);
+  const twice = models.find((model, index) => models.indexOf(model) !== index);
+  if (twice !== undefined) refuse(`two models are named ${twice}: each name once, as each call finds its model by its name`);
+  if (floor !== models[1]) {
+    refuse(`the chain of the practice ends at ${shown(floor)}: at the middle model, ${models[1]}, so that only the request two models fail loses its answer, as the step says; ending at ${models[0]} the slow request would lose its answer too, and at ${models[2]} nothing would change`);
+  }
+  if (!(Array.isArray(requests) && requests.length === REQUEST_COUNT)) {
+    refuse(`the requests are ${Array.isArray(requests) ? requests.length : shown(requests)}: exactly ${REQUEST_COUNT}, as the steps play a healthy request, a slow one, a wrong one and one that two models fail, in turn, and the line of the calls counts four`);
+  }
+  const odd = requests.findIndex((request) => !keyed(request, REQUEST_FIELDS));
+  if (odd >= 0) refuse(`a request is ${shown(requests[odd])}: each holds exactly ${REQUEST_FIELDS.slice(0, -1).join(', ')} and ${REQUEST_FIELDS.at(-1)}`);
+  const badId = requests.findIndex((request) => typeof request.id !== 'string' || !ID.test(request.id));
+  if (badId >= 0) refuse(`a request has the id ${shown(requests[badId].id)}: letters a to z and digits, a letter first, as the captions name it`);
+  const ids = requests.map((request) => request.id);
+  const again = ids.find((id, index) => ids.indexOf(id) !== index);
+  if (again !== undefined) refuse(`two requests have the id ${again}: each id once, as the captions tell the requests apart by it`);
+  const badWords = requests.findIndex((request) => typeof request.what !== 'string' || !WORDS.test(request.what));
+  if (badWords >= 0) refuse(`the words of ${requests[badWords].id} are ${shown(requests[badWords].what)}: printable ASCII characters, the first and the last not a space`);
+  const long = requests.findIndex((request) => request.id.length + 2 + request.what.length > LABEL_MAX);
+  if (long >= 0) {
+    refuse(`the label of ${requests[long].id} has ${requests[long].id.length + 2 + requests[long].what.length} characters: at most ${LABEL_MAX}, as a label of 27 ends 11.9 px before the boxes of the first model as they slide in`);
+  }
+  const badDoes = requests.findIndex((request) => !isRecord(request.does) || Object.entries(request.does).some(([model, does]) => !models.includes(model) || !ERRORS.includes(does)));
+  if (badDoes >= 0) {
+    refuse(`what the models do with ${requests[badDoes].id} is ${shown(requests[badDoes].does)}: some of ${models.slice(0, -1).join(', ')} and ${models.at(-1)}, each named with ${ERRORS.slice(0, -1).join(', ')} or ${ERRORS.at(-1)}, and a model that is not named answers`);
+  }
+}
+
+// The requests in the roles the steps give them, read from what each model does with each of them.
+function refuseRoles(models, requests, rows) {
+  const refused = requests.findIndex((request, index) => index !== 2 && rows[index].includes('refuses'));
+  if (refused >= 0) {
+    refuse(`the request ${requests[refused].id} is refused by the ${models[rows[refused].indexOf('refuses')]} model: only the third request is refused, as a request that is wrong is wrong for every model, and the steps tell of one wrong request`);
+  }
+  const [healthy, slow, wrong, down] = rows;
+  const doing = (index) => models.map((model, column) => `${model} ${rows[index][column]}`);
+  const gets = (index) => `in the ${ORDINAL[index]} request, ${requests[index].id}, ${doing(index).slice(0, -1).join(', ')} and ${doing(index).at(-1)}`;
+  if (healthy[0] !== 'answers') refuse(`${gets(0)}: the first model answers it, as the step says, one call either way`);
+  if (!['times out', 'is busy'].includes(slow[0]) || slow[1] !== 'answers') {
+    refuse(`${gets(1)}: the first model times out or is busy and the second answers, as the step says, two calls either way`);
+  }
+  if (wrong[0] === 'answers' || wrong[1] === 'answers' || wrong[2] !== 'answers' || !(wrong[0] === 'refuses' || wrong[1] === 'refuses')) {
+    refuse(`${gets(2)}: the first two models fail and the third answers, three calls as shipped, and one of the two refuses, so that the rule passes the refusal on`);
+  }
+  if (!(down.slice(0, 2).includes('is busy') && down.slice(0, 2).includes('times out') && down[2] === 'answers')) {
+    refuse(`${gets(3)}: of the first two models one is busy and one times out, and the third answers, as the step says`);
+  }
+}
+
+function refusePace(timeline) {
+  const fast = timeline.beats.find((beat) => beat.caption.length / beat.duration > PACE);
+  if (fast) refuse(`the caption of the step ${fast.kind} is read at ${(fast.caption.length / fast.duration).toFixed(1)} characters a second: at most ${PACE}`);
+}
+
 export function buildTrace(data) {
+  refuseInput(data);
   const { models, floor } = data;
-  const requests = data.requests.map((request) => ({ id: request.id, what: request.what, does: models.map((model) => request.does[model] ?? 'answers'),
+  const rows = data.requests.map((request) => models.map((model) => doesOf(request, model)));
+  refuseRoles(models, data.requests, rows);
+  const requests = data.requests.map((request, index) => ({ id: request.id, what: request.what, does: rows[index],
     shipped: told((calls) => askShipped(request, models, calls)),
     rule: told((calls) => ask(request, models, calls)),
     floor: told((calls) => askWithin(request, models, floor, calls)) }));
   const total = (key) => requests.reduce((sum, entry) => sum + entry[key].called.length, 0);
-  return { models, requests, floor, calls: { shipped: total('shipped'), rule: total('rule') } };
+  const trace = { models, requests, floor, calls: { shipped: total('shipped'), rule: total('rule') } };
+  refusePace(buildTimeline(trace));
+  return trace;
 }
 
 // ---------------------------------------------------------------- timeline
@@ -104,12 +200,12 @@ export function buildTimeline(trace) {
   const [healthy, slow, wrong, down] = requests;
   push('intro', `A chain of ${models.length} models: ${models.join(', then ')}. And ${requests.length} requests, with what each model does with each of them.`);
   push('healthy', `${healthy.id}: the ${healthy.rule.model} model answers. One call, either way.`);
-  push('slow', `${slow.id}: the ${slow.rule.called[0]} model times out. Another model can help with that, so both versions go on, and the ${slow.rule.model} model answers.`);
+  push('slow', `${slow.id}: the ${slow.rule.called[0]} model ${slow.does[0]}. Another model can help with that, so both versions go on, and the ${slow.rule.model} model answers.`);
   push('wrongShipped', `${wrong.id} is wrong: a field is missing. As shipped that is one more error to skip. ${wrong.shipped.called.length} calls later the ${wrong.shipped.model} model answers, and nothing is reported.`);
-  push('wrongRule', `With the rule, the refusal of the ${wrong.rule.called[0]} model is not a reason to fall back. It is passed on after ${plural(wrong.rule.called.length, 'call')}, and somebody hears of the missing field.`);
+  push('wrongRule', `With the rule, the refusal of the ${wrong.rule.called.at(-1)} model is not a reason to fall back. It is passed on after ${plural(wrong.rule.called.length, 'call')}, and somebody hears of the missing field.`);
   push('down', `${down.id}: one model is busy and one times out. Both versions reach the ${down.rule.model} model, and the result of the new one says what failed before: ${down.rule.failed.join('; ')}.`);
   push('totals', `The ${requests.length} requests take ${calls.shipped} calls as shipped and ${calls.rule} with the rule. The difference is the wrong request.`);
-  push('practice', `Practice variation: ${down.id} may go no further than the ${floor} model. Then ${down.floor.outcome === 'answered' ? `the ${down.floor.model} model answers` : 'no model answers it'}, where the small one did before.`);
+  push('practice', `Practice variation: ${down.id} may go no further than the ${floor} model. Then ${down.floor.outcome === 'answered' ? `the ${down.floor.model} model answers` : 'no model answers it'}, where the ${down.rule.model} one did before.`);
   return { beats, duration: t, markers: beats.map((beat) => beat.start) };
 }
 
@@ -224,7 +320,7 @@ export function drawScene(ctx, scene) {
       label(ctx, does, x + MODEL_W / 2, y + 16, does === 'answers' ? INK : DIM, 10.5, 'center');
       ctx.globalAlpha = 1;
     });
-    const wrong = row.does[0] === 'refuses';
+    const wrong = row.does.includes('refuses');
     say(row.shipped.shown[0], 'as shipped', LEFT, y + 40, AMBER);
     track(ctx, row.shipped, models, y + 28, AMBER, wrong);
     say(row.shipped.done, outcomeText(row.shipped), OUT_X, y + 40, wrong ? RED : AMBER);

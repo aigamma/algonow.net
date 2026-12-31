@@ -1,0 +1,50 @@
+[
+ {
+  "page": "# Orders\n## Shoes\n### Returns\nReturns are free within 30 days.\n### Sizes\nShoes run half a size small.\n## Bags\nEvery bag comes with a dust cover.\n### Returns\nReturns are free within 14 days.\n# Account\n## Email\nChange your email in the settings.\n",
+  "questions": [
+   [
+    "How long do returns of bags take?",
+    3
+   ],
+   [
+    "How long do returns of shoes take?",
+    0
+   ],
+   [
+    "Do shoes run small?",
+    1
+   ],
+   [
+    "How do I change my email?",
+    4
+   ]
+  ],
+  "longPage": "# Orders\n## Shoes\n### Returns\nReturns are free within 30 days.\nShoes must be unworn.\nKeep the box.\n### Sizes\nShoes run half a size small.\n"
+ },
+ {
+  "page": "# Shop\n## Canada\n### Groceries\n#### Delivery\nDelivery takes about 2 hours.\n#### Pickup\nPickup opens at 9 each morning.\n## Mexico\n### Groceries\nPrices include sales tax.\n#### Pickup\nPickup opens at 11 each morning.\n# Help\nSign in with your email and a code.\n",
+  "questions": [
+   [
+    "What time does pickup open for Mexico?",
+    3
+   ],
+   [
+    "What time does pickup open for Canada?",
+    1
+   ],
+   [
+    "How long does delivery take in Canada?",
+    0
+   ],
+   [
+    "Do prices include tax in Mexico?",
+    2
+   ],
+   [
+    "How do I sign in?",
+    4
+   ]
+  ],
+  "longPage": "# Shop\n## Mexico\n### Groceries\n#### Pickup\nPickup opens at 11 each morning.\nBring the code from your email.\n\nOrders wait for 2 days.\n#### Delivery\nDelivery takes about 3 hours.\nDrivers call when they arrive.\n"
+ }
+]

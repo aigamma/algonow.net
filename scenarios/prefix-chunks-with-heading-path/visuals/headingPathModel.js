@@ -5,6 +5,12 @@
 // drawable scene for any moment. Tests compare the trace with
 // python/fixtures/expected-trace.json, which the Python suite derives from the
 // real functions, so the picture cannot drift.
+//
+// After each rest the figure replays the next of two further pages
+// (python/fixtures/alternate-inputs.json), whose traces the Python suite derives
+// from the same functions. buildTrace refuses a page that the captions cannot
+// state truthfully or the canvas has no room for (see the limits at the end),
+// and the lesson's own page passes every limit and draws exactly as before.
 
 import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
 
@@ -81,6 +87,7 @@ export function paragraphChunks(text) {
 const count = (text) => text.split(/\s+/).filter(Boolean).length;
 
 export function buildTrace(data) {
+  refuseInput(data);
   const seen = [];
   const chunks = chunksWithPaths(data.page, seen);
   const plain = chunks.map(([, text]) => text);
@@ -94,7 +101,7 @@ export function buildTrace(data) {
   });
   const scored = (question, texts) => ({ scores: texts.map((text) => sharedWords(words(question), text)), pick: best(question, texts) });
   const questions = data.questions.map(([text, wanted]) => ({ text, wanted, plain: scored(text, plain), headed: scored(text, headed) }));
-  return {
+  const trace = {
     lines,
     chunks: chunks.map(([path, text]) => ({ path, text, headed: withHeading([path, text]) })),
     questions,
@@ -103,6 +110,9 @@ export function buildTrace(data) {
     practice: { lines: splitLines(data.longPage).length, perLine: chunksWithPaths(data.longPage).length,
       chunks: paragraphChunks(data.longPage).map(([path, text]) => ({ path, text })) },
   };
+  refuseRun(trace);
+  refusePace(trace);
+  return trace;
 }
 
 // ---------------------------------------------------------------- timeline
@@ -112,23 +122,34 @@ export function buildTrace(data) {
 // question asked both ways, all the questions, and the practice variation.
 const DURATION = { intro: 4.0, shipped: 4.4, walk: [4.6, 4.2, 4.8, 3.6], question: 5.0, tally: 4.2, practice: 4.0 };
 const WALK_ENDS = [0, 1, 3, 4];
+// The heading the two near twins share, as the captions name it: the chunks about refunds, both refund chunks.
+const TOPICS = new Map([['Refunds', ['refunds', 'refund']], ['Returns', ['returns', 'return']], ['Invoices', ['invoices', 'invoice']],
+  ['Payments', ['payments', 'payment']], ['Fees', ['fees', 'fee']], ['Trials', ['trials', 'trial']], ['Repairs', ['repairs', 'repair']],
+  ['Delivery', ['delivery', 'delivery']], ['Pickup', ['pickup', 'pickup']], ['Shipping', ['shipping', 'shipping']]]);
+// Names in a sentence: A, B and C. buildTimeline writes all four captions of a stretch and keeps one, so an empty
+// list is written too.
+const listed = (items) => (items.length > 1 ? `${items.slice(0, -1).join(', ')} and ${items.at(-1)}` : items.join(''));
+// A count with its noun: 1 chunk, 3 chunks.
+const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
+// What every heading does to the list: the titles it takes out, and the one it appends.
+const opsOf = (lines) => lines.map((line, index) => (line.level
+  ? { level: line.level, closed: (index ? lines[index - 1].path : []).slice(line.level - 1), opened: line.path.at(-1) }
+  : null));
 
 export function buildTimeline(trace) {
   const { lines, chunks, questions, right, practice } = trace;
   const beats = [];
   let t = 0;
   const push = (kind, duration, caption, extra = {}) => { beats.push({ kind, caption, start: t, duration, ...extra }); t += duration; };
-  // What every heading does to the list: the titles it takes out, and the one it appends.
-  const ops = lines.map((line, index) => (line.level
-    ? { level: line.level, closed: (index ? lines[index - 1].path : []).slice(line.level - 1), opened: line.path.at(-1) }
-    : null));
+  const ops = opsOf(lines);
   const asked = questions[0];
   const wrong = chunks[asked.plain.pick];
   const wanted = chunks[asked.wanted];
   const only = (a, b) => [...words(a.text)].filter((word) => !words(b.text).has(word));
+  const topic = TOPICS.get(wanted.path.at(-1));
   const headings = lines.filter((line) => line.level).length;
   push('intro', DURATION.intro, `A help page of ${lines.length} lines: ${headings} headings and ${chunks.length} paragraphs. A heading starts with one # for each level.`);
-  push('shipped', DURATION.shipped, `What shipped made one chunk of each paragraph and threw the headings away. Now the two chunks about refunds differ in one word: ${only(wrong, wanted)[0]} or ${only(wanted, wrong)[0]}.`);
+  push('shipped', DURATION.shipped, `What shipped made one chunk of each paragraph and threw the headings away. Now the two chunks about ${topic[0]} differ in one word: ${only(wrong, wanted)[0]} or ${only(wanted, wrong)[0]}.`);
 
   const readAt = [];
   let from = 0;
@@ -138,8 +159,8 @@ export function buildTimeline(trace) {
     const name = `The heading ${first.opened}`;
     const caption = [
       `Read the page from the top and keep the open headings in a list. Each heading is appended, and the first paragraph gets a copy of the list: ${lines[to].path.join(', ')}.`,
-      `${name} has level ${first.level}, so it first deletes what is open at level ${first.level} or deeper: ${first.closed.join(' and ')}. Then it is appended, and the next paragraph gets its copy.`,
-      `${name} has level ${first.level}, and it closes ${first.closed.length} headings at once: ${first.closed.join(' and ')}. The paragraphs under it get paths that start ${lines[from].path.join(', ')}.`,
+      `${name} has level ${first.level}, so it first deletes what is open at level ${first.level} or deeper: ${listed(first.closed)}. Then it is appended, and the next paragraph gets its copy.`,
+      `${name} has level ${first.level}, and it closes ${first.closed.length} headings at once: ${listed(first.closed)}. The paragraphs under it get paths that start ${lines[from].path.join(', ')}.`,
       `${name} has level ${first.level} and closes everything that was open. The last paragraph gets ${lines[to].path.join(', ')}.`,
     ][index];
     const every = (DURATION.walk[index] - 1.0) / (to - from + 1);
@@ -150,9 +171,9 @@ export function buildTimeline(trace) {
 
   const lucky = questions.filter((entry) => entry.plain.pick === entry.wanted
     && entry.plain.scores.filter((score) => score === Math.max(...entry.plain.scores)).length > 1).length;
-  push('question', DURATION.question, `Ask: ${asked.text} The text alone shares ${asked.plain.scores[asked.wanted]} word with both refund chunks, and the first wins: the wrong one, under the heading ${wrong.path[1]}. With its path, the chunk under ${wanted.path[1]} shares ${asked.headed.scores[asked.wanted]}.`);
+  push('question', DURATION.question, `Ask: ${asked.text} The text alone shares ${asked.plain.scores[asked.wanted]} word with both ${topic[1]} chunks, and the first wins: the wrong one, under the heading ${wrong.path[1]}. With its path, the chunk under ${wanted.path[1]} shares ${asked.headed.scores[asked.wanted]}.`);
   push('tally', DURATION.tally, `Over all ${questions.length} questions the text alone finds ${right.plain}, and ${lucky} of those only by a tie that the order of the page decided. With the path in front, all ${right.headed} are right.`);
-  push('practice', DURATION.practice, `Practice variation: join the lines of one paragraph into one chunk. A page of ${practice.lines} lines then gives ${practice.chunks.length} chunks, where one chunk for each line makes ${practice.perLine}.`);
+  push('practice', DURATION.practice, `Practice variation: join the lines of one paragraph into one chunk. A page of ${practice.lines} lines then gives ${plural(practice.chunks.length, 'chunk')}, where one chunk for each line makes ${practice.perLine}.`);
   return { beats, duration: t, markers: beats.map((beat) => beat.start), readAt, ops };
 }
 
@@ -228,6 +249,9 @@ export const RIGHT = 360, CHUNK_X = 384, CHUNK_Y = 130, CHUNK_STEP = 34, ALONE_X
 export const COLOR = { ink: INK, dim: DIM, cell: CELL, green: GREEN, amber: AMBER, red: RED };
 export const lineY = (index) => PAGE_Y + index * PAGE_STEP;
 export const listText = (titles) => `path = [${titles.map((title) => `"${title}"`).join(', ')}]`;
+export const didText = (op) => `level ${op.level}: del path[${op.level - 1}:] takes out ${op.closed.length ? op.closed.join(', ') : 'nothing'}; append adds ${op.opened}`;
+export const questionLine = (text) => `question: ${text}   words shared with each chunk are on the right`;
+export const tallyLine = (count, plain, headed) => `the ${count} questions get chunks ${plain.join(' ')} from the text alone, and ${headed.join(' ')} with the path`;
 
 function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
   ctx.font = `${size}px ${MONO}`;
@@ -287,7 +311,7 @@ export function drawScene(ctx, scene) {
       const toX = RIGHT + (listText(kept).length - 1 + (kept.length ? 2 : 0)) * CHAR;
       say(1, `"${op.opened}"`, lerp(PAGE_X + op.level * CHAR, toX, e), lerp(lineY(op.index), LIST_Y, e), GREEN);
     }
-    if (op) say(op.p, `level ${op.level}: del path[${op.level - 1}:] takes out ${op.closed.length ? op.closed.join(', ') : 'nothing'}; append adds ${op.opened}`, RIGHT, 93 - fall(op.p), DIM);
+    if (op) say(op.p, didText(op), RIGHT, 93 - fall(op.p), DIM);
   }
 
   // The chunks: the text of each travels from its paragraph on the page, and its copy of the list travels down to it.
@@ -323,7 +347,7 @@ export function drawScene(ctx, scene) {
     };
     column(question.plainAlpha, ALONE_X, question.plain, question.plainScan, question.plain.pick === question.wanted ? AMBER : RED);
     column(question.headedAlpha, PATH_X, question.headed, question.headedScan, GREEN);
-    say(question.alpha, `question: ${question.text}   words shared with each chunk are on the right`, LEFT, 332 - fall(question.alpha), INK);
+    say(question.alpha, questionLine(question.text), LEFT, 332 - fall(question.alpha), INK);
     const tied = question.plain.scores.filter((score) => score === question.plain.scores[question.plain.pick]).length;
     const { verdict: plainDone } = question.plainScan;
     const { verdict: headedDone } = question.headedScan;
@@ -332,10 +356,10 @@ export function drawScene(ctx, scene) {
   }
 
   const { tally } = scene;
-  say(tally.alpha, `the ${tally.wanted.length} questions get chunks ${tally.plain.join(' ')} from the text alone, and ${tally.headed.join(' ')} with the path`, LEFT, 394 - fall(tally.alpha), INK);
+  say(tally.alpha, tallyLine(tally.wanted.length, tally.plain, tally.headed), LEFT, 394 - fall(tally.alpha), INK);
   say(tally.alpha, `${tally.right.plain} of ${tally.wanted.length} right from the text alone, ${tally.right.headed} of ${tally.wanted.length} with the path in front`, LEFT, 412 - fall(tally.alpha), GREEN);
   const { practiceTrace } = scene;
-  say(scene.practice, `practice: join the lines of a paragraph into one chunk: ${practiceTrace.lines} lines make ${practiceTrace.chunks.length} chunks, where a chunk for each line makes ${practiceTrace.perLine}`, LEFT, 436 - fall(scene.practice), AMBER);
+  say(scene.practice, `practice: join the lines of a paragraph into one chunk: ${practiceTrace.lines} lines make ${plural(practiceTrace.chunks.length, 'chunk')}, where a chunk for each line makes ${practiceTrace.perLine}`, LEFT, 436 - fall(scene.practice), AMBER);
 
   // The key.
   ctx.strokeStyle = RED; ctx.strokeRect(LEFT + 0.5, 452.5, 21, 12);
@@ -344,3 +368,136 @@ export function drawScene(ctx, scene) {
   label(ctx, 'two chunks that differ in one word once the headings are gone', 408, 463);
   ctx.globalAlpha = 1;
 }
+
+// ------------------------------------------------------------------ limits
+//
+// buildTrace refuses, with the reason, a page that the captions cannot state
+// truthfully or the canvas has no room for. The lesson's own page is inside
+// every limit.
+
+const PRINTABLE = /^[\x20-\x7e]*$/;
+const TITLE = /^[A-Za-z0-9]+( [A-Za-z0-9]+)*$/;
+const LINE_MAX = 50;              // a line of the page ends by the chunk numbers at 360 px
+const LINES_MAX = 14;             // the last line keeps two lines between it and the question at 332 px
+const READ_GAP = 0.7;             // a heading's title reaches the list 0.7 s after the bar reaches its line
+const PRACTICE_MAX = 999999;      // three counts of six digits at most end the practice line by 840.7 px
+const isObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
+const hasFields = (value, fields) => isObject(value) && Object.keys(value).length === fields.length && fields.every((name) => Object.hasOwn(value, name));
+const why = (reason) => { throw new RangeError(`this page cannot be drawn truthfully: ${reason}`); };
+const shown = (value) => JSON.stringify(value) ?? String(value);
+const ending = (length, x) => x + length * CHAR;
+const ORDINAL = ['first', 'second', 'third', 'last'];
+
+function refuseInput(data) {
+  if (!hasFields(data, ['page', 'questions', 'longPage'])) why('the input is an object of exactly page, questions and longPage');
+  const { page, questions, longPage } = data;
+  if (typeof page !== 'string') why(`the page is ${shown(page)}: a page is text, one line for each heading or paragraph`);
+  const lines = splitLines(page);
+  let bad = lines.findIndex((line) => !PRINTABLE.test(line));
+  if (bad >= 0) why(`line ${bad + 1} is ${shown(lines[bad])}: a page of printable characters is cut into lines and words alike by JavaScript and by Python`);
+  bad = lines.findIndex((line) => !line.trim());
+  if (bad >= 0) why(`line ${bad + 1} is empty: the page counts every line as a heading or a paragraph, and the bar reads each one`);
+  bad = lines.findIndex((line) => line !== line.trim());
+  if (bad >= 0) why(`line ${bad + 1} is ${shown(lines[bad])}: a line has no space at either end, as its chunk is the line itself, which travels from where it is drawn`);
+  bad = lines.findIndex((line) => line.startsWith('#') && !(line[levelOf(line)] === ' ' && TITLE.test(line.slice(levelOf(line) + 1))));
+  if (bad >= 0) why(`line ${bad + 1} is ${shown(lines[bad])}: a heading is one # for each level, a space, and a title of letters and digits in words one space apart, which the list shows in quotes`);
+  let depth = 0;
+  for (const line of lines.filter((each) => each.startsWith('#'))) {
+    if (levelOf(line) > depth + 1) why(`the heading ${shown(line)} has level ${levelOf(line)} under ${plural(depth, 'open heading')}: a heading that skips a level sits under the last open one, and the captions take its level for its place in the list`);
+    depth = levelOf(line);
+  }
+  bad = lines.findIndex((line) => line.length > LINE_MAX);
+  if (bad >= 0) why(`line ${bad + 1} is ${lines[bad].length} characters, which end at ${ending(lines[bad].length, PAGE_X).toFixed(1)} px, past the chunk numbers at ${RIGHT}`);
+  if (lines.length > LINES_MAX) why(`${lines.length} lines: the last would stand at ${lineY(lines.length - 1)} px, ${332 - lineY(lines.length - 1)} px above the question, where the page keeps two lines between them`);
+  if (!(Array.isArray(questions) && questions.length && questions.every((entry) => Array.isArray(entry) && entry.length === 2 && typeof entry[0] === 'string'
+    && Number.isInteger(entry[1]) && entry[1] >= 0))) {
+    why(`the questions are ${shown(questions)}: a list of one or more pairs, each a question and the number of the chunk that answers it`);
+  }
+  bad = questions.findIndex(([text]) => !(PRINTABLE.test(text) && text.trim() && text === text.trim()));
+  if (bad >= 0) why(`question ${bad + 1} is ${shown(questions[bad][0])}: a question is printable characters with no space at either end`);
+  if (typeof longPage !== 'string') why(`the practice page is ${shown(longPage)}: the practice page is text`);
+  const long = splitLines(longPage);
+  if (long.length > PRACTICE_MAX) why(`the practice page is ${long.length} lines: the practice line is drawn for a page of ${PRACTICE_MAX} lines at most, whose three counts end it by 840.7 px`);
+  bad = long.findIndex((line) => !PRINTABLE.test(line));
+  if (bad >= 0) why(`line ${bad + 1} of the practice page is ${shown(long[bad])}: it is printable characters, as the page is`);
+}
+
+function refuseRun(trace) {
+  const { lines, chunks, questions, practice } = trace;
+  if (chunks.length !== 5) why(`${plural(chunks.length, 'paragraph')}: the four stretches of reading end at paragraphs 1, 2, 4 and 5, so the page has five`);
+  const far = questions.findIndex((entry) => entry.wanted >= chunks.length);
+  if (far >= 0) why(`question ${far + 1} wants chunk ${questions[far].wanted}: the page has five chunks, numbered 0 to 4`);
+  const at = chunks.map((chunk, number) => lines.findIndex((line) => line.chunk === number));
+  const ops = opsOf(lines);
+  if (at[4] !== lines.length - 1) why(`the page goes on for ${plural(lines.length - 1 - at[4], 'line')} after its last paragraph: the reading ends at the last paragraph`);
+  if (at[0] === 0) why('the page opens with a paragraph: the first stretch appends headings until the first paragraph gets a copy of the list');
+  const early = ops.slice(0, at[0]).find((op) => op.closed.length);
+  if (early) why(`the heading ${early.opened} closes ${listed(early.closed)} before the first paragraph: the first stretch only appends`);
+  if (at[1] - at[0] !== 2) why(`${plural(at[1] - at[0] - 1, 'line')} between the first two paragraphs: the second stretch is one heading and the paragraph that gets its copy`);
+  if (!ops[at[0] + 1].closed.length) why(`the heading ${ops[at[0] + 1].opened} after the first paragraph closes nothing: the caption says it first deletes what is open at its level or deeper`);
+  const third = ops[at[1] + 1];
+  if (!third) why('the third paragraph follows the second: the third stretch opens with a heading');
+  if (third.closed.length < 2) why(`the heading ${third.opened} closes ${plural(third.closed.length, 'heading')}: the caption says it closes two or more at once`);
+  const over = ops.slice(at[1] + 2, at[3]).find((op) => op && op.level <= third.level);
+  if (over) why(`the heading ${over.opened} at level ${over.level} closes ${third.opened} before the fourth paragraph: the caption says the paragraphs under ${third.opened} get paths that start ${lines[at[1] + 1].path.join(', ')}`);
+  const fourth = ops[at[3] + 1];
+  if (!fourth) why('the fifth paragraph follows the fourth: the last stretch opens with a heading');
+  if (fourth.level !== 1) why(`the heading ${fourth.opened} after the fourth paragraph has level ${fourth.level}: the caption says it closes everything that was open, as a heading of level 1 does`);
+  [[0, at[0]], [at[0] + 1, at[1]], [at[1] + 1, at[3]], [at[3] + 1, at[4]]].forEach(([from, to], index) => {
+    const gap = (DURATION.walk[index] - 1.0) / (to - from + 1);
+    if (gap < READ_GAP) why(`the ${ORDINAL[index]} stretch is ${to - from + 1} lines: in its step of ${DURATION.walk[index]} s the bar would come to a line ${gap.toFixed(2)} s after the one before, sooner than the ${READ_GAP} s a heading's title takes to reach the list`);
+  });
+  const asked = questions[0];
+  const top = Math.max(...asked.plain.scores);
+  const tops = asked.plain.scores.flatMap((score, number) => (score === top ? [number] : []));
+  if (!(top === 1 && tops.length === 2 && tops[1] === asked.wanted)) {
+    why(`the first question shares at most ${plural(top, 'word')} with the text of a chunk, chunks ${tops.join(' and ')} share that many, and chunk ${asked.wanted} answers it: the captions say the text alone shares 1 word with two chunks, and the first of them wins though it is not the one that answers`);
+  }
+  const [wrong, wanted] = [chunks[tops[0]], chunks[tops[1]]];
+  const only = (a, b) => [...words(a.text)].filter((word) => !words(b.text).has(word)).length;
+  if (only(wrong, wanted) !== 1 || only(wanted, wrong) !== 1) why(`the texts of chunks ${tops[0]} and ${tops[1]} differ in ${only(wrong, wanted)} and ${only(wanted, wrong)} words: the caption says the two differ in one word`);
+  const [a, b] = [wrong.path, wanted.path];
+  if (!(a.length === b.length && a.length >= 3 && a[1] !== b[1] && a.every((title, index) => index === 1 || title === b[index]))) {
+    why(`the paths of chunks ${tops[0]} and ${tops[1]} are ${a.join(' > ') || 'empty'} and ${b.join(' > ') || 'empty'}: the captions tell the two apart by the second heading of each path alone, under a last heading they share`);
+  }
+  if (!TOPICS.has(b.at(-1))) why(`the two chunks are under ${b.at(-1)}: the caption calls them the chunks about a heading it knows in the singular: ${[...TOPICS.keys()].join(', ')}`);
+  const about = chunks.filter((chunk) => chunk.path.includes(b.at(-1))).length;
+  if (about !== 2) why(`${about} chunks have ${b.at(-1)} in their paths: the captions speak of the two chunks about ${TOPICS.get(b.at(-1))[0]}, the two that differ in one word`);
+  const headed = asked.headed.scores;
+  if (!(asked.headed.pick === asked.wanted && headed[asked.wanted] >= 2 && headed.filter((score) => score === Math.max(...headed)).length === 1)) {
+    why(`with its path the first question gets chunk ${asked.headed.pick}, which shares ${plural(headed[asked.headed.pick], 'word')}, and chunk ${asked.wanted} shares ${headed[asked.wanted]}: the captions say the chunk that answers shares two words or more, more than any other`);
+  }
+  const miss = questions.findIndex((entry) => entry.headed.pick !== entry.wanted);
+  if (miss >= 0) why(`with the path question ${miss + 1} gets chunk ${questions[miss].headed.pick}, and chunk ${questions[miss].wanted} answers it: the caption says all of them are right with the path in front`);
+  if (!questions.some((entry) => entry.plain.pick === entry.wanted && entry.plain.scores.filter((score) => score === Math.max(...entry.plain.scores)).length > 1)) {
+    why('no question that the text alone gets right is won by a tie: the caption counts those that only the order of the page decided, one or more');
+  }
+  if (!(practice.chunks.length < practice.perLine)) why(`the practice page gives ${plural(practice.chunks.length, 'chunk')} for its ${plural(practice.perLine, 'line')} of text: the caption says joining the lines of a paragraph gives fewer chunks than one for each line`);
+  const widest = lines.map((line) => listText(line.path)).reduce((most, text) => (text.length > most.length ? text : most), '');
+  if (ending(widest.length, RIGHT) > W - LEFT) why(`the list ${widest} is ${widest.length} characters, which end at ${ending(widest.length, RIGHT).toFixed(1)} px, past ${W - LEFT}`);
+  for (const op of ops.filter(Boolean)) {
+    const did = didText(op);
+    if (ending(did.length, RIGHT) > W - LEFT) why(`the line of what the heading ${op.opened} did is ${did.length} characters, which end at ${ending(did.length, RIGHT).toFixed(1)} px, past ${W - LEFT}`);
+  }
+  chunks.forEach((chunk, number) => {
+    const length = `${chunk.path.join(' > ')}:`.length;
+    if (ending(length, CHUNK_X) > ALONE_X - 12.5) why(`the path of chunk ${number} is ${length} characters, which end at ${ending(length, CHUNK_X).toFixed(1)} px, under the box of the scores at ${ALONE_X - 12.5}`);
+  });
+  const line = questionLine(asked.text);
+  if (ending(line.length, LEFT) > W - LEFT) why(`the line of the first question is ${line.length} characters, which end at ${ending(line.length, LEFT).toFixed(1)} px, past ${W - LEFT}`);
+  const picks = tallyLine(questions.length, questions.map((entry) => entry.plain.pick), questions.map((entry) => entry.headed.pick));
+  if (ending(picks.length, LEFT) > W - LEFT) why(`the line of the picks is ${picks.length} characters, which end at ${ending(picks.length, LEFT).toFixed(1)} px, past ${W - LEFT}`);
+}
+
+function refusePace(trace) {
+  const fastest = Math.max(...buildTimeline(trace).beats.map((beat) => beat.caption.length / beat.duration));
+  if (fastest > 60) why(`a caption would be read at ${fastest.toFixed(1)} characters a second, more than the 60 the captions keep to`);
+}
+// Within the limits above no caption is read faster than 56.6 characters a
+// second, so refusePace turns away nothing the other limits let through. The
+// fastest is the question's: a first question of 75 characters (its line ends
+// at 865.9 px), second headings of 28 and 23 characters for the two twins, and
+// the two chunks about pickup. The wrong twin is chunk 0 or 1, so its second
+// heading opens while the first stretch only appends, and the line of what that
+// did ends at 870.3 px; the heading of level 1 after the right twin takes out
+// its path, and the line of what that did ends at 870.3 px as well.

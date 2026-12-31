@@ -1,0 +1,626 @@
+[
+ {
+  "lines": [
+   {
+    "text": "# Orders",
+    "path": [
+     "Orders"
+    ],
+    "level": 1
+   },
+   {
+    "text": "## Shoes",
+    "path": [
+     "Orders",
+     "Shoes"
+    ],
+    "level": 2
+   },
+   {
+    "text": "### Returns",
+    "path": [
+     "Orders",
+     "Shoes",
+     "Returns"
+    ],
+    "level": 3
+   },
+   {
+    "text": "Returns are free within 30 days.",
+    "path": [
+     "Orders",
+     "Shoes",
+     "Returns"
+    ],
+    "chunk": 0
+   },
+   {
+    "text": "### Sizes",
+    "path": [
+     "Orders",
+     "Shoes",
+     "Sizes"
+    ],
+    "level": 3
+   },
+   {
+    "text": "Shoes run half a size small.",
+    "path": [
+     "Orders",
+     "Shoes",
+     "Sizes"
+    ],
+    "chunk": 1
+   },
+   {
+    "text": "## Bags",
+    "path": [
+     "Orders",
+     "Bags"
+    ],
+    "level": 2
+   },
+   {
+    "text": "Every bag comes with a dust cover.",
+    "path": [
+     "Orders",
+     "Bags"
+    ],
+    "chunk": 2
+   },
+   {
+    "text": "### Returns",
+    "path": [
+     "Orders",
+     "Bags",
+     "Returns"
+    ],
+    "level": 3
+   },
+   {
+    "text": "Returns are free within 14 days.",
+    "path": [
+     "Orders",
+     "Bags",
+     "Returns"
+    ],
+    "chunk": 3
+   },
+   {
+    "text": "# Account",
+    "path": [
+     "Account"
+    ],
+    "level": 1
+   },
+   {
+    "text": "## Email",
+    "path": [
+     "Account",
+     "Email"
+    ],
+    "level": 2
+   },
+   {
+    "text": "Change your email in the settings.",
+    "path": [
+     "Account",
+     "Email"
+    ],
+    "chunk": 4
+   }
+  ],
+  "chunks": [
+   {
+    "path": [
+     "Orders",
+     "Shoes",
+     "Returns"
+    ],
+    "text": "Returns are free within 30 days.",
+    "headed": "Orders > Shoes > Returns: Returns are free within 30 days."
+   },
+   {
+    "path": [
+     "Orders",
+     "Shoes",
+     "Sizes"
+    ],
+    "text": "Shoes run half a size small.",
+    "headed": "Orders > Shoes > Sizes: Shoes run half a size small."
+   },
+   {
+    "path": [
+     "Orders",
+     "Bags"
+    ],
+    "text": "Every bag comes with a dust cover.",
+    "headed": "Orders > Bags: Every bag comes with a dust cover."
+   },
+   {
+    "path": [
+     "Orders",
+     "Bags",
+     "Returns"
+    ],
+    "text": "Returns are free within 14 days.",
+    "headed": "Orders > Bags > Returns: Returns are free within 14 days."
+   },
+   {
+    "path": [
+     "Account",
+     "Email"
+    ],
+    "text": "Change your email in the settings.",
+    "headed": "Account > Email: Change your email in the settings."
+   }
+  ],
+  "questions": [
+   {
+    "text": "How long do returns of bags take?",
+    "wanted": 3,
+    "plain": {
+     "scores": [
+      1,
+      0,
+      0,
+      1,
+      0
+     ],
+     "pick": 0
+    },
+    "headed": {
+     "scores": [
+      1,
+      0,
+      1,
+      2,
+      0
+     ],
+     "pick": 3
+    }
+   },
+   {
+    "text": "How long do returns of shoes take?",
+    "wanted": 0,
+    "plain": {
+     "scores": [
+      1,
+      1,
+      0,
+      1,
+      0
+     ],
+     "pick": 0
+    },
+    "headed": {
+     "scores": [
+      2,
+      1,
+      0,
+      1,
+      0
+     ],
+     "pick": 0
+    }
+   },
+   {
+    "text": "Do shoes run small?",
+    "wanted": 1,
+    "plain": {
+     "scores": [
+      0,
+      3,
+      0,
+      0,
+      0
+     ],
+     "pick": 1
+    },
+    "headed": {
+     "scores": [
+      1,
+      3,
+      0,
+      0,
+      0
+     ],
+     "pick": 1
+    }
+   },
+   {
+    "text": "How do I change my email?",
+    "wanted": 4,
+    "plain": {
+     "scores": [
+      0,
+      0,
+      0,
+      0,
+      2
+     ],
+     "pick": 4
+    },
+    "headed": {
+     "scores": [
+      0,
+      0,
+      0,
+      0,
+      2
+     ],
+     "pick": 4
+    }
+   }
+  ],
+  "right": {
+   "plain": 3,
+   "headed": 4
+  },
+  "words": {
+   "text": 31,
+   "path": 13
+  },
+  "practice": {
+   "lines": 8,
+   "perLine": 4,
+   "chunks": [
+    {
+     "path": [
+      "Orders",
+      "Shoes",
+      "Returns"
+     ],
+     "text": "Returns are free within 30 days. Shoes must be unworn. Keep the box."
+    },
+    {
+     "path": [
+      "Orders",
+      "Shoes",
+      "Sizes"
+     ],
+     "text": "Shoes run half a size small."
+    }
+   ]
+  }
+ },
+ {
+  "lines": [
+   {
+    "text": "# Shop",
+    "path": [
+     "Shop"
+    ],
+    "level": 1
+   },
+   {
+    "text": "## Canada",
+    "path": [
+     "Shop",
+     "Canada"
+    ],
+    "level": 2
+   },
+   {
+    "text": "### Groceries",
+    "path": [
+     "Shop",
+     "Canada",
+     "Groceries"
+    ],
+    "level": 3
+   },
+   {
+    "text": "#### Delivery",
+    "path": [
+     "Shop",
+     "Canada",
+     "Groceries",
+     "Delivery"
+    ],
+    "level": 4
+   },
+   {
+    "text": "Delivery takes about 2 hours.",
+    "path": [
+     "Shop",
+     "Canada",
+     "Groceries",
+     "Delivery"
+    ],
+    "chunk": 0
+   },
+   {
+    "text": "#### Pickup",
+    "path": [
+     "Shop",
+     "Canada",
+     "Groceries",
+     "Pickup"
+    ],
+    "level": 4
+   },
+   {
+    "text": "Pickup opens at 9 each morning.",
+    "path": [
+     "Shop",
+     "Canada",
+     "Groceries",
+     "Pickup"
+    ],
+    "chunk": 1
+   },
+   {
+    "text": "## Mexico",
+    "path": [
+     "Shop",
+     "Mexico"
+    ],
+    "level": 2
+   },
+   {
+    "text": "### Groceries",
+    "path": [
+     "Shop",
+     "Mexico",
+     "Groceries"
+    ],
+    "level": 3
+   },
+   {
+    "text": "Prices include sales tax.",
+    "path": [
+     "Shop",
+     "Mexico",
+     "Groceries"
+    ],
+    "chunk": 2
+   },
+   {
+    "text": "#### Pickup",
+    "path": [
+     "Shop",
+     "Mexico",
+     "Groceries",
+     "Pickup"
+    ],
+    "level": 4
+   },
+   {
+    "text": "Pickup opens at 11 each morning.",
+    "path": [
+     "Shop",
+     "Mexico",
+     "Groceries",
+     "Pickup"
+    ],
+    "chunk": 3
+   },
+   {
+    "text": "# Help",
+    "path": [
+     "Help"
+    ],
+    "level": 1
+   },
+   {
+    "text": "Sign in with your email and a code.",
+    "path": [
+     "Help"
+    ],
+    "chunk": 4
+   }
+  ],
+  "chunks": [
+   {
+    "path": [
+     "Shop",
+     "Canada",
+     "Groceries",
+     "Delivery"
+    ],
+    "text": "Delivery takes about 2 hours.",
+    "headed": "Shop > Canada > Groceries > Delivery: Delivery takes about 2 hours."
+   },
+   {
+    "path": [
+     "Shop",
+     "Canada",
+     "Groceries",
+     "Pickup"
+    ],
+    "text": "Pickup opens at 9 each morning.",
+    "headed": "Shop > Canada > Groceries > Pickup: Pickup opens at 9 each morning."
+   },
+   {
+    "path": [
+     "Shop",
+     "Mexico",
+     "Groceries"
+    ],
+    "text": "Prices include sales tax.",
+    "headed": "Shop > Mexico > Groceries: Prices include sales tax."
+   },
+   {
+    "path": [
+     "Shop",
+     "Mexico",
+     "Groceries",
+     "Pickup"
+    ],
+    "text": "Pickup opens at 11 each morning.",
+    "headed": "Shop > Mexico > Groceries > Pickup: Pickup opens at 11 each morning."
+   },
+   {
+    "path": [
+     "Help"
+    ],
+    "text": "Sign in with your email and a code.",
+    "headed": "Help: Sign in with your email and a code."
+   }
+  ],
+  "questions": [
+   {
+    "text": "What time does pickup open for Mexico?",
+    "wanted": 3,
+    "plain": {
+     "scores": [
+      0,
+      1,
+      0,
+      1,
+      0
+     ],
+     "pick": 1
+    },
+    "headed": {
+     "scores": [
+      0,
+      1,
+      1,
+      2,
+      0
+     ],
+     "pick": 3
+    }
+   },
+   {
+    "text": "What time does pickup open for Canada?",
+    "wanted": 1,
+    "plain": {
+     "scores": [
+      0,
+      1,
+      0,
+      1,
+      0
+     ],
+     "pick": 1
+    },
+    "headed": {
+     "scores": [
+      1,
+      2,
+      0,
+      1,
+      0
+     ],
+     "pick": 1
+    }
+   },
+   {
+    "text": "How long does delivery take in Canada?",
+    "wanted": 0,
+    "plain": {
+     "scores": [
+      1,
+      0,
+      0,
+      0,
+      1
+     ],
+     "pick": 0
+    },
+    "headed": {
+     "scores": [
+      2,
+      1,
+      0,
+      0,
+      1
+     ],
+     "pick": 0
+    }
+   },
+   {
+    "text": "Do prices include tax in Mexico?",
+    "wanted": 2,
+    "plain": {
+     "scores": [
+      0,
+      0,
+      3,
+      0,
+      1
+     ],
+     "pick": 2
+    },
+    "headed": {
+     "scores": [
+      0,
+      0,
+      4,
+      1,
+      1
+     ],
+     "pick": 2
+    }
+   },
+   {
+    "text": "How do I sign in?",
+    "wanted": 4,
+    "plain": {
+     "scores": [
+      0,
+      0,
+      0,
+      0,
+      2
+     ],
+     "pick": 4
+    },
+    "headed": {
+     "scores": [
+      0,
+      0,
+      0,
+      0,
+      2
+     ],
+     "pick": 4
+    }
+   }
+  ],
+  "right": {
+   "plain": 4,
+   "headed": 5
+  },
+  "words": {
+   "text": 29,
+   "path": 16
+  },
+  "practice": {
+   "lines": 11,
+   "perLine": 5,
+   "chunks": [
+    {
+     "path": [
+      "Shop",
+      "Mexico",
+      "Groceries",
+      "Pickup"
+     ],
+     "text": "Pickup opens at 11 each morning. Bring the code from your email."
+    },
+    {
+     "path": [
+      "Shop",
+      "Mexico",
+      "Groceries",
+      "Pickup"
+     ],
+     "text": "Orders wait for 2 days."
+    },
+    {
+     "path": [
+      "Shop",
+      "Mexico",
+      "Groceries",
+      "Delivery"
+     ],
+     "text": "Delivery takes about 3 hours. Drivers call when they arrive."
+    }
+   ]
+  }
+ }
+]

@@ -99,6 +99,10 @@ export const content = {
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks every count against one taken by itself, that the number that shipped is the accuracy when answering, how the three rates belong together, the model that answers nothing, that only None is silence, that answers and questions have to match in number, and the practice variation with five wrong versions of it, and pins the animation fixtures to the solution. The seeded property checks and the measurement of what shipped are in test_measurements.py, in the project download.' },
     { path: 'python/fixtures/answers.json', role: 'fixture', language: 'json',
       description: 'The right answers and the answers of the two models exactly as the lesson files define them, with the penalties of the practice variation; the animation runs on this copy and a test pins it to the files.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further sets of answers that the animation replays after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further input; only the tests read it.' },
   ],
 
   evidence: (

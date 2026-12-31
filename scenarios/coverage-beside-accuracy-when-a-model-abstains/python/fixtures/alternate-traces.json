@@ -1,0 +1,150 @@
+[
+ {
+  "questions": 10,
+  "outcomes": {
+   "A": [
+    "correct",
+    "correct",
+    "correct",
+    "wrong",
+    "correct",
+    "correct",
+    "correct",
+    "wrong",
+    "correct",
+    "correct"
+   ],
+   "B": [
+    "correct",
+    "open",
+    "open",
+    "correct",
+    "correct",
+    "open",
+    "open",
+    "open",
+    "open",
+    "correct"
+   ]
+  },
+  "models": {
+   "A": {
+    "answered": 10,
+    "correct": 8,
+    "wrong": 2,
+    "abstained": 0,
+    "shipped": "80%",
+    "coverage": "100%",
+    "whenAnswering": "80%",
+    "ofAll": "80%"
+   },
+   "B": {
+    "answered": 4,
+    "correct": 4,
+    "wrong": 0,
+    "abstained": 6,
+    "shipped": "100%",
+    "coverage": "40%",
+    "whenAnswering": "100%",
+    "ofAll": "40%"
+   }
+  },
+  "practice": [
+   {
+    "penalty": 0,
+    "A": 8,
+    "B": 4
+   },
+   {
+    "penalty": 1,
+    "A": 6,
+    "B": 4
+   },
+   {
+    "penalty": 2,
+    "A": 4,
+    "B": 4
+   },
+   {
+    "penalty": 3,
+    "A": 2,
+    "B": 4
+   }
+  ]
+ },
+ {
+  "questions": 11,
+  "outcomes": {
+   "A": [
+    "correct",
+    "correct",
+    "wrong",
+    "correct",
+    "correct",
+    "wrong",
+    "correct",
+    "wrong",
+    "correct",
+    "wrong",
+    "correct"
+   ],
+   "B": [
+    "correct",
+    "correct",
+    "open",
+    "correct",
+    "correct",
+    "open",
+    "open",
+    "open",
+    "correct",
+    "open",
+    "correct"
+   ]
+  },
+  "models": {
+   "A": {
+    "answered": 11,
+    "correct": 7,
+    "wrong": 4,
+    "abstained": 0,
+    "shipped": "64%",
+    "coverage": "100%",
+    "whenAnswering": "64%",
+    "ofAll": "64%"
+   },
+   "B": {
+    "answered": 6,
+    "correct": 6,
+    "wrong": 0,
+    "abstained": 5,
+    "shipped": "100%",
+    "coverage": "55%",
+    "whenAnswering": "100%",
+    "ofAll": "55%"
+   }
+  },
+  "practice": [
+   {
+    "penalty": 0,
+    "A": 7,
+    "B": 6
+   },
+   {
+    "penalty": 1,
+    "A": 3,
+    "B": 6
+   },
+   {
+    "penalty": 2,
+    "A": -1,
+    "B": 6
+   },
+   {
+    "penalty": 3,
+    "A": -5,
+    "B": 6
+   }
+  ]
+ }
+]

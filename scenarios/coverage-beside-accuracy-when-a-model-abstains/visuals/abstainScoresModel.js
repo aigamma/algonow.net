@@ -4,6 +4,8 @@
 // reading-pace timeline, and turned into a drawable scene for any moment.
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
+// After each rest the figure replays two further sets of answers, and
+// buildTrace refuses any answers it cannot draw truthfully.
 
 import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
 
@@ -51,7 +53,83 @@ export function utility(answers, gold, penalty) {
 const percent = (rate) => `${Math.round(rate * 100)}%`;
 const outcome = (answer, right) => (answer === null ? 'open' : (answer === right ? 'correct' : 'wrong'));
 
+// ------------------------------------------------------------------ limits
+
+// The figure draws any answers whose steps it can tell truthfully and whose picture fits: the lesson's own and two
+// further ones (python/fixtures/alternate-inputs.json), which it replays after each rest. Anything else is refused
+// here, with the first limit it breaks, and the Python suite mirrors every limit in the same order.
+export const PREFIX = 'these answers cannot be drawn truthfully: ';
+export const FIELDS = ['gold', 'models', 'penalties'];
+export const MODELS = ['A', 'B'];
+export const MOST_QUESTIONS = 12;        // a row has room for 12 tiles: a thirteenth would run from 710 to 754 px, over the count written from 724
+export const LEAST_WRONG = 2;            // as shipped B is ahead only when A gets one wrong, and the steps count A's wrong answers in the plural
+export const LEAST_ANSWERED = 3;         // a step says that B answers all of its questions correctly
+export const LEAST_OPEN = 2;             // the number that shipped does not see the open questions of B, which the steps count in the plural
+export const PENALTIES = [0, 1, 2, 3];   // the penalties the practice prints; the last step names the points at 1 and 3
+
+const cannotDraw = (reason) => { throw new RangeError(PREFIX + reason); };
+const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+const keyed = (value, keys) => isRecord(value) && Object.keys(value).length === keys.length && keys.every((key) => Object.hasOwn(value, key));
+const shown = (value) => JSON.stringify(value) ?? String(value);
+const and = (words) => (words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`);
+const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
+const isLabel = (value) => typeof value === 'string';
+
+function refuseInput(data) {
+  if (!keyed(data, FIELDS)) cannotDraw(`the input holds exactly ${and(FIELDS)}`);
+  const { gold, models, penalties } = data;
+  if (!(Array.isArray(gold) && gold.length >= 1 && gold.length <= MOST_QUESTIONS)) {
+    cannotDraw(`the right answers are ${Array.isArray(gold) ? plural(gold.length, 'label') : shown(gold)}: a list of 1 to ${MOST_QUESTIONS} labels, as each question has a tile in each row, and a row has room for ${MOST_QUESTIONS} before the count written beside it`);
+  }
+  const unlabeled = gold.findIndex((label) => !isLabel(label));
+  if (unlabeled >= 0) cannotDraw(`the right answer to question ${unlabeled + 1} is ${shown(gold[unlabeled])}: a label, as text, as an answer is right when it is the same text`);
+  if (!keyed(models, MODELS)) cannotDraw(`the models are exactly ${and(MODELS)}, as the figure has a row for each of the two`);
+  const { A, B } = models;
+  if (!(Array.isArray(A) && A.length === gold.length)) cannotDraw(`model A has ${Array.isArray(A) ? plural(A.length, 'answer') : `the answers ${shown(A)}`}: one for each of the questions, ${gold.length}`);
+  const unanswered = A.findIndex((answer) => !isLabel(answer));
+  if (unanswered >= 0) cannotDraw(`model A's answer to question ${unanswered + 1} is ${shown(A[unanswered])}: a label, as text, as A answers every question and the first step tells what it did with each of them`);
+  if (!(Array.isArray(B) && B.length === gold.length)) cannotDraw(`model B has ${Array.isArray(B) ? plural(B.length, 'answer') : `the answers ${shown(B)}`}: one for each of the questions, ${gold.length}`);
+  const odd = B.findIndex((answer) => !(answer === null || isLabel(answer)));
+  if (odd >= 0) cannotDraw(`model B's answer to question ${odd + 1} is ${shown(B[odd])}: a label, as text, or null where B says that it does not know`);
+  if (!(Array.isArray(penalties) && penalties.length === PENALTIES.length && penalties.every((penalty, index) => penalty === PENALTIES[index]))) {
+    cannotDraw(`the penalties are ${shown(penalties)}: ${and(PENALTIES.map(String))}, the penalties the practice prints, as the last step names the points at 1 and 3`);
+  }
+}
+
+// The steps tell of a model A that answers every question and gets some of them wrong, of a model B that answers
+// some, all correctly, and leaves some open, of the questions of all that A answers more correctly, and of rates
+// written as whole percents.
+function refuseCounts(data) {
+  const { gold, models } = data;
+  const a = scored(models.A, gold);
+  const b = scored(models.B, gold);
+  if (a.wrong < LEAST_WRONG) {
+    cannotDraw(`model A gives ${plural(a.wrong, 'wrong answer')}: ${LEAST_WRONG} at least, as the number that shipped puts B ahead only when A gets one wrong, and the steps count A's wrong answers in the plural`);
+  }
+  const slip = models.B.findIndex((answer, place) => answer !== null && answer !== gold[place]);
+  if (slip >= 0) cannotDraw(`model B answers question ${slip + 1} wrongly: never, as a step says that B answers all of its questions correctly`);
+  if (b.answered < LEAST_ANSWERED) cannotDraw(`model B answers ${plural(b.answered, 'question')}: ${LEAST_ANSWERED} at least, as a step says that it answers all of them correctly`);
+  if (b.abstained < LEAST_OPEN) {
+    cannotDraw(`model B leaves ${plural(b.abstained, 'question')} open: ${LEAST_OPEN} at least, as the number that shipped does not see them, which the steps count in the plural`);
+  }
+  if (a.correct <= b.correct) {
+    cannotDraw(`of all the questions, A answers ${a.correct} correctly and B answers ${b.correct}: A more, as the figure shows the number that shipped putting B ahead of a model that answers more of them correctly, and says that which of the two is worse depends on what a wrong answer costs`);
+  }
+  const questions = gold.length;
+  const halfway = [[a.correct, a.answered], [a.answered, questions], [a.correct, questions], [b.correct, b.answered], [b.answered, questions], [b.correct, questions]]
+    .find(([count, of]) => (200 * count) % of === 0 && (100 * count) % of !== 0);
+  if (halfway) {
+    cannotDraw(`a rate of ${halfway[0]} in ${halfway[1]} is ${(100 * halfway[0]) / halfway[1]}%, halfway between two whole percents: none, as Python rounds such a rate to the even percent and JavaScript up, so the two would write it apart`);
+  }
+}
+
 export function buildTrace(data) {
+  refuseInput(data);
+  refuseCounts(data);
+  return traceOf(data);
+}
+
+function traceOf(data) {
   const { gold, models, penalties } = data;
   const rates = (answers) => {
     const result = scored(answers, gold);
@@ -90,7 +168,7 @@ export function buildTimeline(trace) {
   push('three', `So report three rates. Coverage: ${a.coverage} for A and ${b.coverage} for B. Accuracy when answering: ${a.whenAnswering} and ${b.whenAnswering}. Correct of all: ${a.ofAll} and ${b.ofAll}.`);
   push('ofall', `Of all ${questions} questions, A answers ${a.correct} correctly, and B answers ${b.correct}.`);
   push('price', `A gives ${a.wrong} wrong answers, and B leaves ${b.abstained} questions open. Which of the two is worse depends on what a wrong answer costs.`);
-  push('practice', `Practice variation: a point for a correct answer, and a penalty for a wrong one. With a penalty of 1, A has ${at(1).A} points and B has ${at(1).B}. With 3, A has ${at(3).A}, and B still ${at(3).B}.`);
+  push('practice', `Practice variation: a point for a correct answer, and a penalty for a wrong one. With a penalty of 1, A has ${plural(at(1).A, 'point')} and B has ${at(1).B}. With 3, A has ${at(3).A}, and B still ${at(3).B}.`);
   return { beats, duration: t, markers: beats.map((beat) => beat.start) };
 }
 
@@ -234,7 +312,7 @@ export function drawScene(ctx, scene) {
     ctx.strokeRect(BARS.x + BARS.gap + 0.5, LINES.price - BARS.high + 0.5, Math.max(1, BARS.rate * (b.abstained / scene.questions) * ease(scene.priceBars[1]) - 1), BARS.high - 1);
   }
   const at = (penalty) => scene.practice.find((entry) => entry.penalty === penalty);
-  say(scene.practiceLine, `practice: with a penalty of 1 for a wrong answer, A has ${at(1).A} points and B ${at(1).B}; with a penalty of 3, A has ${at(3).A} and B ${at(3).B}`, LEFT, LINES.practice, AMBER);
+  say(scene.practiceLine, `practice: with a penalty of 1 for a wrong answer, A has ${plural(at(1).A, 'point')} and B ${at(1).B}; with a penalty of 3, A has ${at(3).A} and B ${at(3).B}`, LEFT, LINES.practice, AMBER);
 
   // The key.
   ctx.fillStyle = RIGHT; ctx.fillRect(LEFT, 440, 16, 16);

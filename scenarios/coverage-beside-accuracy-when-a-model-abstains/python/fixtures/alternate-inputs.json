@@ -1,0 +1,97 @@
+[
+ {
+  "gold": [
+   "password",
+   "vpn",
+   "printer",
+   "access",
+   "password",
+   "laptop",
+   "vpn",
+   "access",
+   "printer",
+   "password"
+  ],
+  "models": {
+   "A": [
+    "password",
+    "vpn",
+    "printer",
+    "password",
+    "password",
+    "laptop",
+    "vpn",
+    "vpn",
+    "printer",
+    "password"
+   ],
+   "B": [
+    "password",
+    null,
+    null,
+    "access",
+    "password",
+    null,
+    null,
+    null,
+    null,
+    "password"
+   ]
+  },
+  "penalties": [
+   0,
+   1,
+   2,
+   3
+  ]
+ },
+ {
+  "gold": [
+   "balance",
+   "transfer",
+   "card",
+   "fraud",
+   "balance",
+   "loan",
+   "statement",
+   "card",
+   "transfer",
+   "fraud",
+   "balance"
+  ],
+  "models": {
+   "A": [
+    "balance",
+    "transfer",
+    "loan",
+    "fraud",
+    "balance",
+    "balance",
+    "statement",
+    "fraud",
+    "transfer",
+    "card",
+    "balance"
+   ],
+   "B": [
+    "balance",
+    "transfer",
+    null,
+    "fraud",
+    "balance",
+    null,
+    null,
+    null,
+    "transfer",
+    null,
+    "balance"
+   ]
+  },
+  "penalties": [
+   0,
+   1,
+   2,
+   3
+  ]
+ }
+]

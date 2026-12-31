@@ -7,6 +7,13 @@
 // shortcut: the two ends of the practice variation, which draws its noise
 // from Python's random generator, come from the fixture, where a Python test
 // pins them to the practice answer (the generator is not reimplemented here).
+//
+// After each rest the figure replays two further runs with settings of their
+// own (python/fixtures/alternate-inputs.json), each traced by the same
+// functions and pinned by the Python suite to solution.py and practice_answer.py
+// run on those settings (alternate-traces.json). A run it is handed has to be
+// one it can draw truthfully: the limits at the end of this file refuse any
+// other, each at the edge where the drawing or a caption would stop being true.
 
 export const W = 900;
 export const H = 486;
@@ -46,6 +53,7 @@ const fresh = () => ({ w: 0, velocity: 0, step: 0 });
 const four = (values) => values.map((value) => value.toFixed(4));
 
 export function buildTrace(data) {
+  refuseInput(data);
   const { steps, checkpointAt } = data;
   const rates = (count) => Array.from({ length: count }, (_, step) => learningRate(data, step).toFixed(3));
   const whole = fresh();
@@ -57,7 +65,8 @@ export function buildTrace(data) {
   const shippedWeights = train(data, shipped, steps - checkpointAt);
   const resumed = load(text);
   const resumedWeights = train(data, resumed, steps);
-  return {
+  refuseRun(data, { whole, wholeWeights, first, shipped, shippedWeights });
+  const trace = {
     steps, checkpointAt, target: data.target,
     rates: rates(steps),
     whole: four(wholeWeights),
@@ -67,6 +76,8 @@ export function buildTrace(data) {
     end: whole.w.toFixed(4),
     practice: { ...data.practice },
   };
+  refusePace(trace);
+  return trace;
 }
 
 // ---------------------------------------------------------------- timeline
@@ -126,9 +137,10 @@ export function sceneAt(timeline, trace, data, elapsed) {
 const INK = '#e9edf6', DIM = '#9aa5bd', LINE = '#232c40', BG = '#0d1119';
 const GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c', TINT = '#8696b8';
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
-const LEFT = 28, PLOT_X = 84, PLOT_W = 500, FACTS_X = 624;
-const RATE = { top: 80, height: 104, max: 0.26 };
-const WEIGHT = { top: 232, height: 156, max: 4.8 };
+export const LEFT = 28, PLOT_X = 84, PLOT_W = 500, FACTS_X = 624;
+export const RATE = { top: 80, height: 104, max: 0.26 };
+export const WEIGHT = { top: 232, height: 156, max: 4.8 };
+export const CHECKPOINT_LABEL = 'checkpoint, then the machine is lost';
 
 function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
   ctx.font = `${size}px ${MONO}`;
@@ -191,7 +203,7 @@ export function drawScene(ctx, scene) {
     ctx.setLineDash([4, 4]);
     ctx.beginPath(); ctx.moveTo(crashX + 0.5, RATE.top); ctx.lineTo(crashX + 0.5, WEIGHT.top + WEIGHT.height); ctx.stroke();
     ctx.setLineDash([]);
-    label(ctx, 'checkpoint, then the machine is lost', crashX + 8, RATE.top + RATE.height + 30, RED);
+    label(ctx, CHECKPOINT_LABEL, crashX + 8, RATE.top + RATE.height + 30, RED);
     ctx.globalAlpha = 1;
   }
   curve(ctx, RATE, steps, scene.shipped.rates, checkpointAt, scene.shipped.shown, AMBER);
@@ -230,3 +242,88 @@ export function drawScene(ctx, scene) {
   label(ctx, 'the dotted line is the weight that fits the data; the green run lies on top of the one that was never interrupted', LEFT, 468);
   ctx.globalAlpha = 1;
 }
+
+// ------------------------------------------------------------------- limits
+
+// The edges of what this figure can draw truthfully. Each further run is
+// checked against them before it is drawn, and so is the lesson's own.
+export const MAX_STEPS = 248;          // 500 px over 248 steps is 2.016 px a step; over 252 it would be 1.984, less than the 2 px line
+export const CHAR = 0.6 * 10.5;        // a character of a 10.5 px label, measured at 0.6 em, the widest face the figure gets
+export const LABEL_END = 8 + CHECKPOINT_LABEL.length * CHAR;   // the checkpoint's label starts 8 px after its line
+const SETTINGS = ['target', 'steps', 'warmup', 'peak', 'momentum', 'checkpointAt', 'batchNoise', 'practice'];
+const END = /^-?[0-9]+\.[0-9]{4}$/;
+const isNumber = (value) => typeof value === 'number' && Number.isFinite(value);
+const isObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
+const hasFields = (value, fields) => isObject(value) && Object.keys(value).length === fields.length && fields.every((name) => Object.hasOwn(value, name));
+const why = (text) => { throw new Error(`this run cannot be drawn truthfully: ${text}`); };
+const shown = (value) => JSON.stringify(value);
+
+// A number that toFixed here and Python's format print with different last
+// digits: one exactly halfway between two printed numbers (for three decimals
+// an odd multiple of 1/16, for four of 1/32, both exact in binary), where
+// JavaScript takes the number above and Python the even one, here the one below.
+export function printsApart(value, decimals) {
+  const halves = Math.abs(value) * (decimals === 3 ? 16 : 32);
+  return Number.isInteger(halves) && halves % 2 === 1 && Math.floor(Math.abs(value) * 10 ** decimals) % 2 === 0;
+}
+
+// The settings, before the run is trained.
+function refuseInput(data) {
+  if (!hasFields(data, SETTINGS)) why('the settings are an object of exactly target, steps, warmup, peak, momentum, checkpointAt, batchNoise and practice');
+  const { steps, warmup, peak, momentum, target, checkpointAt, batchNoise, practice } = data;
+  if (!(Number.isInteger(steps) && steps % 4 === 0 && steps >= 4 && steps <= MAX_STEPS)) {
+    why(`a run of ${shown(steps)} step${steps === 1 ? '' : 's'}: a run is a whole number of steps from 4 to ${MAX_STEPS} that 4 divides, as the axis of the steps is labeled at its quarters, and over more than ${MAX_STEPS} steps two would stand less than 2 px apart, closer than the line is wide`);
+  }
+  if (!(Number.isInteger(warmup) && warmup >= 2 && warmup <= steps - 2)) {
+    why(`a warmup of ${shown(warmup)}: the caption says the learning rate climbs for the steps of the warmup and then falls, so the warmup is a whole number from 2, as a warmup of one step would start at the peak, to 2 short of the run, as one step short would end on it`);
+  }
+  if (!(isNumber(peak) && peak > 0 && peak <= RATE.max)) why(`a peak of ${shown(peak)}: the learning rate is drawn on a chart from 0 to ${RATE.max}, so the peak is more than 0 and at most ${RATE.max}`);
+  if (!(isNumber(momentum) && momentum > 0 && momentum < 1)) {
+    why(`a momentum of ${shown(momentum)}: a momentum is more than 0, or the velocity in the checkpoint would carry nothing for the caption to say was gone, and less than 1, or the velocity would never fade`);
+  }
+  if (!(isNumber(target) && Number(target.toFixed(1)) === target && target >= 0.4 && target <= WEIGHT.max)) {
+    why(`a target of ${shown(target)}: the target is written with one decimal, and its label stands on the chart of the weight from 0.4, 2.5 px clear of the label 0 at its foot, where 0.3 would touch it, to ${WEIGHT.max}, its top`);
+  }
+  if (!(Number.isInteger(checkpointAt) && steps <= 2 * checkpointAt && PLOT_X + PLOT_W * checkpointAt / steps + LABEL_END + CHAR <= FACTS_X)) {
+    why(`a checkpoint after step ${shown(checkpointAt)} of ${steps}: it is written after a whole number of steps, no fewer than half of the run, as the caption says the batches what shipped trains on again were all trained on before, and early enough that its label, ${(LABEL_END - 8).toFixed(1)} px from 8 px after its line, ends at least a character's width, ${CHAR.toFixed(1)} px, before the facts at ${FACTS_X} px`);
+  }
+  if (!(Array.isArray(batchNoise) && batchNoise.length === steps && batchNoise.every(isNumber))) why(`the batch noise is a list of ${steps} numbers, one for each step`);
+  if (!(hasFields(practice, ['seed', 'whole', 'restarted']) && Number.isInteger(practice.seed) && [practice.whole, practice.restarted].every((end) => typeof end === 'string' && END.test(end))
+    && practice.whole !== practice.restarted)) {
+    why('the practice line needs the seed of the practice run, a whole number, and its two ends, each a number with four decimals, which differ, as the caption says the resumed run ends at one where the other belongs');
+  }
+}
+
+// The run, once it is trained: what the figure prints and draws of it.
+function refuseRun(data, { whole, wholeWeights, first, shipped, shippedWeights }) {
+  const { steps, warmup, target } = data;
+  const rates = Array.from({ length: steps }, (_, step) => learningRate(data, step));
+  const away = Math.abs(shipped.w - whole.w);
+  const halfway = rates.find((rate) => printsApart(rate, 3)) ?? [...wholeWeights, ...shippedWeights, first.w, first.velocity, shipped.w, away].find((value) => printsApart(value, 4));
+  if (halfway !== undefined) why(`${halfway} lies exactly halfway between two printed numbers, where JavaScript takes the one above and Python the even one, here the one below: the figure would print it apart from the solution`);
+  const outside = [...wholeWeights, ...shippedWeights].find((value) => !(value >= 0 && value <= WEIGHT.max));
+  if (outside !== undefined) why(`the weight reaches ${outside.toFixed(4)}, off the chart of the weight, which runs from 0 to ${WEIGHT.max}`);
+  const printed = rates.map((rate) => rate.toFixed(3));
+  const read = printed.indexOf([...printed].sort().reverse()[0]) + 1;
+  if (read !== warmup) why(`the learning rates print the peak, ${printed[read - 1]}, after ${read} of the ${warmup} steps of the warmup: the caption reads the warmup off the printed rates, and would say ${read}`);
+  if (!(Math.abs(whole.w - target) < 0.05)) why(`the run ends at ${whole.w.toFixed(4)}, which does not read as its target, ${target.toFixed(1)}, at one decimal: the caption says it ends close to it`);
+  if (['0.0000', '-0.0000'].includes(first.velocity.toFixed(4))) why('the velocity in the checkpoint prints as zero, so the caption could not say the momentum was gone');
+  if (away * WEIGHT.height / WEIGHT.max < 2) {
+    why(`what shipped ends ${away.toFixed(4)} from the run never interrupted, less than 0.0615, which is 2 px on the chart of the weight, the width of the line: its end would sit on the end of the other`);
+  }
+}
+
+// The captions, read at the calm pace.
+function refusePace(trace) {
+  const fastest = Math.max(...buildTimeline(trace).beats.map((beat) => beat.caption.length / beat.duration));
+  if (fastest > 60) why(`a caption would be read at ${fastest.toFixed(1)} characters a second, more than the 60 the captions keep to`);
+}
+
+// Within these limits the rest of the picture fits. A weight on the chart
+// prints in six characters. The velocity in the checkpoint took the weight a
+// step of the learning rate times itself without leaving the chart, so it is
+// at most 4.8 over that rate, which is at least 0.40 of the peak (the
+// checkpoint stands from half to 0.598 of the run); and the warmup is read off
+// the printed rates only when the peak prints above 0.000, at 0.0005 or more.
+// So the velocity is at most 24000, and its line of facts, at most 35
+// characters from 624 px, ends by 845 px of the 900.

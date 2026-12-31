@@ -108,6 +108,10 @@ export const content = {
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks every verdict against a scan of brackets and quotes written for the tests, that an output the teacher did not finish is dropped whatever its text, that every cut of a finished answer is refused, the counts by reason, the mean and its refusal of an empty list, and the practice variation with four wrong versions of it, and pins the animation fixtures to the solution. The seeded property checks and the measurement of what shipped are in test_measurements.py, in the project download.' },
     { path: 'python/fixtures/outputs.json', role: 'fixture', language: 'json',
       description: 'The seven outputs, the limit, and the sentences for the reasons exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further teacher runs that the animation replays after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further teacher run; only the tests read it.' },
   ],
 
   evidence: (

@@ -1,0 +1,205 @@
+[
+ {
+  "limit": 24,
+  "outputs": [
+   {
+    "id": "d1",
+    "finish": "length",
+    "tokens": 24,
+    "words": 163,
+    "tail": "19:55 but never ca",
+    "problem": "length",
+    "why": "cut off at the limit of 24 tokens",
+    "again": true
+   },
+   {
+    "id": "d2",
+    "finish": "stop",
+    "tokens": 19,
+    "words": 34,
+    "tail": "\"refund the soup\"}",
+    "problem": null,
+    "why": null,
+    "again": false
+   },
+   {
+    "id": "d3",
+    "finish": "filtered",
+    "tokens": 0,
+    "words": 58,
+    "tail": "",
+    "problem": "filtered",
+    "why": "stopped by a filter",
+    "again": false
+   },
+   {
+    "id": "d4",
+    "finish": "stop",
+    "tokens": 15,
+    "words": 52,
+    "tail": "t change the phone",
+    "problem": "broken",
+    "why": "the text is not a complete JSON object",
+    "again": true
+   },
+   {
+    "id": "d5",
+    "finish": "stop",
+    "tokens": 22,
+    "words": 48,
+    "tail": "\"ask the courier\"}",
+    "problem": null,
+    "why": null,
+    "again": false
+   },
+   {
+    "id": "d6",
+    "finish": "length",
+    "tokens": 24,
+    "words": 139,
+    "tail": "ant cancelled, and",
+    "problem": "length",
+    "why": "cut off at the limit of 24 tokens",
+    "again": true
+   }
+  ],
+  "kept": [
+   "d2",
+   "d5"
+  ],
+  "reasons": [
+   {
+    "problem": "length",
+    "why": "cut off at the limit of 24 tokens",
+    "count": 2
+   },
+   {
+    "problem": "filtered",
+    "why": "stopped by a filter",
+    "count": 1
+   },
+   {
+    "problem": "broken",
+    "why": "the text is not a complete JSON object",
+    "count": 1
+   }
+  ],
+  "meanKept": "41",
+  "meanCut": "151",
+  "again": [
+   "d1",
+   "d4",
+   "d6"
+  ],
+  "forGood": [
+   "d3"
+  ]
+ },
+ {
+  "limit": 40,
+  "outputs": [
+   {
+    "id": "a1",
+    "finish": "stop",
+    "tokens": 26,
+    "words": 47,
+    "tail": ": \"trace the bag\"}",
+    "problem": null,
+    "why": null,
+    "again": false
+   },
+   {
+    "id": "a2",
+    "finish": "stop",
+    "tokens": 20,
+    "words": 57,
+    "tail": "legs and was given",
+    "problem": "broken",
+    "why": "the text is not a complete JSON object",
+    "again": true
+   },
+   {
+    "id": "a3",
+    "finish": "length",
+    "tokens": 40,
+    "words": 226,
+    "tail": "EUR for a room and",
+    "problem": "length",
+    "why": "cut off at the limit of 40 tokens",
+    "again": true
+   },
+   {
+    "id": "a4",
+    "finish": "stop",
+    "tokens": 26,
+    "words": 38,
+    "tail": "d the return leg\"}",
+    "problem": null,
+    "why": null,
+    "again": false
+   },
+   {
+    "id": "a5",
+    "finish": "filtered",
+    "tokens": 0,
+    "words": 71,
+    "tail": "",
+    "problem": "filtered",
+    "why": "stopped by a filter",
+    "again": false
+   },
+   {
+    "id": "a6",
+    "finish": "stop",
+    "tokens": 27,
+    "words": 59,
+    "tail": "he missing miles\"}",
+    "problem": null,
+    "why": null,
+    "again": false
+   },
+   {
+    "id": "a7",
+    "finish": "length",
+    "tokens": 40,
+    "words": 212,
+    "tail": "ion and waited for",
+    "problem": "length",
+    "why": "cut off at the limit of 40 tokens",
+    "again": true
+   }
+  ],
+  "kept": [
+   "a1",
+   "a4",
+   "a6"
+  ],
+  "reasons": [
+   {
+    "problem": "broken",
+    "why": "the text is not a complete JSON object",
+    "count": 1
+   },
+   {
+    "problem": "length",
+    "why": "cut off at the limit of 40 tokens",
+    "count": 2
+   },
+   {
+    "problem": "filtered",
+    "why": "stopped by a filter",
+    "count": 1
+   }
+  ],
+  "meanKept": "48",
+  "meanCut": "219",
+  "again": [
+   "a2",
+   "a3",
+   "a7"
+  ],
+  "forGood": [
+   "a5"
+  ]
+ }
+]

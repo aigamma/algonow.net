@@ -4,7 +4,10 @@
 // trace, laid out on a reading-pace timeline, and turned into a drawable
 // scene for any moment. Tests compare the trace with
 // python/fixtures/expected-trace.json, which the Python suite derives from
-// the real functions, so the picture cannot drift.
+// the real functions, so the picture cannot drift. After each rest the figure
+// replays two further teacher runs (python/fixtures/alternate-inputs.json),
+// whose traces the Python suite derives the same way; buildTrace refuses any
+// run the captions cannot state truthfully or the picture cannot hold.
 
 import { ease, ramp } from '../../../src/viz/lessonMotion.js';
 
@@ -50,13 +53,139 @@ export function meanWords(outputs) {
 // to_send_again from practice_answer.py: the ids that are worth a second try.
 export const toSendAgain = (outputs) => outputs.filter((output) => ['length', 'broken'].includes(problem(output))).map((output) => output.id);
 
+// ------------------------------------------------------------------ limits
+
+// The figure draws any teacher run whose captions stay true and whose picture fits. buildTrace refuses every other
+// input with the first limit it breaks, in words that say what would go wrong.
+export const PREFIX = 'these outputs cannot be drawn truthfully: ';
+export const FIELDS = ['limit', 'why', 'outputs'];
+export const OUTPUT_FIELDS = ['id', 'finish', 'tokens', 'words', 'text'];
+export const FINISHES = ['stop', 'length', 'filtered'];   // the reasons for ending that the captions and the verdicts name
+export const LIMIT_MIN = 2;          // an output that ended with stop wrote at least one token and fewer than the limit
+export const LIMIT_MAX = 9999;       // the counts of tokens are written from 310 px: four digits end 14.8 px before the column of the ends of the texts, at 350
+export const ROWS_MAX = 7;           // seven rows end at 264 px; an eighth would meet the line of what shipped, at 296
+export const AGAIN_MAX = 3;          // the marks of the outputs sent again grow 0.5 s apart from 0.5 s: three have grown when the practice line rises in at 2.2 s
+export const PACE = 60;              // characters a second that a caption can be read at
+const ID = /^[a-z][1-9]$/;           // a letter and a digit, as t1: the ring on an id is 22 px wide, and two characters end 5.4 px inside it
+const PRINTABLE = /^[\x20-\x7e]*$/;
+// The sentences of the lesson, which name the limit.
+export const sentencesFor = (limit) => ({ length: `cut off at the limit of ${limit} tokens`, filtered: 'stopped by a filter', broken: 'the text is not a complete JSON object' });
+
+const refuse = (reason) => { throw new RangeError(PREFIX + reason); };
+const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+const keyed = (value, keys) => isRecord(value) && Object.keys(value).length === keys.length && keys.every((key) => Object.hasOwn(value, key));
+const shown = (value) => JSON.stringify(value) ?? String(value);
+const within = (value, least, most) => Number.isSafeInteger(value) && value >= least && value <= most;
+
+// How a text reads as an answer the teacher writes, a flat JSON object of string values, as
+// {"category": "billing", "summary": "charged twice"}: complete when its object closes, cut when it stops before, empty, or
+// null when it is none of these. JSON.parse and Python's json.loads read every such text alike.
+const STEP = {
+  start: (char) => (char === '{' ? 'open' : null),
+  open: (char) => (char === '"' ? 'key' : null),
+  key: (char) => (/[a-z_]/.test(char) ? 'name' : null),
+  name: (char) => (/[a-z_]/.test(char) ? 'name' : char === '"' ? 'named' : null),
+  named: (char) => (char === ':' ? 'colon' : null),
+  colon: (char) => (char === ' ' ? 'value' : null),
+  value: (char) => (char === '"' ? 'string' : null),
+  string: (char) => (char === '"' ? 'said' : char === '\\' ? null : 'string'),
+  said: (char) => (char === ',' ? 'comma' : char === '}' ? 'end' : null),
+  comma: (char) => (char === ' ' ? 'open' : null),
+  end: () => null,
+};
+export function shapeOf(text) {
+  if (text === '') return 'empty';
+  let state = 'start';
+  for (const char of text) {
+    state = STEP[state](char);
+    if (state === null) return null;
+  }
+  return state === 'end' ? 'complete' : 'cut';
+}
+const SHAPES = { stop: ['complete', 'cut'], length: ['cut'], filtered: ['empty'] };
+
+function refuseInput(data) {
+  if (!keyed(data, FIELDS)) refuse(`the input holds exactly ${FIELDS.slice(0, -1).join(', ')} and ${FIELDS.at(-1)}`);
+  const { limit, why: sentences, outputs } = data;
+  if (!within(limit, LIMIT_MIN, LIMIT_MAX)) {
+    refuse(`the limit is ${shown(limit)}: a whole number of tokens from ${LIMIT_MIN}, so that an output that ended with stop wrote fewer, to ${LIMIT_MAX}, so that each count of tokens ends at least 10 px before the column of the ends of the texts`);
+  }
+  const lesson = sentencesFor(limit);
+  if (!(keyed(sentences, Object.keys(lesson)) && Object.keys(lesson).every((code) => sentences[code] === lesson[code]))) {
+    refuse(`the sentences are ${shown(sentences)}: those of the lesson, ${shown(lesson)}, the first of which names the limit`);
+  }
+  if (!(Array.isArray(outputs) && outputs.length <= ROWS_MAX)) {
+    refuse(`the outputs are ${Array.isArray(outputs) ? `${outputs.length} outputs` : shown(outputs)}: a list of at most ${ROWS_MAX}, as seven rows end at 264 px and an eighth would meet the line of what shipped, at 296`);
+  }
+  const odd = outputs.find((output) => !keyed(output, OUTPUT_FIELDS));
+  if (odd !== undefined) refuse(`an output is ${shown(odd)}: each holds exactly ${OUTPUT_FIELDS.slice(0, -1).join(', ')} and ${OUTPUT_FIELDS.at(-1)}`);
+  const badId = outputs.find((output) => typeof output.id !== 'string' || !ID.test(output.id));
+  if (badId) refuse(`an id is ${shown(badId.id)}: a letter a to z and a digit from 1, as t1, as the ring on an id is 22 px wide`);
+  const ids = outputs.map((output) => output.id);
+  if (new Set(ids).size !== ids.length) refuse(`the ids are ${ids.join(', ')}: no two the same, as each verdict is found by its id`);
+  const badFinish = outputs.find((output) => !FINISHES.includes(output.finish));
+  if (badFinish) refuse(`${badFinish.id} ended with ${shown(badFinish.finish)}: ${FINISHES.slice(0, -1).join(', ')} or ${FINISHES.at(-1)}, the reasons the captions name`);
+  const badText = outputs.find((output) => typeof output.text !== 'string' || !PRINTABLE.test(output.text) || shapeOf(output.text) === null);
+  if (badText) {
+    refuse(`the text of ${badText.id} is ${shown(badText.text)}: a JSON object of string values as the teacher writes one, {"key": "value", "key": "value"}, with keys of a to z and _ and values of printable characters but quotes and backslashes, or the start of one, so that JSON.parse and Python's json.loads read it alike`);
+  }
+  const misfit = outputs.find((output) => !SHAPES[output.finish].includes(shapeOf(output.text)));
+  if (misfit) {
+    refuse(`${misfit.id} ended with ${misfit.finish} and its text is ${shapeOf(misfit.text)}: an output that ran into the limit stops before its object closes, one stopped by a filter has no text, and one that ended with stop has some, as the ends of the texts show`);
+  }
+  const tokens = { stop: [1, limit - 1], length: [limit, limit], filtered: [0, 0] };
+  const badTokens = outputs.find((output) => !within(output.tokens, ...tokens[output.finish]));
+  if (badTokens) {
+    refuse(`${badTokens.id} ended with ${badTokens.finish} and wrote ${shown(badTokens.tokens)} tokens: one that ended with stop wrote 1 to ${limit - 1}, one that ran into the limit ${limit}, and one stopped by a filter none, so that a bar reaches the limit exactly when its output ran into it`);
+  }
+  const badWords = outputs.find((output) => !within(output.words, 1, Number.MAX_SAFE_INTEGER));
+  if (badWords) refuse(`the ticket of ${badWords.id} has ${shown(badWords.words)} words: a whole number from 1 that JavaScript holds exactly`);
+  const count = (finish, shape) => outputs.filter((output) => output.finish === finish && (shape === undefined || shapeOf(output.text) === shape)).length;
+  const broken = count('stop', 'cut');
+  if (broken !== 1) refuse(`${broken} outputs end with stop while their text breaks off: exactly one, as the caption of the second check says "says stop, and its text breaks off" of it`);
+  const filtered = count('filtered');
+  if (filtered !== 1) refuse(`${filtered} outputs were stopped by a filter: exactly one, as the practice says it "is dropped for good"`);
+  const cut = count('length');
+  if (cut < 2) refuse(`${cut} of the outputs ran into the limit: two or more, as the captions count them in the plural`);
+  if (cut + broken > AGAIN_MAX) {
+    refuse(`${cut + broken} outputs are worth a second try: at most ${AGAIN_MAX}, as their marks grow 0.5 s apart from 0.5 s and three have grown when the practice line rises in at 2.2 s`);
+  }
+  const kept = count('stop', 'complete');
+  if (kept < 2) refuse(`${kept} of the outputs can be kept: two or more, as the captions count them in the plural`);
+}
+
+// The run, as the captions and the bars of words tell it.
+function refuseModel(trace, data) {
+  const kept = data.outputs.filter((output) => trace.kept.includes(output.id));
+  const cut = data.outputs.filter((output) => output.finish === 'length');
+  const longest = Math.max(...kept.map((output) => output.words));
+  const shortest = Math.min(...cut.map((output) => output.words));
+  if (longest >= shortest) {
+    refuse(`a kept output's ticket has ${longest} words and one cut off ${shortest}: every ticket cut off is longer than every kept one, as the caption says the student would never see a long ticket`);
+  }
+  // Before the halves: the label bounds the words, so that every mean below is exact in both languages.
+  const label = `${trace.meanCut}: the outputs that were cut off`;
+  const end = WORDS_X + Number(trace.meanCut) * WORD_PX + 8 + label.length * 10.5 * 0.6;
+  if (end > W - LEFT) refuse(`the label of the bar of the tickets cut off would end at ${end.toFixed(1)} px: by ${W - LEFT}, the margin of the left`);
+  for (const [group, outputs] of [['kept', kept], ['cut off', cut]]) {
+    const twice = 2 * meanWords(outputs);
+    if (Number.isInteger(twice) && twice % 2 === 1) refuse(`the tickets of the outputs ${group} have ${twice / 2} words on average, a half: toFixed and Python's format round a half apart`);
+  }
+}
+
+function refusePace(timeline) {
+  const fast = timeline.beats.find((beat) => beat.caption.length / beat.duration > PACE);
+  if (fast) refuse(`the caption of the step ${fast.kind} is read at ${(fast.caption.length / fast.duration).toFixed(1)} characters a second: at most ${PACE}`);
+}
+
 export function buildTrace(data) {
+  refuseInput(data);
   const { outputs, limit, why } = data;
   const [kept, dropped] = split(outputs);
   const reasons = new Map(dropped);
   const again = toSendAgain(outputs);
   const sentence = (code) => why[code] ?? code;
-  return {
+  const trace = {
     limit,
     outputs: outputs.map((output) => ({ id: output.id, finish: output.finish, tokens: output.tokens, words: output.words, tail: output.text.slice(-18),
       problem: reasons.get(output.id) ?? null, why: reasons.has(output.id) ? sentence(reasons.get(output.id)) : null, again: again.includes(output.id) })),
@@ -67,6 +196,9 @@ export function buildTrace(data) {
     again,
     forGood: dropped.map(([id]) => id).filter((id) => !again.includes(id)),
   };
+  refuseModel(trace, data);
+  refusePace(buildTimeline(trace));
+  return trace;
 }
 
 // ---------------------------------------------------------------- timeline

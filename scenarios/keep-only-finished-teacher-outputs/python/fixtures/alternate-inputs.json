@@ -1,0 +1,113 @@
+[
+ {
+  "limit": 24,
+  "why": {
+   "length": "cut off at the limit of 24 tokens",
+   "filtered": "stopped by a filter",
+   "broken": "the text is not a complete JSON object"
+  },
+  "outputs": [
+   {
+    "id": "d1",
+    "finish": "length",
+    "tokens": 24,
+    "words": 163,
+    "text": "{\"category\": \"missing\", \"summary\": \"a dinner for six was marked delivered at 19:55 but never ca"
+   },
+   {
+    "id": "d2",
+    "finish": "stop",
+    "tokens": 19,
+    "words": 34,
+    "text": "{\"category\": \"refund\", \"summary\": \"soup missing\", \"next\": \"refund the soup\"}"
+   },
+   {
+    "id": "d3",
+    "finish": "filtered",
+    "tokens": 0,
+    "words": 58,
+    "text": ""
+   },
+   {
+    "id": "d4",
+    "finish": "stop",
+    "tokens": 15,
+    "words": 52,
+    "text": "{\"category\": \"account\", \"summary\": \"cannot change the phone"
+   },
+   {
+    "id": "d5",
+    "finish": "stop",
+    "tokens": 22,
+    "words": 48,
+    "text": "{\"category\": \"courier\", \"summary\": \"left at the wrong door\", \"next\": \"ask the courier\"}"
+   },
+   {
+    "id": "d6",
+    "finish": "length",
+    "tokens": 24,
+    "words": 139,
+    "text": "{\"category\": \"refund\", \"summary\": \"charged twice for an order that the restaurant cancelled, and"
+   }
+  ]
+ },
+ {
+  "limit": 40,
+  "why": {
+   "length": "cut off at the limit of 40 tokens",
+   "filtered": "stopped by a filter",
+   "broken": "the text is not a complete JSON object"
+  },
+  "outputs": [
+   {
+    "id": "a1",
+    "finish": "stop",
+    "tokens": 26,
+    "words": 47,
+    "text": "{\"category\": \"baggage\", \"summary\": \"bag missing after flight 212 from Lisbon\", \"next\": \"trace the bag\"}"
+   },
+   {
+    "id": "a2",
+    "finish": "stop",
+    "tokens": 20,
+    "words": 57,
+    "text": "{\"category\": \"seat\", \"summary\": \"paid for an aisle seat on both legs and was given"
+   },
+   {
+    "id": "a3",
+    "finish": "length",
+    "tokens": 40,
+    "words": 226,
+    "text": "{\"category\": \"rebooking\", \"summary\": \"the connection in Frankfurt was cancelled at the gate, rebooked for the next day with no hotel, paid 140 EUR for a room and"
+   },
+   {
+    "id": "a4",
+    "finish": "stop",
+    "tokens": 26,
+    "words": 38,
+    "text": "{\"category\": \"refund\", \"summary\": \"wants the unused return leg refunded\", \"next\": \"refund the return leg\"}"
+   },
+   {
+    "id": "a5",
+    "finish": "filtered",
+    "tokens": 0,
+    "words": 71,
+    "text": ""
+   },
+   {
+    "id": "a6",
+    "finish": "stop",
+    "tokens": 27,
+    "words": 59,
+    "text": "{\"category\": \"loyalty\", \"summary\": \"miles from the May trip never posted\", \"next\": \"add the missing miles\"}"
+   },
+   {
+    "id": "a7",
+    "finish": "length",
+    "tokens": 40,
+    "words": 212,
+    "text": "{\"category\": \"assistance\", \"summary\": \"wheelchair help was booked for an 84 year old mother, nobody came to the gate, she missed the connection and waited for"
+   }
+  ]
+ }
+]

@@ -98,6 +98,10 @@ export const content = {
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks the slices and the sort the lesson uses, both rules against steps found another way (by taking the lowest loss again and again), equal losses, a keep below one, what is on disk after every save, that the rule never misses a checkpoint it deleted, and the practice variation with six wrong versions of it, and pins the animation fixtures to the solution. The seeded property checks and the measurement of what shipped are in test_measurements.py, in the project download.' },
     { path: 'python/fixtures/checkpoints.json', role: 'fixture', language: 'json',
       description: 'The room on disk and the ten checkpoints exactly as the lesson files define them, with the run of the practice variation (null stands for its loss that is not a number); the animation runs on this copy and a test pins it to the files.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further fine-tuning runs that the animation replays after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further run; only the tests read it.' },
   ],
 
   evidence: (

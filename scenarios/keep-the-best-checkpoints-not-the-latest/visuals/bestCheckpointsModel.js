@@ -4,7 +4,8 @@
 // laid out on a reading-pace timeline, and turned into a drawable scene for
 // any moment. Tests compare the trace with python/fixtures/expected-trace.json,
 // which the Python suite derives from the real functions, so the picture
-// cannot drift.
+// cannot drift. After each rest the figure replays two further runs, and
+// buildTrace refuses any checkpoints it cannot draw truthfully.
 
 import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
 
@@ -60,7 +61,108 @@ export function lowest(checkpoints, steps) {
 // The practice run of the fixture has null where the Python file has a loss that is not a number.
 export const practiceRun = (data) => data.practice.run.map((checkpoint) => ({ step: checkpoint.step, loss: checkpoint.loss === null ? NaN : checkpoint.loss }));
 
+// ------------------------------------------------------------------ limits
+
+// The figure draws any run whose steps it can tell truthfully and whose picture fits: the lesson's own and two further
+// runs (python/fixtures/alternate-inputs.json), which it replays after each rest. Anything else is refused here, with
+// the first limit it breaks, and the Python suite mirrors every limit in the same order.
+export const PREFIX = 'these checkpoints cannot be drawn truthfully: ';
+export const FIELDS = ['keep', 'checkpoints', 'practice'];
+export const FEWEST = 8;                 // four saves while the loss falls, two after it turns, one where the rules part, and one more at least
+export const MOST = 10;                  // the chart has room for 10 columns: the tenth stands at 833 px, and an eleventh would stand at 906
+export const MOST_STEP = 99999999;       // a step is written on its tile, 60 px wide, 4 px clear of each side: 8 digits take 50.4 px, 9 would take 56.7
+export const TURN = 3;                   // the lowest loss is the fourth checkpoint: the first step shows four saves while the loss falls
+export const PART = 6;                   // the rules part after the seventh: the third step has that save to itself
+export const LONGEST_LINE = 133;         // a line of 133 characters, written from 28 px, ends at 865.9, within the canvas less its margin, 872
+
+const cannotDraw = (reason) => { throw new RangeError(PREFIX + reason); };
+const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+const keyed = (value, keys) => isRecord(value) && Object.keys(value).length === keys.length && keys.every((name) => Object.hasOwn(value, name));
+const shown = (value) => JSON.stringify(value) ?? String(value);
+const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
+const wholeStep = (value) => Number.isInteger(value) && value >= 1 && value <= MOST_STEP;
+
+function refuseInput(data) {
+  if (!keyed(data, FIELDS)) cannotDraw(`the input holds exactly ${and(FIELDS)}`);
+  const { keep, checkpoints, practice } = data;
+  if (!(Number.isInteger(keep) && keep >= 1)) cannotDraw(`the keep is ${shown(keep)}: a whole number of 1 or more, as the rule keeps that many of the lowest losses, and the functions refuse fewer`);
+  if (!(Array.isArray(checkpoints) && checkpoints.length >= FEWEST && checkpoints.length <= MOST)) {
+    cannotDraw(`${Array.isArray(checkpoints) ? `there ${checkpoints.length === 1 ? 'is' : 'are'} ${plural(checkpoints.length, 'checkpoint')}` : `the checkpoints are ${shown(checkpoints)}`}: a list of ${FEWEST} to ${MOST}, as the steps show four saves while the loss falls, two after it turns, one where the rules part and one or more while it keeps rising, and the chart has room for ${MOST} columns: the tenth stands at 833 px, and an eleventh would stand at 906, past the canvas at 900`);
+  }
+  const odd = checkpoints.findIndex((checkpoint) => !keyed(checkpoint, ['step', 'loss']));
+  if (odd >= 0) cannotDraw(`checkpoint ${odd + 1} is ${shown(checkpoints[odd])}: exactly a step and a loss`);
+  const unstepped = checkpoints.findIndex(({ step }) => !wholeStep(step));
+  if (unstepped >= 0) cannotDraw(`the step of checkpoint ${unstepped + 1} is ${shown(checkpoints[unstepped].step)}: a whole number from 1 to ${MOST_STEP}, as it is written on its tile, 60 px wide, 4 px clear of each side: 8 digits take 50.4 px at 0.6 em of 10.5 px, and 9 would take 56.7`);
+  const steps = checkpoints.map(({ step }) => step);
+  const apart = steps[1] - steps[0];
+  if (!(apart > 0 && steps.every((step, place) => step === steps[0] + place * apart))) {
+    cannotDraw(`the steps are ${steps.join(' ')}: they rise by the same amount at every save, as the chart sets the saves the same distance apart`);
+  }
+  const unwritten = checkpoints.findIndex(({ loss }) => !(typeof loss === 'number' && loss >= FLOOR && loss <= CEILING && Math.round(loss * 100) / 100 === loss));
+  if (unwritten >= 0) {
+    cannotDraw(`the loss of checkpoint ${unwritten + 1} is ${shown(checkpoints[unwritten].loss)}: a number from 1.00 to 2.00 with at most two decimals, as the chart draws the loss from 1.0 at its foot to 2.0 at its top and writes it with two decimals`);
+  }
+  if (!keyed(practice, ['keep', 'run'])) cannotDraw(`the practice is ${shown(practice)}: exactly a keep and a run`);
+  if (!(Array.isArray(practice.run) && practice.run.every((checkpoint) => keyed(checkpoint, ['step', 'loss'])))) {
+    cannotDraw(`the run of the practice is ${shown(practice.run)}: a list of checkpoints, each exactly a step and a loss`);
+  }
+  const practiceSteps = practice.run.map(({ step }) => step);
+  if (!practiceSteps.every((step, place) => wholeStep(step) && (place === 0 || step > practiceSteps[place - 1]))) {
+    cannotDraw(`the steps of the practice are ${shown(practiceSteps)}: whole numbers from 1 to ${MOST_STEP} that rise at every save, as each names one checkpoint and the latest is the last`);
+  }
+  const losses = practice.run.map(({ loss }) => loss);
+  if (!(losses.every((loss) => loss === null || typeof loss === 'number') && losses.filter((loss) => loss === null).length === 1)) {
+    cannotDraw(`the losses of the practice are ${shown(losses)}: numbers, and null once, as the practice says that one evaluation fails and its loss is not a number`);
+  }
+  if (!(Number.isInteger(practice.keep) && practice.keep >= 1 && practice.keep <= practice.run.length)) {
+    cannotDraw(`the keep of the practice is ${shown(practice.keep)}: a whole number from 1 to ${practice.run.length}, the checkpoints of its run, as room for more keeps the same checkpoints as room for all of them`);
+  }
+}
+
+// The line of the practice at the foot of the figure, which grows with its steps, written by one function for the
+// drawing and for the limit.
+export const practiceLineOf = (practice) => `practice: step ${practice.failed.join(' ')} has a loss that is not a number. With room for ${practice.keep}, steps ${practice.kept.join(' ')} stay`;
+
+// The steps tell of a loss that falls at each of the first four saves to the lowest of the run and rises at every save
+// after it; of two rules that keep the same checkpoints until the seventh save, where as shipped the best is deleted; of
+// two or more steps that stay in the practice; and the line of the practice fits the canvas.
+function refuseTrace(trace) {
+  const { checkpoints, shipped, best, partedAt, practice } = trace;
+  const steps = checkpoints.map(({ step }) => step);
+  const turn = steps.indexOf(best.step);
+  if (turn !== TURN) {
+    cannotDraw(`the lowest loss of the run, ${two(best.loss)}, is that of checkpoint ${turn + 1}, at step ${best.step}: of checkpoint ${TURN + 1}, as the first step shows the loss falling over four saves to it`);
+  }
+  const rising = checkpoints.findIndex((checkpoint, place) => place > 0 && place <= TURN && checkpoint.loss >= checkpoints[place - 1].loss);
+  if (rising >= 0) {
+    cannotDraw(`the loss goes from ${two(checkpoints[rising - 1].loss)} to ${two(checkpoints[rising].loss)} at the save at step ${steps[rising]}: it falls at every save to the lowest, as the first step says`);
+  }
+  const falling = checkpoints.findIndex((checkpoint, place) => place > TURN && checkpoint.loss <= checkpoints[place - 1].loss);
+  if (falling >= 0) {
+    cannotDraw(`the loss goes from ${two(checkpoints[falling - 1].loss)} to ${two(checkpoints[falling].loss)} at the save at step ${steps[falling]}: it rises at every save after the lowest, as the steps after it say`);
+  }
+  const parted = steps.indexOf(partedAt);
+  if (parted !== PART) {
+    cannotDraw(`${partedAt === undefined ? 'the two rules never part' : `the two rules part after the save at step ${partedAt}, checkpoint ${parted + 1}`}: after checkpoint ${PART + 1}, as the first steps show them keeping the same checkpoints and the third has the save at which they part to itself`);
+  }
+  if (shipped[PART].includes(best.step)) {
+    cannotDraw(`as shipped the best checkpoint, step ${best.step}, is still on disk after the save at step ${partedAt}, where the rules part: it is deleted there, as the third step says`);
+  }
+  if (practice.kept.length < 2) {
+    cannotDraw(`with room for ${practice.keep}, only step ${practice.kept[0]} of the practice stays: two or more, as the practice names the steps that stay`);
+  }
+  const line = practiceLineOf(practice);
+  if (line.length > LONGEST_LINE) cannotDraw(`the line of the practice has ${line.length} characters: at most ${LONGEST_LINE}, which written from 28 px end at 865.9, within the canvas less its margin, 872`);
+}
+
 export function buildTrace(data) {
+  refuseInput(data);
+  const trace = traceOf(data);
+  refuseTrace(trace);
+  return trace;
+}
+
+function traceOf(data) {
   const { keep, checkpoints } = data;
   const every = checkpoints.map((checkpoint) => checkpoint.step);
   const old = run(checkpoints, keep, keptShipped);
@@ -298,7 +400,7 @@ export function drawScene(ctx, scene) {
   say(scene.shippedLine, `as shipped, step ${scene.best.step} is deleted after the save at step ${scene.partedAt}: it had the lowest loss of the run, ${scene.best.loss.toFixed(2)}`, LEFT, 352, RED);
   say(scene.leftLine, `at the end the lowest loss on disk as shipped is ${scene.leftShipped.loss.toFixed(2)}, at step ${scene.leftShipped.step}`, LEFT, 370, RED);
   say(scene.ruleLine, `with the rule it is ${scene.leftRule.loss.toFixed(2)}, at step ${scene.leftRule.step}: the ${scene.keep} lowest losses and the latest checkpoint are on disk`, LEFT, 388, GREEN);
-  say(scene.practiceLine, `practice: step ${scene.practice.failed.join(' ')} has a loss that is not a number. With room for ${scene.practice.keep}, steps ${scene.practice.kept.join(' ')} stay`, LEFT, 406, AMBER);
+  say(scene.practiceLine, practiceLineOf(scene.practice), LEFT, 406, AMBER);
 
   // The key.
   let x = LEFT;

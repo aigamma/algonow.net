@@ -1,0 +1,208 @@
+[
+ {
+  "k": 5,
+  "queries": [
+   {
+    "text": "rotate an api key",
+    "judged": {
+     "a": 2,
+     "e": 0,
+     "b": 1,
+     "f": 0,
+     "c": 1,
+     "d": 1
+    },
+    "old": [
+     "a",
+     "e",
+     "b",
+     "f",
+     "c"
+    ],
+    "new": [
+     "b",
+     "c",
+     "d",
+     "x1",
+     "a"
+    ]
+   },
+   {
+    "text": "paginate the results",
+    "judged": {
+     "a": 2,
+     "b": 1,
+     "c": 0,
+     "d": 0,
+     "e": 0
+    },
+    "old": [
+     "a",
+     "b",
+     "c",
+     "d",
+     "e"
+    ],
+    "new": [
+     "b",
+     "x2",
+     "c",
+     "a",
+     "d"
+    ]
+   },
+   {
+    "text": "verify a webhook",
+    "judged": {
+     "d": 0,
+     "a": 2,
+     "b": 2,
+     "c": 1,
+     "e": 0,
+     "f": 0
+    },
+    "old": [
+     "d",
+     "a",
+     "b",
+     "c",
+     "e"
+    ],
+    "new": [
+     "c",
+     "a",
+     "d",
+     "b",
+     "e"
+    ]
+   },
+   {
+    "text": "set a rate limit",
+    "judged": {
+     "c": 0,
+     "a": 2,
+     "d": 0,
+     "b": 1,
+     "e": 0
+    },
+    "old": [
+     "c",
+     "a",
+     "d",
+     "b",
+     "e"
+    ],
+    "new": [
+     "b",
+     "c",
+     "d",
+     "a",
+     "e"
+    ]
+   }
+  ]
+ },
+ {
+  "k": 5,
+  "queries": [
+   {
+    "text": "cancel my booking",
+    "judged": {
+     "a": 2,
+     "d": 0,
+     "e": 0,
+     "b": 1,
+     "f": 0,
+     "c": 0
+    },
+    "old": [
+     "a",
+     "d",
+     "e",
+     "b",
+     "f"
+    ],
+    "new": [
+     "b",
+     "x1",
+     "a",
+     "c",
+     "d"
+    ]
+   },
+   {
+    "text": "add a checked bag",
+    "judged": {
+     "a": 2,
+     "c": 1,
+     "b": 1,
+     "d": 0,
+     "e": 0
+    },
+    "old": [
+     "a",
+     "c",
+     "b",
+     "d",
+     "e"
+    ],
+    "new": [
+     "c",
+     "x2",
+     "d",
+     "a",
+     "b"
+    ]
+   },
+   {
+    "text": "change a passenger name",
+    "judged": {
+     "c": 0,
+     "d": 0,
+     "a": 2,
+     "b": 1,
+     "e": 0,
+     "f": 0
+    },
+    "old": [
+     "c",
+     "d",
+     "a",
+     "b",
+     "e"
+    ],
+    "new": [
+     "b",
+     "x3",
+     "x4",
+     "a",
+     "c"
+    ]
+   },
+   {
+    "text": "get a receipt",
+    "judged": {
+     "d": 0,
+     "a": 2,
+     "c": 0,
+     "b": 1,
+     "e": 0
+    },
+    "old": [
+     "d",
+     "a",
+     "c",
+     "b",
+     "e"
+    ],
+    "new": [
+     "b",
+     "c",
+     "d",
+     "a",
+     "e"
+    ]
+   }
+  ]
+ }
+]

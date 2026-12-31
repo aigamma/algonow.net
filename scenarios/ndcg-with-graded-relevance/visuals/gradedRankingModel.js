@@ -4,7 +4,9 @@
 // recorded as a trace, laid out on a reading-pace timeline, and turned into a
 // drawable scene for any moment. Tests compare the trace with
 // python/fixtures/expected-trace.json, which the Python suite derives from the
-// real functions, so the picture cannot drift.
+// real functions, so the picture cannot drift. After each rest the figure
+// replays two further inputs (python/fixtures/alternate-inputs.json), and
+// buildTrace refuses any input it could not draw truthfully, with the reason.
 
 import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
 
@@ -42,7 +44,118 @@ export const ndcgJudgedOnly = (ranking, judged, k) => ndcg(ranking.filter((page)
 const four = (value) => value.toFixed(4);
 const mean = (values) => values.reduce((sum, value) => sum + value, 0) / values.length;
 
+// ------------------------------------------------------------------ limits
+
+// The inputs the figure can draw truthfully. Any other is refused with the first limit it breaks, in words that say
+// what would go wrong.
+export const PREFIX = 'these queries cannot be drawn truthfully: ';
+export const FIELDS = ['k', 'queries'];
+export const QUERY_FIELDS = ['text', 'judged', 'old', 'new'];
+export const RANKS = 5;              // the figure has a column for each of five ranks
+export const QUERY_COUNT = 4;        // the table has a row for each of four queries above the means, which a fifth would run into
+export const TEXT_MAX = 26;          // "query: " and 26 characters at 28 px end at 235.9 px, 7.2 px before the label of rank 1 at 243.1
+export const TABLE_MAX = 42;         // a query of 42 characters in the table ends at 292.6 px, 7.4 px before the column of MRR at 300
+export const JUDGED_MIN = 5;         // the best possible order of the first query fills its five ranks
+export const REACH = 736;            // the best possible sum of the first query, laid over the old ranker's sum, ends 4 px before the labels at 740
+export const PACE = 60;              // characters a second that a caption can be read at
+const TEXT = /^[!-~]+(?: [!-~]+)*$/;  // words of printable ASCII one space apart: every character as wide as the others
+const why = (reason) => { throw new RangeError(PREFIX + reason); };
+const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+const keyed = (value, keys) => isRecord(value) && Object.keys(value).length === keys.length && keys.every((key) => Object.hasOwn(value, key));
+const shown = (value) => JSON.stringify(value) ?? String(value);
+const units = (text) => Math.round(Number(text) * 10000);   // a number the trace keeps to four places, in ten-thousandths
+
+function refuseInput(data) {
+  if (!keyed(data, FIELDS)) why(`the input holds exactly ${FIELDS.join(' and ')}`);
+  const { k, queries } = data;
+  if (k !== RANKS) why(`k is ${shown(k)}: the figure has a column for each of ${RANKS} ranks`);
+  if (!(Array.isArray(queries) && queries.length === QUERY_COUNT && queries.every((query) => keyed(query, QUERY_FIELDS)))) {
+    why(`the queries are ${QUERY_COUNT} records of a text, the judged pages, and the old and the new ranking: the table has a row for each of them above the means`);
+  }
+  // The texts, written above the ranks of the first query and down the table.
+  const odd = queries.find(({ text }) => !(typeof text === 'string' && TEXT.test(text)));
+  if (odd) why(`a query is ${shown(odd.text)}: words of printable ASCII one space apart, every character as wide as the others`);
+  const long = queries.find(({ text }, index) => text.length > (index === 0 ? TEXT_MAX : TABLE_MAX));
+  if (long) why(`the query "${long.text}" has ${long.text.length} characters: at most ${TEXT_MAX} for the first, whose line ends before the label of rank 1, and ${TABLE_MAX} for the others, which end before the column of MRR`);
+  if (new Set(queries.map(({ text }) => text)).size !== QUERY_COUNT) why('two queries have the same text: the table names each query once');
+  // The grades and the rankings.
+  const ungraded = queries.find(({ judged }) => !(isRecord(judged) && Object.values(judged).every((grade) => grade === 0 || grade === 1 || grade === 2)));
+  if (ungraded) why(`the judged pages of "${ungraded.text}" are ${shown(ungraded.judged)}: each page with a grade of 0, 1 or 2, as the captions name them`);
+  for (const { text, old, new: fresh } of queries) {
+    for (const [name, ranking] of [['old', old], ['new', fresh]]) {
+      if (!(Array.isArray(ranking) && ranking.length === RANKS && ranking.every((page) => typeof page === 'string'))) {
+        why(`the ${name} ranking of "${text}" is ${shown(ranking)}: the names of its top ${RANKS} pages, one for each rank`);
+      }
+    }
+  }
+  const names = queries.flatMap(({ judged, old, new: fresh }) => [...Object.keys(judged), ...old, ...fresh]);
+  const inherited = names.find((name) => name in {});
+  if (inherited !== undefined) why(`a page is named ${shown(inherited)}, which JavaScript finds on every object: the figure would look its grade up there`);
+  for (const { text, old, new: fresh } of queries) {
+    for (const [name, ranking] of [['old', old], ['new', fresh]]) {
+      const twice = ranking.find((page, index) => ranking.indexOf(page) !== index);
+      if (twice !== undefined) why(`the ${name} ranking of "${text}" lists ${shown(twice)} twice: a ranker lists a page once`);
+    }
+  }
+  const unscored = queries.find(({ judged }) => !Object.values(judged).some((grade) => grade >= 1));
+  if (unscored) why(`no judged page of "${unscored.text}" has a grade above 0: nDCG has no best ranking to compare it with`);
+  // The first query, as the captions tell it: the old ranker puts the one page that answers first, the new ranker a
+  // page that only relates, and the page that answers further down.
+  const [{ judged, old, new: fresh }] = queries;
+  const count = Object.keys(judged).length;
+  if (count < JUDGED_MIN) why(`the first query has ${count} judged pages: at least ${JUDGED_MIN}, so that its best possible order fills the ${RANKS} ranks`);
+  const answers = Object.keys(judged).filter((page) => judged[page] === 2);
+  if (answers.length !== 1) why(`the first query has ${answers.length} pages of grade 2: the captions call one of them the page that answers`);
+  const gradeOf = (page) => judged[page] ?? 0;
+  if (old[0] !== answers[0]) why(`the old ranker puts a page of grade ${gradeOf(old[0])} first for the first query: the captions say it puts the page that answers there`);
+  if (gradeOf(fresh[0]) !== 1) why(`the new ranker puts a page of grade ${gradeOf(fresh[0])} first for the first query: the captions say it puts one that only relates there`);
+  if (!fresh.includes(answers[0])) why(`the new ranker leaves the page that answers the first query out of its top ${RANKS}: the captions give its rank`);
+  const graded = old.filter((page) => gradeOf(page) >= 1).length;
+  if (graded < 2) why(`the old ranker has ${graded} page with a grade in its top ${RANKS} for the first query: the captions add up two parts or more`);
+  const reach = CELL_X + dcg(Object.values(judged).sort((a, b) => b - a).slice(0, RANKS)) * SCALE;
+  if (reach > REACH) why(`the best possible sum of the first query would be drawn to ${reach.toFixed(1)} px: at most ${REACH}, so that laid over the old ranker's sum it ends before the labels at ${RIGHT}`);
+  // The pages nobody judged, as the captions tell them: every page of the old ranker was judged, and several of the new.
+  for (const { text, judged: grades, old: ranking } of queries) {
+    const missing = ranking.find((page) => !(page in grades));
+    if (missing !== undefined) why(`the old ranker's ${shown(missing)} for "${text}" was never judged: the captions say that every result of the old ranker was`);
+  }
+  const unjudged = queries.reduce((total, query) => total + query.new.filter((page) => !(page in query.judged)).length, 0);
+  if (unjudged < 2) why(`${unjudged} of the new ranker's results ${unjudged === 1 ? 'was' : 'were'} never judged: the captions say that several were, and the practice leaves them out`);
+}
+
+// The numbers drawn to two decimals, from the four places the trace keeps: none of them halfway, and the directions
+// that the captions name.
+function refuseNumbers(trace) {
+  const [first] = trace.queries;
+  const drawn = [...first.old.parts, ...first.new.parts, first.ideal.dcg, first.old.dcg, first.new.dcg, first.old.ndcg, first.new.ndcg, first.old.rr, first.new.rr,
+    ...trace.queries.flatMap((query) => [query.old.rr, query.new.rr, query.old.ndcg, query.new.ndcg]),
+    trace.means.rrOld, trace.means.rrNew, trace.means.ndcgOld, trace.means.ndcgNew, trace.practice.mean];
+  const half = drawn.find((text) => units(text) % 100 === 50);
+  if (half !== undefined) why(`a number drawn to two decimals is ${half} to four places, halfway: the score itself could round either way`);
+  const { rrOld, rrNew, ndcgOld, ndcgNew } = trace.means;
+  const better = units(rrNew) - units(rrOld);
+  const worse = units(ndcgOld) - units(ndcgNew);
+  const below = units(ndcgOld) - units(trace.practice.mean);
+  const even = [better, worse, below].find((gap) => Math.abs(gap) % 100 === 50);
+  if (even !== undefined) why(`a difference drawn to two decimals is ${(even / 10000).toFixed(4)} to four places, halfway: the difference itself could round either way`);
+  if (!(Number(two(rrNew)) > Number(two(rrOld)) && better > 50)) {
+    why(`MRR goes from ${two(rrOld)} to ${two(rrNew)}, by ${(better / 10000).toFixed(4)}: the captions say it goes up, and the figure that it is better by 0.01 or more`);
+  }
+  if (!(Number(two(ndcgNew)) < Number(two(ndcgOld)) && worse > 50)) {
+    why(`nDCG goes from ${two(ndcgOld)} to ${two(ndcgNew)}, by ${(worse / 10000).toFixed(4)}: the captions say it goes down, and the figure that it is worse by 0.01 or more`);
+  }
+  if (!(Number(two(trace.practice.mean)) < Number(two(ndcgOld)) && below > 50)) {
+    why(`the practice scores ${two(trace.practice.mean)} against the old ranker's ${two(ndcgOld)}, ${(below / 10000).toFixed(4)} apart: the captions say it stays below, by 0.01 or more`);
+  }
+}
+
+function refusePace(timeline) {
+  const fast = timeline.beats.find((beat) => beat.caption.length / beat.duration > PACE);
+  if (fast) why(`the caption of the step ${fast.kind} is read at ${(fast.caption.length / fast.duration).toFixed(1)} characters a second: at most ${PACE}`);
+}
+
 export function buildTrace(data) {
+  refuseInput(data);
   const { k } = data;
   const side = (ranking, judged) => {
     const pages = ranking.slice(0, k);
@@ -56,7 +169,7 @@ export function buildTrace(data) {
   });
   const judgedOnly = data.queries.map(({ judged, new: fresh }) => ndcgJudgedOnly(fresh, judged, k));
   const missing = (key) => data.queries.reduce((count, query) => count + query[key].filter((page) => !(page in query.judged)).length, 0);
-  return {
+  const trace = {
     k,
     discounts: Array.from({ length: k }, (_, index) => four(1 / Math.log2(index + 2))),
     queries,
@@ -65,6 +178,9 @@ export function buildTrace(data) {
     unjudged: { old: missing('old'), new: missing('new'), results: k * data.queries.length },
     practice: { scores: judgedOnly.map(four), mean: four(mean(judgedOnly)) },
   };
+  refuseNumbers(trace);
+  refusePace(buildTimeline(trace));
+  return trace;
 }
 
 // ---------------------------------------------------------------- timeline
@@ -76,6 +192,7 @@ export function buildTrace(data) {
 const DURATION = { intro: 4.0, shipped: 4.4, old: 4.6, fresh: 4.4, best: 4.4, table: 4.6, unjudged: 4.2, practice: 4.0 };
 
 const two = (text) => Number(text).toFixed(2);
+const list = (parts) => (parts.length > 2 ? `${parts.slice(0, -1).join(', ')}, and ${parts.at(-1)}` : parts.join(' and '));
 
 export function buildTimeline(trace) {
   const beats = [];
@@ -87,7 +204,9 @@ export function buildTimeline(trace) {
   const diff = (a, b) => Math.abs(Number(a) - Number(b)).toFixed(2);
   push('intro', `One query, and the top ${k} of two rankers. Judges graded every page: 2 if it answers the question, 1 if it relates to it, and 0 otherwise.`);
   push('shipped', `What shipped looks for the first page with any grade. Both rankers have one at rank 1, so both get a reciprocal rank of ${two(first.old.rr)}. It does not see that one of them answers and the other only relates.`);
-  push('old', `nDCG gives every result a gain: 3 for a grade of 2, 1 for a grade of 1. Each gain is divided by a discount that grows with the rank. For the old ranker that is ${two(first.old.parts[0])} and ${two(first.old.parts[1])}, a sum of ${two(first.old.dcg)}.`);
+  // The parts of the old ranker that are not zero, in the order of the ranks: they make its sum.
+  const parts = first.old.parts.filter((part) => Number(part) > 0).map(two);
+  push('old', `nDCG gives every result a gain: 3 for a grade of 2, 1 for a grade of 1. Each gain is divided by a discount that grows with the rank. For the old ranker that is ${list(parts)}, a sum of ${two(first.old.dcg)}.`);
   push('fresh', `The new ranker has the page that answers at rank ${answerAt}, where its 3 points are divided by ${Math.log2(answerAt + 1).toFixed(2)} and count ${two(first.new.parts[answerAt - 1])}. Its sum is ${two(first.new.dcg)}.`);
   push('best', `Divide by the best that any order of the judged pages could reach, ${two(first.ideal.dcg)}. The old ranker scores ${two(first.old.ndcg)}, and the new one ${two(first.new.ndcg)}.`);
   push('table', `Over the ${queries.length} queries, MRR goes from ${two(means.rrOld)} up to ${two(means.rrNew)}, and nDCG at ${k} goes from ${two(means.ndcgOld)} down to ${two(means.ndcgNew)}. The two metrics point in opposite directions.`);

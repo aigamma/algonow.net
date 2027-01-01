@@ -24,7 +24,6 @@ const NOT_YET_ANIMATED = new Set([
   'check-paged-model-usage',
   'compare-recipes-over-several-seeds',
   'compare-vectors-of-one-embedding-model-only',
-  'count-a-title-match-for-more-than-a-body-match',
   'cut-a-stalled-stream-with-an-idle-timeout',
   'finish-requests-in-flight-before-the-process-exits', 'fit-a-pairwise-leaderboard-to-all-games-at-once',
   'give-retries-a-budget-that-failures-use-up',

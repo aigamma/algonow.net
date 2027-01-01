@@ -267,7 +267,11 @@ export const content = {
           writes the title five times: the counts on the right change, green
           bars grow to the new scores, and the page with the title is marked
           as the first. A line says what lighter weights do. Amber shows the
-          practice variation. Three lines give the results. Step through
+          practice variation. Three lines give the results. In motion, the
+          rows rise in one after another, the bars grow, and the scores and
+          each word first rise in; red rings close on the matches and scores
+          of the two pages and on the word first as shipped, and green rings
+          on their matches and the word first with the rule. Step through
           with the buttons. The figure rests for two minutes before it plays
           again, and the motion setting in the site header can slow or stop
           it. Every result comes from the same functions in the browser and

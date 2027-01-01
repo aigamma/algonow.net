@@ -6,6 +6,7 @@
 // Tests compare the trace with python/fixtures/expected-trace.json, which
 // the Python suite derives from the real functions, so the picture cannot
 // drift.
+import { ease, away, ringsFor, drawRings } from '../../../src/viz/lessonMotion.js';
 
 export const W = 900;
 export const H = 486;
@@ -204,6 +205,22 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const state = (kind, from, duration) => (beatIndex > indexOf_(kind) ? 1 : (beatIndex === indexOf_(kind) ? ramp(local, from, duration) : 0));
   // A part that is there or is not: from a moment of its beat on.
   const since = (kind, from) => beatIndex > indexOf_(kind) || (beatIndex === indexOf_(kind) && local >= from);
+  // Rings close where the captions point, red on the side as shipped and green on the side of the rule, as the key
+  // colors the two: on the matches of the page that comes first with the rule and of the page that comes first as
+  // shipped, in the order the caption names them, once every row has come; on their scores as shipped once the scores
+  // stand; on the word first as shipped; on the matches of both pages with the rule; and on the word first with the
+  // rule. A ring stands 3 px around a text at 6.3 px a character, from 11 px over its foot to 3 px under it.
+  const [rings, ring] = ringsFor(beat.kind, local), [first, best] = firstRows(trace), same = first === best, top = topOf(trace);
+  const around = (x, page, text) => ({ box: [x - 3, yOf(trace.pages.indexOf(page)) - 11, 6.3 * text.length + 6, 14] });
+  const valueAt = (x, side) => x + ROWS.wide * side.score / top + 6, firstAt = (x, side) => valueAt(x, side) + 6 + ROWS.letter * two(side.score).length;
+  ring(around(ROWS.count, best, countSaid(best.shipped)), RED, 'pages', 3.0);
+  if (!same) ring(around(ROWS.count, first, countSaid(first.shipped)), RED, 'pages', 3.4);
+  ring(around(valueAt(ROWS.bar, first.shipped), first, two(first.shipped.score)), RED, 'shipped', 2.8);
+  if (!same) ring(around(valueAt(ROWS.bar, best.shipped), best, two(best.shipped.score)), RED, 'shipped', 3.2);
+  ring(around(firstAt(ROWS.bar, first.shipped), first, 'first'), RED, 'why', 0.9);
+  ring(around(ROWS.rule, best, countSaid(best.rule)), GREEN, 'rule', 3.0);
+  if (!same) ring(around(ROWS.rule, first, countSaid(first.rule)), GREEN, 'rule', 3.4);
+  ring(around(firstAt(ROWS.ruleBar, best.rule), best, 'first'), GREEN, 'counted', 3.0);
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace,
     rows: Math.ceil(state('pages', 0.4, 2.4) * trace.pages.length),
     shippedBars: state('shipped', 0.4, 1.6),
@@ -220,6 +237,10 @@ export function sceneAt(timeline, trace, data, elapsed) {
     dial: state('dial', 0.6, 0.5),
     practice: state('practice', 0.4, 0.5),
     practiceLine: state('practice', 2.6, 0.5),
+    // In motion: how far the rows of each side have come, one after another, at the pace at which they come at rest; how
+    // far the scores and each word first have faded in, where at rest they stand whole as they come; and the rings.
+    motion: { rows: state('pages', 0.4, 2.4) * trace.pages.length, values: state('shipped', 2.2, 0.4), first: state('why', 0.4, 0.4),
+      ruleRows: state('rule', 0.4, 2.4) * trace.pages.length, ruleValues: state('counted', 2.2, 0.4), ruleFirst: state('counted', 2.6, 0.4), rings },
     finished };
 }
 
@@ -248,6 +269,11 @@ export function drawScene(ctx, scene) {
     label_(ctx, text, x, y, color);
     ctx.globalAlpha = 1;
   };
+  // In motion a text that fades in rises DROP px into its place as it does, and a text that comes fades and rises in as
+  // it comes, where at rest it stands whole.
+  const m = scene.motion;
+  const rise = (alpha, text, x, y, color) => say(alpha, text, x, y + (m ? away(alpha) : 0), color);
+  const come = (p, text, x, y, color) => (m ? say(p, text, x, y + away(p), color) : label_(ctx, text, x, y, color));
   const bar = (x, y, wide, high, color) => { ctx.fillStyle = color; ctx.fillRect(x, y, wide, high); };
   const { trace } = scene;
   const { query, weight, pages, practice } = trace;
@@ -260,35 +286,43 @@ export function drawScene(ctx, scene) {
   // The pages: as shipped, their matches, a bar for the score, and the score; then the same with the rule.
   label_(ctx, 'page', ROWS.page, ROWS.head);
   label_(ctx, 'as shipped: matches, and score', ROWS.count, ROWS.head, RED);
-  if (scene.ruleRows > 0) label_(ctx, `the title ${several(weight, 'time', 'times')}: matches, and score`, ROWS.rule, ROWS.head, GREEN);
+  if (scene.ruleRows > 0) come(m ? clamp01(m.ruleRows) : 1, `the title ${several(weight, 'time', 'times')}: matches, and score`, ROWS.rule, ROWS.head, GREEN);
   // One side of a row: the bar as far as it has grown, the score when the bar is full, and a word for the first page.
-  const scoreOf = (side, row, x, grown, values, isFirst, color) => {
+  // In motion the bar grows with an ease, where at rest it grows at an even pace, and the score and the word come.
+  const scoreOf = (side, row, x, grown, values, isFirst, color, valueP, firstP) => {
     const wide = ROWS.wide * side.score / top;
-    if (grown > 0 && wide > 0) bar(x, yOf(row) - ROWS.high + 1, wide * grown, ROWS.high, color);
-    if (values) label_(ctx, two(side.score), x + wide + 6, yOf(row), side.score > 0 ? INK : DIM);
-    if (isFirst) label_(ctx, 'first', x + wide + 12 + ROWS.letter * two(side.score).length, yOf(row), color);
+    if (grown > 0 && wide > 0) bar(x, yOf(row) - ROWS.high + 1, wide * (m ? ease(grown) : grown), ROWS.high, color);
+    if (values) come(valueP, two(side.score), x + wide + 6, yOf(row), side.score > 0 ? INK : DIM);
+    if (isFirst) come(firstP, 'first', x + wide + 12 + ROWS.letter * two(side.score).length, yOf(row), color);
   };
+  // In motion each row fades and rises into its place as it comes, where at rest it stands whole as soon as it comes.
   pages.slice(0, scene.rows).forEach((row, place) => {
-    label_(ctx, row.title, ROWS.page, yOf(place), INK);
-    label_(ctx, countSaid(row.shipped), ROWS.count, yOf(place), row.shipped.matches > 0 ? INK : DIM);
-    scoreOf(row.shipped, place, ROWS.bar, scene.shippedBars, scene.shippedValues, scene.shippedFirst && row === first, RED);
+    const p = m ? clamp01(m.rows - place) : 1, lift = m ? away(p) : 0;
+    ctx.globalAlpha = p;
+    label_(ctx, row.title, ROWS.page, yOf(place) + lift, INK);
+    label_(ctx, countSaid(row.shipped), ROWS.count, yOf(place) + lift, row.shipped.matches > 0 ? INK : DIM);
+    ctx.globalAlpha = 1;
+    scoreOf(row.shipped, place, ROWS.bar, scene.shippedBars, scene.shippedValues, scene.shippedFirst && row === first, RED, m ? m.values : 1, m ? m.first : 1);
   });
   pages.slice(0, scene.ruleRows).forEach((row, place) => {
-    label_(ctx, countSaid(row.rule), ROWS.rule, yOf(place), row.rule.matches > 0 ? INK : DIM);
-    scoreOf(row.rule, place, ROWS.ruleBar, scene.ruleBars, scene.ruleValues, scene.ruleFirst && row === best, GREEN);
+    const p = m ? clamp01(m.ruleRows - place) : 1;
+    ctx.globalAlpha = p;
+    label_(ctx, countSaid(row.rule), ROWS.rule, yOf(place) + (m ? away(p) : 0), row.rule.matches > 0 ? INK : DIM);
+    ctx.globalAlpha = 1;
+    scoreOf(row.rule, place, ROWS.ruleBar, scene.ruleBars, scene.ruleValues, scene.ruleFirst && row === best, GREEN, m ? m.ruleValues : 1, m ? m.ruleFirst : 1);
   });
 
   // Why each page is first, the weight as a dial, the practice variation, and the three results.
-  say(scene.shippedWhy, `as shipped ${first.title} is first: ${matchesSaid(first.shipped)}${same ? '' : `; ${best.title} has ${matchesSaid(best.shipped)}`}`, X_NOTE, ROWS.lines[0], RED);
-  say(scene.ruleWhy, `with the title ${several(weight, 'time', 'times')} ${best.title} is first: ${matchesSaid(best.rule)}${same ? '' : `; ${first.title} has ${matchesSaid(first.rule)}`}`, X_NOTE, ROWS.lines[1], GREEN);
-  say(scene.dial, dialSaid(trace), X_NOTE, ROWS.lines[2], DIM);
+  rise(scene.shippedWhy, `as shipped ${first.title} is first: ${matchesSaid(first.shipped)}${same ? '' : `; ${best.title} has ${matchesSaid(best.shipped)}`}`, X_NOTE, ROWS.lines[0], RED);
+  rise(scene.ruleWhy, `with the title ${several(weight, 'time', 'times')} ${best.title} is first: ${matchesSaid(best.rule)}${same ? '' : `; ${first.title} has ${matchesSaid(first.rule)}`}`, X_NOTE, ROWS.lines[1], GREEN);
+  rise(scene.dial, dialSaid(trace), X_NOTE, ROWS.lines[2], DIM);
   const followed = practice.shipped.order[practice.shipped.place - 1];
   const hits = (side) => (side.matches === 0 ? 'no match' : several(side.matches, 'match', 'matches'));
-  say(scene.practice, `practice: a weight for each field: ${weightsSaid(practice.weights)}; as shipped only the title and the body are read`, X_NOTE, 342, AMBER);
-  say(scene.practice, `practice: ${followed}: ${hits(practice.shipped)}, number ${practice.shipped.place} of ${practice.shipped.order.length} as shipped; ${hits(practice.answer)}, number ${practice.answer.place} with every field written`, X_NOTE, 364, AMBER);
-  say(scene.shippedLine, `as shipped: the title counts once, and the first page is ${first.title}`, X_NOTE, 386, RED);
-  say(scene.ruleLine, `with the rule: the title counts ${several(weight, 'time', 'times')}, and the first page is ${best.title}`, X_NOTE, 404, GREEN);
-  say(scene.practiceLine, 'practice: every field that has a weight is written into the text, as often as its weight says', X_NOTE, 422, AMBER);
+  rise(scene.practice, `practice: a weight for each field: ${weightsSaid(practice.weights)}; as shipped only the title and the body are read`, X_NOTE, 342, AMBER);
+  rise(scene.practice, `practice: ${followed}: ${hits(practice.shipped)}, number ${practice.shipped.place} of ${practice.shipped.order.length} as shipped; ${hits(practice.answer)}, number ${practice.answer.place} with every field written`, X_NOTE, 364, AMBER);
+  rise(scene.shippedLine, `as shipped: the title counts once, and the first page is ${first.title}`, X_NOTE, 386, RED);
+  rise(scene.ruleLine, `with the rule: the title counts ${several(weight, 'time', 'times')}, and the first page is ${best.title}`, X_NOTE, 404, GREEN);
+  rise(scene.practiceLine, 'practice: every field that has a weight is written into the text, as often as its weight says', X_NOTE, 422, AMBER);
 
   // The key.
   bar(30, 446, 18, 2, RED);
@@ -297,4 +331,6 @@ export function drawScene(ctx, scene) {
   label_(ctx, 'the rule: the title several times', 355, 451);
   bar(778, 446, 18, 2, AMBER);
   label_(ctx, 'practice', 803, 451);
+  // The rings of the scene, over everything.
+  if (m) drawRings(ctx, m.rings, (each) => each.box);
 }

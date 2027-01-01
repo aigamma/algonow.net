@@ -9,6 +9,8 @@ import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, wordsOf, scores, textOf, shippedText, fieldsText, scored, matches, ranked, nine, several, joined, matchesSaid, two, firstRows, dialSaid, weightsSaid, countSaid, topOf, yOf, X_NOTE, ROWS, ROOM, W, H,
   STEP_MS } from '../scenarios/count-a-title-match-for-more-than-a-body-match/visuals/titleWeightModel.js';
 
+import { DROP, CLOSE_IN, ease } from '../src/viz/lessonMotion.js';
+
 const from = (relative) => new URL(`../scenarios/count-a-title-match-for-more-than-a-body-match/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(from('pages.json'), 'utf8'));
 const expected = JSON.parse(fs.readFileSync(from('expected-trace.json'), 'utf8'));
@@ -23,10 +25,10 @@ const beatOf = (kind) => timeline.beats.find((beat) => beat.kind === kind);
 const endOf = (kind) => beatOf(kind).start + beatOf(kind).duration - 0.01;
 const at = (kind, seconds) => beatOf(kind).start + seconds;
 const INK = '#e9edf6', DIM = '#9aa5bd', BG = '#0d1119', GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c';
-// A context that writes down what is drawn: texts and filled boxes, and apart from them the boxes that clear the canvas.
+// A context that writes down what is drawn: texts, filled boxes and rings, and apart from them the boxes that clear the canvas.
 function recorder() {
   const calls = new Set();
-  const written = [], rects = [], clears = [];
+  const written = [], rects = [], clears = [], strokes = [];
   const state = { globalAlpha: 1 };
   const ctx = new Proxy({}, {
     get: (target, name) => (name === 'canvas' ? { width: W, height: H } : (...args) => {
@@ -34,13 +36,18 @@ function recorder() {
       if (name === 'fillText') written.push({ text: String(args[0]), x: args[1], y: args[2], color: state.fillStyle, alpha: state.globalAlpha, align: state.textAlign, font: state.font, base: state.textBaseline });
       if (name === 'fillRect' && args[2] === W && args[3] === H) clears.push([args[0], args[1], state.fillStyle, state.globalAlpha, written.length + rects.length]);
       if (name === 'fillRect' && !(args[2] === W && args[3] === H)) rects.push({ x: args[0], y: args[1], w: args[2], h: args[3], color: state.fillStyle, alpha: state.globalAlpha });
+      if (name === 'rect') strokes.push({ x: args[0], y: args[1], w: args[2], h: args[3], color: state.strokeStyle, alpha: state.globalAlpha, width: state.lineWidth });
       return undefined;
     }),
     set: (target, name, value) => { state[name] = value; return true; },
   });
-  return { ctx, calls, written, rects, clears };
+  return { ctx, calls, written, rects, clears, strokes };
 }
-const drawn = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, of(seconds)); return out; };
+// The picture at rest, which the tests above read: the scene without its motion, as a reader with motion off sees it
+// at every moment; and the picture in motion.
+const resting = (seconds, of = scene) => ({ ...of(seconds), motion: undefined });
+const drawn = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, resting(seconds, of)); return out; };
+const moving = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, of(seconds)); return out; };
 // The lesson, written out here: six pages, and for each the matches, the words and the score of its text, as shipped and with the title five times.
 const PAGES = [['Refund policy', [4, 61, 1.33422206], [12, 69, 2.22330722]], ['Order status', [3, 15, 1.88735474], [3, 23, 1.82073965]], ['Gift cards', [1, 9, 0.932576763], [1, 17, 0.858798637]], ['Privacy policy', [2, 28, 0.912374461], [6, 36, 1.25211782]],
   ['Shipping times', [0, 20, 0], [0, 28, 0]], ['Contact us', [0, 12, 0], [0, 20, 0]]];
@@ -430,7 +437,8 @@ test('the final scene holds the six pages with their counts, bars and scores on 
   for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, scene(t));
   written.length = 0;
   drawScene(ctx, scene(timeline.duration));
-  assert.deepEqual([...calls].sort(), ['fillRect', 'fillText']);
+  // The animation also closes rings, each a path around a box, stroked.
+  assert.deepEqual([...calls].sort(), ['beginPath', 'fillRect', 'fillText', 'rect', 'stroke']);
   const said = written.map((entry) => entry.text);
   for (const text of [TITLE, SECOND, 'page', 'as shipped: matches, and score', 'the title 5 times: matches, and score', ...PAGES.map((page) => page[0]), ...PAGES.map((page) => COUNT(page[1])), ...PAGES.map((page) => COUNT(page[2])), '1.33', '1.89', '2.22', '1.82', '0.00', 'first', WHY,
     RULE_WHY, DIAL, PRACTICE, PRACTICE_READ, SHIPPED_LINE, RULE_LINE, PRACTICE_LINE, 'as shipped: the title once', 'the rule: the title several times', 'practice']) assert.ok(said.includes(text), text);
@@ -454,4 +462,233 @@ test('the final scene holds the six pages with their counts, bars and scores on 
   assert.deepEqual([faint.clears, faint.written.length > 5 && faint.written.every((entry) => entry.alpha === 1)], [[[0, 0, BG, 1, 0]], true], 'a context that comes in faint is set right before the canvas is cleared');
   const picture = (seconds) => { const out = drawn(seconds); return JSON.stringify([out.written, out.rects]); };
   assert.equal(picture(timeline.duration), picture(timeline.duration + 60), 'the still picture is the frame the animation rests on');
+});
+
+// ------------------------------------------------------------------ motion
+// Two pictures are the same where every text, bar and ring is the same, numbers to a millionth. A progress within a
+// billionth of its start or of its end is that start or that end; the step at t; how far a part of a step has come at
+// t, at an even pace over `duration` seconds from `from` seconds into its step; and a ring of a step at t: it closes
+// from CLOSE_IN px out in 0.3 seconds, holds, and fades in 0.4 seconds from 0.35 seconds after it came.
+const same = (one_, other_) => (Array.isArray(one_) ? Array.isArray(other_) && one_.length === other_.length && one_.every((each, index) => same(each, other_[index]))
+  : (typeof one_ === 'number' && typeof other_ === 'number' ? Math.abs(one_ - other_) < 1e-6 : one_ === other_));
+const pictureOf = (picture) => [picture.written.map((each) => [each.text, each.x, each.y, each.color, each.alpha, each.align, each.font]),
+  picture.rects.map((each) => [each.x, each.y, each.w, each.h, each.color, each.alpha]), picture.strokes.map((each) => [each.x, each.y, each.w, each.h, each.color, each.alpha, each.width]), picture.clears];
+const snapped = (p) => (p > 1 - 1e-9 ? 1 : (p < 1e-9 ? 0 : p));
+const stepAt = (line, t) => { const found = line.beats.findIndex((beat) => t < beat.start + beat.duration); return found < 0 ? line.beats.length - 1 : found; };
+const comeAt = (line, t, kind, from_, duration) => {
+  const of = line.beats.findIndex((beat) => beat.kind === kind), now = stepAt(line, Math.min(t, line.duration));
+  return now > of ? 1 : (now < of ? 0 : Math.max(0, Math.min(1, (Math.min(t, line.duration) - line.beats[of].start - from_) / duration)));
+};
+const ringAt = (line, t, kind, start, [x, top, wide, high], color) => {
+  const of = line.beats.findIndex((beat) => beat.kind === kind);
+  if (stepAt(line, Math.min(t, line.duration)) !== of) return [];
+  const local = Math.min(t, line.duration) - line.beats[of].start, close = snapped(Math.max(0, Math.min(1, (local - start) / 0.3))), gone = snapped(Math.max(0, Math.min(1, (local - (start + 0.35)) / 0.4)));
+  const out = CLOSE_IN * (1 - ease(close));
+  return close > 0 && gone < 1 ? [[x - out, top - out, wide + 2 * out, high + 2 * out, color, 1 - gone, 1.5]] : [];
+};
+const rings = (picture) => picture.strokes.map((each) => [each.x, each.y, each.w, each.h, each.color, each.alpha, each.width]);
+const awayOf = (p) => DROP * (1 - ease(p));
+const atIn = (c, kind, seconds) => c.line.beats.find((beat) => beat.kind === kind).start + seconds;
+// Where the captions point in a run, worked out here: the page that comes first as shipped and the page that comes first
+// with the rule, each found by its title in the two orders; 3 px around a text at 6.3 px a character, from 11 px over its
+// foot to 3 px under it; a score 6 px past the end of its bar, which is 150 px for the best score of all, and the word
+// first 6 px past the score, at 7 px a character. The matches of both pages in the first step, the page first with the
+// rule before the other, as the caption names them; their scores as shipped, the page first as shipped before the other;
+// the word first as shipped; the matches of both with the rule; and the word first with the rule.
+const scheduleOf = (traced) => {
+  const rowOf = (title) => traced.pages.findIndex((row) => row.title === title), first = rowOf(traced.shipped[0]), best = rowOf(traced.rule[0]);
+  const top = Math.max(...traced.pages.flatMap((row) => [row.shipped.score, row.rule.score])), [f, b] = [traced.pages[first], traced.pages[best]];
+  const around = (x, row, text) => [x - 3, Y(row) - 11, 6.3 * text.length + 6, 14], count = (side) => `${String(side.matches).padStart(2)} of ${String(side.words).padStart(3)}`;
+  const value = (x, side) => x + (150 * side.score) / top + 6, word = (x, side) => value(x, side) + 6 + 7 * side.score.toFixed(2).length;
+  return [['pages', 3.0, around(164, best, count(b.shipped)), RED], ...(first === best ? [] : [['pages', 3.4, around(164, first, count(f.shipped)), RED]]),
+    ['shipped', 2.8, around(value(236, f.shipped), first, f.shipped.score.toFixed(2)), RED], ...(first === best ? [] : [['shipped', 3.2, around(value(236, b.shipped), best, b.shipped.score.toFixed(2)), RED]]),
+    ['why', 0.9, around(word(236, f.shipped), first, 'first'), RED],
+    ['rule', 3.0, around(490, best, count(b.rule)), GREEN], ...(first === best ? [] : [['rule', 3.4, around(490, first, count(f.rule)), GREEN]]),
+    ['counted', 3.0, around(word(562, b.rule), best, 'first'), GREEN]];
+};
+// The runs the motion is checked on: the lesson, and four others. A weight of 1, where one page is first both ways and a
+// single ring closes where the caption names one page. Four pages with a weight of 3, where the page first as shipped
+// stands above the page first with the rule. Two pages, whose rows come at the pace of two. And eight pages, the room of
+// the figure, where the page first as shipped stands in the last row.
+const RUNS = [{ name: 'the lesson', traced: trace, line: timeline, of: scene }, { name: 'a weight of 1', ...other({ weight: 1 }) },
+  { name: 'four pages, the first as shipped above', ...other({ weight: 3, query: python.turns.query, pages: python.turns.pages }) },
+  { name: 'two pages', ...other({ weight: 3, query: 'Refund', pages: [{ title: 'Refund', body: 'x' }, { title: 'Notes', body: 'refund refund' }] }) },
+  { name: 'eight pages, the first as shipped last', ...other({ weight: 9, query: 'a b c d e f', pages: [{ title: 'a b c d e f', body: 'x' }, ...Array.from({ length: 7 }, (unused, number) => ({ title: `P${number}`, body: 'a b c d e f '.repeat(number + 1) }))] }) }];
+const runNamed = (name) => RUNS.find((each) => each.name === name);
+
+// The picture in motion at t, worked out from the picture at rest at t and from the trace: each row fades and rises DROP px
+// into its place as it comes, its title with its matches as shipped, and its matches with the rule in their own step, the
+// heading of the rule with the first of them; each bar has the eased share of its length; each score and each word first
+// fades and rises in as it comes; each line below the table rises into its place as it fades in; and the rings close where
+// the captions point.
+function inMotion(c, t) {
+  const rest = drawn(t, c.of), now = resting(t, c.of), { traced, line } = c, count = traced.pages.length, fraction = (p) => Math.max(0, Math.min(1, p));
+  const rows = comeAt(line, t, 'pages', 0.4, 2.4) * count, ruleRows = comeAt(line, t, 'rule', 0.4, 2.4) * count;
+  const values = comeAt(line, t, 'shipped', 2.2, 0.4), firstOn = comeAt(line, t, 'why', 0.4, 0.4), ruleValues = comeAt(line, t, 'counted', 2.2, 0.4), ruleFirst = comeAt(line, t, 'counted', 2.6, 0.4);
+  const top = Math.max(...traced.pages.flatMap((row) => [row.shipped.score, row.rule.score])), lift = (each, p) => ({ ...each, y: each.y + awayOf(p), alpha: p });
+  const written = rest.written.map((each) => {
+    if (each.y < 60 || each.y > 430) return each;
+    if (each.y === 86) return each.x === 490 ? lift(each, fraction(ruleRows)) : each;
+    if (each.y > 270) return { ...each, y: each.y + awayOf(each.alpha) };
+    const place = Math.round((each.y - 108) / 20);
+    if (each.x === 28 || each.x === 164) return lift(each, fraction(rows - place));
+    if (each.x === 490) return lift(each, fraction(ruleRows - place));
+    if (each.x < 490) return lift(each, each.text === 'first' ? firstOn : values);
+    return lift(each, each.text === 'first' ? ruleFirst : ruleValues);
+  });
+  const rects = rest.rects.map((each) => {
+    if (each.y > 430) return each;
+    const row = traced.pages[Math.round((each.y + 8 - 108) / 20)], side = each.x === 236 ? row.shipped : row.rule;
+    return { ...each, w: ((150 * side.score) / top) * ease(each.x === 236 ? now.shippedBars : now.ruleBars) };
+  });
+  // A text at no strength at all is not drawn.
+  return [written.filter((each) => each.alpha > 0).map((each) => [each.text, each.x, each.y, each.color, each.alpha, each.align, each.font]), rects.map((each) => [each.x, each.y, each.w, each.h, each.color, each.alpha]),
+    scheduleOf(traced).flatMap(([kind, start, box, color]) => ringAt(line, t, kind, start, box, color)), rest.clears];
+}
+
+test('in motion each row fades and rises into its place as it comes, its title with its matches, and what is drawn after the rows stands at full strength', () => {
+  const rowsOf = (picture) => picture.written.filter((each) => (each.x === 28 || each.x === 164) && each.y > 100 && each.y < 270).map((each) => [each.text, each.y, each.alpha]);
+  // 1.76 seconds in, 0.56 of the way from 0.4 to 2.8 seconds: 3.4 of the 6 rows have come. Three stand whole, and Privacy
+  // policy with its matches is at 0.4 strength, 8 * (1 - 4 * 0.4^3) = 5.952 px low, where at rest it stands whole.
+  const whole = [['Refund policy', 108, 1], [' 4 of  61', 108, 1], ['Order status', 128, 1], [' 3 of  15', 128, 1], ['Gift cards', 148, 1], [' 1 of   9', 148, 1]];
+  assert.ok(same(rowsOf(moving(1.76)), [...whole, ['Privacy policy', 173.952, 0.4], [' 2 of  28', 173.952, 0.4]]), 'the fourth row rising in');
+  assert.ok(same(rowsOf(drawn(1.76)), [...whole, ['Privacy policy', 168, 1], [' 2 of  28', 168, 1]]), 'at rest it stands whole as soon as it comes');
+  assert.ok(same(moving(1.76).written.filter((each) => each.y < 90 || each.y > 430).map((each) => each.alpha), [1, 1, 1, 1, 1, 1, 1]), 'the heading, its line, the heads and the key at full strength');
+});
+
+test('in motion red rings close on the matches of the page first with the rule and of the page first as shipped, in the order the caption names them', () => {
+  // From 3 seconds a red ring closes on ' 4 of  61', the matches of Refund policy, and from 3.4 seconds on ' 3 of  15', those
+  // of Order status: 3 px around 9 characters at 6.3 px. 3.09 seconds in the first is 0.3 closed, 6 * (1 - 0.108) =
+  // 5.352 px out; 3.49 seconds in it is closed and 0.35 gone, and the second is 0.3 closed.
+  assert.ok(same([rings(moving(3.09)), rings(moving(3.49))], [[[155.648, 91.648, 73.404, 24.704, RED, 1, 1.5]], [[161, 97, 62.7, 14, RED, 0.65, 1.5], [155.648, 111.648, 73.404, 24.704, RED, 1, 1.5]]]), 'the rings on the matches');
+  assert.deepEqual([rings(moving(2.99)), rings(moving(4.16)), drawn(3.49).strokes], [[], [], []], 'none before the first comes, once the second is gone, or at rest');
+});
+
+test('in motion the bars as shipped grow with an ease, the scores fade and rise in, and red rings close on the scores of the two pages', () => {
+  const widths = (picture, x) => picture.rects.filter((each) => each.x === x && each.y < 430).slice(0, 2).map((each) => each.w);
+  // 0.88 seconds into the step, 0.3 of the way from 0.4 to 2 seconds: each bar has an eased 4 * 0.3^3 = 0.108 of its
+  // length, where at rest it has 0.3. Refund policy has 150 * 1.33422206 / 2.22330722 * 0.108 = 9.721732 px, not
+  // 27.004812, and Order status 150 * 1.88735474 / 2.22330722 * 0.108 = 13.752102, not 38.200282.
+  assert.ok(same([widths(moving(at('shipped', 0.88)), 236), widths(drawn(at('shipped', 0.88)), 236)], [[9.721732, 13.752102], [27.004812, 38.200282]]), 'the bars grow with an ease');
+  // 2.32 seconds in, 0.3 of the way from 2.2 to 2.6 seconds, the scores at 0.3 strength 7.136 px low, 6 px past their bars.
+  const scoresOf = (picture) => picture.written.filter((each) => each.x > 236 && each.x < 490 && each.y < 270).slice(0, 2).map((each) => [each.text, each.x, each.y, each.alpha]);
+  assert.ok(same([scoresOf(moving(at('shipped', 2.32))), scoresOf(drawn(at('shipped', 2.32)))], [[['1.33', 332.016039, 115.136, 0.3], ['1.89', 369.334274, 135.136, 0.3]], [['1.33', 332.016039, 108, 1], ['1.89', 369.334274, 128, 1]]]), 'the scores rising in');
+  // From 2.8 seconds a red ring closes on 1.89, the score of Order status, and from 3.2 seconds on 1.33, that of Refund
+  // policy: 3 px around 4 characters.
+  assert.ok(same([rings(moving(at('shipped', 2.89))), rings(moving(at('shipped', 3.29)))], [[[360.982274, 111.648, 41.904, 24.704, RED, 1, 1.5]], [[366.334274, 117, 31.2, 14, RED, 0.65, 1.5], [323.664039, 91.648, 41.904, 24.704, RED, 1, 1.5]]]),
+    'the rings on the scores');
+  assert.deepEqual([rings(moving(at('shipped', 2.79))), rings(moving(at('shipped', 3.96))), drawn(at('shipped', 3.29)).strokes], [[], [], []], 'none before the first comes, once the second is gone, or at rest');
+});
+
+test('in motion the word first as shipped fades and rises in, a red ring closes on it, and the two lines rise in', () => {
+  // 0.52 seconds into the step, 0.3 of the way from 0.4 to 0.8 seconds: the word first for Order status at 0.3 strength
+  // 7.136 px low, 40 px past the end of its bar: 6, 4 characters of its score at 7 px, and 6 more.
+  const word = (picture) => picture.written.filter((each) => each.text === 'first').map((each) => [each.x, each.y, each.color, each.alpha]);
+  assert.ok(same([word(moving(at('why', 0.52))), word(drawn(at('why', 0.52)))], [[[403.334274, 135.136, RED, 0.3]], [[403.334274, 128, RED, 1]]]), 'the word first rising in');
+  assert.ok(same(rings(moving(at('why', 0.99))), [[394.982274, 111.648, 48.204, 24.704, RED, 1, 1.5]]), 'the ring on the word first');
+  assert.deepEqual([rings(moving(at('why', 0.89))), rings(moving(at('why', 1.66))), drawn(at('why', 0.99)).strokes], [[], [], []], 'none before it comes, once it is gone, or at rest');
+  // 1.1 seconds in the line of why at 0.2 strength 8 * (1 - 4 * 0.2^3) = 7.744 px low; 2.78 seconds in the result as
+  // shipped at 0.36 strength 8 * (1 - 4 * 0.36^3) = 6.507008 px low.
+  assert.ok(same([moving(at('why', 1.1)).written.filter((each) => each.text === WHY).map((each) => [each.y, each.alpha]), results(moving(at('why', 2.78))).map((each) => [each.color, each.y, each.alpha])],
+    [[[283.744, 0.2]], [[RED, 392.507008, 0.36]]]), 'the two lines rising in');
+});
+
+test('in motion the matches with the rule come row by row under their heading, and green rings close on the matches of both pages', () => {
+  // 0.52 seconds into the step, 0.05 of the way from 0.4 to 2.8 seconds: 0.3 of a row. The heading and the matches of Refund
+  // policy at 0.3 strength 7.136 px low, where at rest they stand whole.
+  const column = (picture) => picture.written.filter((each) => each.x === 490).map((each) => [each.text, each.y, each.alpha]);
+  assert.ok(same([column(moving(at('rule', 0.52))), column(drawn(at('rule', 0.52)))], [[['the title 5 times: matches, and score', 93.136, 0.3], ['12 of  69', 115.136, 0.3]], [['the title 5 times: matches, and score', 86, 1], ['12 of  69', 108, 1]]]),
+    'the heading and the first row rising in');
+  assert.ok(same([rings(moving(at('rule', 3.09))), rings(moving(at('rule', 3.49)))], [[[481.648, 91.648, 73.404, 24.704, GREEN, 1, 1.5]], [[487, 97, 62.7, 14, GREEN, 0.65, 1.5], [481.648, 111.648, 73.404, 24.704, GREEN, 1, 1.5]]]), 'the rings on the matches with the rule');
+  assert.deepEqual([rings(moving(at('rule', 2.99))), rings(moving(at('rule', 4.16))), drawn(at('rule', 3.49)).strokes], [[], [], []], 'none before the first comes, once the second is gone, or at rest');
+});
+
+test('in motion the bars with the rule grow with an ease, the scores and the word first fade and rise in, a green ring closes on the word, and the two lines rise in', () => {
+  // 0.88 seconds into the step the bars at 0.108 of their lengths: Refund policy, the best score of all, 150 * 0.108 = 16.2
+  // px, and Order status 150 * 1.82073965 / 2.22330722 * 0.108 = 13.266715, where at rest they have 45 and 36.851985.
+  const widths = (picture) => picture.rects.filter((each) => each.x === 562 && each.y < 430).slice(0, 2).map((each) => each.w);
+  assert.ok(same([widths(moving(at('counted', 0.88))), widths(drawn(at('counted', 0.88)))], [[16.2, 13.266715], [45, 36.851985]]), 'the bars grow with an ease');
+  // 2.32 seconds in the scores at 0.3 strength 7.136 px low; 2.72 seconds in the word first for Refund policy at 0.3
+  // strength, 40 px past the end of its bar of 150.
+  const scoresOf = (picture) => picture.written.filter((each) => each.x > 562 && each.y < 270).slice(0, 3).map((each) => [each.text, each.x, each.y, each.alpha]);
+  assert.ok(same([scoresOf(moving(at('counted', 2.32))).slice(0, 2), scoresOf(moving(at('counted', 2.72))).slice(0, 2)], [[['2.22', 718, 115.136, 0.3], ['1.82', 690.83995, 135.136, 0.3]], [['2.22', 718, 108, 1], ['first', 752, 115.136, 0.3]]]),
+    'the scores and the word first rising in');
+  assert.ok(same(rings(moving(at('counted', 3.09))), [[743.648, 91.648, 48.204, 24.704, GREEN, 1, 1.5]]), 'the ring on the word first with the rule');
+  assert.deepEqual([rings(moving(at('counted', 2.99))), rings(moving(at('counted', 3.76))), drawn(at('counted', 3.09)).strokes], [[], [], []], 'none before it comes, once it is gone, or at rest');
+  assert.ok(same([moving(at('counted', 2.9)).written.filter((each) => each.text === RULE_WHY).map((each) => [each.y, each.alpha]), results(moving(at('counted', 3.58))).map((each) => [each.color, each.y, each.alpha])],
+    [[[301.744, 0.2]], [[RED, 386, 1], [GREEN, 410.507008, 0.36]]]), 'the two lines rising in');
+});
+
+test('in motion the dial and the practice variation rise in', () => {
+  // The dial 0.75 seconds into its step at 0.3 strength 7.136 px low; the two lines of the practice variation 0.5 seconds
+  // into its step at 0.2 strength 7.744 px low; and its result 2.78 seconds in at 0.36 strength 6.507008 px low.
+  const lines = (picture, texts) => picture.written.filter((each) => texts.includes(each.text)).map((each) => [each.y, each.alpha]);
+  assert.ok(same([lines(moving(at('dial', 0.75)), [DIAL]), lines(moving(at('practice', 0.5)), [PRACTICE, PRACTICE_READ]), results(moving(at('practice', 2.78))).map((each) => [each.color, each.y, each.alpha])],
+    [[[319.136, 0.3]], [[349.744, 0.2], [371.744, 0.2]], [[RED, 386, 1], [GREEN, 404, 1], [AMBER, 428.507008, 0.36]]]), 'the dial, the practice variation and its result rising in');
+});
+
+test('in the other runs the rings close on the rows of the two pages wherever they stand, once where one page is first both ways, and the rows come at the pace of their number', () => {
+  const at_ = (name, kind, seconds) => rings(moving(atIn(runNamed(name), kind, seconds), runNamed(name).of));
+  // A weight of 1: Order status is first both ways, and one ring closes in each step that names the two pages, on its row.
+  assert.ok(same([at_('a weight of 1', 'pages', 3.09), at_('a weight of 1', 'pages', 3.49), at_('a weight of 1', 'shipped', 2.89), at_('a weight of 1', 'shipped', 3.29), at_('a weight of 1', 'why', 0.99), at_('a weight of 1', 'rule', 3.49), at_('a weight of 1', 'counted', 3.09)],
+    [[[155.648, 111.648, 73.404, 24.704, RED, 1, 1.5]], [[161, 117, 62.7, 14, RED, 0.65, 1.5]], [[383.648, 111.648, 41.904, 24.704, RED, 1, 1.5]], [[389, 117, 31.2, 14, RED, 0.65, 1.5]], [[417.648, 111.648, 48.204, 24.704, RED, 1, 1.5]],
+      [[487, 117, 62.7, 14, GREEN, 0.65, 1.5]], [[743.648, 111.648, 48.204, 24.704, GREEN, 1, 1.5]]]), 'a weight of 1');
+  // Four pages: policy 1, first with the rule, stands in the second row and refund 0, first as shipped, in the first, so
+  // the rings of the first step go down and then up; the score of refund 0 stands 150 * 0.27412595 / 0.3249296 + 6 px on.
+  assert.ok(same([at_('four pages, the first as shipped above', 'pages', 3.09), at_('four pages, the first as shipped above', 'pages', 3.49), at_('four pages, the first as shipped above', 'shipped', 2.89), at_('four pages, the first as shipped above', 'counted', 3.09)],
+    [[[155.648, 111.648, 73.404, 24.704, RED, 1, 1.5]], [[161, 117, 62.7, 14, RED, 0.65, 1.5], [155.648, 91.648, 73.404, 24.704, RED, 1, 1.5]], [[360.195081, 91.648, 41.904, 24.704, RED, 1, 1.5]], [[743.648, 111.648, 48.204, 24.704, GREEN, 1, 1.5]]]),
+    'four pages');
+  // Eight pages: P6, first as shipped, stands in the last row, 248.
+  assert.ok(same([at_('eight pages, the first as shipped last', 'shipped', 2.89), at_('eight pages, the first as shipped last', 'pages', 3.49), at_('two pages', 'shipped', 2.89)],
+    [[[372.135364, 231.648, 41.904, 24.704, RED, 1, 1.5]], [[161, 97, 62.7, 14, RED, 0.65, 1.5], [155.648, 231.648, 73.404, 24.704, RED, 1, 1.5]], [[354.949775, 111.648, 41.904, 24.704, RED, 1, 1.5]]]), 'eight pages, and two');
+  // Rows at the pace of their number: with four pages, 1.24 seconds in, 0.35 of the way, 1.4 rows, and policy 1 at 0.4
+  // strength 5.952 px low; with two pages, 0.88 seconds in, 0.4 of a row, and Refund at 0.4 strength.
+  const titles = (name, seconds) => moving(atIn(runNamed(name), 'pages', seconds), runNamed(name).of).written.filter((each) => each.x === 28 && each.y > 100 && each.y < 270).map((each) => [each.text, each.y, each.alpha]);
+  assert.ok(same([titles('four pages, the first as shipped above', 1.24), titles('two pages', 0.88)], [[['refund 0', 108, 1], ['policy 1', 133.952, 0.4]], [['Refund', 113.952, 0.4]]]), 'the rows at the pace of their number');
+});
+
+test('the whole picture in motion is the picture at rest moved as the steps say, with every ring where the captions point, in every run', () => {
+  // What each run is, worked out by hand: its pages, the rows of the page first as shipped and of the page first with the
+  // rule, and its rings.
+  assert.deepEqual(RUNS.map((c) => [c.name, c.traced.pages.length, c.traced.pages.findIndex((row) => row.title === c.traced.shipped[0]), c.traced.pages.findIndex((row) => row.title === c.traced.rule[0]), scheduleOf(c.traced).length]),
+    [['the lesson', 6, 1, 0, 8], ['a weight of 1', 6, 1, 1, 5], ['four pages, the first as shipped above', 4, 0, 1, 8], ['two pages', 2, 1, 0, 8], ['eight pages, the first as shipped last', 8, 7, 0, 8]], 'what each run is');
+  let count = 0, held = 0, moved = 0;
+  for (const c of RUNS) {
+    const every = c.name === 'the lesson' ? 0.02 : 0.05;
+    for (let step = 0; step * every <= c.line.duration + 1e-9; step += 1) {
+      const t = Math.min(step * every, c.line.duration), picture = moving(t, c.of), expected = inMotion(c, t);
+      assert.ok(same(pictureOf(picture), expected), `${c.name} at ${t.toFixed(2)}`);
+      count += 1;
+      if (picture.strokes.length) held += 1;
+      if (!same(pictureOf(picture), pictureOf(drawn(t, c.of)))) moved += 1;
+    }
+  }
+  assert.equal(count, 1501 + 4 * 601, 'every moment counted');
+  assert.ok(held > 550 && moved > 1900, `${held} moments with a ring, ${moved} in motion`);
+});
+
+test('every step starts and ends on the picture at rest, with no ring, in every run, and the picture at rest never has a ring', () => {
+  const calls = new Set();
+  for (const c of RUNS) {
+    for (const beat of c.line.beats) {
+      for (const t of [beat.start, beat.start + beat.duration - 1e-6]) {
+        const picture = moving(t, c.of);
+        assert.ok(same(pictureOf(picture), pictureOf(drawn(t, c.of))) && picture.strokes.length === 0, `${c.name}, the ${beat.kind} step at ${t.toFixed(2)}`);
+        for (const name of picture.calls) calls.add(name);
+      }
+    }
+    for (let t = 0; t <= c.line.duration; t += 0.05) { assert.equal(drawn(t, c.of).strokes.length, 0, `${c.name} at rest at ${t.toFixed(2)}`); for (const name of moving(t, c.of).calls) calls.add(name); }
+  }
+  assert.deepEqual([...calls].sort(), ['beginPath', 'fillRect', 'fillText', 'rect', 'stroke'], 'the calls the picture makes');
+});
+
+test('the picture at rest stands whole as each part comes, as a reader with motion off sees it', () => {
+  // Mid-fade at rest: every row that has come whole; each bar at its share of the length at an even pace; each score and
+  // each word first whole in its place as soon as it comes; the heading of the rule whole with its first row; and each line
+  // in its place at its strength.
+  const rows = drawn(1.76), values = drawn(at('shipped', 2.32)), word = drawn(at('why', 0.52)), heading = drawn(at('rule', 0.52)), line = drawn(at('why', 1.1));
+  assert.ok(same([rows.written.filter((each) => each.x === 28 && each.y > 100 && each.y < 270).map((each) => [each.y, each.alpha]), values.written.filter((each) => each.x > 236 && each.x < 490 && each.y < 270).map((each) => [each.y, each.alpha])],
+    [[[108, 1], [128, 1], [148, 1], [168, 1]], [108, 128, 148, 168, 188, 208].map((y) => [y, 1])]), 'the rows and the scores');
+  assert.ok(same([word.written.filter((each) => each.text === 'first').map((each) => [each.y, each.alpha]), heading.written.filter((each) => each.x === 490).map((each) => [each.y, each.alpha]), line.written.filter((each) => each.text === WHY).map((each) => [each.y, each.alpha])],
+    [[[128, 1]], [[86, 1], [108, 1]], [[276, 0.2]]]), 'the word first, the heading of the rule with its first row, and a line');
 });

@@ -5,7 +5,9 @@
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
 // The arithmetic is written in the order the Python has it, so that every sum
-// is the same number to the last digit.
+// is the same number to the last digit. After each rest the figure replays two
+// further searches, and buildTrace refuses any scores it cannot draw
+// truthfully.
 
 import { ease, ramp } from '../../../src/viz/lessonMotion.js';
 
@@ -48,7 +50,126 @@ export const ranked = (scores) => Object.entries(scores).sort((one, other) => (o
 
 export const found = (top, answers) => answers.filter((name) => top.includes(name)).length;
 
+// ------------------------------------------------------------------ limits
+
+// The figure draws any search whose steps it can tell truthfully and whose picture fits: the lesson's own and two
+// further searches (python/fixtures/alternate-inputs.json), which it replays after each rest. Anything else is refused
+// here, with the first limit it breaks, and the Python suite mirrors every limit in the same order.
+export const PREFIX = 'these scores cannot be drawn truthfully: ';
+export const FIELDS = ['question', 'weight', 'top', 'answers', 'keyword', 'vector', 'practice'];
+export const CHUNKS = 7;                 // the title counts seven chunks, and for an eighth row the divider would grow down into the line at 336 px
+export const FEWEST_IN_BOTH = 2;         // the caption says that they "are in both lists"
+export const MOST_IN_BOTH = 4;           // their white rings close 0.2 s apart, and the fourth has closed when they fade, at 3.6 s
+export const PLACES_CLEAR = 448;         // a sum as shipped ends 4 px before the places as shipped, written from 452 px
+export const RIGHT = 872;                // the lines at the foot end within 872 px: 28 px from the right edge, as the figure starts 28 px from the left
+export const LONGEST_LINE = 133;         // a line at the foot, written from 28 px: 133 characters end at 865.9, and 134 at 872.2
+export const CHAR = 6.3;                 // a character of the 10.5 px text, 0.6 em, as the audits measure it
+const NAME = /^[A-Za-z0-9]{1,7}$/;
+
+const cannotDraw = (reason) => { throw new RangeError(PREFIX + reason); };
+const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+const keyed = (value, keys) => isRecord(value) && Object.keys(value).length === keys.length && keys.every((name) => Object.hasOwn(value, name));
+const shown = (value) => (typeof value === 'number' ? String(value) : (JSON.stringify(value) ?? String(value)));
+const isNumber = (value) => typeof value === 'number' && Number.isFinite(value);
+const counted = (count, one, many) => `${count} ${count === 1 ? one : many}`;
+
+// Where the sum as shipped of a chunk ends: written 6 px after its bar, which grows 26 px a point from 200 px, in
+// characters of 6.3 px.
+export const shippedEndOf = (chunk, weight) => {
+  const parts = partsOf(chunk, weight);
+  return SHIPPED_X + parts.keyword + parts.vector + 6 + chunk.shipped.toFixed(3).length * CHAR;
+};
+
+function refuseInput(data) {
+  if (!keyed(data, FIELDS)) cannotDraw(`the input holds exactly ${and(FIELDS)}`);
+  const { question, weight, top, answers, keyword, vector, practice } = data;
+  if (!(typeof question === 'string' && question.length > 0)) cannotDraw(`the question is ${shown(question)}: a text of one character or more`);
+  if (weight !== 0.5) cannotDraw(`the weight is ${shown(weight)}: 0.5, as the captions say that the two scores are added half and half`);
+  if (top !== 3) cannotDraw(`the top is ${shown(top)}: 3, as the first three chunks go to the model, and the places 1st, 2nd and 3rd drop in on each side`);
+  if (!isRecord(keyword)) cannotDraw(`the keyword scores are ${shown(keyword)}: a record of the names of chunks and their scores`);
+  if (!isRecord(vector)) cannotDraw(`the vector scores are ${shown(vector)}: a record of the names of chunks and their scores`);
+  const unnamed = [...Object.keys(keyword), ...Object.keys(vector)].find((name) => !NAME.test(name));
+  if (unnamed !== undefined) {
+    cannotDraw(`a chunk is named ${shown(unnamed)}: 1 to 7 letters and digits, as a name is written in its row from 42 px, where 7 characters end at 86.1, clear of a score right-aligned at 126, and the captions and the lines join the names with commas and spaces`);
+  }
+  const inherited = [...Object.keys(keyword), ...Object.keys(vector)].find((name) => Object.hasOwn(Object.prototype, name));
+  if (inherited !== undefined) {
+    cannotDraw(`a chunk is named ${inherited}: not a name that every record answers to, as the figure looks each chunk up by its name in both lists, and in the list that lacks ${inherited} it would find the record's own ${inherited}`);
+  }
+  const unscored = Object.keys(keyword).find((name) => !(isNumber(keyword[name]) && keyword[name] >= 0));
+  if (unscored !== undefined) cannotDraw(`the keyword score of ${unscored} is ${shown(keyword[unscored])}: a number of 0 or more, as a keyword score has no upper end, and its part of a sum is drawn as a bar`);
+  const unlike = Object.keys(vector).find((name) => !(isNumber(vector[name]) && vector[name] >= 0 && vector[name] < 1 && scoreText(vector[name]) !== '1.00'));
+  if (unlike !== undefined) {
+    cannotDraw(`the similarity of ${unlike} is ${shown(vector[unlike])}: a number from 0 to under 1 that two decimals write under 1.00, as the caption says that the similarity stays under 1, the similarities are written with two decimals, and its part of a sum is drawn as a bar`);
+  }
+  const shipped = fusedShipped(keyword, vector, weight);
+  const chunks = Object.keys(shipped).sort().map((name) => ({ name, keyword: keyword[name] ?? null, vector: vector[name] ?? null, shipped: shipped[name] }));
+  if (chunks.length !== CHUNKS) {
+    cannotDraw(`the two lists score ${counted(chunks.length, 'chunk', 'chunks')}: ${CHUNKS}, as the title counts seven chunks, and for an eighth row the divider would grow down into the line as shipped, at 336 px`);
+  }
+  const wide = chunks.find((chunk) => shippedEndOf(chunk, weight) > PLACES_CLEAR);
+  if (wide) {
+    cannotDraw(`the sum as shipped of ${wide.name}, ${wide.shipped.toFixed(3)}, ends at ${shippedEndOf(wide, weight).toFixed(1)} px: at most ${PLACES_CLEAR}, 4 px before the places as shipped at 452, as it is written 6 px after its bar, which grows 26 px a point from 200 px`);
+  }
+  const both = chunks.filter((chunk) => chunk.keyword !== null && chunk.vector !== null).map((chunk) => chunk.name);
+  if (!(both.length >= FEWEST_IN_BOTH && both.length <= MOST_IN_BOTH)) {
+    cannotDraw(`${counted(both.length, 'chunk is', 'chunks are')} in both lists: ${FEWEST_IN_BOTH} to ${MOST_IN_BOTH}, as the caption says that they "are in both lists", and their white rings close 0.2 s apart, the fourth as they fade at 3.6 s`);
+  }
+  for (const [list, scores] of [['keyword', keyword], ['vector', vector]]) {
+    const values = Object.values(scores);
+    const [high, low] = [scoreText(Math.max(...values)), scoreText(Math.min(...values))];
+    const highest = values.filter((value) => scoreText(value) === high).length;
+    const lowest = values.filter((value) => scoreText(value) === low).length;
+    if (highest !== 1 || lowest !== 1) {
+      cannotDraw(`the ${list} list has ${counted(highest, 'score', 'scores')} written as its highest, ${high}, and ${counted(lowest, 'score', 'scores')} as its lowest, ${low}: one of each, as rings mark the two ends of each scale, the scores are written with two decimals, and a caption names the best of the vector list`);
+    }
+  }
+  const names = chunks.map((chunk) => chunk.name);
+  if (!(Array.isArray(answers) && answers.length >= 2 && answers.every((name) => names.includes(name)) && new Set(answers).size === answers.length)) {
+    cannotDraw(`the answers are ${shown(answers)}: 2 or more of the chunks, each once, as one of them is among the first three as shipped, and a red ring marks each one left out`);
+  }
+  if (!keyed(practice, ['recent', 'weights'])) cannotDraw(`the practice is ${shown(practice)}: exactly a third list, recent, and the weights`);
+  const { recent, weights } = practice;
+  if (!(isRecord(recent) && Object.keys(recent).length > 0 && Object.keys(recent).every((name) => names.includes(name) && isNumber(recent[name]) && recent[name] >= 0 && recent[name] <= 1))) {
+    cannotDraw(`the third list is ${shown(recent)}: how lately 1 or more of the chunks were updated, each a number from 0 to 1, as the caption says, and rings mark the names of the first three of the practice in their rows`);
+  }
+  if (!(Array.isArray(weights) && weights.length === 3 && weights.every((one) => isNumber(one) && one >= 0.01 && one <= 0.99))) {
+    cannotDraw(`the weights are ${shown(weights)}: three numbers from 0.01 to 0.99, the part of each list in the sum, as the caption speaks of a third list`);
+  }
+}
+
+// The two lines at the foot that grow with the names, written by one function each for the drawing and for the limits.
+export const shippedLineOf = (order, top, answers, hits) => `as shipped the first ${top} are ${order.slice(0, top).join(' ')}, which is the keyword order: ${hits} of ${answers.length} answering chunks, and ${answers.filter((name) => !order.slice(0, top).includes(name)).map((name) => `${name} is ${ordinal(order.indexOf(name) + 1)} of ${order.length}`).join(', ')}`;
+export const practiceLineOf = (weights, top, order) => `practice: with a third list and the weights ${weights.join(' ')}, the first ${top} are ${order.slice(0, top).join(' ')}`;
+
+// What the captions say of the sums holds, and the lines at the foot end within the right edge.
+function refuseTrace(trace) {
+  const { top, answers, chunks, keywordOrder, shippedOrder, ruleOrder, found: hits, practice } = trace;
+  if (!(keywordOrder.length >= top && keywordOrder.every((name, place) => shippedOrder[place] === name))) {
+    cannotDraw(`as shipped the order is ${shippedOrder.join(' ')}, and that of the keyword scores ${keywordOrder.join(' ')}: the chunks of the keyword list first, in its order, and ${top} or more of them, as the captions say that the sum as shipped is the keyword order, and that its first ${top} are that order's`);
+  }
+  if (hits.shipped !== 1) cannotDraw(`as shipped ${hits.shipped} of the answering chunks ${hits.shipped === 1 ? 'is' : 'are'} among the first ${top}: 1, as the caption says "1 is among them"`);
+  const best = chunks.find((chunk) => chunk.name === ruleOrder[0]);
+  const vectorBest = chunks.find((chunk) => chunk.scaledVector === 1).name;
+  if (!(best.scaledKeyword !== null && best.scaledVector !== null && best.scaledKeyword >= 0.5 && best.scaledVector >= 0.5 && best.name !== vectorBest)) {
+    cannotDraw(`the best with the rule is ${best.name}, at ${shown(best.scaledKeyword)} on the keyword scale and ${shown(best.scaledVector)} on the vector scale, and the best of the vector list is ${vectorBest}: a chunk of both lists, at 0.5 or more on each scale, and not ${vectorBest}, as the caption says that it is high in both lists, and names the best of the vector list beside it`);
+  }
+  if (hits.rule < 2) cannotDraw(`with the rule ${hits.rule} of the answering chunks ${hits.rule === 1 ? 'is' : 'are'} among the first ${top}: 2 or more, as the caption counts them in the plural, and green rings close on them`);
+  for (const [what, line] of [['as shipped', shippedLineOf(shippedOrder, top, answers, hits.shipped)], ['of the practice', practiceLineOf(practice.weights, top, practice.order)]]) {
+    if (line.length > LONGEST_LINE) {
+      cannotDraw(`the line ${what} has ${line.length} characters: at most ${LONGEST_LINE}, which written from 28 px end at 865.9, within ${RIGHT}, 28 px from the right edge as the figure starts 28 px from the left`);
+    }
+  }
+}
+
 export function buildTrace(data) {
+  refuseInput(data);
+  const trace = traceOf(data);
+  refuseTrace(trace);
+  return trace;
+}
+
+function traceOf(data) {
   const { question, weight, top, answers, keyword, vector, practice } = data;
   const old = fusedShipped(keyword, vector, weight);
   const now = fused(keyword, vector, weight);
@@ -304,11 +425,10 @@ export function drawScene(ctx, scene) {
   });
 
   const { orders, top, answers, found: hits } = scene;
-  const missed = answers.filter((name) => !orders.shipped.slice(0, top).includes(name));
-  say(scene.shippedLine, `as shipped the first ${top} are ${orders.shipped.slice(0, top).join(' ')}, which is the keyword order: ${hits.shipped} of ${answers.length} answering chunks, and ${missed.map((name) => `${name} is ${ordinal(orders.shipped.indexOf(name) + 1)} of ${orders.shipped.length}`).join(', ')}`, LEFT, 336 + away(scene.shippedLine), RED);
+  say(scene.shippedLine, shippedLineOf(orders.shipped, top, answers, hits.shipped), LEFT, 336 + away(scene.shippedLine), RED);
   say(scene.ruleLine, `with the rule the first ${top} are ${orders.rule.slice(0, top).join(' ')}: ${hits.rule} of ${answers.length} answering chunks`, LEFT, 354 + away(scene.ruleLine), GREEN);
   say(scene.totalsLine, `as shipped the similarity adds ${Math.max(...scene.chunks.map((chunk) => (1 - scene.weight) * (chunk.vector ?? 0))).toFixed(3)} at most; on one scale each list adds up to ${scene.weight}`, LEFT, 372 + away(scene.totalsLine), INK);
-  say(scene.practiceLine, `practice: with a third list and the weights ${scene.practice.weights.join(' ')}, the first ${top} are ${scene.practice.order.slice(0, top).join(' ')}`, LEFT, 390 + away(scene.practiceLine), AMBER);
+  say(scene.practiceLine, practiceLineOf(scene.practice.weights, top, scene.practice.order), LEFT, 390 + away(scene.practiceLine), AMBER);
 
   // The key.
   let x = LEFT;

@@ -100,6 +100,10 @@ export const content = {
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks get with a default and the set of both lists\' names, every sum and every scaled list against one worked out in exact fractions, that what shipped is the keyword order for every weight from 0.2 to 0.9, lists of one chunk, of equal scores, and of none, that the scale of a list does not matter to the rule, and the practice variation with six wrong versions of it, and pins the animation fixtures to the solution. The seeded property checks and the measurement of what shipped are in test_measurements.py, in the project download.' },
     { path: 'python/fixtures/scores.json', role: 'fixture', language: 'json',
       description: 'The question, the two lists of scores, the weight, and the answering chunks exactly as the lesson files define them, with the third list and the weights of the practice variation; the animation runs on this copy and a test pins it to the files.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further searches that the animation replays after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further search; only the tests read it.' },
   ],
 
   evidence: (

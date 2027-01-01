@@ -1,0 +1,75 @@
+[
+ {
+  "question": "Can I return a gift without the receipt?",
+  "weight": 0.5,
+  "top": 3,
+  "answers": [
+   "r11",
+   "r16",
+   "r17"
+  ],
+  "keyword": {
+   "r11": 11.6,
+   "r12": 10.9,
+   "r13": 9.7,
+   "r14": 5.3,
+   "r15": 1.8
+  },
+  "vector": {
+   "r16": 0.86,
+   "r17": 0.79,
+   "r11": 0.74,
+   "r14": 0.34
+  },
+  "practice": {
+   "recent": {
+    "r17": 0.9,
+    "r16": 0.8,
+    "r12": 0.2,
+    "r11": 0.1
+   },
+   "weights": [
+    0.35,
+    0.4,
+    0.25
+   ]
+  }
+ },
+ {
+  "question": "How many weeks of parental leave do I get?",
+  "weight": 0.5,
+  "top": 3,
+  "answers": [
+   "hr203",
+   "hr205"
+  ],
+  "keyword": {
+   "hr201": 14.8,
+   "hr202": 12.3,
+   "hr203": 9.6,
+   "hr204": 7.9,
+   "hr205": 6.2,
+   "hr206": 2.6
+  },
+  "vector": {
+   "hr207": 0.93,
+   "hr203": 0.89,
+   "hr205": 0.86,
+   "hr201": 0.41,
+   "hr202": 0.37
+  },
+  "practice": {
+   "recent": {
+    "hr205": 1.0,
+    "hr204": 0.7,
+    "hr203": 0.2,
+    "hr201": 0.1
+   },
+   "weights": [
+    0.3,
+    0.5,
+    0.2
+   ]
+  }
+ }
+]

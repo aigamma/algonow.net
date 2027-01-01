@@ -1,0 +1,260 @@
+[
+ {
+  "question": "Can I return a gift without the receipt?",
+  "weight": 0.5,
+  "top": 3,
+  "answers": [
+   "r11",
+   "r16",
+   "r17"
+  ],
+  "chunks": [
+   {
+    "name": "r11",
+    "keyword": 11.6,
+    "vector": 0.74,
+    "shipped": 6.17,
+    "scaledKeyword": 1.0,
+    "scaledVector": 0.7692307692307692,
+    "rule": 0.8846153846153846
+   },
+   {
+    "name": "r12",
+    "keyword": 10.9,
+    "vector": null,
+    "shipped": 5.45,
+    "scaledKeyword": 0.9285714285714286,
+    "scaledVector": null,
+    "rule": 0.4642857142857143
+   },
+   {
+    "name": "r13",
+    "keyword": 9.7,
+    "vector": null,
+    "shipped": 4.85,
+    "scaledKeyword": 0.8061224489795918,
+    "scaledVector": null,
+    "rule": 0.4030612244897959
+   },
+   {
+    "name": "r14",
+    "keyword": 5.3,
+    "vector": 0.34,
+    "shipped": 2.82,
+    "scaledKeyword": 0.3571428571428572,
+    "scaledVector": 0.0,
+    "rule": 0.1785714285714286
+   },
+   {
+    "name": "r15",
+    "keyword": 1.8,
+    "vector": null,
+    "shipped": 0.9,
+    "scaledKeyword": 0.0,
+    "scaledVector": null,
+    "rule": 0.0
+   },
+   {
+    "name": "r16",
+    "keyword": null,
+    "vector": 0.86,
+    "shipped": 0.43,
+    "scaledKeyword": null,
+    "scaledVector": 1.0,
+    "rule": 0.5
+   },
+   {
+    "name": "r17",
+    "keyword": null,
+    "vector": 0.79,
+    "shipped": 0.395,
+    "scaledKeyword": null,
+    "scaledVector": 0.8653846153846154,
+    "rule": 0.4326923076923077
+   }
+  ],
+  "keywordOrder": [
+   "r11",
+   "r12",
+   "r13",
+   "r14",
+   "r15"
+  ],
+  "shippedOrder": [
+   "r11",
+   "r12",
+   "r13",
+   "r14",
+   "r15",
+   "r16",
+   "r17"
+  ],
+  "ruleOrder": [
+   "r11",
+   "r16",
+   "r12",
+   "r17",
+   "r13",
+   "r14",
+   "r15"
+  ],
+  "found": {
+   "shipped": 1,
+   "rule": 2
+  },
+  "practice": {
+   "weights": [
+    0.35,
+    0.4,
+    0.25
+   ],
+   "order": [
+    "r11",
+    "r16",
+    "r17",
+    "r12",
+    "r13",
+    "r14",
+    "r15"
+   ],
+   "scores": {
+    "r11": 0.6576923076923077,
+    "r12": 0.35625,
+    "r13": 0.28214285714285714,
+    "r14": 0.12500000000000003,
+    "r15": 0.0,
+    "r16": 0.61875,
+    "r17": 0.5961538461538463
+   }
+  }
+ },
+ {
+  "question": "How many weeks of parental leave do I get?",
+  "weight": 0.5,
+  "top": 3,
+  "answers": [
+   "hr203",
+   "hr205"
+  ],
+  "chunks": [
+   {
+    "name": "hr201",
+    "keyword": 14.8,
+    "vector": 0.41,
+    "shipped": 7.605,
+    "scaledKeyword": 1.0,
+    "scaledVector": 0.07142857142857138,
+    "rule": 0.5357142857142857
+   },
+   {
+    "name": "hr202",
+    "keyword": 12.3,
+    "vector": 0.37,
+    "shipped": 6.335,
+    "scaledKeyword": 0.7950819672131147,
+    "scaledVector": 0.0,
+    "rule": 0.3975409836065574
+   },
+   {
+    "name": "hr203",
+    "keyword": 9.6,
+    "vector": 0.89,
+    "shipped": 5.245,
+    "scaledKeyword": 0.5737704918032787,
+    "scaledVector": 0.9285714285714285,
+    "rule": 0.7511709601873535
+   },
+   {
+    "name": "hr204",
+    "keyword": 7.9,
+    "vector": null,
+    "shipped": 3.95,
+    "scaledKeyword": 0.43442622950819676,
+    "scaledVector": null,
+    "rule": 0.21721311475409838
+   },
+   {
+    "name": "hr205",
+    "keyword": 6.2,
+    "vector": 0.86,
+    "shipped": 3.5300000000000002,
+    "scaledKeyword": 0.29508196721311475,
+    "scaledVector": 0.8749999999999999,
+    "rule": 0.5850409836065573
+   },
+   {
+    "name": "hr206",
+    "keyword": 2.6,
+    "vector": null,
+    "shipped": 1.3,
+    "scaledKeyword": 0.0,
+    "scaledVector": null,
+    "rule": 0.0
+   },
+   {
+    "name": "hr207",
+    "keyword": null,
+    "vector": 0.93,
+    "shipped": 0.465,
+    "scaledKeyword": null,
+    "scaledVector": 1.0,
+    "rule": 0.5
+   }
+  ],
+  "keywordOrder": [
+   "hr201",
+   "hr202",
+   "hr203",
+   "hr204",
+   "hr205",
+   "hr206"
+  ],
+  "shippedOrder": [
+   "hr201",
+   "hr202",
+   "hr203",
+   "hr204",
+   "hr205",
+   "hr206",
+   "hr207"
+  ],
+  "ruleOrder": [
+   "hr203",
+   "hr205",
+   "hr201",
+   "hr207",
+   "hr202",
+   "hr204",
+   "hr206"
+  ],
+  "found": {
+   "shipped": 1,
+   "rule": 2
+  },
+  "practice": {
+   "weights": [
+    0.3,
+    0.5,
+    0.2
+   ],
+   "order": [
+    "hr205",
+    "hr203",
+    "hr207",
+    "hr201",
+    "hr204",
+    "hr202",
+    "hr206"
+   ],
+   "scores": {
+    "hr201": 0.3357142857142857,
+    "hr202": 0.2385245901639344,
+    "hr203": 0.6586390840489201,
+    "hr204": 0.26366120218579236,
+    "hr205": 0.7260245901639344,
+    "hr206": 0.0,
+    "hr207": 0.5
+   }
+  }
+ }
+]

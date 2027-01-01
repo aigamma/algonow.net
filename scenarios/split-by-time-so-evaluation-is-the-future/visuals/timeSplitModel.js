@@ -6,6 +6,8 @@
 // browser, so the fixture carries the order that the lesson's seed gives.
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
+// After each rest the figure replays two further sets of tickets, and
+// buildTrace refuses any tickets it cannot draw truthfully.
 
 import { clamp01, ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
 
@@ -66,7 +68,150 @@ export function cutoffFor(tickets, share) {
 
 const idsOf = (tickets) => tickets.map((ticket) => ticket.id);
 
+// ------------------------------------------------------------------ limits
+
+// The figure draws any tickets whose steps it can tell truthfully and whose picture fits: the lesson's own and two
+// further sets (python/fixtures/alternate-inputs.json), which it replays after each rest. Anything else is refused here,
+// with the first limit it breaks, and the Python suite mirrors every limit in the same order.
+export const PREFIX = 'these tickets cannot be drawn truthfully: ';
+export const FIELDS = ['share', 'seed', 'cutoff', 'tickets', 'shuffled', 'practice'];
+export const COUNT = 20;                 // one ticket on every weekday of four weeks: the twentieth tile ends at 889 px, and a twenty-first would start at 906
+export const MONDAYS = [5, 10, 15];      // the first tickets of the second, third and fourth weeks: the line of the cutoff stands before one of them
+export const RIGHT = 889;                // the right edge of the tiles, where the line of the graded ticket ends: every text ends within it
+export const LONGEST_LINE = 136;         // a line of 136 characters, written from 28 px, ends at 884.8, within the right edge of the tiles; one of 137 at 891.1
+
+const cannotDraw = (reason) => { throw new RangeError(PREFIX + reason); };
+const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+const keyed = (value, keys) => isRecord(value) && Object.keys(value).length === keys.length && keys.every((name) => Object.hasOwn(value, name));
+const shown = (value) => JSON.stringify(value) ?? String(value);
+const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
+const ID = /^[A-Za-z](?=[A-Za-z0-9]*[0-9])[A-Za-z0-9]{1,2}$/;
+const PRACTICE_ID = /^[A-Za-z0-9]+$/;
+const TOPIC = /^[a-z]{2,}$/;
+const DAY = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/;
+const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+// A day written as year, month and day with dashes, as a count of days from 1970-01-01, or null when the text is no
+// such day: a date of the calendar that Python's date reads, from the year 1 to 9999.
+export function dayCount(day) {
+  if (typeof day !== 'string' || !DAY.test(day)) return null;
+  const [year, month, date] = day.split('-').map(Number);
+  const leap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+  const lengths = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  if (year < 1 || month < 1 || month > 12 || date < 1 || date > lengths[month - 1]) return null;
+  const y = month <= 2 ? year - 1 : year;
+  const era = Math.floor(y / 400);
+  const ofEra = y - era * 400;
+  const ofYear = Math.floor((153 * (month > 2 ? month - 3 : month + 9) + 2) / 5) + date - 1;
+  return era * 146097 + ofEra * 365 + Math.floor(ofEra / 4) - Math.floor(ofEra / 100) + ofYear - 719468;
+}
+// The day of the week, Monday first, as Python's weekday gives it: 1970-01-01 was a Thursday.
+export const weekdayOf = (count) => (((count + 3) % 7) + 7) % 7;
+
+function refuseInput(data) {
+  if (!keyed(data, FIELDS)) cannotDraw(`the input holds exactly ${and(FIELDS)}`);
+  const { share, seed, cutoff, tickets, shuffled, practice } = data;
+  if (!(typeof share === 'number' && share >= 0 && share <= 1)) cannotDraw(`the share is ${shown(share)}: a number from 0 to 1, the part of the tickets that the shuffle gives to training`);
+  if (!(Number.isSafeInteger(seed) && seed >= 0)) cannotDraw(`the seed is ${shown(seed)}: a whole number from 0 to ${Number.MAX_SAFE_INTEGER}, as Python's shuffle takes a whole number and JavaScript holds every whole number up to that one exactly, so the trace records the seed that the shuffle was given`);
+  if (!(Array.isArray(tickets) && tickets.length === COUNT)) {
+    cannotDraw(`${Array.isArray(tickets) ? `there ${tickets.length === 1 ? 'is' : 'are'} ${plural(tickets.length, 'ticket')}` : `the tickets are ${shown(tickets)}`}: a list of ${COUNT}, one on every weekday of four weeks, as the first step says, and the rows have room for ${COUNT} tiles in four weeks of five: the twentieth ends at 889 px, and a twenty-first would start at 906, past the canvas at 900`);
+  }
+  const odd = tickets.findIndex((ticket) => !keyed(ticket, ['id', 'day', 'topic']));
+  if (odd >= 0) cannotDraw(`ticket ${odd + 1} is ${shown(tickets[odd])}: exactly an id, a day and a topic`);
+  const unnamed = tickets.findIndex(({ id }) => !(typeof id === 'string' && ID.test(id)));
+  if (unnamed >= 0) {
+    cannotDraw(`the id of ticket ${unnamed + 1} is ${shown(tickets[unnamed].id)}: 2 or 3 letters and digits that begin with a letter and hold a digit, so that it reads as an id, and it is written on its tile, 32 px wide, 4 px clear of each side: 3 characters take 18.9 px at 0.6 em of 10.5 px, and 4 would take 25.2`);
+  }
+  const ids = tickets.map(({ id }) => id);
+  const twice = ids.find((id, place) => ids.indexOf(id) !== place);
+  if (twice !== undefined) cannotDraw(`the id ${twice} is given twice: once each, as the figure finds every ticket by its id`);
+  const undated = tickets.findIndex(({ day }) => dayCount(day) === null);
+  if (undated >= 0) cannotDraw(`the day of ticket ${undated + 1} is ${shown(tickets[undated].day)}: a date written as year, month and day with dashes, as the figure reads every day as one number that rises with time`);
+  const counts = tickets.map(({ day }) => dayCount(day));
+  if (!(weekdayOf(counts[0]) === 0 && counts.every((count, place) => count === counts[0] + 7 * Math.floor(place / 5) + (place % 5)))) {
+    cannotDraw(`the days are ${tickets.map(({ day }) => day).join(' ')}, from a ${WEEKDAYS[weekdayOf(counts[0])]}: one on every weekday of four weeks from a Monday, in order of time, as the first step says and the rows set them out a week to a group`);
+  }
+  const untopical = tickets.findIndex(({ topic }) => !(typeof topic === 'string' && TOPIC.test(topic)));
+  if (untopical >= 0) cannotDraw(`the topic of ticket ${untopical + 1} is ${shown(tickets[untopical].topic)}: a word of 2 or more lowercase letters, as the captions name the new topic`);
+  if (!MONDAYS.some((place) => cutoff === tickets[place].day)) {
+    cannotDraw(`the cutoff is ${shown(cutoff)}: the day of the first ticket of the second, third or fourth week, ${MONDAYS.map((place) => tickets[place].day).join(', ')}, as the line of the cutoff stands in the gap between two weeks and each side has a week at least`);
+  }
+  if (!(Array.isArray(shuffled) && shuffled.length === COUNT && shuffled.every((id) => typeof id === 'string' && ids.includes(id)) && new Set(shuffled).size === COUNT)) {
+    cannotDraw(`the shuffled order is ${shown(shuffled)}: the ids of the ${COUNT} tickets, each once, in the order the shuffle of the seed gives, which the input carries as a browser cannot make Python's shuffle`);
+  }
+  const first = MONDAYS.find((place) => cutoff === tickets[place].day);
+  const cut = pyRound(COUNT * share);
+  if (cut !== first) cannotDraw(`a share of ${share} cuts the shuffle after ${plural(cut, 'ticket')}, and the cutoff comes after ${first}: the same, as both splits hold back as many tickets, as the totals say`);
+  if (!keyed(practice, ['share', 'run'])) cannotDraw(`the practice is ${shown(practice)}: exactly a share and a run`);
+  if (!(Array.isArray(practice.run) && practice.run.length >= 2 && practice.run.every((ticket) => keyed(ticket, ['id', 'day'])))) {
+    cannotDraw(`the run of the practice is ${shown(practice.run)}: a list of 2 or more tickets, each exactly an id and a day`);
+  }
+  const practiceIds = practice.run.map(({ id }) => id);
+  if (!(practiceIds.every((id) => typeof id === 'string' && PRACTICE_ID.test(id)) && new Set(practiceIds).size === practiceIds.length)) {
+    cannotDraw(`the ids of the practice are ${shown(practiceIds)}: letters and digits, none given twice, as the tickets of a day are taken in order of their ids`);
+  }
+  const undatedPractice = practice.run.findIndex(({ day }) => dayCount(day) === null);
+  if (undatedPractice >= 0) cannotDraw(`the day of practice ticket ${undatedPractice + 1} is ${shown(practice.run[undatedPractice].day)}: a date written as year, month and day with dashes`);
+  const part = practice.share;
+  if (!(typeof part === 'number' && part >= 0.01 && part <= 0.99 && Math.round(part * 100) / 100 === part)) {
+    cannotDraw(`the share of the practice is ${shown(part)}: a number from 0.01 to 0.99 with at most two decimals, as the caption writes it`);
+  }
+  const place = pyRound(practice.run.length * part);
+  if (!(place > 0 && place < practice.run.length)) {
+    cannotDraw(`a share of ${part} of ${plural(practice.run.length, 'ticket')} is ${place}, which leaves one side with no ticket: a place inside the run, as the practice finds the day of the ticket at that place`);
+  }
+  const ordered = [...practice.run].sort(byDayThenId);
+  const trained = ordered.findIndex((ticket) => ticket.day === ordered[place].day);
+  if (!(trained < place && trained >= 2)) {
+    cannotDraw(`the ticket at the place of the share, ${ordered[place].id}, is of ${ordered[place].day}, so training gets ${plural(trained, 'ticket')}: fewer than the share's ${place}, as the caption says that a day is never cut in two, and two or more, as the caption counts them in tickets`);
+  }
+}
+
+// The labels of the new topic, the line under the shipped row and the line of the totals, which grow with the topic
+// and the ids, written by one function each for the drawing and for the limits. The line under the shipped row joins
+// the tickets learned from as the captions join them: with commas, and the last with and.
+export const newTopicLabelOf = (topic) => `a new topic: ${topic}`;
+export const unseenLabelOf = (topic) => `${topic}: not in training`;
+export const leakLabelOf = (newTopic) => `${and(newTopic.evaluationAsShipped)} is graded; ${and(newTopic.trainingAsShipped)} were learned from`;
+export const totalsLineOf = (shipped, byTime, count) => `both splits hold back ${byTime.evaluation.length} of ${count} tickets: ${shipped.evaluation.join(' ')} as shipped, and ${byTime.evaluation.join(' ')} by time`;
+
+// The steps tell of one new topic that begins in the last week; of a shuffle that holds back only tickets older than
+// its newest training ticket, among them the first ticket of the new topic and none of the later ones, of which there
+// are two or more, and that trains on every topic it grades; and every text fits within the right edge of the tiles.
+function refuseTrace(trace) {
+  const { tickets, shipped, byTime, newTopic } = trace;
+  if (byTime.neverSeen.length !== 1) {
+    cannotDraw(`by time the evaluation set has ${plural(byTime.neverSeen.length, 'topic')} that training has not seen${byTime.neverSeen.length ? `, ${byTime.neverSeen.join(' ')}` : ''}: exactly one, as the captions name the new topic`);
+  }
+  const { topic } = newTopic;
+  const begins = tickets.findIndex((ticket) => ticket.topic === topic);
+  if (begins < MONDAYS[2]) cannotDraw(`the new topic, ${topic}, begins with ticket ${begins + 1}, ${tickets[begins].id}, in week ${Math.floor(begins / 5) + 1}: in the last week, as the first step says and its label stands under that week`);
+  for (const [label, x] of [[newTopicLabelOf(topic), tileX(MONDAYS[2])], [unseenLabelOf(topic), tileX(byTime.train.length)]]) {
+    const end = x + label.length * 0.6 * 10.5;
+    if (end > RIGHT) cannotDraw(`the label "${label}" ends at ${end.toFixed(1)} px: within the right edge of the tiles, ${RIGHT} px, where the line of the graded ticket ends`);
+  }
+  if (shipped.fromThePast !== shipped.evaluation.length) {
+    cannotDraw(`as shipped, ${shipped.fromThePast} of ${shipped.evaluation.length} evaluation tickets are older than the newest training ticket: all of them, as the caption says`);
+  }
+  if (!(newTopic.evaluationAsShipped.length === 1 && newTopic.evaluationAsShipped[0] === newTopic.tickets[0])) {
+    cannotDraw(`as shipped, the tickets of the new topic held back for evaluation are ${shown(newTopic.evaluationAsShipped)}: the first of them, ${newTopic.tickets[0]}, alone, as the caption says that it is graded by a router that learned from the later ones`);
+  }
+  if (newTopic.trainingAsShipped.length < 2) {
+    cannotDraw(`as shipped, ${newTopic.trainingAsShipped.length === 1 ? `only one ticket of the new topic, ${newTopic.trainingAsShipped[0]}, is` : 'no ticket of the new topic is'} in training: two or more, as the line says that they were learned from`);
+  }
+  if (shipped.neverSeen.length > 0) cannotDraw(`as shipped, training has not seen ${and(shipped.neverSeen)}: every topic of the evaluation set, as the line at the foot says`);
+  const line = totalsLineOf(shipped, byTime, tickets.length);
+  if (line.length > LONGEST_LINE) cannotDraw(`the line of the totals has ${line.length} characters: at most ${LONGEST_LINE}, which written from 28 px end at 884.8, within the right edge of the tiles, ${RIGHT}`);
+}
+
 export function buildTrace(data) {
+  refuseInput(data);
+  const trace = traceOf(data);
+  refuseTrace(trace);
+  return trace;
+}
+
+function traceOf(data) {
   const { share, seed, cutoff, tickets, shuffled, practice } = data;
   const [oldTrain, oldEvaluation] = splitShipped(tickets, share, shuffled);
   const [train, evaluation] = splitByTime(tickets, cutoff);
@@ -240,7 +385,7 @@ export function drawScene(ctx, scene) {
     if (place % 5 === 0) say(entry.shown, `week of ${entry.day}`, tileX(place), y - 10, DIM);
     tile(ctx, tileX(place), y, { id: entry.id, fresh: entry.fresh && scene.fresh > 0 }, entry.shown, null, 1, ease(scene.fresh));
   });
-  say(scene.fresh, `a new topic: ${scene.newTopic.topic}`, tileX(15), TICKETS_Y + TILE_H + 16, FRESH);
+  say(scene.fresh, newTopicLabelOf(scene.newTopic.topic), tileX(15), TICKETS_Y + TILE_H + 16, FRESH);
 
   // As shipped: the evaluation tickets have an amber band, and a red outline when they are older than the newest training ticket.
   say(Math.max(...scene.shipped.map((entry) => entry.shown)), 'as shipped', LEFT, SHIPPED_Y + 21, AMBER);
@@ -249,7 +394,7 @@ export function drawScene(ctx, scene) {
     tile(ctx, tileX(place), y, entry, entry.shown, entry.side === 'evaluation' ? AMBER : null, ease(entry.shown));
   });
   check(scene.marked, scene.newest.shipped, scene.shipped, SHIPPED_Y);
-  say(scene.leak, `${scene.newTopic.evaluationAsShipped.join(' ')} is graded; ${scene.newTopic.trainingAsShipped.join(' and ')} were learned from`, tileX(scene.shipped.length - 1) + TILE, SHIPPED_Y + TILE_H + 18, FRESH, 10.5, 'right');
+  say(scene.leak, leakLabelOf(scene.newTopic), tileX(scene.shipped.length - 1) + TILE, SHIPPED_Y + TILE_H + 18, FRESH, 10.5, 'right');
 
   // By time: a line at the cutoff, training before it and evaluation from it on, with a green band.
   say(scene.line, 'by time', LEFT, TIME_Y + 21, GREEN);
@@ -264,12 +409,12 @@ export function drawScene(ctx, scene) {
   }
   scene.byTime.forEach((entry, place) => tile(ctx, tileX(place), TIME_Y - DROP * (1 - ease(entry.shown)), entry, entry.shown, entry.side === 'evaluation' ? GREEN : null, ease(entry.shown)));
   check(scene.checked, scene.newest.byTime, scene.byTime, TIME_Y);
-  say(scene.unseen, `${scene.newTopic.topic}: not in training`, tileX(first), TIME_Y + TILE_H + 22, FRESH);
+  say(scene.unseen, unseenLabelOf(scene.newTopic.topic), tileX(first), TIME_Y + TILE_H + 22, FRESH);
 
   const { shipped, byTime } = scene.counts;
   say(scene.shippedLine, `as shipped, ${shipped.fromThePast} of ${shipped.evaluation.length} evaluation tickets are older than the newest training ticket, and training has seen every topic`, LEFT, 344, RED);
   say(scene.ruleLine, `by time, ${byTime.fromThePast} of ${byTime.evaluation.length} are, and the evaluation set has a topic that training has not seen: ${byTime.neverSeen.join(' ')}`, LEFT, 362, GREEN);
-  say(scene.totalsLine, `both splits hold back ${byTime.evaluation.length} of ${scene.tickets.length} tickets: ${shipped.evaluation.join(' ')} as shipped, and ${byTime.evaluation.join(' ')} by time`, LEFT, 380, INK);
+  say(scene.totalsLine, totalsLineOf(shipped, byTime, scene.tickets.length), LEFT, 380, INK);
   say(scene.practiceLine, `practice: with a share of ${scene.practice.share} of ${scene.practice.tickets} tickets, evaluation starts on ${scene.practice.cutoff}, and training has ${scene.practice.train.length} tickets`, LEFT, 398, AMBER);
 
   // The key.

@@ -104,6 +104,10 @@ export const content = {
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks how dates and text compare and how round behaves, the shuffle that shipped, the split by time against one made another way (without the date type) for every cutoff, tickets in any order and several on a day, the cutoffs and days that are refused, the two measures, and the practice variation with seven wrong versions of it, and pins the animation fixtures to the solution. The seeded property checks and the measurement of what shipped are in test_measurements.py, in the project download.' },
     { path: 'python/fixtures/tickets.json', role: 'fixture', language: 'json',
       description: 'The twenty tickets, the share, the seed, and the cutoff exactly as the lesson files define them, the order that the shuffle of that seed gives (a browser cannot make Python\'s random numbers), and the tickets of the practice variation; the animation runs on this copy and a test pins it to the files.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further sets of tickets that the animation replays after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further set of tickets; only the tests read it.' },
   ],
 
   evidence: (

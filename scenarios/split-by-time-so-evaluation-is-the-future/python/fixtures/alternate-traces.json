@@ -1,0 +1,402 @@
+[
+ {
+  "tickets": [
+   {
+    "id": "a1",
+    "day": "2026-05-04",
+    "topic": "card"
+   },
+   {
+    "id": "a2",
+    "day": "2026-05-05",
+    "topic": "login"
+   },
+   {
+    "id": "a3",
+    "day": "2026-05-06",
+    "topic": "transfer"
+   },
+   {
+    "id": "a4",
+    "day": "2026-05-07",
+    "topic": "statement"
+   },
+   {
+    "id": "a5",
+    "day": "2026-05-08",
+    "topic": "card"
+   },
+   {
+    "id": "b1",
+    "day": "2026-05-11",
+    "topic": "login"
+   },
+   {
+    "id": "b2",
+    "day": "2026-05-12",
+    "topic": "transfer"
+   },
+   {
+    "id": "b3",
+    "day": "2026-05-13",
+    "topic": "card"
+   },
+   {
+    "id": "b4",
+    "day": "2026-05-14",
+    "topic": "statement"
+   },
+   {
+    "id": "b5",
+    "day": "2026-05-15",
+    "topic": "login"
+   },
+   {
+    "id": "c1",
+    "day": "2026-05-18",
+    "topic": "transfer"
+   },
+   {
+    "id": "c2",
+    "day": "2026-05-19",
+    "topic": "card"
+   },
+   {
+    "id": "c3",
+    "day": "2026-05-20",
+    "topic": "login"
+   },
+   {
+    "id": "c4",
+    "day": "2026-05-21",
+    "topic": "statement"
+   },
+   {
+    "id": "c5",
+    "day": "2026-05-22",
+    "topic": "card"
+   },
+   {
+    "id": "d1",
+    "day": "2026-05-25",
+    "topic": "login"
+   },
+   {
+    "id": "d2",
+    "day": "2026-05-26",
+    "topic": "outage"
+   },
+   {
+    "id": "d3",
+    "day": "2026-05-27",
+    "topic": "outage"
+   },
+   {
+    "id": "d4",
+    "day": "2026-05-28",
+    "topic": "transfer"
+   },
+   {
+    "id": "d5",
+    "day": "2026-05-29",
+    "topic": "outage"
+   }
+  ],
+  "share": 0.5,
+  "seed": 2,
+  "cutoff": "2026-05-18",
+  "shipped": {
+   "train": [
+    "b3",
+    "b2",
+    "d3",
+    "b4",
+    "d5",
+    "d1",
+    "c4",
+    "a1",
+    "a4",
+    "b5"
+   ],
+   "evaluation": [
+    "c5",
+    "a5",
+    "c1",
+    "c3",
+    "d2",
+    "b1",
+    "c2",
+    "d4",
+    "a3",
+    "a2"
+   ],
+   "fromThePast": 10,
+   "neverSeen": []
+  },
+  "byTime": {
+   "train": [
+    "a1",
+    "a2",
+    "a3",
+    "a4",
+    "a5",
+    "b1",
+    "b2",
+    "b3",
+    "b4",
+    "b5"
+   ],
+   "evaluation": [
+    "c1",
+    "c2",
+    "c3",
+    "c4",
+    "c5",
+    "d1",
+    "d2",
+    "d3",
+    "d4",
+    "d5"
+   ],
+   "fromThePast": 0,
+   "neverSeen": [
+    "outage"
+   ]
+  },
+  "newTopic": {
+   "topic": "outage",
+   "tickets": [
+    "d2",
+    "d3",
+    "d5"
+   ],
+   "evaluationAsShipped": [
+    "d2"
+   ],
+   "trainingAsShipped": [
+    "d3",
+    "d5"
+   ]
+  },
+  "practice": {
+   "share": 0.6,
+   "tickets": 10,
+   "cutoff": "2026-06-04",
+   "half": "2026-06-04",
+   "train": [
+    "s01",
+    "s02",
+    "s03",
+    "s04",
+    "s05"
+   ],
+   "evaluation": [
+    "s06",
+    "s07",
+    "s08",
+    "s09",
+    "s10"
+   ]
+  }
+ },
+ {
+  "tickets": [
+   {
+    "id": "h01",
+    "day": "2026-06-22",
+    "topic": "api"
+   },
+   {
+    "id": "h02",
+    "day": "2026-06-23",
+    "topic": "billing"
+   },
+   {
+    "id": "h03",
+    "day": "2026-06-24",
+    "topic": "sso"
+   },
+   {
+    "id": "h04",
+    "day": "2026-06-25",
+    "topic": "export"
+   },
+   {
+    "id": "h05",
+    "day": "2026-06-26",
+    "topic": "invite"
+   },
+   {
+    "id": "h06",
+    "day": "2026-06-29",
+    "topic": "billing"
+   },
+   {
+    "id": "h07",
+    "day": "2026-06-30",
+    "topic": "api"
+   },
+   {
+    "id": "h08",
+    "day": "2026-07-01",
+    "topic": "export"
+   },
+   {
+    "id": "h09",
+    "day": "2026-07-02",
+    "topic": "sso"
+   },
+   {
+    "id": "h10",
+    "day": "2026-07-03",
+    "topic": "billing"
+   },
+   {
+    "id": "h11",
+    "day": "2026-07-06",
+    "topic": "invite"
+   },
+   {
+    "id": "h12",
+    "day": "2026-07-07",
+    "topic": "api"
+   },
+   {
+    "id": "h13",
+    "day": "2026-07-08",
+    "topic": "sso"
+   },
+   {
+    "id": "h14",
+    "day": "2026-07-09",
+    "topic": "billing"
+   },
+   {
+    "id": "h15",
+    "day": "2026-07-10",
+    "topic": "export"
+   },
+   {
+    "id": "h16",
+    "day": "2026-07-13",
+    "topic": "webhook"
+   },
+   {
+    "id": "h17",
+    "day": "2026-07-14",
+    "topic": "webhook"
+   },
+   {
+    "id": "h18",
+    "day": "2026-07-15",
+    "topic": "api"
+   },
+   {
+    "id": "h19",
+    "day": "2026-07-16",
+    "topic": "webhook"
+   },
+   {
+    "id": "h20",
+    "day": "2026-07-17",
+    "topic": "webhook"
+   }
+  ],
+  "share": 0.75,
+  "seed": 54,
+  "cutoff": "2026-07-13",
+  "shipped": {
+   "train": [
+    "h20",
+    "h09",
+    "h03",
+    "h11",
+    "h01",
+    "h02",
+    "h17",
+    "h12",
+    "h13",
+    "h06",
+    "h14",
+    "h04",
+    "h07",
+    "h08",
+    "h19"
+   ],
+   "evaluation": [
+    "h16",
+    "h10",
+    "h18",
+    "h15",
+    "h05"
+   ],
+   "fromThePast": 5,
+   "neverSeen": []
+  },
+  "byTime": {
+   "train": [
+    "h01",
+    "h02",
+    "h03",
+    "h04",
+    "h05",
+    "h06",
+    "h07",
+    "h08",
+    "h09",
+    "h10",
+    "h11",
+    "h12",
+    "h13",
+    "h14",
+    "h15"
+   ],
+   "evaluation": [
+    "h16",
+    "h17",
+    "h18",
+    "h19",
+    "h20"
+   ],
+   "fromThePast": 0,
+   "neverSeen": [
+    "webhook"
+   ]
+  },
+  "newTopic": {
+   "topic": "webhook",
+   "tickets": [
+    "h16",
+    "h17",
+    "h19",
+    "h20"
+   ],
+   "evaluationAsShipped": [
+    "h16"
+   ],
+   "trainingAsShipped": [
+    "h17",
+    "h19",
+    "h20"
+   ]
+  },
+  "practice": {
+   "share": 0.5,
+   "tickets": 8,
+   "cutoff": "2026-07-21",
+   "half": "2026-07-21",
+   "train": [
+    "w1",
+    "w2"
+   ],
+   "evaluation": [
+    "w3",
+    "w4",
+    "w5",
+    "w6",
+    "w7",
+    "w8"
+   ]
+  }
+ }
+]

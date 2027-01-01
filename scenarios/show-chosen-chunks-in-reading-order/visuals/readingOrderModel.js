@@ -6,6 +6,8 @@
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
 
+import { ease, away, ringsFor, drawRings } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -60,6 +62,22 @@ const listOf = (words) => (words.length > 1 ? `${words.slice(0, -1).join(', ')},
 const documentsOf = (chunks) => [...new Set(chunks.map((chunk) => chunk[0]))];
 // The first two places in a list of places between which a place is missing, or null.
 export const firstGap = (steps) => { const at = steps.findIndex((step, index) => index > 0 && step > steps[index - 1] + 1); return at < 0 ? null : [steps[at - 1], steps[at]]; };
+// The two lines of the results, each as its words before the order of the steps, that order, and its words after it.
+const shippedWords = (trace) => [`as shipped: the steps of the ${trace.document} are read in the order `, trace.stepsShipped.join(', '), ', so the last step comes first'];
+const ruleWords = (trace) => [`by the rule: the same ${trace.k} chunks, with the steps of the ${trace.document} in the order `, trace.stepsRuled.join(', '), ''];
+// Whether the chunk at `index` of a listing stands before an earlier step of its document.
+const isEarly = (listing, index) => listing.slice(index + 1).some((later) => later[0] === listing[index][0] && later[1] < listing[index][1]);
+// The listing of the rule in the practice variation, as the drawing puts it: the line of each chunk once the lines of
+// the gaps stand between them, and the lines of the gaps.
+function practiceRows(trace) {
+  const rows = [], gapRows = [];
+  let gaps = 0;
+  trace.ruled.forEach((chunk, index) => {
+    while (index + gaps < trace.practice.lines.length && trace.practice.lines[index + gaps] !== chunk[3]) { gapRows.push(index + gaps); gaps += 1; }
+    rows.push(index + gaps);
+  });
+  return { rows, gapRows };
+}
 
 export function buildTimeline(trace) {
   const beats = [];
@@ -93,6 +111,32 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const finished = t >= timeline.duration;
   const indexOf = (kind) => timeline.beats.findIndex((b) => b.kind === kind);
   const state = (kind, from, duration) => (beatIndex > indexOf(kind) ? 1 : (beatIndex === indexOf(kind) ? ramp(local, from, duration) : 0));
+  // Rings close where the captions point: in white around the question once every chunk of the pages stands; in white
+  // around the score of each chosen chunk, best first, once the others have turned grey; around the place of each chunk
+  // of the first document in the listing that shipped, in the order in which it is read there, in red where an earlier
+  // step comes after it and in white where none does, once those places are marked; in green around the places of that
+  // document in the listing of the rule, in order, once they are green, and then in white around the document of the
+  // first chunk of another page, which follows them; in red around the order of the steps in the line as shipped and in
+  // green around the order in the line of the rule; and, in the practice variation, in amber around the line of the gap
+  // and then in white around the places on either side of it. The rings of one kind start within a fixed window, so
+  // that every ring is gone before its step ends. A ring names its text, where its line begins, and the words before
+  // it in that line, and the drawing sizes it.
+  const [rings, ring] = ringsFor(beat.kind, local);
+  const around = (text, x, y, before = '') => ({ text: String(text), x, y, before });
+  const inTurn = (list, of, from, spread, each) => list.forEach((item, order) => ring(...each(item), of, from + (spread * order) / Math.max(1, list.length - 1)));
+  const ofDocument = (listing) => listing.flatMap((chunk, index) => (chunk[0] === trace.document ? [index] : []));
+  ring(around(trace.question, X_RIGHT, poolY(0)), INK, 'pool', 3.5);
+  inTurn(trace.shipped, 'chosen', 1.5, 0.9, (chunk) => [around(two(chunk[2]), X_LEFT + AT_SCORE, poolY(trace.chunks.indexOf(chunk))), INK]);
+  inTurn(ofDocument(trace.shipped), 'shipped', 3.0, 0.6, (index) => [around(trace.shipped[index][1], X_LEFT + AT_PLACE, listY(index)), isEarly(trace.shipped, index) ? RED : INK]);
+  inTurn(ofDocument(trace.ruled), 'ruled', 1.2, 0.6, (index) => [around(trace.ruled[index][1], X_RIGHT + AT_PLACE, listY(index)), GREEN]);
+  const follows = trace.ruled.findIndex((chunk) => chunk[0] !== trace.document);
+  if (follows >= 0) ring(around(trace.ruled[follows][0], X_RIGHT, listY(follows)), INK, 'ruled', 2.4);
+  const [shippedBefore, shippedOrder] = shippedWords(trace), [ruleBefore, ruleOrder] = ruleWords(trace);
+  ring(around(shippedOrder, X_LEFT, 386, shippedBefore), RED, 'totals', 2.3);
+  ring(around(ruleOrder, X_LEFT, 404, ruleBefore), GREEN, 'totals', 2.9);
+  const { rows, gapRows } = practiceRows(trace), gap = firstGap(trace.stepsRuled);
+  if (gapRows.length > 0) ring(around(trace.practice.lines[gapRows[0]], X_RIGHT + AT_TEXT, listY(gapRows[0])), AMBER, 'practice', 2.1);
+  if (gap) inTurn(gap, 'practice', 2.6, 0.3, (place) => [around(place, X_RIGHT + AT_PLACE, listY(rows[trace.ruled.findIndex((chunk) => chunk[0] === trace.document && chunk[1] === place)])), INK]);
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace,
     // How many chunks of the pages are shown so far, from the top.
     pool: state('pool', 0.4, 3.0) * trace.chunks.length,
@@ -108,6 +152,8 @@ export function sceneAt(timeline, trace, data, elapsed) {
     ruleLine: state('totals', 1.4, 0.5),
     gap: state('practice', 0.6, 0.6),
     practiceLine: state('practice', 1.4, 0.5),
+    // In motion the parts above come as they fade in, and the rings close.
+    motion: { rings },
     finished };
 }
 
@@ -121,6 +167,11 @@ export const X_LEFT = 28, X_RIGHT = 470, AT_PLACE = 56, AT_SCORE = 78, AT_TEXT =
 export const POOL_TOP = 102, LIST_TOP = 268;
 export const poolY = (index) => POOL_TOP + index * LINE;
 export const listY = (index) => LIST_TOP + index * LINE;
+
+// A text's width: measured by the canvas where it can measure, and at 0.6 em of its 10.5 px a character where it
+// cannot.
+export const CHAR = 6.3;
+export const widthOf = (ctx, text) => ctx.measureText(text)?.width ?? text.length * CHAR;
 
 function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
   ctx.font = `${size}px ${MONO}`;
@@ -149,6 +200,10 @@ export function drawScene(ctx, scene) {
     label(ctx, text, x, y, color, size, align);
     ctx.globalAlpha = 1;
   };
+  // In motion a part that fades in rises DROP px into its place as it does, a chunk moves with an ease, and the chunks
+  // after a gap move down with an ease; at rest a part fades in where it stands, and a chunk moves at an even pace.
+  const m = scene.motion, lift = (p) => (m ? away(p) : 0);
+  const rise = (alpha, text, x, y, color, size, align) => say(alpha, text, x, y + lift(alpha), color, size, align);
   const { trace } = scene;
   const { chunks, shipped, ruled, document } = trace;
   label(ctx, 'the score decides which chunks go into the prompt, and the document decides in which order', X_LEFT, 30, INK, 13);
@@ -164,44 +219,44 @@ export function drawScene(ctx, scene) {
     if (appear <= 0) return;
     const kept = chosen.has(`${chunk[0]} ${chunk[1]}`);
     ctx.globalAlpha = appear;
-    card(ctx, chunk, X_LEFT, poolY(index), kept || scene.picked < 0.5 ? INK : FAINT);
+    card(ctx, chunk, X_LEFT, poolY(index) + lift(appear), kept || scene.picked < 0.5 ? INK : FAINT);
     ctx.globalAlpha = 1;
   });
-  say(scene.picked, `chosen: the ${trace.k} highest scores`, X_RIGHT, poolY(2), INK);
-  say(scene.picked, `left out: ${chunks.length - trace.k} chunks, in grey`, X_RIGHT, poolY(3), DIM);
+  rise(scene.picked, `chosen: the ${trace.k} highest scores`, X_RIGHT, poolY(2), INK);
+  rise(scene.picked, `left out: ${chunks.length - trace.k} chunks, in grey`, X_RIGHT, poolY(3), DIM);
 
   // As shipped: the chosen chunks, best first. A place is red when an earlier step of its document comes after it.
-  say(clamp01(scene.listed), 'as shipped, best first', X_LEFT, LIST_TOP - 20, RED);
+  rise(clamp01(scene.listed), 'as shipped, best first', X_LEFT, LIST_TOP - 20, RED);
   shipped.forEach((chunk, index) => {
     const appear = clamp01(scene.listed - index);
     if (appear <= 0) return;
-    const early = shipped.slice(index + 1).some((later) => later[0] === chunk[0] && later[1] < chunk[1]);
+    const early = isEarly(shipped, index);
     ctx.globalAlpha = appear;
-    card(ctx, chunk, X_LEFT, listY(index), INK, early && scene.wrong > 0 ? RED : INK);
+    card(ctx, chunk, X_LEFT, listY(index) + lift(appear), INK, early && scene.wrong > 0 ? RED : INK);
     ctx.globalAlpha = 1;
   });
 
   // By the rule: the same chunks, moved one after another to their place in reading order. In the practice
   // variation a line of its own stands where a place is missing, and the chunks after it move down by one line.
-  say(clamp01(scene.moved), 'by the rule, in reading order', X_RIGHT, LIST_TOP - 20, GREEN);
+  rise(clamp01(scene.moved), 'by the rule, in reading order', X_RIGHT, LIST_TOP - 20, GREEN);
   // The lines of the practice answer say where a gap stands: a line that is not the text of the next chunk.
   let gaps = 0;
   ruled.forEach((chunk, index) => {
     const move = clamp01(scene.moved - index);
     if (move <= 0) return;
     while (index + gaps < trace.practice.lines.length && trace.practice.lines[index + gaps] !== chunk[3]) {
-      say(scene.gap, trace.practice.lines[index + gaps], X_RIGHT + AT_TEXT, listY(index + gaps), AMBER);
+      rise(scene.gap, trace.practice.lines[index + gaps], X_RIGHT + AT_TEXT, listY(index + gaps), AMBER);
       gaps += 1;
     }
-    const from = shipped.indexOf(chunk);
-    const y = listY(from) + (listY(index) - listY(from)) * move + gaps * LINE * scene.gap;
-    card(ctx, chunk, X_LEFT + (X_RIGHT - X_LEFT) * move, y, INK, move >= 1 && scene.right > 0 && chunk[0] === document ? GREEN : INK);
+    const from = shipped.indexOf(chunk), travel = m ? ease(move) : move;
+    const y = listY(from) + (listY(index) - listY(from)) * travel + gaps * LINE * (m ? ease(scene.gap) : scene.gap);
+    card(ctx, chunk, X_LEFT + (X_RIGHT - X_LEFT) * travel, y, INK, move >= 1 && scene.right > 0 && chunk[0] === document ? GREEN : INK);
   });
 
   const { practice } = trace;
-  say(scene.shippedLine, `as shipped: the steps of the ${document} are read in the order ${trace.stepsShipped.join(', ')}, so the last step comes first`, X_LEFT, 386, RED);
-  say(scene.ruleLine, `by the rule: the same ${trace.k} chunks, with the steps of the ${document} in the order ${trace.stepsRuled.join(', ')}`, X_LEFT, 404, GREEN);
-  say(scene.practiceLine, `practice: place ${firstGap(trace.stepsRuled)[0] + 1} of the ${document} was not chosen, and a line in the prompt says so: gaps marked: ${practice.gaps}`, X_LEFT, 422, AMBER);
+  rise(scene.shippedLine, shippedWords(trace).join(''), X_LEFT, 386, RED);
+  rise(scene.ruleLine, ruleWords(trace).join(''), X_LEFT, 404, GREEN);
+  rise(scene.practiceLine, `practice: place ${firstGap(trace.stepsRuled)[0] + 1} of the ${document} was not chosen, and a line in the prompt says so: gaps marked: ${practice.gaps}`, X_LEFT, 422, AMBER);
 
   // The key.
   let x = X_LEFT;
@@ -213,4 +268,10 @@ export function drawScene(ctx, scene) {
   x += 260;
   label(ctx, 'amber: a place is missing here (practice)', x, 451, AMBER);
   ctx.globalAlpha = 1;
+  // The rings of the scene, over everything: 3 px around its text, from 11 px over the foot of the text to 3 px under
+  // it, starting where the words before it in its line end.
+  if (m) {
+    ctx.font = `10.5px ${MONO}`;
+    drawRings(ctx, m.rings, (each) => [each.x + widthOf(ctx, each.before) - 3, each.y - 11, widthOf(ctx, each.text) + 6, 14]);
+  }
 }

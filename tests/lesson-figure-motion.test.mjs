@@ -36,7 +36,7 @@ const NOT_YET_ANIMATED = new Set([
   'search-a-follow-up-with-the-question-before-it',
   'send-requests-only-to-a-replica-that-is-ready',
   'serve-by-due-time-so-chat-cannot-starve-a-batch-job', 'serve-the-student-at-temperature-one',
-  'show-chosen-chunks-in-reading-order', 'size-a-test-set-for-the-difference-that-matters',
+  'size-a-test-set-for-the-difference-that-matters',
   'soften-the-training-target-so-a-model-is-not-too-sure',
   'start-every-trial-from-a-fresh-copy-of-the-weights',
   'stop-generating-when-the-client-has-gone', 

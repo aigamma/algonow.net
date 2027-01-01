@@ -228,8 +228,18 @@ export const content = {
           red, because it stands before earlier steps. Then the same four chunks move, one
           after another, to the listing at the right, where they stand in reading order, with
           the places of the guide in green. Lines at the bottom give both results, and in the
-          practice variation an amber line of its own stands where a place is missing. Step
-          through with the buttons. The figure rests for two minutes before it plays again, and the motion
+          practice variation an amber line of its own stands where a place is missing. In motion,
+          the chunks of the pages rise into their lines one after another and a white ring closes
+          around the question; the words of the choice rise in and white rings close around the four
+          chosen scores, best first; the listing as shipped rises in row by row, and rings close
+          around the places of the guide in the order they are read, red around 4 and white around 1
+          and 3; each chunk moves into reading order with an ease, green rings close around the
+          places 1, 3, and 4 of the guide, and then a white ring around the faq, which follows; the
+          two lines of the results rise in, with a red ring around the order 4, 1, 3 and a green
+          ring around 1, 3, 4; and in the practice variation the amber line of the gap rises in as
+          the chunks after it move down, the practice line rises in, an amber ring closes around the
+          gap, and white rings close around the places 1 and 3 on either side of it. Step through
+          with the buttons. The figure rests for two minutes before it plays again, and the motion
           setting in the site header can slow or stop it. Every result comes from the same
           functions run in the browser and is compared with the Python run.
         </span>

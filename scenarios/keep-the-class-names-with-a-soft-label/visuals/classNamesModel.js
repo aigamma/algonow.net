@@ -150,7 +150,7 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const state = (kind, from, duration) => (beatIndex > indexOf_(kind) ? 1 : (beatIndex === indexOf_(kind) ? ramp(local, from, duration) : 0));
   const first = half(trace);
   // Rings close where the captions point: in white around the classes of the training code once every row stands; in
-  // white around what each row teaches as shipped, in the order of the rows, once every row is read; in red around
+  // white around what each row teaches as shipped, in the order of the rows, each after its row is read; in red around
   // what each row that is read wrong teaches as shipped, and then in white around the name that the teacher gave its
   // largest share, and in white around the lowest sum once the result says it; in green around what each row teaches
   // with the rule once its shares have arrived; in red and then in green around the counts of the two results; and, in
@@ -184,8 +184,8 @@ export function sceneAt(timeline, trace, data, elapsed) {
     newResult: state('both', 0.4, 0.5),
     practiceLine: state('practice', 0.4, 0.5),
     practiceResult: state('practice', 2.6, 0.5),
-    // In motion: the rings; how far the rows have come and have been read, as fractions of rows; and how far what each
-    // row teaches with the rule has faded in, over 0.3 seconds from the moment its shares arrive.
+    // In motion: the rings; how far the rows have come and have been read, counted in rows; and how far what each row
+    // teaches with the rule has faded in, over 0.3 seconds from the moment its shares arrive.
     motion: { rings, coming: state('rows', 0.45, 2.4) * trace.rows.length, reading: state('place', 0.45, 2.4) * trace.rows.length,
       telling: trace.rows.map((row, place) => (place < first ? state('first', 1.75 + 1.7 * place, 0.3) : state('second', 1.75 + 1.7 * (place - first), 0.3))) },
     finished };
@@ -238,8 +238,9 @@ export function drawScene(ctx, scene) {
   // In motion a row fades and rises 8 px into its band as it comes, its shares growing with an ease; read by place,
   // red grows over its shares with an ease, and what it then teaches fades and rises in; the marks rise in; the shares
   // by name move with an ease; what a row teaches with the rule fades and rises in once its shares have arrived; and
-  // the lines of the results and of the practice variation rise in. At rest each of them stands whole at once, and a
-  // share by name moves at an even pace.
+  // the lines of the results and of the practice variation rise in. At rest nothing rises and nothing grows with an
+  // ease: the rows, the red over them and what they teach stand whole at once, the marks and the lines fade in where
+  // they stand, and a share by name moves at an even pace.
   const m = scene.motion, lift = (p) => (m ? away(p) : 0), grown = (p) => (m ? ease(p) : 1);
   const rise = (alpha, text, x, y, color) => say(alpha, text, x, y + lift(alpha), color);
   trace.rows.slice(0, scene.shown).forEach((row, place) => {

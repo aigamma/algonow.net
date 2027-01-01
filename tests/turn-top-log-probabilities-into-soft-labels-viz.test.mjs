@@ -7,7 +7,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, labelOf, labelOfBeginning, asShipped, held, softLabel, topLabel, focusOf, two, three, listOf, quoted, CERTAIN,
   X_NOTE, TOKEN_TOP, TOKEN_GAP, X_LOG, X_BAR, BAR_WIDE, X_FORM, BAR, X_LABEL, X_LABEL_BAR, LABEL_WIDE, SHIPPED_TOP, RULE_TOP, LABEL_GAP,
-  TABLE_TOP, TABLE_ROW, X_T_SHIPPED, X_T_SHIPPED_P, X_T_RULE, X_T_RULE_P, X_T_SHARE, PRACTICE_Y, W, H } from '../scenarios/turn-top-log-probabilities-into-soft-labels/visuals/softLabelsModel.js';
+  TABLE_TOP, TABLE_ROW, X_T_SHIPPED, X_T_SHIPPED_P, X_T_RULE, X_T_RULE_P, X_T_SHARE, PRACTICE_Y, W, H, CHAR, widthOf } from '../scenarios/turn-top-log-probabilities-into-soft-labels/visuals/softLabelsModel.js';
+import { DROP, CLOSE_IN, ease } from '../src/viz/lessonMotion.js';
 
 const at = (relative) => new URL(`../scenarios/turn-top-log-probabilities-into-soft-labels/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(at('answers.json'), 'utf8'));
@@ -51,26 +52,33 @@ function seeded(seed) {
   };
   return { next, top };
 }
-// A context that writes down what is drawn: texts, filled bars, and outlined boxes, with their color.
+// A context that writes down what is drawn: texts with their font, filled bars, outlined boxes, and rings around boxes,
+// with their color.
 function recorder() {
   const calls = new Set();
   const written = [];
   const rects = [];
   const boxes = [];
+  const strokes = [];
   const state = { globalAlpha: 1 };
   const ctx = new Proxy({}, {
     get: (target, name) => (name === 'canvas' ? { width: W, height: H } : (...args) => {
       calls.add(String(name));
-      if (name === 'fillText') written.push({ text: String(args[0]), x: args[1], y: args[2], color: state.fillStyle, alpha: state.globalAlpha, align: state.textAlign });
+      if (name === 'fillText') written.push({ text: String(args[0]), x: args[1], y: args[2], color: state.fillStyle, alpha: state.globalAlpha, align: state.textAlign, font: state.font });
       if (name === 'fillRect' && state.fillStyle !== BG) rects.push({ x: args[0], y: args[1], w: args[2], h: args[3], color: state.fillStyle, alpha: state.globalAlpha });
       if (name === 'strokeRect') boxes.push({ x: args[0], y: args[1], w: args[2], h: args[3], color: state.strokeStyle, width: state.lineWidth, alpha: state.globalAlpha });
+      if (name === 'rect') strokes.push({ x: args[0], y: args[1], w: args[2], h: args[3], color: state.strokeStyle, alpha: state.globalAlpha, width: state.lineWidth });
       return undefined;
     }),
     set: (target, name, value) => { state[name] = value; return true; },
   });
-  return { ctx, calls, written, rects, boxes };
+  return { ctx, calls, written, rects, boxes, strokes };
 }
-const drawn = (seconds) => { const out = recorder(); drawScene(out.ctx, scene(seconds)); return out; };
+// The picture at rest, which the tests above read: the scene without its motion, as a reader with motion off sees it
+// at every moment; and the picture in motion.
+const resting = (seconds, of = scene) => ({ ...of(seconds), motion: undefined });
+const drawn = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, resting(seconds, of)); return out; };
+const moving = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, of(seconds)); return out; };
 // The answer that the picture looks at: t2, the first one whose most likely token names another label than the sums do.
 const FOCUS = expected.tickets[1];
 const TOKEN_Y = (place) => 100 + place * 24;
@@ -272,9 +280,9 @@ test('the final scene holds the tokens, both sets of labels, the table of all an
     before = values;
   }
   const { ctx, calls, written } = recorder();
-  for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, scene(t));
+  for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, resting(t));
   written.length = 0;
-  drawScene(ctx, scene(timeline.duration));
+  drawScene(ctx, resting(timeline.duration));
   for (const needs of ['fillRect', 'fillText', 'strokeRect']) assert.ok(calls.has(needs), needs);
   const texts = written.map((entry) => entry.text);
   for (const text of ['a label comes in several forms: add them up before you read how sure the teacher was', 'the most likely tokens of answer t2, each with its log probability and its probability; and the labels of that answer',
@@ -299,4 +307,428 @@ test('the final scene holds the tokens, both sets of labels, the table of all an
   assert.deepEqual([bars(last, TRACK, 90, 230).length, bars(last, RED, 60, 376).length, bars(last, GREEN, 60, 376).length, last.boxes.filter((box) => box.y < 376).length, written.filter((entry) => entry.color === AMBER).length], [5, 1, 5, 1, 2]);
   const picture = (seconds) => { const out = drawn(seconds); return JSON.stringify([out.written, out.rects, out.boxes]); };
   assert.equal(picture(timeline.duration), picture(timeline.duration + 60), 'the still picture is the frame the animation rests on');
+});
+
+// ------------------------------------------------------------------ motion
+// Two pictures are the same where every text, bar, box and ring is the same, numbers to a millionth. A progress within
+// a billionth of its start or of its end is that start or that end; the step at t; how far a part of a step has come at
+// t, at an even pace over `duration` seconds from `from_` seconds into its step; and a ring of a step at t: it closes
+// from CLOSE_IN px out in 0.3 seconds, holds, and fades in 0.4 seconds from 0.35 seconds after it came.
+const same = (one_, other_) => (Array.isArray(one_) ? Array.isArray(other_) && one_.length === other_.length && one_.every((each, index) => same(each, other_[index]))
+  : (typeof one_ === 'number' && typeof other_ === 'number' ? Math.abs(one_ - other_) < 1e-6 : one_ === other_));
+const pictureOf = (picture) => [picture.written.map((each) => [each.text, each.x, each.y, each.color, each.alpha, each.align]), picture.rects.map((each) => [each.x, each.y, each.w, each.h, each.color, each.alpha]),
+  picture.boxes.map((each) => [each.x, each.y, each.w, each.h, each.color, each.alpha, each.width]), picture.strokes.map((each) => [each.x, each.y, each.w, each.h, each.color, each.alpha, each.width])];
+const snapped = (p) => (p > 1 - 1e-9 ? 1 : (p < 1e-9 ? 0 : p));
+const stepAt = (line, t) => { const found = line.beats.findIndex((beat) => t < beat.start + beat.duration); return found < 0 ? line.beats.length - 1 : found; };
+const comeAt = (line, t, kind, from_, duration) => {
+  const of = line.beats.findIndex((beat) => beat.kind === kind), now = stepAt(line, Math.min(t, line.duration));
+  return now > of ? 1 : (now < of ? 0 : Math.max(0, Math.min(1, (Math.min(t, line.duration) - line.beats[of].start - from_) / duration)));
+};
+const ringAt = (line, t, kind, start, [x, top, wide, high], color) => {
+  const of = line.beats.findIndex((beat) => beat.kind === kind);
+  if (stepAt(line, Math.min(t, line.duration)) !== of) return [];
+  const local = Math.min(t, line.duration) - line.beats[of].start, close = snapped(Math.max(0, Math.min(1, (local - start) / 0.3))), gone = snapped(Math.max(0, Math.min(1, (local - (start + 0.35)) / 0.4)));
+  const out = CLOSE_IN * (1 - ease(close));
+  return close > 0 && gone < 1 ? [[x - out, top - out, wide + 2 * out, high + 2 * out, color, 1 - gone, 1.5]] : [];
+};
+const ringsOf = (picture) => picture.strokes.map((each) => [each.x, each.y, each.w, each.h, each.color, each.alpha, each.width]);
+const awayOf = (p) => DROP * (1 - ease(p));
+const inStep = (kind, seconds) => beatOf(kind).start + seconds;
+const inStepOf = (c, kind, seconds) => c.line.beats.find((beat) => beat.kind === kind).start + seconds;
+const sizeOf = (entry) => Number(/([\d.]+)px/.exec(entry.font)[1]);
+const rightEdge = (entry) => (entry.align === 'right' ? entry.x : entry.x + [...entry.text].length * 0.6 * sizeOf(entry));
+// A text where it stands, with its strength, of all texts with those words or of those at one place across; the labels
+// that the tokens count for; the bars of one color above the key, where they stand and how wide they are; and the
+// outlined boxes above the key.
+const textAt = (picture, text, x) => picture.written.filter((each) => each.text === text && (x === undefined || each.x === x)).map((each) => [each.x, each.y, each.alpha]);
+const formsAt = (picture) => picture.written.filter((each) => each.x === X_FORM && each.y > 90 && each.y < 230).map((each) => [each.text, each.y, each.alpha]);
+const barsOf = (picture, color) => picture.rects.filter((each) => each.color === color && each.y < 400).map((each) => [each.x, each.y, each.w]);
+const boxesOf = (picture) => picture.boxes.filter((each) => each.y < 400).map((each) => [each.x, each.y, each.w, each.h, each.color, each.alpha, each.width]);
+// The runs the motion is checked on: the lesson, and three others. In the first, two answers: one with two tokens that
+// are exactly a label, access and bug, of which the forms of bug weigh more, and one that is certain with the rule and
+// has no label as shipped; in its practice line the token that begins two labels comes before the cut label. In the
+// second, one answer with three tokens, of which the first is no label, set aside; in its practice line a whole label,
+// and a token that begins no label. In the third, three answers: the first, whose most likely token is a form of the
+// label the rule gives it, so that no other label is ringed beside that token; and two that are set aside, of which the
+// second has no token that is a label.
+const runOf = (given) => { const traced = buildTrace(given), line = buildTimeline(traced); return { given, traced, line, of: (seconds) => sceneAt(line, traced, given, seconds) }; };
+const RUNS = [{ name: 'the lesson', given: data, traced: trace, line: timeline, of: scene },
+  { name: 'two exact tokens', ...runOf({ labels: LABELS, least: 0.4, top: { u2: [['access', -1.05], ['bug', -1.109], [' bug', -1.966], [' access', -2.12], ['Bug', -3.219]], u6: [[' bug', -0.05]] },
+    practice: { labels: ['billing', 'access', 'account', 'bug'], cut: [['acc', -0.3], ['bil', -0.4], [' bug', -3]] } }) },
+  { name: 'set aside', ...runOf({ ...data, top: { u3: [['I', -0.734], [' Sorry', -1.427], [' billing', -1.966]] }, practice: { labels: ['bug'], cut: [[' bug', -0.1], [' Sorry', -4]] } }) },
+  { name: 'agreeing', ...runOf({ ...data, top: { v1: data.top.t1, v2: data.top.t5, v3: [['I', -0.2], [' Sorry', -1.0]] } }) }];
+const runNamed = (name) => RUNS.find((each) => each.name === name);
+
+// An answer of a run both ways, worked out here: the label that a token is a form of, its spaces cut off at each end
+// and its case folded for the locale; its probability; the shares as shipped, of the tokens that are exactly a label,
+// or null; and, with the rule, what each label holds, the share of what is seen that the labels hold, and their shares,
+// or null when the labels hold less than the least share; each to six places, as the trace writes them. The answer that
+// the picture looks at is the first whose most likely token is a form of another label than the largest with the rule.
+const six_ = (value) => Math.round(value * 1e6) / 1e6;
+const formIn = (given, token) => { const name = token.trimStart().trimEnd().toLocaleLowerCase('en'); return given.labels.includes(name) ? name : null; };
+const chanceOf = ([, logprob]) => six_(Math.exp(logprob));
+const largest = (values) => values.indexOf(Math.max(...values));
+const shippedIn = (given, tokens) => {
+  const sums = given.labels.map((label) => tokens.filter(([token]) => token === label).reduce((all, [, logprob]) => all + Math.exp(logprob), 0)), all = sums.reduce((one, two_) => one + two_, 0);
+  return all === 0 ? null : sums.map((value) => six_(value / all));
+};
+const ruleIn = (given, tokens) => {
+  const sums = given.labels.map((label) => tokens.filter(([token]) => formIn(given, token) === label).reduce((all, [, logprob]) => all + Math.exp(logprob), 0));
+  const onLabels = sums.reduce((one, two_) => one + two_, 0), seen = tokens.reduce((all, [, logprob]) => all + Math.exp(logprob), 0);
+  return { held: sums.map(six_), share: six_(onLabels / seen), soft: onLabels === 0 || onLabels / seen < given.least ? null : sums.map((value) => six_(value / onLabels)) };
+};
+const focusIn = (given) => Object.keys(given.top).find((name) => {
+  const tokens = given.top[name], rule = ruleIn(given, tokens), first = tokens.length ? formIn(given, tokens[0][0]) : null;
+  return rule.soft !== null && first !== null && first !== given.labels[largest(rule.soft)];
+}) ?? Object.keys(given.top)[0];
+
+// Where the captions point in a run, worked out here from its answers, and sized around the texts at 6.3 px a
+// character, where a canvas cannot measure: 3 px around a text, from 11 px over its foot to 3 px under it, from where
+// the words before it end, or back from where it ends when it stands at the right of its place. In white around the log
+// probability of the first token 1.8 seconds into the first step, and around its probability 3.3 seconds in; in white
+// around the probability of each token that is exactly a label from 1.0 seconds into what shipped, the last 0.3 seconds
+// after the first, and in red around the largest label as shipped, or the words that say there is none, 2.6 seconds in;
+// in green around each form of the first label that the caption counts, from 2.6 seconds into the forms, the last 0.5
+// seconds after the first; in green around the sum of the largest label with the rule 1.8 seconds into the sums and
+// around it scaled 3.7 seconds in, and in white around the label of the most likely token 4.0 seconds in, when it is
+// another, or around the words set aside 1.8 seconds in, when the answer is set aside; in red around each certain
+// probability as shipped and around none, and in green around each certain probability with the rule, once the row of
+// its answer stands, 0.6 + 2.6 * (k + 1) / n seconds into the table, and in white around set aside and the share of the
+// answers set aside from 3.2 and 3.5 seconds, the last of each 0.3 seconds after the first; in red, green and white
+// around the certain counts and the answers set aside in the results 1.1, 2.0 and 2.5 seconds in; and in the practice
+// variation in amber around the cut label 1.3 seconds in and in red around the token that begins two labels 1.9 seconds
+// in.
+const textBox = (text, x, y, before = '') => [x + 6.3 * [...before].length - 3, y - 11, 6.3 * [...text].length + 6, 14];
+const rightBox = (text, x, y) => [x - 6.3 * [...text].length - 3, y - 11, 6.3 * [...text].length + 6, 14];
+function scheduleOf(c) {
+  const given = c.given, { labels, top, practice } = given, answers = Object.keys(top), tokens = top[focusIn(given)], out = [];
+  const tokenY = (place) => 104 + 24 * place, rowY = (place) => 256 + 14 * place, chanceBox = (token, place) => textBox(chanceOf(token).toFixed(2), 162 + chanceOf(token) * 240 + 6, tokenY(place));
+  const inTurn = (list, kind, from_, spread, each) => list.forEach((item, order) => out.push([kind, from_ + (spread * order) / Math.max(1, list.length - 1), ...each(item)]));
+  out.push(['start', 1.8, rightBox(tokens[0][1].toFixed(3), 150, tokenY(0)), INK], ['start', 3.3, chanceBox(tokens[0], 0), INK]);
+  inTurn(tokens.flatMap(([token], place) => (labels.includes(token) ? [place] : [])), 'shipped', 1.0, 0.3, (place) => [chanceBox(tokens[place], place), INK]);
+  const shipped = shippedIn(given, tokens), best_ = shipped && largest(shipped);
+  out.push(['shipped', 2.6, shipped === null ? textBox('no token is a label: no label', 590, 148) : textBox(shipped[best_].toFixed(2), 590 + shipped[best_] * 220 + 6, 126 + 22 * best_), RED]);
+  const counted = labels.find((label) => tokens.some(([token]) => formIn(given, token) === label));
+  inTurn(tokens.flatMap(([token], place) => (formIn(given, token) === counted ? [place] : [])), 'forms', 2.6, 0.5, (place) => [textBox(counted, 350, tokenY(place)), GREEN]);
+  const rule = ruleIn(given, tokens);
+  if (rule.soft === null) out.push(['sums', 1.8, textBox('set aside', 520, 296, `on labels: ${rule.share.toFixed(2)} of what is seen: `), INK]);
+  else {
+    const best = largest(rule.soft), sum = tokens.filter(([token]) => formIn(given, token) === labels[best]).reduce((all, token) => all + chanceOf(token), 0), total = rule.held.reduce((one, two_) => one + two_, 0);
+    out.push(['sums', 1.8, textBox(rule.held[best].toFixed(2), 590 + sum * 220 + 6, 232 + 22 * best), GREEN], ['sums', 3.7, textBox(rule.soft[best].toFixed(2), 590 + (sum / total) * 220 + 6, 232 + 22 * best), GREEN]);
+    if (formIn(given, tokens[0][0]) !== labels[best]) out.push(['sums', 4.0, textBox(formIn(given, tokens[0][0]) ?? 'no label', 350, tokenY(0)), INK]);
+  }
+  answers.forEach((name, place) => {
+    const stands = 0.6 + (2.6 * (place + 1)) / answers.length, as = shippedIn(given, top[name]), by = ruleIn(given, top[name]);
+    if (as === null) out.push(['all', stands, textBox('none', 96, rowY(place)), RED]);
+    else if (Math.max(...as) > 0.995) out.push(['all', stands, rightBox(Math.max(...as).toFixed(2), 212, rowY(place)), RED]);
+    if (by.soft !== null && Math.max(...by.soft) > 0.995) out.push(['all', stands, rightBox(Math.max(...by.soft).toFixed(2), 352, rowY(place)), GREEN]);
+  });
+  const aside = answers.flatMap((name, place) => (ruleIn(given, top[name]).soft === null ? [place] : []));
+  inTurn(aside, 'all', 3.2, 0.3, (place) => [textBox('set aside', 236, rowY(place)), INK]);
+  inTurn(aside, 'all', 3.5, 0.3, (place) => [rightBox(ruleIn(given, top[answers[place]]).share.toFixed(2), 440, rowY(place)), INK]);
+  const certain = (ways) => answers.filter((name) => { const shares = ways(given, top[name]); return shares !== null && Math.max(...shares) > 0.995; }).length;
+  const end = drawn(c.line.duration, c.of).written, lineAt = (y) => end.find((each) => each.y === y && each.x === 28).text, words = (y, part) => textBox(part, 28, y, lineAt(y).slice(0, lineAt(y).indexOf(part)));
+  out.push(['totals', 1.1, words(386, `${certain(shippedIn)} of them certain`), RED], ['totals', 2.0, words(404, `${certain((one, two_) => ruleIn(one, two_).soft)} of them certain`), GREEN],
+    ['totals', 2.5, words(404, `${aside.length} set aside`), INK]);
+  const entries = lineAt(346).split('   '), beginning = ([token]) => practice.labels.filter((label) => label.startsWith(token.trimStart().trimEnd().toLocaleLowerCase('en')));
+  const cut = practice.cut.findIndex((token) => beginning(token).length === 1 && token[0].trim() !== '' && token[0].trim().toLowerCase() !== beginning(token)[0]), neither = practice.cut.findIndex((token) => beginning(token).length > 1);
+  const entryBox = (at__) => textBox(entries[at__], 28, 346, entries.slice(0, at__).map((entry) => `${entry}   `).join(''));
+  if (cut >= 0) out.push(['practice', 1.3, entryBox(cut), AMBER]);
+  if (neither >= 0) out.push(['practice', 1.9, entryBox(neither), RED]);
+  return out;
+}
+const schedules = new Map();
+const scheduleFor = (c) => { if (!schedules.has(c)) schedules.set(c, scheduleOf(c)); return schedules.get(c); };
+
+// The picture in motion at t, worked out from the picture at rest at t and from the run: a token, the label that it
+// counts for, an answer of the table and the heading of the table at how far each has come, one after another, and a
+// label beside its bars at how far they have grown; every text that fades in, lowered by the eased rest of its
+// strength; the bars of the tokens and of what shipped grown with an ease, and the probability at the end of each with
+// them; the pieces of the rule grown, and scaled, with an ease, and the sum at the end of each label with them; the red
+// box closed in from CLOSE_IN px out by the eased rest of its strength; and the rings where the captions point.
+function inMotion(c, t) {
+  const rest = drawn(t, c.of), line = c.line, given = c.given, tokens = given.top[focusIn(given)], n = tokens.length, answers = Object.keys(given.top).length;
+  const part = (p) => Math.max(0, Math.min(1, p)), coming = comeAt(line, t, 'start', 0.4, 1.2) * n, counting = comeAt(line, t, 'forms', 0.5, 2.0) * n, listing = comeAt(line, t, 'all', 0.5, 2.6) * answers;
+  const chances = comeAt(line, t, 'start', 2.2, 1.0), shipping = comeAt(line, t, 'shipped', 1.4, 1.0), summing = comeAt(line, t, 'sums', 0.5, 1.2), scaling = comeAt(line, t, 'sums', 2.6, 1.0);
+  const grew = (p) => ease(p) / p, tokenAt = (y) => { const place = (y - 104) / 24; return Number.isInteger(place) && place >= 0 && place < n ? place : -1; };
+  const rowAt = (y) => { const place = (y - 256) / 14; return Number.isInteger(place) && place >= 0 && place < answers ? place : -1; };
+  const rule = ruleIn(given, tokens), total = rule.held.reduce((one, two_) => one + two_, 0), scale = rule.soft === null || total === 0 ? 1 : 1 + (1 / total - 1) * ease(scaling);
+  const pieces = [], ends = [];
+  if (summing > 0) given.labels.forEach((label, row) => {
+    let left = 590;
+    tokens.forEach((token) => { if (formIn(given, token[0]) !== label) return; const wide = chanceOf(token) * scale * 220 * ease(summing); if (wide - 1.5 > 0) pieces.push([left, 224 + 22 * row, wide - 1.5, 8, GREEN, 1]); left += wide; });
+    ends.push(left + 6);
+  });
+  const written = rest.written.flatMap((each) => {
+    const token = tokenAt(each.y), row = rowAt(each.y), shippedRow = [126, 148, 170].includes(each.y), ruleRow = [232, 254, 276].includes(each.y);
+    if ([30, 50, 451].includes(each.y) || (each.y === 78 && each.x !== X_FORM)) return [[each.text, each.x, each.y, each.color, each.alpha, each.align]];
+    let alpha = each.alpha, x = each.x;
+    if (token >= 0 && (each.x === 28 || each.x === 150)) alpha = part(coming - token);
+    else if (token >= 0 && each.x === X_FORM) alpha = part(counting - token);
+    else if (token >= 0) x = 168 + (each.x - 168) * grew(chances);
+    else if (each.y === 78) alpha = part(counting);
+    else if (shippedRow && each.x === 520) alpha = shipping;
+    else if (shippedRow && each.x >= 596) x = 596 + (each.x - 596) * grew(shipping);
+    else if (ruleRow && each.x === 520) alpha = summing;
+    else if (ruleRow) x = ends[(each.y - 232) / 22];
+    else if (each.y === 238) alpha = part(listing);
+    else if (row >= 0) alpha = part(listing - row);
+    return alpha > 0 ? [[each.text, x, each.y + awayOf(alpha), each.color, alpha, each.align]] : [];
+  });
+  const rects = [...rest.rects.filter((each) => each.y < 400 && each.color !== GREEN).map((each) => [each.x, each.y, each.w * grew(each.color === TRACK ? chances : shipping), each.h, each.color, each.alpha]), ...pieces,
+    ...rest.rects.filter((each) => each.y > 400).map((each) => [each.x, each.y, each.w, each.h, each.color, each.alpha])];
+  const boxes = rest.boxes.map((each) => { const out = each.y < 400 ? CLOSE_IN * (1 - ease(each.alpha)) : 0; return [each.x - out, each.y - out, each.w + 2 * out, each.h + 2 * out, each.color, each.alpha, each.width]; });
+  return [written, rects, boxes, scheduleFor(c).flatMap(([kind, start, box, color]) => ringAt(line, t, kind, start, box, color))];
+}
+
+test('in motion the tokens fade and rise into their rows one after another, their bars grow with an ease as their probabilities rise in, and white rings close around the first token', () => {
+  // 0.736 seconds in, 1.4 tokens: the first whole, and the second at 0.4 strength 8 * (1 - 4 * 0.4^3) = 5.952 px low,
+  // where at rest it stands whole in its row; the third not there yet.
+  const coming = inStep('start', 0.736);
+  assert.ok(same([textAt(moving(coming), "' access'"), textAt(moving(coming), "' billing'"), textAt(moving(coming), '-1.386'), textAt(moving(coming), "'Billing'"), textAt(drawn(coming), "' billing'")],
+    [[[28, 104, 1]], [[28, 133.952, 0.4]], [[150, 133.952, 0.4]], [], [[28, 128, 1]]]), 'the second token rising in');
+  // 2.6 seconds in, the bars 0.256 of their widths, 0.400116 * 240 * 0.256 = 24.58312704 for the first, where at rest
+  // 0.4 of them, 38.411136; its probability at 168 + 24.58312704 = 192.58312704, at 0.4 strength 5.952 px low, where at
+  // rest at 168 + 38.411136 = 206.411136 in its row.
+  const growing = inStep('start', 2.6);
+  assert.ok(same([barsOf(moving(growing), TRACK)[0], barsOf(drawn(growing), TRACK)[0], textAt(moving(growing), '0.40'), textAt(drawn(growing), '0.40')],
+    [[162, 96, 24.58312704], [162, 96, 38.411136], [[192.58312704, 109.952, 0.4]], [[206.411136, 104, 0.4]]]), 'the bars growing');
+  // A white ring closes around -0.916 from 1.8 seconds, back from where its 6 characters end at 150: 1.89 seconds in
+  // 0.3 closed, 6 * (1 - 4 * 0.3^3) = 5.352 px out; and around 0.40 from 3.3 seconds, where it stands at 162 + 0.400116
+  // * 240 + 6 = 264.02784: 3.39 seconds in 0.3 closed.
+  assert.ok(same([ringsOf(moving(inStep('start', 1.89))), ringsOf(moving(inStep('start', 3.39)))], [[[103.848, 87.648, 54.504, 24.704, INK, 1, 1.5]], [[255.67584, 87.648, 41.904, 24.704, INK, 1, 1.5]]]), 'the rings around the first token');
+  assert.deepEqual([1.79, 2.56, 3.29, 4.06].map((seconds) => ringsOf(moving(inStep('start', seconds)))).concat([drawn(inStep('start', 1.89)).strokes]), [[], [], [], [], []],
+    'none before the first comes, between the two, once the last is gone, or at rest');
+});
+
+test('the red box closes in around the token that is exactly a label, the bars as shipped grow with an ease as their labels rise in, and rings close around its 0.08 and the 1.00 of billing', () => {
+  // 0.7 seconds in, the box at 0.4 strength 6 * (1 - 4 * 0.4^3) = 4.464 px out, where at rest it stands at its place at
+  // the same strength; and the heading at 0.4 strength 5.952 px low.
+  const boxing = inStep('shipped', 0.7);
+  assert.ok(same([boxesOf(moving(boxing)), boxesOf(drawn(boxing)), textAt(moving(boxing), 'as shipped: only a token that is a label'), textAt(drawn(boxing), 'as shipped: only a token that is a label')],
+    [[[17.536, 157.536, 92.928, 28.928, RED, 0.4, 1.5]], [[22, 162, 84, 20, RED, 0.4, 1.5]], [[520, 101.952, 0.4]], [[520, 96, 0.4]]]), 'the box closing in');
+  // 1.8 seconds in, the bar of billing 220 * 0.256 = 56.32 long, where at rest 88; its name and 1.00 at 0.4 strength
+  // 5.952 px low, 1.00 at 590 + 56.32 + 6 = 652.32, where at rest the name stands whole and 1.00 at 684.
+  const growing = inStep('shipped', 1.8);
+  assert.ok(same([barsOf(moving(growing), RED), barsOf(drawn(growing), RED), textAt(moving(growing), 'billing', X_LABEL), textAt(moving(growing), '1.00'), textAt(drawn(growing), 'billing', X_LABEL), textAt(drawn(growing), '1.00')],
+    [[[590, 118, 56.32]], [[590, 118, 88]], [[520, 131.952, 0.4]], [[652.32, 131.952, 0.4]], [[520, 126, 1]], [[684, 126, 0.4]]]), 'the bars as shipped growing');
+  // A white ring closes around 0.08 from 1.0 seconds, where it stands at 162 + 0.079978 * 240 + 6 = 187.19472 in the
+  // row of the fourth token: 1.09 seconds in 0.3 closed; and a red ring around 1.00 at 816 from 2.6 seconds: 2.69
+  // seconds in 0.3 closed.
+  assert.ok(same([ringsOf(moving(inStep('shipped', 1.09))), ringsOf(moving(inStep('shipped', 2.69)))], [[[178.84272, 159.648, 41.904, 24.704, INK, 1, 1.5]], [[807.648, 109.648, 41.904, 24.704, RED, 1, 1.5]]]), 'the rings of what shipped');
+  assert.deepEqual([0.99, 1.76, 2.59, 3.36].map((seconds) => ringsOf(moving(inStep('shipped', seconds)))).concat([drawn(inStep('shipped', 1.09)).strokes]), [[], [], [], [], []],
+    'none before the first comes, between the two, once the last is gone, or at rest');
+});
+
+test('the label that each token counts for rises in, one after another, and green rings close around billing in the three rows of its forms', () => {
+  // 1.06 seconds in, 1.4 labels: counts for and access whole, and billing for the second token at 0.4 strength 5.952 px
+  // low, where at rest it stands whole; the third not there yet.
+  const counting = inStep('forms', 1.06);
+  assert.ok(same([formsAt(moving(counting)), formsAt(drawn(counting)), textAt(moving(counting), 'counts for')], [[['access', 104, 1], ['billing', 133.952, 0.4]], [['access', 104, 1], ['billing', 128, 1]], [[350, 78, 1]]]),
+    'the second label rising in');
+  // 0.7 seconds in, half a label: counts for and the label of the first token, access, at 0.5 strength 8 * (1 - 4 *
+  // 0.5^3) = 4 px low, where at rest both stand whole.
+  const starting = inStep('forms', 0.7);
+  assert.ok(same([textAt(moving(starting), 'counts for'), formsAt(moving(starting)), textAt(drawn(starting), 'counts for'), formsAt(drawn(starting))],
+    [[[350, 82, 0.5]], [['access', 108, 0.5]], [[350, 78, 1]], [['access', 104, 1]]]), 'the head and the first label rising in together');
+  // From 2.6 seconds, 0.25 seconds apart, a green ring closes around billing in the rows of the second, third and
+  // fourth tokens, 7 characters: 2.69 seconds in the first 0.3 closed; 3.19 seconds in the first 0.6 gone, the second
+  // closed, and the third 0.3 closed.
+  assert.ok(same([ringsOf(moving(inStep('forms', 2.69))), ringsOf(moving(inStep('forms', 3.19)))], [[[341.648, 111.648, 60.804, 24.704, GREEN, 1, 1.5]],
+    [[347, 117, 50.1, 14, GREEN, 0.4, 1.5], [347, 141, 50.1, 14, GREEN, 1, 1.5], [341.648, 159.648, 60.804, 24.704, GREEN, 1, 1.5]]]), 'the rings around billing');
+  assert.deepEqual([ringsOf(moving(inStep('forms', 2.59))), ringsOf(moving(inStep('forms', 3.86))), drawn(inStep('forms', 2.69)).strokes], [[], [], []], 'none before the first comes, once the last is gone, or at rest');
+});
+
+test('the labels of the rule rise in as their pieces grow with an ease, the sums are scaled to one with an ease, and rings close around 0.53, 0.54 and access', () => {
+  // 0.98 seconds in, the labels of the rule, the heading and the share on labels at 0.4 strength 5.952 px low, billing
+  // under the billing of what shipped, which stands whole; and the pieces 0.256 of their widths: billing in three
+  // pieces from 590, of 0.250074, 0.200088 and 0.079978 * 220 * 0.256 each less a gap of 1.5, and its sum at 590 +
+  // 0.53014 * 56.32 + 6 = 625.8574848 at 0.4 strength 5.952 px low, where at rest at 590 + 0.53014 * 88 + 6 = 642.65232
+  // in its row; and the heading likewise.
+  const summing = inStep('sums', 0.98);
+  assert.ok(same([barsOf(moving(summing), GREEN).slice(0, 3), textAt(moving(summing), '0.53'), textAt(drawn(summing), '0.53'), textAt(moving(summing), 'with the rule: every form, added up'),
+    textAt(moving(summing), 'billing', X_LABEL), textAt(moving(summing), 'on labels: 1.00 of what is seen')],
+  [[[590, 224, 12.58416768], [604.08416768, 224, 9.76895616], [615.35312384, 224, 3.00436096]], [[625.8574848, 237.952, 0.4]], [[642.65232, 232, 0.4]], [[520, 207.952, 0.4]],
+    [[520, 126, 1], [520, 237.952, 0.4]], [[520, 301.952, 0.4]]]), 'the pieces growing');
+  // 3.0 seconds in, the sums scaled by 1 + (1 / 0.980242 - 1) * 0.256, the sum of billing at 590 + 0.53014 * 1.00516 *
+  // 220 + 6 = 713.23261484, where at rest by 1 + (1 / 0.980242 - 1) * 0.4, at 713.57113569.
+  const scaling = inStep('sums', 3.0);
+  assert.ok(same([textAt(moving(scaling), '0.53'), textAt(drawn(scaling), '0.53')], [[[713.2326148423332, 232, 1]], [[713.5711356911456, 232, 1]]]), 'the sums scaling');
+  // A green ring closes around 0.53 from 1.8 seconds, at 590 + 0.53014 * 220 + 6 = 712.6308: 1.89 seconds in 0.3
+  // closed; around 0.54 from 3.7 seconds, at 590 + 0.53014 / 0.980242 * 220 + 6 = 714.98163923: 3.79 seconds in 0.3
+  // closed; and a white ring around access, what the most likely token alone said, from 4.0 seconds: 4.09 seconds in
+  // 0.3 closed, as the ring around 0.54 is 0.1 gone.
+  assert.ok(same([ringsOf(moving(inStep('sums', 1.89))), ringsOf(moving(inStep('sums', 3.79))), ringsOf(moving(inStep('sums', 4.09)))], [[[704.2788, 215.648, 41.904, 24.704, GREEN, 1, 1.5]],
+    [[706.629639, 215.648, 41.904, 24.704, GREEN, 1, 1.5]], [[711.981639, 221, 31.2, 14, GREEN, 0.9, 1.5], [341.648, 87.648, 54.504, 24.704, INK, 1, 1.5]]]), 'the rings of the rule');
+  assert.deepEqual([1.79, 2.56, 3.69, 4.76].map((seconds) => ringsOf(moving(inStep('sums', seconds)))).concat([drawn(inStep('sums', 1.89)).strokes]), [[], [], [], [], []],
+    'none before the first comes, between the first two, once the last is gone, or at rest');
+});
+
+test('the answers rise into the table one after another, red rings close around each certain probability as shipped and around none once its row stands, and white rings around set aside and 0.18', () => {
+  // 0.5 + 2.6 * 1.4 / 6 seconds in, 1.4 answers: the heading and t1 whole, and t2 at 0.4 strength 5.952 px low, where
+  // at rest it stands whole; t3 not there yet.
+  const listing = inStep('all', 0.5 + (2.6 * 1.4) / 6);
+  assert.ok(same([textAt(moving(listing), 'answer'), textAt(moving(listing), 't1'), textAt(moving(listing), 't2'), textAt(moving(listing), 't3'), textAt(drawn(listing), 't2')],
+    [[[28, 238, 1]], [[28, 256, 1]], [[28, 275.952, 0.4]], [], [[28, 270, 1]]]), 'the second answer rising in');
+  // Earlier, 0.5 + 2.6 * 0.5 / 6 seconds in, half an answer: the heading and t1 at 0.5 strength 4 px low, where at rest
+  // both stand whole.
+  const opening = inStep('all', 0.5 + (2.6 * 0.5) / 6);
+  assert.ok(same([textAt(moving(opening), 'answer'), textAt(moving(opening), 't1'), textAt(drawn(opening), 'answer'), textAt(drawn(opening), 't1')], [[[28, 242, 0.5]], [[28, 260, 0.5]], [[28, 238, 1]], [[28, 256, 1]]]),
+    'the heading rising in with the first answer');
+  // From 0.6 + 2.6 * (k + 1) / 6 seconds, once the row of answer k stands: a red ring around 1.00 of t1, back from
+  // where it ends at 212, 0.09 seconds later 0.3 closed; around none of t4, 0.09 seconds later 0.3 closed, as the ring
+  // of t3 from 1.9 seconds is 0.4333 gone; and from 3.2 and 3.5 seconds white rings around set aside and 0.18 of t5:
+  // 3.59 seconds in the first 0.1 gone and the second 0.3 closed.
+  const first = 0.6 + 2.6 / 6 + 0.09, fourth = 0.6 + (2.6 * 4) / 6 + 0.09;
+  assert.ok(same([ringsOf(moving(inStep('all', first))), ringsOf(moving(inStep('all', fourth))), ringsOf(moving(inStep('all', 3.59)))], [[[178.448, 239.648, 41.904, 24.704, RED, 1, 1.5]],
+    [[183.8, 273, 31.2, 14, RED, 1 - (fourth - 1.9 - 0.35) / 0.4, 1.5], [87.648, 281.648, 41.904, 24.704, RED, 1, 1.5]], [[233, 301, 62.7, 14, INK, 0.9, 1.5], [406.448, 295.648, 41.904, 24.704, INK, 1, 1.5]]]),
+  'the rings of the table');
+  assert.deepEqual([1.03, 4.26].map((seconds) => ringsOf(moving(inStep('all', seconds)))).concat([drawn(inStep('all', 3.59)).strokes]), [[], [], []], 'none before the first comes, once the last is gone, or at rest');
+});
+
+test('the results rise in, and rings close around 4 of them certain in red, 0 of them certain in green and 1 set aside in white', () => {
+  const shippedLine = 'as shipped: 5 labels, 4 of them certain, and 1 without a label', ruleLine = 'with the rule: 5 labels, 0 of them certain, and 1 set aside';
+  assert.ok(same([textAt(moving(inStep('totals', 0.7)), shippedLine), textAt(drawn(inStep('totals', 0.7)), shippedLine), textAt(moving(inStep('totals', 1.6)), ruleLine), textAt(drawn(inStep('totals', 1.6)), ruleLine)],
+    [[[28, 391.952, 0.4]], [[28, 386, 0.4]], [[28, 409.952, 0.4]], [[28, 404, 0.4]]]), 'the results rising in, one after the other');
+  // A red ring closes around 4 of them certain, where the 22 characters before it end, from 1.1 seconds: 1.19 seconds
+  // in 0.3 closed; a green ring around 0 of them certain, where the 25 before it end, from 2.0 seconds: 2.09 seconds in
+  // 0.3 closed; and a white ring around 1 set aside, where the 48 before it end, from 2.5 seconds: 2.59 seconds in 0.3
+  // closed, as the green ring is 0.6 gone.
+  assert.ok(same([ringsOf(moving(inStep('totals', 1.19))), ringsOf(moving(inStep('totals', 2.09))), ringsOf(moving(inStep('totals', 2.59)))], [[[158.248, 369.648, 123.804, 24.704, RED, 1, 1.5]],
+    [[177.148, 387.648, 123.804, 24.704, GREEN, 1, 1.5]], [[182.5, 393, 113.1, 14, GREEN, 0.4, 1.5], [322.048, 387.648, 86.004, 24.704, INK, 1, 1.5]]]), 'the rings around the counts');
+  assert.deepEqual([1.09, 3.26].map((seconds) => ringsOf(moving(inStep('totals', seconds)))).concat([drawn(inStep('totals', 1.19)).strokes]), [[], [], []], 'none before the first comes, once the last is gone, or at rest');
+});
+
+test('in the practice variation its lines rise in, and rings close around the cut label in amber and around the token that begins two labels in red', () => {
+  const tokensLine = "' bill' billing   ' acc' no label   ' bug' bug   'Access' access   ' account' account", rule = 'practice: a token that begins one label counts for it, and one that begins two counts for neither';
+  assert.ok(same([textAt(moving(inStep('practice', 0.8)), tokensLine), textAt(drawn(inStep('practice', 0.8)), tokensLine), textAt(moving(inStep('practice', 0.8)), rule)], [[[28, 351.952, 0.4]], [[28, 346, 0.4]], [[28, 427.952, 0.4]]]),
+    'the lines rising in');
+  // An amber ring closes around ' bill' billing, at the start of its line, from 1.3 seconds: 1.39 seconds in 0.3
+  // closed; and a red ring around ' acc' no label, where the 18 characters before it end, from 1.9 seconds: 1.99
+  // seconds in 0.3 closed, as the amber ring is 0.85 gone.
+  assert.ok(same([ringsOf(moving(inStep('practice', 1.39))), ringsOf(moving(inStep('practice', 1.99)))], [[[19.648, 329.648, 111.204, 24.704, AMBER, 1, 1.5]],
+    [[25, 335, 100.5, 14, AMBER, 0.15, 1.5], [133.048, 329.648, 111.204, 24.704, RED, 1, 1.5]]]), 'the rings of the practice variation');
+  assert.deepEqual([1.29, 2.66].map((seconds) => ringsOf(moving(inStep('practice', seconds)))).concat([drawn(inStep('practice', 1.39)).strokes]), [[], [], []], 'none before the first comes, once the last is gone, or at rest');
+});
+
+test('in the other runs the rings close only where the captions point, and fewer tokens and answers come over the same time', () => {
+  const ringsIn = (name, kind, seconds) => { const c = runNamed(name); return ringsOf(moving(inStepOf(c, kind, seconds), c.of)); };
+  const captions = RUNS.slice(1).map((c) => c.line.beats.map((beat) => beat.caption).join(' '));
+  for (const [index, phrase] of [[0, "Here that is 2 tokens, 'access' with 0.35 and 'bug' with 0.33. Scaled to one: billing 0.00, access 0.51, bug 0.49."], [0, '2 of the 5 tokens are forms of access and 3 are forms of bug.'],
+    [0, 'they add up to one: billing 0.00, access 0.48, bug 0.52. The most likely token alone said access.'], [0, 'As shipped, 0 of 1 labels are certain, and u6 has no label. With the rule, 1 is.'],
+    [0, "'bil' begins one label, and counts for billing. 'acc' begins access and account, and counts for neither."], [1, 'Here no token is, so the answer has no label.'], [1, 'Then 1 of the 3 tokens is a form of billing.'],
+    [1, 'under the least share of 0.90: the answer is set aside.'], [1, 'and u3 is set aside: the labels hold 0.16 of what is seen.'], [2, 'they add up to one: billing 0.87, access 0.04, bug 0.09.'],
+    [2, 'All 3 answers. As shipped, 2 of 2 labels are certain, and v3 has no label. With the rule, none is, and v2 and v3 are set aside: the labels hold 0.18 and 0.00 of what is seen.']]) assert.ok(captions[index].includes(phrase), phrase);
+  assert.ok(!captions[2].includes('The most likely token alone'), 'where the most likely token agrees with the rule, the caption does not set it apart');
+  // Two exact tokens: white rings around their probabilities, 0.35 at 162 + 0.349938 * 240 + 6 = 251.98512 and 0.33 at
+  // 247.17336, 0.3 seconds apart; a red ring around the largest label as shipped, access 0.51 at 590 + 0.514746 * 220 +
+  // 6 = 709.24412; green rings around access in the rows of the first and fourth tokens; a green ring around the sum of
+  // bug, the largest with the rule, 0.51 at 590 + 0.5099 * 220 + 6 = 708.178, and around it scaled, 0.52; a red ring
+  // around none of u6 and a green one around its 1.00 with the rule, back from 352, once its row stands, 3.2 seconds
+  // in; and, where the token that begins two labels comes first, an amber ring around 'bil' billing after the 17
+  // characters of 'acc' no label and three spaces, and a red ring around 'acc' no label.
+  assert.ok(same([ringsIn('two exact tokens', 'shipped', 1.39), ringsIn('two exact tokens', 'shipped', 2.69), ringsIn('two exact tokens', 'forms', 3.19), ringsIn('two exact tokens', 'sums', 1.89),
+    ringsIn('two exact tokens', 'sums', 3.79), ringsIn('two exact tokens', 'all', 3.29), ringsIn('two exact tokens', 'practice', 1.39), ringsIn('two exact tokens', 'practice', 1.99)],
+  [[[248.98512, 93, 31.2, 14, INK, 0.9, 1.5], [238.82136, 111.648, 41.904, 24.704, INK, 1, 1.5]], [[700.89212, 131.648, 41.904, 24.704, RED, 1, 1.5]],
+    [[347, 93, 43.8, 14, GREEN, 0.4, 1.5], [341.648, 159.648, 54.504, 24.704, GREEN, 1, 1.5]], [[699.826, 259.648, 41.904, 24.704, GREEN, 1, 1.5]], [[702.13065, 259.648, 41.904, 24.704, GREEN, 1, 1.5]],
+    [[87.648, 253.648, 41.904, 24.704, RED, 1, 1.5], [318.448, 253.648, 41.904, 24.704, GREEN, 1, 1.5]], [[126.748, 329.648, 98.604, 24.704, AMBER, 1, 1.5]],
+    [[132.1, 335, 87.9, 14, AMBER, 0.15, 1.5], [19.648, 329.648, 104.904, 24.704, RED, 1, 1.5]]]), 'the rings of two exact tokens');
+  // Set aside: no ring around a probability of a token, none being exactly a label, and a red ring around the words
+  // that say so; a green ring around billing in the row of the third token; a white ring around set aside in the line
+  // on labels, after its 33 characters before; in the table, once its one row stands, a red ring around none and a
+  // white one around set aside, 3.2 seconds in, and around its share, 0.16, 3.5 seconds in; and no ring in the practice
+  // variation, whose tokens are a whole label and one that begins no label.
+  assert.ok(same([ringsIn('set aside', 'shipped', 1.39), ringsIn('set aside', 'shipped', 2.69), ringsIn('set aside', 'forms', 2.69), ringsIn('set aside', 'sums', 1.89), ringsIn('set aside', 'all', 3.29),
+    ringsIn('set aside', 'all', 3.59), ringsIn('set aside', 'practice', 1.39), ringsIn('set aside', 'practice', 1.99)],
+  [[], [[581.648, 131.648, 199.404, 24.704, RED, 1, 1.5]], [[341.648, 135.648, 60.804, 24.704, GREEN, 1, 1.5]], [[719.548, 279.648, 73.404, 24.704, INK, 1, 1.5]],
+    [[87.648, 239.648, 41.904, 24.704, RED, 1, 1.5], [227.648, 239.648, 73.404, 24.704, INK, 1, 1.5]], [[93, 245, 31.2, 14, RED, 0.9, 1.5], [233, 245, 62.7, 14, INK, 0.9, 1.5], [406.448, 239.648, 41.904, 24.704, INK, 1, 1.5]],
+    [], []]), 'the rings of an answer set aside');
+  // Three tokens come, and their labels, over the same 1.2 and 2.0 seconds as five: 0.96 seconds in, 1.4 tokens, the
+  // second at 0.4 strength 5.952 px low, and 0.5 + 2.0 * 1.4 / 3 seconds into the forms the label of the second, no
+  // label, likewise; and two answers come into the table over the same 2.6 seconds as six: 2.32 seconds in, 1.4
+  // answers, u6 likewise.
+  const three_ = runNamed('set aside'), two__ = runNamed('two exact tokens');
+  assert.ok(same([textAt(moving(inStepOf(three_, 'start', 0.96), three_.of), "' Sorry'"), formsAt(moving(inStepOf(three_, 'forms', 0.5 + (2.0 * 1.4) / 3), three_.of)), textAt(moving(inStepOf(two__, 'all', 2.32), two__.of), 'u6')],
+    [[[28, 133.952, 0.4]], [['no label', 104, 1], ['no label', 133.952, 0.4]], [[28, 275.952, 0.4]]]), 'fewer tokens and answers, over the same time');
+  // Where no token is exactly a label, the words that say so rise in as the bars as shipped would grow: 1.8 seconds
+  // into what shipped at 0.4 strength 5.952 px low, where at rest they stand in their place at the same strength.
+  const none_ = 'no token is a label: no label';
+  assert.ok(same([textAt(moving(inStepOf(three_, 'shipped', 1.8), three_.of), none_), textAt(drawn(inStepOf(three_, 'shipped', 1.8), three_.of), none_)], [[[590, 153.952, 0.4]], [[590, 148, 0.4]]]),
+    'the words that say there is no label rising in');
+  // Agreeing: the most likely token of v1 is a form of billing, the label the rule gives it, so 4.09 seconds into the
+  // sums only the green ring around the scaled sum stands, 0.87 at 590 + 0.849948 / 0.979939 * 220 + 6 = 786.81653,
+  // closed and 0.1 gone, and no white ring; and its two answers set aside are ringed 0.3 seconds apart: 3.59 seconds
+  // into the table the red ring around none of v3 and the white one around set aside of v2, both from 3.2 seconds, 0.1
+  // gone, and the ones around set aside of v3 and around 0.18, the share of v2, both from 3.5 seconds, 0.3 closed; and
+  // 3.89 seconds in the first two 0.85 gone, the next two 0.1 gone, and the one around 0.00, the share of v3, from 3.8
+  // seconds, 0.3 closed.
+  assert.ok(same([ringsIn('agreeing', 'sums', 4.09), ringsIn('agreeing', 'all', 3.59), ringsIn('agreeing', 'all', 3.89)], [[[783.81653, 221, 31.2, 14, GREEN, 0.9, 1.5]],
+    [[93, 273, 31.2, 14, RED, 0.9, 1.5], [233, 259, 62.7, 14, INK, 0.9, 1.5], [227.648, 267.648, 73.404, 24.704, INK, 1, 1.5], [406.448, 253.648, 41.904, 24.704, INK, 1, 1.5]],
+    [[93, 273, 31.2, 14, RED, 0.15, 1.5], [233, 259, 62.7, 14, INK, 0.15, 1.5], [233, 273, 62.7, 14, INK, 0.9, 1.5], [411.8, 259, 31.2, 14, INK, 0.9, 1.5], [406.448, 267.648, 41.904, 24.704, INK, 1, 1.5]]]),
+  'the rings where the most likely token agrees, and of two answers set aside');
+});
+
+test('the whole picture in motion is the picture at rest moved as the steps say, with every ring where the captions point, in every run', () => {
+  // What each run is, worked out by hand: the answer the picture looks at, its number of tokens, the tokens that are
+  // exactly a label, the first label that the caption counts and the places of its forms, the answers set aside, and
+  // the number of rings.
+  const facts = (c) => {
+    const given = c.given, focus = focusIn(given), tokens = given.top[focus], counted = given.labels.find((label) => tokens.some(([token]) => formIn(given, token) === label));
+    return [c.name, focus, tokens.length, tokens.flatMap(([token], place) => (given.labels.includes(token) ? [place] : [])), counted, tokens.flatMap(([token], place) => (formIn(given, token) === counted ? [place] : [])),
+      Object.keys(given.top).filter((name) => ruleIn(given, given.top[name]).soft === null), scheduleFor(c).length];
+  };
+  assert.deepEqual(RUNS.map(facts), [['the lesson', 't2', 5, [3], 'billing', [1, 2, 3], ['t5'], 22], ['two exact tokens', 'u2', 5, [0, 1], 'access', [0, 3], [], 17], ['set aside', 'u3', 3, [], 'billing', [2], ['u3'], 11],
+    ['agreeing', 'v1', 5, [4], 'billing', [0, 1, 4], ['v2', 'v3'], 21]],
+    'what each run is');
+  let count = 0, ringed = 0, moved = 0;
+  for (const c of RUNS) {
+    const every = c.name === 'the lesson' ? 0.02 : 0.05;
+    for (let step = 0; step * every <= c.line.duration + 1e-9; step += 1) {
+      const t = Math.min(step * every, c.line.duration), picture = moving(t, c.of), expected_ = inMotion(c, t);
+      assert.ok(same(pictureOf(picture), expected_), `${c.name} at ${t.toFixed(2)}`);
+      count += 1;
+      if (picture.strokes.length) ringed += 1;
+      if (!same(pictureOf(picture), pictureOf(drawn(t, c.of)))) moved += 1;
+    }
+  }
+  assert.equal(count, 1551 + 3 * 621, 'every moment counted');
+  assert.ok(ringed > 1160 && moved > 2160, `${ringed} moments with a ring, ${moved} in motion`);
+});
+
+test('every step starts and ends on the picture at rest, with no ring, in every run, and the picture at rest never has a ring', () => {
+  const calls = new Set();
+  for (const c of RUNS) {
+    for (const beat of c.line.beats) {
+      for (const t of [beat.start, beat.start + beat.duration - 1e-6]) {
+        const picture = moving(t, c.of);
+        assert.ok(same(pictureOf(picture), pictureOf(drawn(t, c.of))) && picture.strokes.length === 0, `${c.name}, the ${beat.kind} step at ${t.toFixed(2)}`);
+        for (const name of picture.calls) calls.add(name);
+      }
+    }
+    for (let t = 0; t <= c.line.duration; t += 0.05) {
+      const picture = moving(t, c.of);
+      assert.ok(drawn(t, c.of).strokes.length === 0 && picture.written.every((entry) => !/undefined|null|NaN/.test(entry.text) && rightEdge(entry) <= W && entry.y <= H - 4), `${c.name} at ${t.toFixed(2)}`);
+      for (const name of picture.calls) calls.add(name);
+    }
+  }
+  assert.deepEqual([...calls].sort(), ['beginPath', 'fillRect', 'fillText', 'measureText', 'rect', 'stroke', 'strokeRect'], 'the calls the picture makes');
+});
+
+test('a ring is as wide as its text measures on a canvas that can measure, in the font of the lines, from where the words before it end or back from where it ends', () => {
+  // A canvas that measures 7 px a character in the 10.5 px font of the lines and 9 px in any other: the ring around
+  // -0.916, 1.89 seconds in, back from where it ends at 150, starts at 150 - 7 * 6 - 3 - 5.352 = 99.648 and is
+  // 7 * 6 + 6 + 10.704 = 58.704 px wide; the ring around 4 of them certain, 1.19 seconds into the results, starts at 28
+  // + 7 * 22 - 3 - 5.352 = 173.648 and is 7 * 17 + 6 + 10.704 = 135.704 px wide.
+  const measuring = (seconds) => {
+    const out = recorder();
+    let font = '';
+    const ctx = new Proxy(out.ctx, { get: (target, key) => (key === 'measureText' ? (text) => ({ width: String(text).length * (font.startsWith('10.5px') ? 7 : 9) }) : target[key]),
+      set: (target, key, value) => { if (key === 'font') font = value; target[key] = value; return true; } });
+    drawScene(ctx, scene(seconds));
+    return out;
+  };
+  assert.ok(same([ringsOf(measuring(inStep('start', 1.89))), ringsOf(measuring(inStep('totals', 1.19)))], [[[99.648, 87.648, 58.704, 24.704, INK, 1, 1.5]], [[173.648, 369.648, 135.704, 24.704, RED, 1, 1.5]]]), 'the rings measured');
+  // Where the canvas cannot measure, 6.3 px a character, counted as a reader counts them: two faces are two characters.
+  assert.deepEqual([widthOf({ measureText: (text) => ({ width: text.length * 7 }) }, 'abc'), widthOf({ measureText: () => undefined }, 'abc'), widthOf({ measureText: () => undefined }, '\u{1F600}\u{1F601}'), CHAR],
+    [21, 3 * 6.3, 2 * 6.3, 6.3], 'a text is measured by the canvas where it can measure');
 });

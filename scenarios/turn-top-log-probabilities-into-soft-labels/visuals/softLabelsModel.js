@@ -6,6 +6,8 @@
 // python/fixtures/expected-trace.json, which the Python suite derives from
 // the real functions, so the picture cannot drift.
 
+import { ease, away, ringsFor, drawRings, CLOSE_IN } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -123,6 +125,14 @@ export const two = (value) => value.toFixed(2);
 export const three = (value) => value.toFixed(3);
 export const listOf = (names) => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')}${names.length > 2 ? ',' : ''} and ${names[names.length - 1]}`);
 export const quoted = (token) => `'${token}'`;
+// The places of the token of the practice variation that is a cut label and of the one that begins two labels, or -1;
+// and the lines of the results and the entries of the practice line in parts, so that a ring can name the part it
+// closes around and the words before it in its line.
+const cutAt = (practice) => practice.tokens.findIndex(([token, label]) => label !== null && token.trim().toLowerCase() !== label);
+const neitherAt = (practice) => practice.tokens.findIndex(([token, label]) => label === null && practice.labels.filter((name) => name.startsWith(token.trim().toLowerCase())).length > 1);
+const shippedWords = ({ shipped }) => [`as shipped: ${shipped.labels} labels, `, `${shipped.certain} of them certain`, `, and ${shipped.none} without a label`];
+const ruleWords = ({ rule }) => [`with the rule: ${rule.labels} labels, `, `${rule.certain} of them certain`, ', and ', `${rule.aside} set aside`];
+const entriesOf = ({ practice }) => practice.tokens.map(([token, name]) => `${quoted(token)} ${name === null ? 'no label' : name}`);
 
 export function buildTimeline(trace) {
   const beats = [];
@@ -135,8 +145,8 @@ export function buildTimeline(trace) {
   const total = focus.held.reduce((sum, value) => sum + value, 0);
   const aside = tickets.filter((ticket) => ticket.soft === null);
   const without = tickets.filter((ticket) => ticket.shipped === null);
-  const cut = practice.tokens.find(([token, label]) => label !== null && token.trim().toLowerCase() !== label);
-  const neither = practice.tokens.find(([token, label]) => label === null && practice.labels.filter((name) => name.startsWith(token.trim().toLowerCase())).length > 1);
+  const cut = practice.tokens[cutAt(practice)];
+  const neither = practice.tokens[neitherAt(practice)];
   push('start', `The teacher's answer to ticket ${focus.name}: the ${focus.tokens.length} most likely tokens where the answer begins, each with its log probability. exp turns ${three(focus.tokens[0].logprob)} into ${two(focus.tokens[0].chance)}.`);
   push('shipped', exact.length ? `As shipped, a token counts only when it is exactly a label. Here that is ${exact.length === 1 ? 'one token' : `${exact.length} tokens`}, ${listOf(exact.map((token) => `${quoted(token.token)} with ${two(token.chance)}`))}. Scaled to one${focus.shipped && Math.max(...focus.shipped) > CERTAIN ? `, the teacher looks certain: ${focus.shippedLabel} ${two(Math.max(...focus.shipped))}` : `: ${labels.map((label, place) => `${label} ${two(focus.shipped[place])}`).join(', ')}`}.`
     : 'As shipped, a token counts only when it is exactly a label. Here no token is, so the answer has no label.');
@@ -166,6 +176,59 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const indexOf = (kind) => timeline.beats.findIndex((b) => b.kind === kind);
   const state = (kind, from, duration) => (beatIndex > indexOf(kind) ? 1 : (beatIndex === indexOf(kind) ? ramp(local, from, duration) : 0));
   const focus = focusOf(trace);
+  // Rings close where the captions point: in white around the log probability of the first token once every token
+  // stands, and around its probability once the bars have grown; in white around the probability of each token that is
+  // exactly a label once its red box has closed in, and in red around the largest label as shipped once its bar has
+  // grown, or around the words that say there is none; in green around each form of the first label that the caption
+  // counts, once every token has its label; in green around the sum of the label with the largest probability, and
+  // around it scaled to one, once each stands still, and in white around what the most likely token alone said, when
+  // the caption says it, or around the words set aside, when the answer is set aside; in red around each certain
+  // probability as shipped and around none, and in green around each certain probability with the rule, once its row of
+  // the table stands, and then in white around set aside and the share on labels of each answer that is set aside; in
+  // red, green and white around the certain counts and the answers set aside in the results; and, in the practice
+  // variation, in amber around the cut label and in red around the token that begins two labels. Every ring is gone
+  // before its step ends. A ring names its text, where its line begins and the words before it in that line, or where
+  // its text ends when it stands at the right of its place, and the drawing sizes it.
+  const [rings, ring] = ringsFor(beat.kind, local);
+  const around = (text, x, y, before = '', right = false) => ({ text: String(text), x, y, before, right });
+  const inTurn = (list, of, from, spread, each) => list.forEach((item, order) => ring(...each(item), of, from + (spread * order) / Math.max(1, list.length - 1)));
+  const { labels, tickets, practice } = trace, tokens = focus.tokens.map((token, place) => [token, place]);
+  const tokenY = (place) => TOKEN_TOP + place * TOKEN_GAP + 4, labelY = (top, place) => top + (place + 1) * LABEL_GAP + 4, rowY = (place) => TABLE_TOP + 18 + place * TABLE_ROW;
+  const chanceOf = ([token, place]) => around(two(token.chance), X_BAR + token.chance * BAR_WIDE + 6, tokenY(place));
+  ring(around(three(focus.tokens[0].logprob), X_LOG, tokenY(0), '', true), INK, 'start', 1.8);
+  ring(chanceOf(tokens[0]), INK, 'start', 3.3);
+  inTurn(tokens.filter(([token]) => token.exact), 'shipped', 1.0, 0.3, (each) => [chanceOf(each), INK]);
+  if (focus.shipped === null) ring(around('no token is a label: no label', X_LABEL_BAR, SHIPPED_TOP + 2 * LABEL_GAP + 4), RED, 'shipped', 2.6);
+  else {
+    const best = focus.shipped.indexOf(Math.max(...focus.shipped));
+    ring(around(two(focus.shipped[best]), X_LABEL_BAR + focus.shipped[best] * LABEL_WIDE + 6, labelY(SHIPPED_TOP, best)), RED, 'shipped', 2.6);
+  }
+  const counted = labels.find((label) => focus.tokens.some((token) => token.label === label));
+  inTurn(tokens.filter(([token]) => token.label === counted), 'forms', 2.6, 0.5, ([, place]) => [around(counted, X_FORM, tokenY(place)), GREEN]);
+  if (focus.soft === null) ring(around('set aside', X_LABEL, RULE_TOP + 4 * LABEL_GAP + 2, `on labels: ${two(focus.share)} of what is seen: `), INK, 'sums', 1.8);
+  else {
+    const best = focus.soft.indexOf(Math.max(...focus.soft)), sum = focus.tokens.filter((token) => token.label === labels[best]).reduce((all, token) => all + token.chance, 0);
+    const total = focus.held.reduce((all, value) => all + value, 0);
+    ring(around(two(focus.held[best]), X_LABEL_BAR + sum * LABEL_WIDE + 6, labelY(RULE_TOP, best)), GREEN, 'sums', 1.8);
+    ring(around(two(focus.soft[best]), X_LABEL_BAR + (sum / total) * LABEL_WIDE + 6, labelY(RULE_TOP, best)), GREEN, 'sums', 3.7);
+    if (focus.tokens[0].label !== focus.softLabel) ring(around(focus.tokens[0].label ?? 'no label', X_FORM, tokenY(0)), INK, 'sums', 4.0);
+  }
+  tickets.forEach((ticket, place) => {
+    const stands = 0.6 + (2.6 * (place + 1)) / tickets.length;
+    if (ticket.shipped === null) ring(around('none', X_T_SHIPPED, rowY(place)), RED, 'all', stands);
+    else if (Math.max(...ticket.shipped) > CERTAIN) ring(around(two(Math.max(...ticket.shipped)), X_T_SHIPPED_P, rowY(place), '', true), RED, 'all', stands);
+    if (ticket.soft !== null && Math.max(...ticket.soft) > CERTAIN) ring(around(two(Math.max(...ticket.soft)), X_T_RULE_P, rowY(place), '', true), GREEN, 'all', stands);
+  });
+  const aside = tickets.map((ticket, place) => [ticket, place]).filter(([ticket]) => ticket.soft === null);
+  inTurn(aside, 'all', 3.2, 0.3, ([, place]) => [around('set aside', X_T_RULE, rowY(place)), INK]);
+  inTurn(aside, 'all', 3.5, 0.3, ([ticket, place]) => [around(two(ticket.share), X_T_SHARE, rowY(place), '', true), INK]);
+  const [s0, s1] = shippedWords(trace), [r0, r1, r2, r3] = ruleWords(trace), entries = entriesOf(trace);
+  ring(around(s1, X_NOTE, 386, s0), RED, 'totals', 1.1);
+  ring(around(r1, X_NOTE, 404, r0), GREEN, 'totals', 2.0);
+  ring(around(r3, X_NOTE, 404, r0 + r1 + r2), INK, 'totals', 2.5);
+  const entryAt = (at, color, start) => { if (at >= 0) ring(around(entries[at], X_NOTE, PRACTICE_Y, entries.slice(0, at).map((entry) => `${entry}   `).join('')), color, 'practice', start); };
+  entryAt(cutAt(practice), AMBER, 1.3);
+  entryAt(neitherAt(practice), RED, 1.9);
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace, focus,
     // How many tokens of the answer are on the picture with their log probability, and how far their bars have grown.
     tokens: Math.ceil(state('start', 0.4, 1.2) * focus.tokens.length),
@@ -182,6 +245,9 @@ export function sceneAt(timeline, trace, data, elapsed) {
     shippedLine: state('totals', 0.5, 0.5),
     ruleLine: state('totals', 1.4, 0.5),
     practiceLine: state('practice', 0.6, 0.5),
+    // In motion: the rings, and how far the tokens, the labels that they count for, and the answers of the table have
+    // come, counted in tokens and in answers.
+    motion: { rings, coming: state('start', 0.4, 1.2) * focus.tokens.length, counting: state('forms', 0.5, 2.0) * focus.tokens.length, listing: state('all', 0.5, 2.6) * trace.tickets.length },
     finished };
 }
 
@@ -195,6 +261,11 @@ const MONO = 'ui-monospace, Menlo, Consolas, monospace';
 export const X_NOTE = 28, TOKEN_TOP = 100, TOKEN_GAP = 24, X_LOG = 150, X_BAR = 162, BAR_WIDE = 240, X_FORM = 350, BAR = 8;
 export const X_LABEL = 520, X_LABEL_BAR = 590, LABEL_WIDE = 220, SHIPPED_TOP = 100, RULE_TOP = 206, LABEL_GAP = 22;
 export const TABLE_TOP = 238, TABLE_ROW = 14, X_T_SHIPPED = 96, X_T_SHIPPED_P = 212, X_T_RULE = 236, X_T_RULE_P = 352, X_T_SHARE = 440, PRACTICE_Y = 346;
+
+// A text's width: measured by the canvas where it can measure, and at 0.6 em of its 10.5 px a character, counted as a
+// reader counts them, where it cannot.
+export const CHAR = 6.3;
+export const widthOf = (ctx, text) => ctx.measureText(text)?.width ?? [...text].length * CHAR;
 
 function label_(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
   ctx.font = `${size}px ${MONO}`;
@@ -220,8 +291,15 @@ export function drawScene(ctx, scene) {
     label_(ctx, text, x, y, color, size, align);
     ctx.globalAlpha = 1;
   };
+  // In motion a token fades and rises 8 px into its row as it comes, and so do the label that it counts for and an
+  // answer of the table; the bars grow, and the sums are scaled, with an ease; the red box closes in from 6 px out; and
+  // the headings, the labels, their probabilities and the lines at the foot rise in as they fade in, a probability at
+  // the end of a bar moving with its bar. At rest nothing rises, closes in or grows with an ease, and what comes one
+  // after another stands whole at once.
+  const m = scene.motion, lift = (p) => (m ? away(p) : 0), eased = (p) => (m ? ease(p) : p);
+  const rise = (alpha, text, x, y, color, size, align) => say(alpha, text, x, y + lift(alpha), color, size, align);
   const { trace, focus } = scene;
-  const { labels, tickets, shipped, rule, practice } = trace;
+  const { labels, tickets } = trace;
   label_(ctx, 'a label comes in several forms: add them up before you read how sure the teacher was', X_NOTE, 30, INK, 13);
   label_(ctx, `the most likely tokens of answer ${focus.name}, each with its log probability and its probability; and the labels of that answer`, X_NOTE, 50, DIM);
 
@@ -230,80 +308,85 @@ export function drawScene(ctx, scene) {
   label_(ctx, 'token', X_NOTE, TOKEN_TOP - 22, DIM);
   label_(ctx, 'log', X_LOG, TOKEN_TOP - 22, DIM, 10.5, 'right');
   label_(ctx, 'probability', X_BAR, TOKEN_TOP - 22, DIM);
-  if (scene.forms > 0) label_(ctx, 'counts for', X_FORM, TOKEN_TOP - 22, DIM);
+  if (scene.forms > 0) rise(m ? clamp01(m.counting) : 1, 'counts for', X_FORM, TOKEN_TOP - 22, DIM);
   focus.tokens.forEach((token, place) => {
     if (place >= scene.tokens) return;
-    const y = TOKEN_TOP + place * TOKEN_GAP;
-    label_(ctx, quoted(token.token), X_NOTE, y + 4, INK);
-    label_(ctx, three(token.logprob), X_LOG, y + 4, DIM, 10.5, 'right');
+    const come = m ? clamp01(m.coming - place) : 1, y = TOKEN_TOP + place * TOKEN_GAP;
+    rise(come, quoted(token.token), X_NOTE, y + 4, INK);
+    rise(come, three(token.logprob), X_LOG, y + 4, DIM, 10.5, 'right');
     if (scene.chances > 0) {
-      const wide = token.chance * BAR_WIDE * scene.chances;
+      const wide = token.chance * BAR_WIDE * eased(scene.chances);
       bar(ctx, X_BAR, y, wide, TRACK);
-      say(scene.chances, two(token.chance), X_BAR + wide + 6, y + 4, INK);
+      rise(scene.chances, two(token.chance), X_BAR + wide + 6, y + 4, INK);
     }
-    if (token.exact && scene.exact > 0) { ctx.globalAlpha = scene.exact; ctx.strokeStyle = RED; ctx.lineWidth = 1.5; ctx.strokeRect(X_NOTE - 6, y - 10, 84, 20); ctx.globalAlpha = 1; }
-    if (place < scene.forms) label_(ctx, token.label === null ? 'no label' : token.label, X_FORM, y + 4, token.label === null ? DIM : GREEN);
+    if (token.exact && scene.exact > 0) {
+      const out = m ? CLOSE_IN * (1 - ease(scene.exact)) : 0;
+      ctx.globalAlpha = scene.exact; ctx.strokeStyle = RED; ctx.lineWidth = 1.5; ctx.strokeRect(X_NOTE - 6 - out, y - 10 - out, 84 + 2 * out, 20 + 2 * out); ctx.globalAlpha = 1;
+    }
+    if (place < scene.forms) rise(m ? clamp01(m.counting - place) : 1, token.label === null ? 'no label' : token.label, X_FORM, y + 4, token.label === null ? DIM : GREEN);
   });
 
   // The labels of the answer as shipped: what the exact tokens hold, scaled to one.
-  say(scene.exact, 'as shipped: only a token that is a label', X_LABEL, SHIPPED_TOP - 4, RED);
+  rise(scene.exact, 'as shipped: only a token that is a label', X_LABEL, SHIPPED_TOP - 4, RED);
   if (scene.shippedBars > 0) {
     labels.forEach((name, place) => {
       const y = SHIPPED_TOP + (place + 1) * LABEL_GAP;
-      label_(ctx, name, X_LABEL, y + 4, DIM);
+      rise(m ? scene.shippedBars : 1, name, X_LABEL, y + 4, DIM);
       if (focus.shipped === null) return;
-      const wide = focus.shipped[place] * LABEL_WIDE * scene.shippedBars;
+      const wide = focus.shipped[place] * LABEL_WIDE * eased(scene.shippedBars);
       bar(ctx, X_LABEL_BAR, y, wide, RED);
-      say(scene.shippedBars, two(focus.shipped[place]), X_LABEL_BAR + wide + 6, y + 4, RED);
+      rise(scene.shippedBars, two(focus.shipped[place]), X_LABEL_BAR + wide + 6, y + 4, RED);
     });
-    if (focus.shipped === null) say(scene.shippedBars, 'no token is a label: no label', X_LABEL_BAR, SHIPPED_TOP + 2 * LABEL_GAP + 4, RED);
+    if (focus.shipped === null) rise(scene.shippedBars, 'no token is a label: no label', X_LABEL_BAR, SHIPPED_TOP + 2 * LABEL_GAP + 4, RED);
   }
 
   // The labels of the answer with the rule: a piece of a bar for each form, added up, and then scaled to one.
-  say(scene.sums, 'with the rule: every form, added up', X_LABEL, RULE_TOP - 4, GREEN);
+  rise(scene.sums, 'with the rule: every form, added up', X_LABEL, RULE_TOP - 4, GREEN);
   if (scene.sums > 0) {
     const total = focus.held.reduce((sum, value) => sum + value, 0);
-    const scale = focus.soft === null || total === 0 ? 1 : 1 + (1 / total - 1) * scene.scaled;
+    const scale = focus.soft === null || total === 0 ? 1 : 1 + (1 / total - 1) * eased(scene.scaled);
     labels.forEach((name, place) => {
       const y = RULE_TOP + (place + 1) * LABEL_GAP;
-      label_(ctx, name, X_LABEL, y + 4, DIM);
+      rise(m ? scene.sums : 1, name, X_LABEL, y + 4, DIM);
       let at = X_LABEL_BAR;
       focus.tokens.forEach((token) => {
         if (token.label !== name) return;
-        const wide = token.chance * scale * LABEL_WIDE * scene.sums;
+        const wide = token.chance * scale * LABEL_WIDE * eased(scene.sums);
         bar(ctx, at, y, Math.max(0, wide - 1.5), GREEN);
         at += wide;
       });
       const value = focus.soft !== null && scene.scaled >= 1 ? focus.soft[place] : focus.held[place];
-      say(scene.sums, two(value), at + 6, y + 4, GREEN);
+      rise(scene.sums, two(value), at + 6, y + 4, GREEN);
     });
-    say(scene.sums, focus.soft === null ? `on labels: ${two(focus.share)} of what is seen: set aside` : `on labels: ${two(focus.share)} of what is seen`, X_LABEL, RULE_TOP + 4 * LABEL_GAP + 2, DIM);
+    rise(scene.sums, focus.soft === null ? `on labels: ${two(focus.share)} of what is seen: set aside` : `on labels: ${two(focus.share)} of what is seen`, X_LABEL, RULE_TOP + 4 * LABEL_GAP + 2, DIM);
   }
 
   // The table of all answers: the label and its probability as shipped and with the rule, and the share on labels.
   if (scene.rows > 0) {
-    label_(ctx, 'answer', X_NOTE, TABLE_TOP, DIM);
-    label_(ctx, 'as shipped', X_T_SHIPPED, TABLE_TOP, RED);
-    label_(ctx, 'with the rule', X_T_RULE, TABLE_TOP, GREEN);
-    label_(ctx, 'on labels', X_T_SHARE, TABLE_TOP, DIM, 10.5, 'right');
+    const head = m ? clamp01(m.listing) : 1;
+    rise(head, 'answer', X_NOTE, TABLE_TOP, DIM);
+    rise(head, 'as shipped', X_T_SHIPPED, TABLE_TOP, RED);
+    rise(head, 'with the rule', X_T_RULE, TABLE_TOP, GREEN);
+    rise(head, 'on labels', X_T_SHARE, TABLE_TOP, DIM, 10.5, 'right');
   }
   tickets.forEach((ticket, place) => {
     if (place >= scene.rows) return;
-    const y = TABLE_TOP + 18 + place * TABLE_ROW;
-    label_(ctx, ticket.name, X_NOTE, y, INK);
-    if (ticket.shipped === null) label_(ctx, 'none', X_T_SHIPPED, y, RED);
-    else { label_(ctx, ticket.shippedLabel, X_T_SHIPPED, y, RED); label_(ctx, two(Math.max(...ticket.shipped)), X_T_SHIPPED_P, y, RED, 10.5, 'right'); }
-    if (ticket.soft === null) label_(ctx, 'set aside', X_T_RULE, y, DIM);
-    else { label_(ctx, ticket.softLabel, X_T_RULE, y, GREEN); label_(ctx, two(Math.max(...ticket.soft)), X_T_RULE_P, y, GREEN, 10.5, 'right'); }
-    label_(ctx, two(ticket.share), X_T_SHARE, y, DIM, 10.5, 'right');
+    const come = m ? clamp01(m.listing - place) : 1, y = TABLE_TOP + 18 + place * TABLE_ROW;
+    const put = (text, x, color, align) => rise(come, text, x, y, color, 10.5, align);
+    put(ticket.name, X_NOTE, INK);
+    if (ticket.shipped === null) put('none', X_T_SHIPPED, RED);
+    else { put(ticket.shippedLabel, X_T_SHIPPED, RED); put(two(Math.max(...ticket.shipped)), X_T_SHIPPED_P, RED, 'right'); }
+    if (ticket.soft === null) put('set aside', X_T_RULE, DIM);
+    else { put(ticket.softLabel, X_T_RULE, GREEN); put(two(Math.max(...ticket.soft)), X_T_RULE_P, GREEN, 'right'); }
+    put(two(ticket.share), X_T_SHARE, DIM, 'right');
   });
 
   // The practice variation: the tokens of a teacher that cuts a label in two, each with the label that it counts for.
-  say(scene.practiceLine, practice.tokens.map(([token, name]) => `${quoted(token)} ${name === null ? 'no label' : name}`).join('   '), X_NOTE, PRACTICE_Y, AMBER);
+  rise(scene.practiceLine, entriesOf(trace).join('   '), X_NOTE, PRACTICE_Y, AMBER);
 
-  say(scene.shippedLine, `as shipped: ${shipped.labels} labels, ${shipped.certain} of them certain, and ${shipped.none} without a label`, X_NOTE, 386, RED);
-  say(scene.ruleLine, `with the rule: ${rule.labels} labels, ${rule.certain} of them certain, and ${rule.aside} set aside`, X_NOTE, 404, GREEN);
-  say(scene.practiceLine, 'practice: a token that begins one label counts for it, and one that begins two counts for neither', X_NOTE, 422, AMBER);
+  rise(scene.shippedLine, shippedWords(trace).join(''), X_NOTE, 386, RED);
+  rise(scene.ruleLine, ruleWords(trace).join(''), X_NOTE, 404, GREEN);
+  rise(scene.practiceLine, 'practice: a token that begins one label counts for it, and one that begins two counts for neither', X_NOTE, 422, AMBER);
 
   // The key.
   bar(ctx, 28, 447, 18, TRACK);
@@ -318,4 +401,11 @@ export function drawScene(ctx, scene) {
   label_(ctx, 'with the rule', 539, 451);
   bar(ctx, 647, 447, 18, AMBER);
   label_(ctx, 'practice: a cut label', 673, 451);
+  // The rings of the scene, over everything: 3 px around what they close around, from 11 px over the foot of its text
+  // to 3 px under it, from where the words before it in its line end, or back from where it ends when it stands at the
+  // right of its place.
+  if (m) {
+    ctx.font = `10.5px ${MONO}`;
+    drawRings(ctx, m.rings, (each) => { const wide = widthOf(ctx, each.text), left = each.right ? each.x - wide : each.x + widthOf(ctx, each.before); return [left - 3, each.y - 11, wide + 6, 14]; });
+  }
 }

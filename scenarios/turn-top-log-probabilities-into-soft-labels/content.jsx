@@ -241,10 +241,27 @@ export const content = {
           1.00. Then each token gets the label that it counts for, and the bars of the rule
           are built in green from one piece for each form, and scaled to one: billing 0.54,
           access 0.41, bug 0.05. A table under the tokens lists all six answers both ways.
-          Lines at the bottom give both results and the practice variation. Step through with
-          the buttons. The figure rests for two minutes before it plays again, and the motion
-          setting in the site header can slow or stop it. Every result comes from the same
-          functions in the browser and is compared with the Python run.
+          Lines at the bottom give both results and the practice variation. In motion, the
+          tokens fade and rise into their rows one after another, and a white ring closes
+          around -0.916, the log probability of the first; their bars grow with an ease as
+          their probabilities rise in, and a white ring closes around 0.40; the red box closes
+          in around billing, the one token that is exactly a label, and a white ring around
+          its 0.08; the labels as shipped rise in as their bars grow with an ease, and a red
+          ring closes around 1.00; the label that each token counts for rises in, one after
+          another, and green rings close around billing in the three rows of its forms; the
+          labels of the rule rise in as their pieces grow with an ease, a green ring closes
+          around 0.53, the sum of billing, the sums are scaled to one with an ease, a green
+          ring closes around 0.54, and a white ring around access, what the most likely token
+          alone said; the answers rise into the table one after another, a red ring closing
+          around each certain probability as shipped and around none once its row stands, and
+          then white rings close around set aside and 0.18; the results rise in, a red ring
+          closes around 4 of them certain, a green ring around 0 of them certain, and a white
+          ring around 1 set aside; and in the practice variation its two lines rise in, an
+          amber ring closes around bill with a space in front, which counts for billing, and a
+          red ring around acc with a space in front, which counts for neither. Step through
+          with the buttons. The figure rests for two minutes before it plays again, and the
+          motion setting in the site header can slow or stop it. Every result comes from the
+          same functions in the browser and is compared with the Python run.
         </span>
       </figcaption>
     </figure>

@@ -1,0 +1,148 @@
+[
+ {
+  "records": [
+   [
+    "c21",
+    "Ren\u00e9e Dubois"
+   ],
+   [
+    "c22",
+    "Rene\u0301e Dubois"
+   ],
+   [
+    "c23",
+    "Nguy\u1ec5n V\u0103n Minh"
+   ],
+   [
+    "c24",
+    "NGUY\u1ec4N V\u0102N MINH"
+   ],
+   [
+    "c25",
+    "Sofia Lindqvist"
+   ],
+   [
+    "c26",
+    "So\ufb01a Lindqvist"
+   ],
+   [
+    "c27",
+    "Lena Strau\u00df"
+   ],
+   [
+    "c28",
+    "LENA STRAUSS"
+   ],
+   [
+    "c29",
+    "Amara Okafor"
+   ],
+   [
+    "c30",
+    "Amara  Okafor"
+   ],
+   [
+    "c31",
+    "Kwame Mensah"
+   ],
+   [
+    "c32",
+    "Kwame\u00a0Mensah"
+   ]
+  ],
+  "practice": {
+   "more": [
+    [
+     "c33",
+     "\ufeffKwame Mensah"
+    ],
+    [
+     "c34",
+     "Amara\u200b Okafor"
+    ],
+    [
+     "c35",
+     "Sofia Lind\u00adqvist"
+    ]
+   ],
+   "invisible": [
+    "\ufeff",
+    "\u200b",
+    "\u00ad"
+   ]
+  }
+ },
+ {
+  "records": [
+   [
+    "c41",
+    "Tar\u014d Yamada"
+   ],
+   [
+    "c42",
+    "Taro\u0304 Yamada"
+   ],
+   [
+    "c43",
+    "TAR\u014c YAMADA"
+   ],
+   [
+    "c44",
+    "Tar\u014d\u3000Yamada"
+   ],
+   [
+    "c45",
+    "Emi Sato"
+   ],
+   [
+    "c46",
+    "\uff25\uff4d\uff49 Sato"
+   ],
+   [
+    "c47",
+    "EMI SATO"
+   ],
+   [
+    "c48",
+    "Emi\tSato"
+   ],
+   [
+    "c49",
+    "Ry\u016bji Kond\u014d"
+   ],
+   [
+    "c50",
+    "RY\u016aJI KOND\u014c"
+   ],
+   [
+    "c51",
+    "Ryu\u0304ji Kondo\u0304"
+   ],
+   [
+    "c52",
+    " Ry\u016bji  Kond\u014d"
+   ]
+  ],
+  "practice": {
+   "more": [
+    [
+     "c53",
+     "\ufeffHaruto It\u014d"
+    ],
+    [
+     "c54",
+     "Emi\u200b Sato"
+    ],
+    [
+     "c55",
+     "Ta\u00adr\u014d Yamada"
+    ]
+   ],
+   "invisible": [
+    "\ufeff",
+    "\u200b",
+    "\u00ad"
+   ]
+  }
+ }
+]

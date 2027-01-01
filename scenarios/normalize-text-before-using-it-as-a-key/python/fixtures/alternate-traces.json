@@ -1,0 +1,709 @@
+[
+ {
+  "records": [
+   {
+    "id": "c21",
+    "shown": "'Ren\\xe9e Dubois'",
+    "length": 12,
+    "customer": 1,
+    "shipped": {
+     "group": 1,
+     "whole": false
+    },
+    "steps": [
+     {
+      "text": "'Ren\\xe9e Dubois'",
+      "group": 1,
+      "whole": true
+     },
+     {
+      "text": "'ren\\xe9e dubois'",
+      "group": 1,
+      "whole": true
+     },
+     {
+      "text": "'ren\\xe9e dubois'",
+      "group": 1,
+      "whole": true
+     }
+    ]
+   },
+   {
+    "id": "c22",
+    "shown": "'Rene\\u0301e Dubois'",
+    "length": 13,
+    "customer": 1,
+    "shipped": {
+     "group": 2,
+     "whole": false
+    },
+    "steps": [
+     {
+      "text": "'Ren\\xe9e Dubois'",
+      "group": 1,
+      "whole": true
+     },
+     {
+      "text": "'ren\\xe9e dubois'",
+      "group": 1,
+      "whole": true
+     },
+     {
+      "text": "'ren\\xe9e dubois'",
+      "group": 1,
+      "whole": true
+     }
+    ]
+   },
+   {
+    "id": "c23",
+    "shown": "'Nguy\\u1ec5n V\\u0103n Minh'",
+    "length": 15,
+    "customer": 2,
+    "shipped": {
+     "group": 3,
+     "whole": true
+    },
+    "steps": [
+     {
+      "text": "'Nguy\\u1ec5n V\\u0103n Minh'",
+      "group": 2,
+      "whole": false
+     },
+     {
+      "text": "'nguy\\u1ec5n v\\u0103n minh'",
+      "group": 2,
+      "whole": true
+     },
+     {
+      "text": "'nguy\\u1ec5n v\\u0103n minh'",
+      "group": 2,
+      "whole": true
+     }
+    ]
+   },
+   {
+    "id": "c24",
+    "shown": "'NGUY\\u1ec4N V\\u0102N MINH'",
+    "length": 15,
+    "customer": 2,
+    "shipped": {
+     "group": 3,
+     "whole": true
+    },
+    "steps": [
+     {
+      "text": "'NGUY\\u1ec4N V\\u0102N MINH'",
+      "group": 3,
+      "whole": false
+     },
+     {
+      "text": "'nguy\\u1ec5n v\\u0103n minh'",
+      "group": 2,
+      "whole": true
+     },
+     {
+      "text": "'nguy\\u1ec5n v\\u0103n minh'",
+      "group": 2,
+      "whole": true
+     }
+    ]
+   },
+   {
+    "id": "c25",
+    "shown": "'Sofia Lindqvist'",
+    "length": 15,
+    "customer": 3,
+    "shipped": {
+     "group": 4,
+     "whole": false
+    },
+    "steps": [
+     {
+      "text": "'Sofia Lindqvist'",
+      "group": 4,
+      "whole": true
+     },
+     {
+      "text": "'sofia lindqvist'",
+      "group": 3,
+      "whole": true
+     },
+     {
+      "text": "'sofia lindqvist'",
+      "group": 3,
+      "whole": true
+     }
+    ]
+   },
+   {
+    "id": "c26",
+    "shown": "'So\\ufb01a Lindqvist'",
+    "length": 14,
+    "customer": 3,
+    "shipped": {
+     "group": 5,
+     "whole": false
+    },
+    "steps": [
+     {
+      "text": "'Sofia Lindqvist'",
+      "group": 4,
+      "whole": true
+     },
+     {
+      "text": "'sofia lindqvist'",
+      "group": 3,
+      "whole": true
+     },
+     {
+      "text": "'sofia lindqvist'",
+      "group": 3,
+      "whole": true
+     }
+    ]
+   },
+   {
+    "id": "c27",
+    "shown": "'Lena Strau\\xdf'",
+    "length": 11,
+    "customer": 4,
+    "shipped": {
+     "group": 6,
+     "whole": false
+    },
+    "steps": [
+     {
+      "text": "'Lena Strau\\xdf'",
+      "group": 5,
+      "whole": false
+     },
+     {
+      "text": "'lena strauss'",
+      "group": 4,
+      "whole": true
+     },
+     {
+      "text": "'lena strauss'",
+      "group": 4,
+      "whole": true
+     }
+    ]
+   },
+   {
+    "id": "c28",
+    "shown": "'LENA STRAUSS'",
+    "length": 12,
+    "customer": 4,
+    "shipped": {
+     "group": 7,
+     "whole": false
+    },
+    "steps": [
+     {
+      "text": "'LENA STRAUSS'",
+      "group": 6,
+      "whole": false
+     },
+     {
+      "text": "'lena strauss'",
+      "group": 4,
+      "whole": true
+     },
+     {
+      "text": "'lena strauss'",
+      "group": 4,
+      "whole": true
+     }
+    ]
+   },
+   {
+    "id": "c29",
+    "shown": "'Amara Okafor'",
+    "length": 12,
+    "customer": 5,
+    "shipped": {
+     "group": 8,
+     "whole": false
+    },
+    "steps": [
+     {
+      "text": "'Amara Okafor'",
+      "group": 7,
+      "whole": false
+     },
+     {
+      "text": "'amara okafor'",
+      "group": 5,
+      "whole": false
+     },
+     {
+      "text": "'amara okafor'",
+      "group": 5,
+      "whole": true
+     }
+    ]
+   },
+   {
+    "id": "c30",
+    "shown": "'Amara  Okafor'",
+    "length": 13,
+    "customer": 5,
+    "shipped": {
+     "group": 9,
+     "whole": false
+    },
+    "steps": [
+     {
+      "text": "'Amara  Okafor'",
+      "group": 8,
+      "whole": false
+     },
+     {
+      "text": "'amara  okafor'",
+      "group": 6,
+      "whole": false
+     },
+     {
+      "text": "'amara okafor'",
+      "group": 5,
+      "whole": true
+     }
+    ]
+   },
+   {
+    "id": "c31",
+    "shown": "'Kwame Mensah'",
+    "length": 12,
+    "customer": 6,
+    "shipped": {
+     "group": 10,
+     "whole": false
+    },
+    "steps": [
+     {
+      "text": "'Kwame Mensah'",
+      "group": 9,
+      "whole": true
+     },
+     {
+      "text": "'kwame mensah'",
+      "group": 7,
+      "whole": true
+     },
+     {
+      "text": "'kwame mensah'",
+      "group": 6,
+      "whole": true
+     }
+    ]
+   },
+   {
+    "id": "c32",
+    "shown": "'Kwame\\xa0Mensah'",
+    "length": 12,
+    "customer": 6,
+    "shipped": {
+     "group": 11,
+     "whole": false
+    },
+    "steps": [
+     {
+      "text": "'Kwame Mensah'",
+      "group": 9,
+      "whole": true
+     },
+     {
+      "text": "'kwame mensah'",
+      "group": 7,
+      "whole": true
+     },
+     {
+      "text": "'kwame mensah'",
+      "group": 6,
+      "whole": true
+     }
+    ]
+   }
+  ],
+  "labels": [
+   "one form",
+   "case folded",
+   "spaces squeezed"
+  ],
+  "counts": {
+   "exported": 12,
+   "shipped": 11,
+   "steps": [
+    9,
+    7,
+    6
+   ]
+  },
+  "keys": [
+   "'ren\\xe9e dubois'",
+   "'nguy\\u1ec5n v\\u0103n minh'",
+   "'sofia lindqvist'",
+   "'lena strauss'",
+   "'amara okafor'",
+   "'kwame mensah'"
+  ],
+  "practice": {
+   "conversations": 15,
+   "before": 9,
+   "after": 6
+  }
+ },
+ {
+  "records": [
+   {
+    "id": "c41",
+    "shown": "'Tar\\u014d Yamada'",
+    "length": 11,
+    "customer": 1,
+    "shipped": {
+     "group": 1,
+     "whole": false
+    },
+    "steps": [
+     {
+      "text": "'Tar\\u014d Yamada'",
+      "group": 1,
+      "whole": false
+     },
+     {
+      "text": "'tar\\u014d yamada'",
+      "group": 1,
+      "whole": true
+     },
+     {
+      "text": "'tar\\u014d yamada'",
+      "group": 1,
+      "whole": true
+     }
+    ]
+   },
+   {
+    "id": "c42",
+    "shown": "'Taro\\u0304 Yamada'",
+    "length": 12,
+    "customer": 1,
+    "shipped": {
+     "group": 2,
+     "whole": false
+    },
+    "steps": [
+     {
+      "text": "'Tar\\u014d Yamada'",
+      "group": 1,
+      "whole": false
+     },
+     {
+      "text": "'tar\\u014d yamada'",
+      "group": 1,
+      "whole": true
+     },
+     {
+      "text": "'tar\\u014d yamada'",
+      "group": 1,
+      "whole": true
+     }
+    ]
+   },
+   {
+    "id": "c43",
+    "shown": "'TAR\\u014c YAMADA'",
+    "length": 11,
+    "customer": 1,
+    "shipped": {
+     "group": 1,
+     "whole": false
+    },
+    "steps": [
+     {
+      "text": "'TAR\\u014c YAMADA'",
+      "group": 2,
+      "whole": false
+     },
+     {
+      "text": "'tar\\u014d yamada'",
+      "group": 1,
+      "whole": true
+     },
+     {
+      "text": "'tar\\u014d yamada'",
+      "group": 1,
+      "whole": true
+     }
+    ]
+   },
+   {
+    "id": "c44",
+    "shown": "'Tar\\u014d\\u3000Yamada'",
+    "length": 11,
+    "customer": 1,
+    "shipped": {
+     "group": 3,
+     "whole": false
+    },
+    "steps": [
+     {
+      "text": "'Tar\\u014d Yamada'",
+      "group": 1,
+      "whole": false
+     },
+     {
+      "text": "'tar\\u014d yamada'",
+      "group": 1,
+      "whole": true
+     },
+     {
+      "text": "'tar\\u014d yamada'",
+      "group": 1,
+      "whole": true
+     }
+    ]
+   },
+   {
+    "id": "c45",
+    "shown": "'Emi Sato'",
+    "length": 8,
+    "customer": 2,
+    "shipped": {
+     "group": 4,
+     "whole": false
+    },
+    "steps": [
+     {
+      "text": "'Emi Sato'",
+      "group": 3,
+      "whole": false
+     },
+     {
+      "text": "'emi sato'",
+      "group": 2,
+      "whole": false
+     },
+     {
+      "text": "'emi sato'",
+      "group": 2,
+      "whole": true
+     }
+    ]
+   },
+   {
+    "id": "c46",
+    "shown": "'\\uff25\\uff4d\\uff49 Sato'",
+    "length": 8,
+    "customer": 2,
+    "shipped": {
+     "group": 5,
+     "whole": false
+    },
+    "steps": [
+     {
+      "text": "'Emi Sato'",
+      "group": 3,
+      "whole": false
+     },
+     {
+      "text": "'emi sato'",
+      "group": 2,
+      "whole": false
+     },
+     {
+      "text": "'emi sato'",
+      "group": 2,
+      "whole": true
+     }
+    ]
+   },
+   {
+    "id": "c47",
+    "shown": "'EMI SATO'",
+    "length": 8,
+    "customer": 2,
+    "shipped": {
+     "group": 4,
+     "whole": false
+    },
+    "steps": [
+     {
+      "text": "'EMI SATO'",
+      "group": 4,
+      "whole": false
+     },
+     {
+      "text": "'emi sato'",
+      "group": 2,
+      "whole": false
+     },
+     {
+      "text": "'emi sato'",
+      "group": 2,
+      "whole": true
+     }
+    ]
+   },
+   {
+    "id": "c48",
+    "shown": "'Emi\\tSato'",
+    "length": 8,
+    "customer": 2,
+    "shipped": {
+     "group": 6,
+     "whole": false
+    },
+    "steps": [
+     {
+      "text": "'Emi\\tSato'",
+      "group": 5,
+      "whole": false
+     },
+     {
+      "text": "'emi\\tsato'",
+      "group": 3,
+      "whole": false
+     },
+     {
+      "text": "'emi sato'",
+      "group": 2,
+      "whole": true
+     }
+    ]
+   },
+   {
+    "id": "c49",
+    "shown": "'Ry\\u016bji Kond\\u014d'",
+    "length": 11,
+    "customer": 3,
+    "shipped": {
+     "group": 7,
+     "whole": false
+    },
+    "steps": [
+     {
+      "text": "'Ry\\u016bji Kond\\u014d'",
+      "group": 6,
+      "whole": false
+     },
+     {
+      "text": "'ry\\u016bji kond\\u014d'",
+      "group": 4,
+      "whole": false
+     },
+     {
+      "text": "'ry\\u016bji kond\\u014d'",
+      "group": 3,
+      "whole": true
+     }
+    ]
+   },
+   {
+    "id": "c50",
+    "shown": "'RY\\u016aJI KOND\\u014c'",
+    "length": 11,
+    "customer": 3,
+    "shipped": {
+     "group": 7,
+     "whole": false
+    },
+    "steps": [
+     {
+      "text": "'RY\\u016aJI KOND\\u014c'",
+      "group": 7,
+      "whole": false
+     },
+     {
+      "text": "'ry\\u016bji kond\\u014d'",
+      "group": 4,
+      "whole": false
+     },
+     {
+      "text": "'ry\\u016bji kond\\u014d'",
+      "group": 3,
+      "whole": true
+     }
+    ]
+   },
+   {
+    "id": "c51",
+    "shown": "'Ryu\\u0304ji Kondo\\u0304'",
+    "length": 13,
+    "customer": 3,
+    "shipped": {
+     "group": 8,
+     "whole": false
+    },
+    "steps": [
+     {
+      "text": "'Ry\\u016bji Kond\\u014d'",
+      "group": 6,
+      "whole": false
+     },
+     {
+      "text": "'ry\\u016bji kond\\u014d'",
+      "group": 4,
+      "whole": false
+     },
+     {
+      "text": "'ry\\u016bji kond\\u014d'",
+      "group": 3,
+      "whole": true
+     }
+    ]
+   },
+   {
+    "id": "c52",
+    "shown": "' Ry\\u016bji  Kond\\u014d'",
+    "length": 13,
+    "customer": 3,
+    "shipped": {
+     "group": 9,
+     "whole": false
+    },
+    "steps": [
+     {
+      "text": "' Ry\\u016bji  Kond\\u014d'",
+      "group": 8,
+      "whole": false
+     },
+     {
+      "text": "' ry\\u016bji  kond\\u014d'",
+      "group": 5,
+      "whole": false
+     },
+     {
+      "text": "'ry\\u016bji kond\\u014d'",
+      "group": 3,
+      "whole": true
+     }
+    ]
+   }
+  ],
+  "labels": [
+   "one form",
+   "case folded",
+   "spaces squeezed"
+  ],
+  "counts": {
+   "exported": 12,
+   "shipped": 9,
+   "steps": [
+    8,
+    5,
+    3
+   ]
+  },
+  "keys": [
+   "'tar\\u014d yamada'",
+   "'emi sato'",
+   "'ry\\u016bji kond\\u014d'"
+  ],
+  "practice": {
+   "conversations": 15,
+   "before": 6,
+   "after": 4
+  }
+ }
+]

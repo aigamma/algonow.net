@@ -122,6 +122,10 @@ export const content = {
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks that the files and their output are plain characters only, what the shipped key keeps apart, each of the three steps with a text that shows why it is needed, the key of every name, every pair of forty texts against a longer recipe that takes texts apart where the lesson joins them, the limits of the key, a tempting key that empties names in other scripts, and the practice variation with three wrong versions of it, and pins the animation fixtures to the solution. The seeded property checks and the measurement of what shipped are in test_measurements.py, in the project download.' },
     { path: 'python/fixtures/names.json', role: 'fixture', language: 'json',
       description: 'The twelve names exactly as solution.py defines them, with the three names and the list of the practice variation; the animation runs on this copy and a test pins it to the files.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further sets of twelve names, that the animation replays after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further set of names; only the tests read it.' },
   ],
 
   evidence: (

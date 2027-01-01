@@ -4,7 +4,9 @@
 // recorded as a trace, laid out on a reading-pace timeline, and turned into a
 // drawable scene for any moment. Tests compare the trace with
 // python/fixtures/expected-trace.json, which the Python suite derives from the
-// real functions, so the picture cannot drift.
+// real functions, so the picture cannot drift. After each rest the figure
+// replays two further sets of names, and buildTrace refuses any input it
+// cannot draw truthfully.
 
 import { clamp01, ease, ramp } from '../../../src/viz/lessonMotion.js';
 
@@ -67,7 +69,114 @@ export function group(records, makeKey) {
 
 export const STEPS = [['one form', oneForm], ['case folded', (text) => foldCase(oneForm(text))], ['spaces squeezed', key]];
 
+// ------------------------------------------------------------------ limits
+// The figure draws any twelve names whose story its captions tell truthfully and whose picture fits: the lesson's own
+// and two further sets (python/fixtures/alternate-inputs.json), which it replays after each rest. Anything else is
+// refused here, with the first limit it breaks, and the Python suite mirrors every limit in the same order.
+export const PREFIX = 'these names cannot be drawn truthfully: ';
+export const INPUT = ['records', 'practice'];
+// The title counts twelve names, and the caption of the practice three more.
+export const COUNT = 12, MORE = 3;
+// The characters that cannot be seen, which the practice answer removes: a byte order mark, a zero-width space and a
+// soft hyphen. The practice's three more names hold them, and no other name does.
+export const INVISIBLE = ['\ufeff', '\u200b', '\u00ad'];
+// The characters a name may hold: those that the functions above write, fold and squeeze exactly as Python's ascii,
+// casefold and split do, tested against Python character by character, and after each letter with every mark and with
+// two marks. Printable ASCII but the apostrophe, as Python writes a text that holds one between double quotes, and the
+// backslash, so that every backslash the figure writes begins the number of a character; the letters, signs and marks
+// from U+00A0 to U+024F and from U+0300 to U+036F, but the soft hyphen and the grapheme joiner, which cannot be seen, and
+// the dotless i, which JavaScript folds into a dotted one; the letters from U+1E00 to U+1EFF, but the capital sharp s,
+// which JavaScript folds into a small one where Python folds it into ss; a tab and the spaces that one form makes plain;
+// the ligatures of Latin letters; and the fullwidth Latin digits and letters.
+export const ALPHABET = /^[\t\x20-\x26\x28-\x5b\x5d-\x7e\xa0-\xac\xae-\u0130\u0132-\u024f\u0300-\u034e\u0350-\u036f\u1e00-\u1e9d\u1e9f-\u1eff\u2000-\u200a\u202f\u205f\u3000\ufb00-\ufb06\uff10-\uff19\uff21-\uff3a\uff41-\uff5a]$/;
+// Where a text of a row ends, in characters of 6.3 px, 0.6 em, at least 2 px before what follows it on the row: an id,
+// written from 28 px, before the name at 62 px, in 5 characters at most (5 end at 59.5 px, and 6 at 65.8); a name as
+// exported, written from 62 px, before the text of its key at 236 px, in 27 (27 end at 232.1, and 28 at 238.4); and the
+// text after a step, written from 236 px, before the box of its group as shipped at 420 px, in 28 (28 end at 412.4, and
+// 29 at 418.7, 1.3 px from it).
+export const ID = 5, NAME = 27, TEXT = 28;
+const cannotDraw = (reason) => { throw new RangeError(PREFIX + reason); };
+const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+const keyed = (value, keys) => isRecord(value) && Object.keys(value).length === keys.length && keys.every((name) => Object.hasOwn(value, name));
+const asText = (value) => JSON.stringify(value) ?? String(value);
+const asList = (value) => (Array.isArray(value) ? `a list of ${value.length}` : asText(value));
+const listed = (words) => (words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}`);
+// A character by its number, as Unicode writes it.
+const numbered = (char) => `U+${char.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')}`;
+// The marks of a text, each written after the letter it sits on.
+const marks = (text) => [...text].filter((char) => char >= '\u0300' && char <= '\u036f').length;
+const WORDS = ['one', 'two', 'three'];
+
+function refuseInput(data) {
+  if (!keyed(data, INPUT)) cannotDraw('the input holds exactly records and practice');
+  const { records, practice } = data;
+  if (!(keyed(practice, ['more', 'invisible']) && JSON.stringify(practice.invisible) === JSON.stringify(INVISIBLE))) {
+    cannotDraw(`the practice is ${asText(practice)}: exactly more names and the characters that cannot be seen, a byte order mark, a zero-width space and a soft hyphen, as the practice answer removes them`);
+  }
+  if (!(Array.isArray(records) && records.length === COUNT)) cannotDraw(`the records are ${asList(records)}: a list of ${COUNT}, as the title counts twelve names`);
+  const { more } = practice;
+  if (!(Array.isArray(more) && more.length === MORE)) cannotDraw(`the practice's more names are ${asList(more)}: a list of ${MORE}, as its caption says three more names`);
+  const all = [...records, ...more];
+  const which = (place) => (place < COUNT ? `record ${place + 1}` : `the practice's record ${place - COUNT + 1}`);
+  let place = all.findIndex((record) => !(Array.isArray(record) && record.length === 2 && typeof record[0] === 'string' && typeof record[1] === 'string'));
+  if (place >= 0) cannotDraw(`${which(place)} is ${asText(all[place])}: an id and a name, two texts`);
+  const ids = all.map(([id]) => id);
+  const spelled = new RegExp(`^[A-Za-z0-9]{1,${ID}}$`);
+  place = ids.findIndex((id) => !spelled.test(id));
+  if (place >= 0) cannotDraw(`${which(place)} has the id ${asText(ids[place])}: 1 to ${ID} plain letters or digits, as an id is written from 28 px in characters of 6.3 px and ends at least 2 px before the names at 62 px`);
+  place = ids.findIndex((id, at) => ids.indexOf(id) < at);
+  if (place >= 0) cannotDraw(`${which(ids.indexOf(ids[place]))} and ${which(place)} both have the id ${ids[place]}: an id for each record, as each row is told by its id`);
+  const fits = (char, at) => ALPHABET.test(char) || (at >= COUNT && INVISIBLE.includes(char));
+  place = all.findIndex(([, name], at) => [...name].some((char) => !fits(char, at)));
+  if (place >= 0) {
+    const char = [...all[place][1]].find((one) => !fits(one, place));
+    cannotDraw(`the name of ${ids[place]} holds ${numbered(char)}: each character printable ASCII but the apostrophe and the backslash, a Latin letter, sign or mark but the grapheme joiner, the dotless i and the capital sharp s, a tab or a space that one form makes plain, a Latin ligature, or a fullwidth digit or letter, which JavaScript writes, folds and squeezes as Python does, and a character that cannot be seen only in the practice's three names`);
+  }
+  place = more.findIndex(([, name]) => !INVISIBLE.some((mark) => name.includes(mark)));
+  if (place >= 0) cannotDraw(`the name of ${more[place][0]}, ${pyAscii(more[place][1])}, holds no character that cannot be seen: each of the practice's three names holds one, as its caption says`);
+  place = records.findIndex(([, name]) => pyAscii(name).length > NAME);
+  if (place >= 0) {
+    const shown = pyAscii(records[place][1]);
+    cannotDraw(`the name of ${ids[place]} is written ${shown}, ${shown.length} characters: at most ${NAME}, as a name is written from 62 px in characters of 6.3 px and ends at least 2 px before the text of its key at 236 px`);
+  }
+  const long = records.flatMap(([id, name]) => STEPS.map(([, make], step) => [id, step, pyAscii(make(name))])).find(([, , text]) => text.length > TEXT);
+  if (long) {
+    cannotDraw(`after step ${WORDS[long[1]]} the text of ${long[0]} is written ${long[2]}, ${long[2].length} characters: at most ${TEXT}, as it is written from 236 px in characters of 6.3 px and ends at least 2 px before the box of its group as shipped at 420 px`);
+  }
+  const trace = traceOf(data);
+  const customers = trace.keys.length;
+  if (customers < 2) cannotDraw(`the key of the lesson puts the twelve names in ${customers} group: at least 2, as the captions count the customers in the plural`);
+  if (!(trace.counts.shipped > customers)) {
+    cannotDraw(`the key that shipped puts the names in ${trace.counts.shipped} groups, and the key of the lesson in ${customers}: more as shipped, as the captions say that what shipped counts a customer twice`);
+  }
+  const accents = records.some(([, name]) => marks(name.normalize('NFC')) < marks(name));
+  const shapes = records.some(([, name]) => oneForm(name) !== name.normalize('NFC'));
+  if (!(accents && shapes)) {
+    const none = accents ? 'no name holds another shape of a character, which one form makes plain'
+      : (shapes ? 'no name holds an accent apart from its letter, which one form joins to it' : 'no name holds an accent apart from its letter, nor another shape of a character');
+    cannotDraw(`${none}: one of each at least, as the caption of step one says accents join their letters and other shapes of a character become the plain one`);
+  }
+  if (!records.some(([, name]) => oneForm(name).toLowerCase() !== oneForm(name))) {
+    cannotDraw('no name holds a capital: one at least, as the caption of step two says capitals become small letters');
+  }
+  const labels = ['as shipped', ...trace.labels];
+  for (const [column, groups] of groupsOf(trace.records).entries()) {
+    const lines = [...new Set(groups)].map((number) => groups.map((value, at) => (value === number ? at : -1)).filter((at) => at >= 0)).filter((members) => members.length > 1);
+    for (const [index, line] of lines.entries()) {
+      const crossed = lines.slice(index + 1).find((other) => other[0] < line[line.length - 1] && line[0] < other[other.length - 1]);
+      if (crossed) {
+        cannotDraw(`in the column ${labels[column]}, the line that joins ${listed(line.map((at) => ids[at]))} and the line that joins ${listed(crossed.map((at) => ids[at]))} reach across the same rows: each line beside a column joins names on rows that no other line reaches, as the lines of a column are drawn at one place beside it`);
+      }
+    }
+  }
+}
+
 export function buildTrace(data) {
+  refuseInput(data);
+  return traceOf(data);
+}
+
+function traceOf(data) {
   const { records, practice } = data;
   const names = records.map(([, name]) => name);
   // The number of the group of each record, from one, in the order in which the groups are first seen.
@@ -115,7 +224,9 @@ export function buildTimeline(trace) {
   push('intro', `${trace.records.length} conversations of ${customers} customers. Each name is shown as ascii prints it, with every character outside the plain ones as its number.`);
   push('shipped', `As shipped, the key was the name without outer spaces and in lower case. It puts the ${trace.records.length} names in ${counts.shipped} groups, where there are ${customers} customers.`);
   push('form', `Now the key of the lesson, from the names as exported. Step one, one form: accents join their letters, and other shapes of a character become the plain one. ${counts.steps[0]} groups are left of ${counts.exported}.`);
-  push('fold', `Step two, the case is folded: capitals become small letters, and a sharp s becomes ss. ${counts.steps[1]} groups are left.`);
+  // Folding turns a sharp s into ss; the caption says so when a name holds one.
+  const sharp = trace.records.some((record) => record.steps[0].text.includes('\\xdf'));
+  push('fold', `Step two, the case is folded: capitals become small letters${sharp ? ', and a sharp s becomes ss' : ''}. ${counts.steps[1]} groups are left.`);
   push('squeeze', `Step three, spaces are squeezed: none at the ends, and one between words. ${counts.steps[2]} groups are left, one for each customer.`);
   push('totals', `With the rule there are ${counts.steps[2]} customers, where what shipped counted ${counts.shipped}. A customer who is counted twice can land on both sides of a split.`);
   push('practice', `Practice variation: three more names hold characters that cannot be seen. The ${practice.conversations} conversations are ${practice.before} customers before the change, and ${practice.after} after it.`);

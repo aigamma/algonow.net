@@ -96,6 +96,10 @@ export const content = {
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks what shipped for an idle replica and for requests at the same moment, the rule at the very edge of the patience and with too little of it, both ways against the same replica run by a clock that is stepped a quarter of a second at a time, that no accepted request is ever late and that the refused ones delay nobody, and the practice variation with three wrong versions of it, and pins the animation fixtures to the solution. The seeded property checks and the measurement of what shipped are in test_measurements.py, in the project download.' },
     { path: 'python/fixtures/arrivals.json', role: 'fixture', language: 'json',
       description: 'The service time, the patience, and the twelve arrivals exactly as solution.py defines them; the animation runs on this copy and a test pins it to the file.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further sets of twelve requests for one replica, that the animation replays after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further set of requests; only the tests read it.' },
   ],
 
   evidence: (

@@ -5,6 +5,8 @@
 // reading-pace timeline, and turned into a drawable scene for any moment.
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
+// After each rest the figure replays two further sets of requests, and
+// buildTrace refuses any input it cannot draw truthfully.
 
 import { clamp01, ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
 
@@ -76,7 +78,91 @@ export function retryAfter(arrive, freeAt, service, patience) {
   return Math.max(earliest - arrive, 0);
 }
 
+// ------------------------------------------------------------------ limits
+// The figure draws any twelve requests whose story its captions tell truthfully and whose picture fits: the lesson's
+// own and two further sets (python/fixtures/alternate-inputs.json), which it replays after each rest. Anything else is
+// refused here, with the first limit it breaks, and the Python suite mirrors every limit in the same order.
+export const PREFIX = 'these requests cannot be drawn truthfully: ';
+export const INPUT = ['service', 'patience', 'arrivals'];
+// The title counts twelve requests.
+export const COUNT = 12;
+// The clock runs 33 px a second from 70 px, and the ring that closes on the answers nobody waited for starts 6 px
+// outside them, drawn 1.5 px wide: a clock of 24.5 seconds ends it at 885.25 px, inside the canvas, and one of 25 at
+// 901.75, past its edge.
+export const LONGEST = 24.5;
+// The words answered after the caller left, 30 characters of 6.3 px, 0.6 em, are written from where the first answer
+// that came too late starts: from 3.5 seconds, at 185.5 px, they start 14.7 px after the words answered in time, which
+// end at 170.8 px, and from 3.0, at 169 px, they would run into them; up to 19.0 seconds they end at 886 px, and from
+// 19.5 at 902.5, past the edge of the canvas.
+export const WORDS = [3.5, 19];
+// A ring closes on each answer kept after the wait came down, half a second after the one before, in 0.4 seconds, and
+// the rings leave at 3.4 seconds into the step: the sixth has closed at 3.1, and a seventh would still be closing.
+export const RINGS = 6;
+const cannotDraw = (reason) => { throw new RangeError(PREFIX + reason); };
+const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+const keyed = (value, keys) => isRecord(value) && Object.keys(value).length === keys.length && keys.every((name) => Object.hasOwn(value, name));
+const asText = (value) => JSON.stringify(value) ?? String(value);
+const asList = (value) => (Array.isArray(value) ? `a list of ${value.length}` : asText(value));
+// A moment the captions write with one decimal: a number of seconds that is a multiple of a half, which one decimal
+// states exactly, and so is every moment the runs give.
+const isHalf = (value) => typeof value === 'number' && Number.isInteger(value * 2);
+const tenth = (value) => value.toFixed(1);
+const are = (count, noun) => `${count} ${noun}${count === 1 ? ' is' : 's are'}`;
+const listed = (words) => (words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}`);
+// The refused list is written 14 px after the last answer of the rule, in characters of 6.3 px, and the ring that
+// closes on it starts 4 px and 6 px outside it, drawn 1.5 px wide; the outline of the seconds the replica is free ends
+// 1 px before the end of the last answer that shipped, drawn 1.5 px wide.
+const listEnd = (trace) => xOf(trace.rule.busyUntil) + 14 + listText(refusedNumbers(trace)).length * 6.3 + 4 + CLOSE_IN + 0.75;
+const freeEnd = (trace) => xOf(trace.shipped.busyUntil) - 1 - 0.75;
+const refusedNumbers = (trace) => trace.requests.map((request, place) => (request.rule === null ? place + 1 : 0)).filter((number) => number > 0);
+const px = (value) => `${Number(value.toFixed(2))} px`;
+
+function refuseInput(data) {
+  if (!keyed(data, INPUT)) cannotDraw('the input holds exactly service, patience and arrivals');
+  const { service, patience, arrivals } = data;
+  if (!(Array.isArray(arrivals) && arrivals.length === COUNT)) cannotDraw(`the arrivals are ${asList(arrivals)}: a list of ${COUNT}, as the title counts twelve requests`);
+  const odd = [['the service time', service], ['the patience', patience], ...arrivals.map((arrive, place) => [`the arrival of request ${place + 1}`, arrive])]
+    .find(([, value]) => !isHalf(value));
+  if (odd) cannotDraw(`${odd[0]} is ${asText(odd[1])}: a number of seconds that is a multiple of 0.5, as the captions write every moment with one decimal, which states a half second exactly`);
+  if (!(service > 0 && patience > 0)) cannotDraw(`the service time is ${tenth(service)} and the patience ${tenth(patience)}: both more than 0, as the replica needs time for every answer and a caller waits for it`);
+  if (arrivals[0] !== 0) cannotDraw(`request 1 arrives at ${tenth(arrivals[0])}: at 0, as the clock and the captions count the seconds from the first request`);
+  let place = arrivals.findIndex((arrive, at) => at > 0 && !(arrive > arrivals[at - 1]));
+  if (place >= 0) cannotDraw(`request ${place + 1} arrives at ${tenth(arrivals[place])}, and request ${place} at ${tenth(arrivals[place - 1])}: each later than the one before, as the ticks of the arrivals stand in the order of their numbers`);
+  const trace = traceOf(data);
+  const { requests, shipped, rule, practice } = trace;
+  const first = requests.findIndex((request) => request.late);
+  if (first < 0) cannotDraw('as shipped every request is answered while its caller waits: at least one after, as the captions follow the first request answered too late');
+  place = requests.findIndex((request, at) => at > first && !request.late);
+  if (place >= 0) {
+    cannotDraw(`as shipped request ${place + 1} is answered at ${tenth(requests[place].shipped)}, while its caller still waits, after request ${first + 1} was answered too late: every answer from then on too late, as the caption says`);
+  }
+  if (shipped.inTime < 2) cannotDraw(`as shipped ${are(shipped.inTime, 'request')} answered in time: at least 2, as the caption counts the first ones answered in time`);
+  if (shipped.late < 2) cannotDraw(`as shipped ${are(shipped.late, 'request')} answered after the caller left: at least 2, as the caption counts the answers that come too late`);
+  if (shipped.busyUntil > LONGEST) {
+    cannotDraw(`as shipped the replica is busy until ${tenth(shipped.busyUntil)}: at most ${tenth(LONGEST)}, as the clock runs 33 px a second from 70 px, and the ring that closes on the answers nobody waited for, from 6 px outside them, has to end inside the canvas`);
+  }
+  const start = requests[first].shipped - service;
+  if (start < WORDS[0] || start > WORDS[1]) {
+    cannotDraw(`the first answer that came too late, to request ${first + 1}, starts at ${tenth(start)}: from ${tenth(WORDS[0])} to ${tenth(WORDS[1])}, as the words answered after the caller left are written from there, after the words answered in time and inside the canvas`);
+  }
+  const later = requests.map((request, at) => (at > first && request.rule !== null ? at + 1 : 0)).filter((number) => number > 0);
+  if (later.length < 2 || later.length > RINGS) {
+    cannotDraw(`with the rule the requests answered after request ${first + 1} was refused are ${later.length ? listed(later.map(String)) : 'none'}: 2 to ${RINGS}, as the caption names them in the plural and a ring closes on each, one after another, before the rings leave`);
+  }
+  if (rule.refused < 2) cannotDraw(`with the rule ${are(rule.refused, 'request')} refused at the door: at least 2, as the caption counts the callers told at once`);
+  const hints = [...new Set(practice.hints)].sort((a, b) => b - a);
+  if (hints.length < 2) cannotDraw(`the practice tells every refused caller to come back in ${tenth(hints[0])} seconds: at least two different answers, as its caption names them in the plural, against the one second the file that shipped said every time`);
+  if (listEnd(trace) > freeEnd(trace)) {
+    cannotDraw(`the list "${listText(refusedNumbers(trace))}", with the ring that closes on it, ends at ${px(listEnd(trace))}: at most ${px(freeEnd(trace))}, inside the outline of the seconds the replica is free, from ${tenth(rule.busyUntil)} to ${tenth(shipped.busyUntil)}`);
+  }
+}
+
 export function buildTrace(data) {
+  refuseInput(data);
+  return traceOf(data);
+}
+
+function traceOf(data) {
   const { service, patience, arrivals } = data;
   const old = runShipped(arrivals, service);
   const now = run(arrivals, service, patience);
@@ -109,7 +195,10 @@ export function buildTimeline(trace) {
   const first = requests.findIndex((request) => request.late);
   const later = requests.map((request, place) => (place > first && request.rule !== null ? place + 1 : 0)).filter((number) => number > 0);
   const hints = [...new Set(practice.hints)].sort((a, b) => b - a).map(one);
-  push('intro', `${requests.length} requests arrive, one every ${one(requests[1].arrive - requests[0].arrive)} seconds. The replica needs ${one(service)} seconds for each, and a caller waits ${one(patience)}.`);
+  // Arrivals at one pace are told by that pace, and others by the seconds they come within.
+  const paces = new Set(requests.slice(1).map((request, place) => request.arrive - requests[place].arrive));
+  const pace = paces.size === 1 ? `, one every ${one(requests[1].arrive - requests[0].arrive)} seconds` : ` within ${one(requests[requests.length - 1].arrive)} seconds`;
+  push('intro', `${requests.length} requests arrive${pace}. The replica needs ${one(service)} seconds for each, and a caller waits ${one(patience)}.`);
   push('shipped', `As shipped every request waits its turn. The first ${shipped.inTime} are answered in time. Request ${first + 1} is answered at ${one(requests[first].shipped)}, and its caller left at ${one(requests[first].arrive + patience)}.`);
   push('wasted', `From then on every answer comes too late: ${shipped.late} answers, ${one(shipped.late * service)} seconds of work for nobody, and the replica is busy until ${one(shipped.busyUntil)}.`);
   push('rule', `The rule looks at the line when a request arrives. Request ${first + 1} would be answered ${one(requests[first].shipped - requests[first].arrive)} seconds after it came, so it is refused at the door.`);

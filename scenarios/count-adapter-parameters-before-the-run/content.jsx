@@ -105,6 +105,10 @@ export const content = {
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks which layers are targets, that the estimate never looks at a shape, the size of an adapter against the cells of its two matrices built and counted, the count with its sizes by name, that the estimate is right for square layers and for nothing else, and the practice variation with three wrong versions of it, and pins the animation fixtures to the solution. The seeded property checks and the measurement of what shipped are in test_measurements.py, in the project download.' },
     { path: 'python/fixtures/layers.json', role: 'fixture', language: 'json',
       description: 'The rank, the hidden width, the targets, and the ten layers exactly as solution.py defines them, with the ranks of the practice variation; the animation runs on this copy and a test pins it to the files.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further models of ten layers, that the animation replays after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further model; only the tests read it.' },
   ],
 
   evidence: (

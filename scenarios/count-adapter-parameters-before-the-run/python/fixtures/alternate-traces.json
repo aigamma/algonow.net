@@ -1,0 +1,176 @@
+[
+ {
+  "rank": 8,
+  "hidden": 512,
+  "layers": [
+   {
+    "name": "embedding",
+    "rows": 100000,
+    "columns": 512,
+    "adapter": null
+   },
+   {
+    "name": "block0.q",
+    "rows": 512,
+    "columns": 512,
+    "adapter": 8192
+   },
+   {
+    "name": "block0.v",
+    "rows": 512,
+    "columns": 512,
+    "adapter": 8192
+   },
+   {
+    "name": "block0.up",
+    "rows": 2048,
+    "columns": 512,
+    "adapter": 20480
+   },
+   {
+    "name": "block0.down",
+    "rows": 512,
+    "columns": 2048,
+    "adapter": 20480
+   },
+   {
+    "name": "block1.q",
+    "rows": 512,
+    "columns": 512,
+    "adapter": 8192
+   },
+   {
+    "name": "block1.v",
+    "rows": 512,
+    "columns": 512,
+    "adapter": 8192
+   },
+   {
+    "name": "block1.up",
+    "rows": 2048,
+    "columns": 512,
+    "adapter": 20480
+   },
+   {
+    "name": "block1.down",
+    "rows": 512,
+    "columns": 2048,
+    "adapter": 20480
+   },
+   {
+    "name": "head",
+    "rows": 100000,
+    "columns": 512,
+    "adapter": 804096
+   }
+  ],
+  "base": 107642880,
+  "assumed": 8192,
+  "shipped": {
+   "parameters": 73728,
+   "percent": 0.07
+  },
+  "rule": {
+   "parameters": 918784,
+   "percent": 0.85
+  },
+  "largest": {
+   "name": "head",
+   "parameters": 804096,
+   "percent": 88
+  },
+  "practice": {
+   "rank": 2,
+   "head": 201024,
+   "parameters": 315712,
+   "percent": 0.29
+  }
+ },
+ {
+  "rank": 4,
+  "hidden": 1024,
+  "layers": [
+   {
+    "name": "embedding",
+    "rows": 16000,
+    "columns": 1024,
+    "adapter": null
+   },
+   {
+    "name": "block0.q",
+    "rows": 1024,
+    "columns": 1024,
+    "adapter": 8192
+   },
+   {
+    "name": "block0.v",
+    "rows": 1024,
+    "columns": 1024,
+    "adapter": 8192
+   },
+   {
+    "name": "block0.up",
+    "rows": 4096,
+    "columns": 1024,
+    "adapter": null
+   },
+   {
+    "name": "block0.down",
+    "rows": 1024,
+    "columns": 4096,
+    "adapter": 20480
+   },
+   {
+    "name": "block1.q",
+    "rows": 1024,
+    "columns": 1024,
+    "adapter": 8192
+   },
+   {
+    "name": "block1.v",
+    "rows": 1024,
+    "columns": 1024,
+    "adapter": 8192
+   },
+   {
+    "name": "block1.up",
+    "rows": 4096,
+    "columns": 1024,
+    "adapter": null
+   },
+   {
+    "name": "block1.down",
+    "rows": 1024,
+    "columns": 4096,
+    "adapter": 20480
+   },
+   {
+    "name": "head",
+    "rows": 16000,
+    "columns": 1024,
+    "adapter": 68096
+   }
+  ],
+  "base": 53739520,
+  "assumed": 8192,
+  "shipped": {
+   "parameters": 57344,
+   "percent": 0.11
+  },
+  "rule": {
+   "parameters": 141824,
+   "percent": 0.26
+  },
+  "largest": {
+   "name": "head",
+   "parameters": 68096,
+   "percent": 48
+  },
+  "practice": {
+   "rank": 2,
+   "head": 34048,
+   "parameters": 107776,
+   "percent": 0.2
+  }
+ }
+]

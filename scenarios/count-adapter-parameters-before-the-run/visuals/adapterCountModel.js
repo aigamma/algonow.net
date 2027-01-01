@@ -4,7 +4,9 @@
 // as a trace, laid out on a reading-pace timeline, and turned into a drawable
 // scene for any moment. Tests compare the trace with
 // python/fixtures/expected-trace.json, which the Python suite derives from the
-// real functions, so the picture cannot drift.
+// real functions, so the picture cannot drift. After each rest the figure
+// replays two further models, and buildTrace refuses any input it cannot draw
+// truthfully.
 
 import { clamp01, ease, ramp } from '../../../src/viz/lessonMotion.js';
 
@@ -45,7 +47,154 @@ export function count(layers, targets, rank, ranks = {}) {
 
 const rounded = (value, places) => Math.round(value * 10 ** places) / 10 ** places;
 
+// ------------------------------------------------------------------ limits
+// The figure draws any ten layers whose story its captions tell truthfully and whose picture fits: the lesson's own
+// and two further models (python/fixtures/alternate-inputs.json), which it replays after each rest. Anything else is
+// refused here, with the first limit it breaks, and the Python suite mirrors every limit in the same order.
+export const PREFIX = 'these layers cannot be drawn truthfully: ';
+export const INPUT = ['rank', 'hidden', 'targets', 'layers', 'practice'];
+// The title counts ten layers.
+export const COUNT = 10;
+// A name is written from 28 px in characters of 6.3 px, 0.6 em: 17 end at 135.1 px, before the ring that closes on the
+// column of shapes, which starts 6 px outside it, drawn 1.5 px wide, at 137.25 px; 18 would end at 141.4, under it.
+export const NAME = 17;
+// A shape is written from 150 px in characters of 6.3 px, and the ring that closes on the column of shapes ends 6 px
+// after the widest, 6 px further out while it closes, drawn 1.5 px wide: 17 characters end it at 269.85 px, before the
+// bars at 270; 18 at 276.15, over them.
+export const SHAPE = 17;
+// A ring closes on each row just counted, a quarter of a second after the one before, in 0.3 seconds, and the rings
+// fade 0.6 seconds before the step ends: the sixth has closed 0.15 seconds before they fade, and a seventh would still
+// be closing.
+export const RINGS = 6;
+// The head's adapter is written 8 px after the end of its bar, at 798 px, in characters of 6.3 px, and the ring that
+// closes on it ends 4 px after it, 6 px further out while it closes, drawn 1.5 px wide: 14 characters end it at
+// 896.95 px, inside the canvas, and 15 at 903.25, past its edge.
+export const VALUE = 14;
+// The figure writes the shares of the model with two decimals, and the share of the head and its multiple of the
+// estimate as whole numbers. JavaScript rounds a half up and Python to the even side, so a value within a millionth of
+// a half of its last place is refused.
+export const HALF = 1e-6;
+// The ring that closes on the part of the head's bar that the practice keeps starts 3 px before the bar and ends 3 px
+// after that part, 6 px further out while it closes, drawn 1.5 px wide; the head's value is written from 8 px after its
+// bar, whose length is BAR_FULL, at 798 px, and the ring ends at most there.
+export const VALUE_AT = 798;
+// The names every JavaScript object already answers to: the figure keeps the adapters by the name of their layer, and
+// the practice its ranks by kind, in such objects, where one of these names would find what is already there.
+export const TAKEN = ['constructor', '__defineGetter__', '__defineSetter__', 'hasOwnProperty', '__lookupGetter__', '__lookupSetter__', 'isPrototypeOf',
+  'propertyIsEnumerable', 'toString', 'valueOf', '__proto__', 'toLocaleString'];
+const cannotDraw = (reason) => { throw new RangeError(PREFIX + reason); };
+const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+const keyed = (value, keys) => isRecord(value) && Object.keys(value).length === keys.length && keys.every((name) => Object.hasOwn(value, name));
+const asText = (value) => JSON.stringify(value) ?? String(value);
+const asList = (value) => (Array.isArray(value) ? `a list of ${value.length}` : asText(value));
+// A number the figure counts exactly and writes digit by digit: a whole number that a double holds exactly.
+const isWhole = (value) => Number.isSafeInteger(value);
+const kindOf = (name) => name.split('.').pop();
+const shapeText = (rows, columns) => `${rows} x ${columns}`;
+const listed = (words) => (words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}`);
+const nearHalf = (value) => Math.abs(value - Math.floor(value) - 0.5) < HALF;
+const px = (value) => `${Number(value.toFixed(2))} px`;
+
+function refuseInput(data) {
+  if (!keyed(data, INPUT)) cannotDraw('the input holds exactly rank, hidden, targets, layers and practice');
+  const { rank, hidden, targets, layers, practice } = data;
+  if (!(keyed(practice, ['ranks']) && keyed(practice.ranks, ['head']))) {
+    cannotDraw(`the practice is ${asText(practice)}: exactly a rank for the head, as its caption gives the head a rank of its own`);
+  }
+  if (!(Array.isArray(layers) && layers.length === COUNT)) cannotDraw(`the layers are ${asList(layers)}: a list of ${COUNT}, as the title counts ten layers`);
+  let place = layers.findIndex((layer) => !(Array.isArray(layer) && layer.length === 3 && typeof layer[0] === 'string' && isWhole(layer[1]) && isWhole(layer[2]) && layer[1] >= 1 && layer[2] >= 1));
+  if (place >= 0) {
+    cannotDraw(`layer ${place + 1} is ${asText(layers[place])}: a name and two whole numbers from 1 to 9007199254740991, its rows and its columns, which the figure counts exactly`);
+  }
+  const names = layers.map(([name]) => name);
+  const named = new RegExp(`^[A-Za-z0-9._-]{1,${NAME}}$`);
+  place = names.findIndex((name) => !named.test(name));
+  if (place >= 0) {
+    cannotDraw(`layer ${place + 1} is named ${asText(names[place])}: 1 to ${NAME} characters, each a letter, a digit, a point, an underscore or a hyphen, as a name is written from 28 px in characters of 6.3 px and ends before the ring that closes on the column of shapes`);
+  }
+  place = names.findIndex((name) => TAKEN.includes(kindOf(name)));
+  if (place >= 0) {
+    cannotDraw(`layer ${place + 1} is named ${names[place]}, of the kind ${kindOf(names[place])}: a kind that no JavaScript object already answers to, as the figure keeps the adapters by name and the practice its ranks by kind in such objects`);
+  }
+  place = names.findIndex((name, at) => names.indexOf(name) < at);
+  if (place >= 0) {
+    cannotDraw(`layers ${names.indexOf(names[place]) + 1} and ${place + 1} are both named ${names[place]}: a name for each layer, as the figure finds the adapter of a layer by its name`);
+  }
+  place = layers.findIndex(([, rows, columns]) => shapeText(rows, columns).length > SHAPE);
+  if (place >= 0) {
+    const [, rows, columns] = layers[place];
+    cannotDraw(`the shape of layer ${place + 1}, ${shapeText(rows, columns)}, is ${shapeText(rows, columns).length} characters: at most ${SHAPE}, as the ring that closes on the column of shapes ends before the bars`);
+  }
+  if (!(isWhole(rank) && isWhole(hidden) && rank >= 1 && rank < hidden)) {
+    cannotDraw(`the rank is ${asText(rank)} and the hidden width ${asText(hidden)}: two whole numbers, the rank at least 1 and less than the hidden width, as the adapters are of low rank, narrower than the layers they sit on`);
+  }
+  const smaller = practice.ranks.head;
+  if (!(isWhole(smaller) && smaller >= 1 && smaller < rank)) {
+    cannotDraw(`the practice gives the head a rank of ${asText(smaller)}: a whole number at least 1 and less than the rank, ${rank}, as its caption says the head's adapter shrinks`);
+  }
+  if (!(Array.isArray(targets) && targets.every((kind) => typeof kind === 'string'))) {
+    cannotDraw(`the targets are ${asText(targets)}: a list of the kinds of layer that get an adapter`);
+  }
+  const heads = names.filter((name) => kindOf(name) === 'head');
+  if (!(heads.length === 1 && heads[0] === 'head' && targeted('head', targets))) {
+    const which = heads.length === 0 ? 'no layer is of the kind head'
+      : `the layer${heads.length === 1 ? '' : 's'} of the kind head ${heads.length === 1 ? 'is' : 'are'} ${listed(heads)}${heads.length === 1 && heads[0] === 'head' ? ', and it gets no adapter' : ''}`;
+    cannotDraw(`${which}: exactly one, named head, and it gets an adapter, as the captions name the head and the practice gives it a rank of its own`);
+  }
+  const isSquare = (rows, columns) => rows === hidden && columns === hidden;
+  const isWide = (rows, columns) => (rows === 4 * hidden && columns === hidden) || (rows === hidden && columns === 4 * hidden);
+  const others = layers.filter(([name]) => name !== 'head' && targeted(name, targets));
+  const odd = others.find(([, rows, columns]) => !isSquare(rows, columns) && !isWide(rows, columns));
+  if (odd) {
+    cannotDraw(`${odd[0]} is ${odd[1]} by ${odd[2]} and gets an adapter: every layer that gets one is ${hidden} by ${hidden}, ${4 * hidden} by ${hidden} or the other way round, or is the head, as the captions count the square layers, the layers four times as wide, and the head`);
+  }
+  const square = others.filter(([, rows, columns]) => isSquare(rows, columns)).length;
+  if (square < 2 || square > RINGS) {
+    cannotDraw(`${square} square layer${square === 1 ? ' gets' : 's get'} an adapter: 2 to ${RINGS}, as the caption names them in the plural and a ring closes on each, one after another, before the rings fade`);
+  }
+  const wide = others.length - square;
+  if (wide < 2 || wide > RINGS) {
+    cannotDraw(`${wide} layer${wide === 1 ? '' : 's'} four times as wide get${wide === 1 ? 's' : ''} an adapter: 2 to ${RINGS}, as the caption names them in the plural and a ring closes on each, one after another, before the rings fade`);
+  }
+  const [, headRows, headColumns] = layers[names.indexOf('head')];
+  const head = adapterSize(headRows, headColumns, rank);
+  if (thousands(head).length > VALUE) {
+    cannotDraw(`the adapter of the head is ${thousands(head)}, ${thousands(head).length} characters: at most ${VALUE}, as its value is written after the end of its bar, with the ring that closes on it, inside the canvas`);
+  }
+  const widest = adapterSize(4 * hidden, hidden, rank);
+  if (!(head > widest)) {
+    cannotDraw(`the adapter of the head is ${thousands(head)}, and that of a layer four times as wide ${thousands(widest)}: the head's the larger, as the figure counts the head last, as the largest adapter, whose bar sets the length of every other`);
+  }
+  const trace = traceOf(data);
+  const { base, shipped, rule, largest, assumed, practice: smallerHead } = trace;
+  // Each value the figure rounds, in units of the last place it writes: hundredths of a percent for the shares of the
+  // model, whole percents for the head's share of the adapters, and whole estimates for the head's adapter.
+  const rounding = [
+    ['the share of the model as shipped, in hundredths of a percent,', 100 * shipped.parameters / base * 10 ** 2],
+    ['the share of the model counted layer by layer, in hundredths of a percent,', 100 * rule.parameters / base * 10 ** 2],
+    ['the share of the model in the practice, in hundredths of a percent,', 100 * smallerHead.parameters / base * 10 ** 2],
+    ["the head's share of the adapters, in percent,", 100 * largest.parameters / rule.parameters],
+    ["the head's adapter, in estimates for a layer,", largest.parameters / assumed],
+  ];
+  const half = rounding.find(([, value]) => nearHalf(value));
+  if (half) {
+    cannotDraw(`${half[0]} is ${half[1].toFixed(8)}: not within a millionth of a half, as the figure writes it rounded to a whole number, and JavaScript rounds a half up where Python rounds it to the even side`);
+  }
+  if (shipped.percent < 0.01) {
+    cannotDraw(`as shipped the plan's ${thousands(shipped.parameters)} parameters are ${shipped.percent.toFixed(2)} percent of the model's ${thousands(base)}: at least 0.01, as the captions write the percent with two decimals`);
+  }
+  const keeps = BAR_X - 3 + BAR_FULL * smallerHead.head / largest.parameters + 6 + CLOSE_IN + 0.75;
+  if (keeps > VALUE_AT) {
+    cannotDraw(`the ring on the part of the head's bar that a rank of ${smaller} keeps ends at ${px(keeps)}: at most ${px(VALUE_AT)}, before the head's value, which is written 8 px after its bar`);
+  }
+}
+
 export function buildTrace(data) {
+  refuseInput(data);
+  return traceOf(data);
+}
+
+function traceOf(data) {
   const { rank, hidden, targets, layers, practice } = data;
   const [base, adapters, sizes] = count(layers, targets, rank);
   const guess = estimateShipped(layers, targets, rank, hidden);
@@ -90,7 +239,9 @@ export function buildTimeline(trace) {
   push('intro', `${trace.layers.length} layers of a small model, each with its shape. An adapter of rank ${trace.rank} adds ${trace.rank} times its rows and columns together.`);
   push('shipped', `As shipped, the plan took 2 times the rank times the hidden width, ${n(trace.assumed)}, for each of the ${withAdapter.length} layers: ${n(trace.shipped.parameters)} in all.`);
   push('square', `For the ${square.length} square layers, ${square[0].rows} by ${square[0].columns}, that is exactly right: ${n(square[0].adapter)} each.`);
-  push('wide', `The ${wide.length} layers of ${wide[0].rows} by ${wide[0].columns}, or the other way round, have adapters of ${n(wide[0].adapter)}: two and a half times the estimate.`);
+  // Layers four times as wide lie one way or the other; the caption says both when both are there.
+  const bothWays = wide.some((layer) => layer.rows !== wide[0].rows);
+  push('wide', `The ${wide.length} layers of ${wide[0].rows} by ${wide[0].columns}${bothWays ? ', or the other way round,' : ''} have adapters of ${n(wide[0].adapter)}: two and a half times the estimate.`);
   push('head', `The ${head.name} is ${n(head.rows)} by ${head.columns}. Its adapter has ${n(head.adapter)} parameters, about ${Math.round(head.adapter / trace.assumed)} times the estimate for a layer.`);
   push('totals', `Counted layer by layer: ${n(trace.rule.parameters)} parameters to train, ${trace.rule.percent.toFixed(2)} percent of the model, where the plan said ${n(trace.shipped.parameters)} and ${trace.shipped.percent.toFixed(2)} percent.`);
   push('practice', `Practice variation: a rank of ${trace.practice.rank} for the ${head.name}. Its adapter shrinks to ${n(trace.practice.head)} parameters, and all adapters together to ${n(trace.practice.parameters)}.`);

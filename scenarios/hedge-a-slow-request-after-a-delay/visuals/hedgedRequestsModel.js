@@ -4,7 +4,8 @@
 // laid out on a reading-pace timeline, and turned into a drawable scene for
 // any moment. Tests compare the trace with python/fixtures/expected-trace.json,
 // which the Python suite derives from the real functions, so the picture
-// cannot drift.
+// cannot drift. After each rest the figure replays two further sets of calls,
+// and buildTrace refuses any calls it cannot draw truthfully.
 
 import { ease, ramp } from '../../../src/viz/lessonMotion.js';
 
@@ -57,7 +58,144 @@ export function totalWork(calls, delay) {
 
 const rounded = (value, places) => Math.round(value * 10 ** places) / 10 ** places;
 
+// ------------------------------------------------------------------ limits
+
+// The figure draws any calls whose steps it can tell truthfully and whose picture fits: the lesson's own and two further
+// sets (python/fixtures/alternate-inputs.json), which it replays after each rest. Anything else is refused here, with
+// the first limit it breaks, and the Python suite mirrors every limit in the same order.
+export const PREFIX = 'these calls cannot be drawn truthfully: ';
+export const FIELDS = ['timeout', 'share', 'calls'];
+export const CALLS = 20;                 // the title counts twenty calls
+export const SLOW = 2;                   // the captions follow two slow calls
+export const CHAR = 6.3;                 // a character of the 10.5 px text, 0.6 em, as the audits measure it
+export const ASCENT = 8.19;              // a text reaches 0.78 of its size above its baseline
+export const DESCENT = 2.31;             // and 0.22 below it
+export const GAP = 1;                    // the least space between two labels, or two marks
+export const MARK = 2;                   // a reply is marked 2 px wide, from 5 px above its call's line to 7 below
+export const DOTTED = 1;                 // a dotted line is 1 px wide, drawn from 8 px above the first call down to the axis
+// Where a label may end: where the clock ends, 28 px from the right edge, as the figure starts 28 px from the left.
+export const RIGHT = 872;
+
+const cannotDraw = (reason) => { throw new RangeError(PREFIX + reason); };
+const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+const keyed = (value, keys) => isRecord(value) && Object.keys(value).length === keys.length && keys.every((name) => Object.hasOwn(value, name));
+const shown = (value) => (typeof value === 'number' ? String(value) : (JSON.stringify(value) ?? String(value)));
+const isNumber = (value) => typeof value === 'number' && Number.isFinite(value);
+const counted = (count, one, many) => `${count} ${count === 1 ? one : many}`;
+const writes = (value, places) => Number(value.toFixed(places)) === value;   // the number is exactly what its text with so many decimals says
+const hundredths = (seconds) => Math.round(seconds * 100);                  // seconds written with two decimals, as whole hundredths
+const written = (units) => (units / 100).toFixed(2);                        // and whole hundredths written back as seconds
+// A call is the seconds its first attempt takes and the seconds a second one would take, each above 0 and written with
+// two decimals; its first attempt ends on the clock.
+const isCall = (call) => Array.isArray(call) && call.length === 2 && call.every((seconds) => isNumber(seconds) && writes(seconds, 2) && seconds > 0) && call[0] <= CLOCK_END;
+
+function refuseInput(data) {
+  if (!keyed(data, FIELDS)) cannotDraw('the input holds exactly timeout, share and calls');
+  const { timeout, share, calls } = data;
+  if (!(isNumber(timeout) && writes(timeout, 2) && timeout > 0 && textBox(`timeout ${timeout.toFixed(2)}`, xOf(timeout) + 6, ROW_TOP - 12).right <= RIGHT)) {
+    cannotDraw(`the timeout is ${shown(timeout)}: a number from 0.01 to 4.85 written with two decimals, as the captions write it with two decimals, and its label, 6 px right of its dotted line, ends within ${RIGHT} px, 28 px from the right edge: at 4.85 it ends at 871.1`);
+  }
+  if (!(Number.isInteger(share) && share >= 1 && share <= 99)) {
+    cannotDraw(`the share is ${shown(share)}: a whole number from 1 to 99, as the caption says that the rule sets the delay where so many in a hundred first attempts have answered`);
+  }
+  if (!Array.isArray(calls)) cannotDraw(`the calls are ${shown(calls)}: a list of ${CALLS}, as the title counts twenty`);
+  if (calls.length !== CALLS) cannotDraw(`the list holds ${counted(calls.length, 'call', 'calls')}: ${CALLS}, as the title counts twenty`);
+  const odd = calls.findIndex((call) => !isCall(call));
+  if (odd >= 0) {
+    cannotDraw(`call ${odd + 1} is ${shown(calls[odd])}: a pair of seconds, each above 0 and written with two decimals, as the figure writes seconds with two, the first attempt's at most 5.40, as its line ends on the clock, which runs to 5.40`);
+  }
+}
+
+// What the captions say of the calls holds, and the picture keeps its labels and its marks apart.
+function refuseTrace(trace) {
+  const { calls, timeout, delay, share, slow } = trace;
+  if (slow.length !== SLOW) {
+    cannotDraw(`${counted(slow.length, 'call takes', 'calls take')} longer than the delay, ${delay.toFixed(2)} seconds: ${SLOW}, as the captions follow two slow calls`);
+  }
+  const answered = calls.length - slow.length;
+  if (answered * 100 !== share * calls.length) {
+    cannotDraw(`${answered} of the ${calls.length} first attempts have answered by the delay, ${delay.toFixed(2)} seconds, ${answered * 100 / calls.length} in a hundred: the share, ${share} in a hundred, as the caption says that the rule sets the delay where ${share} in a hundred first attempts have answered`);
+  }
+  const [one, other] = slow.map((number) => ({ number, ...calls[number - 1] }));
+  const [t, d] = [hundredths(timeout), hundredths(delay)];
+  if (!(hundredths(one.first) <= t && hundredths(other.first) > t)) {
+    cannotDraw(`call ${one.number} takes ${one.first.toFixed(2)} seconds and call ${other.number} ${other.first.toFixed(2)}, with a timeout of ${timeout.toFixed(2)}: the first of the two within the timeout and the later beyond it, as the caption says that call ${one.number} is waited for in full and call ${other.number} is dropped at the timeout`);
+  }
+  for (const call of [one, other]) {
+    const reply = d + hundredths(call.second);
+    if (!(reply < hundredths(call.first))) {
+      cannotDraw(`a second attempt for call ${call.number}, sent at the delay, ${delay.toFixed(2)}, would answer at ${written(reply)}, not before its first attempt, at ${call.first.toFixed(2)}: before it, as the caption says that the call takes the answer that comes first, the second one, and the practice stops the first attempt, which lost`);
+    }
+  }
+  if (!(hundredths(one.rule) <= hundredths(other.rule))) {
+    cannotDraw(`with the rule call ${one.number} is answered at ${one.rule.toFixed(2)} and call ${other.number} at ${other.rule.toFixed(2)}: call ${one.number} no later, as the figure slides the reply of call ${one.number} to the 95th percentile and that of call ${other.number} to the slowest`);
+  }
+  if (!(hundredths(other.rule) <= t)) {
+    cannotDraw(`with the rule call ${other.number} is answered at ${other.rule.toFixed(2)}, after the timeout, ${timeout.toFixed(2)}: by it, as its line is solid up to that reply and fades beyond the timeout, where the attempt that shipped is dropped`);
+  }
+  if (!(t + hundredths(other.second) <= hundredths(CLOCK_END))) {
+    cannotDraw(`as shipped call ${other.number} is answered at ${written(t + hundredths(other.second))}, the timeout and ${other.second.toFixed(2)} more: by 5.40, as its second attempt and its reply are drawn on the clock, which runs to 5.40`);
+  }
+  const clash = clashOf(trace);
+  if (clash) cannotDraw(clash);
+}
+
+// The box of a text of 10.5 px, measured as the audits measure text.
+export const textBox = (text, x, y, align = 'left') => {
+  const width = text.length * CHAR;
+  const left = align === 'center' ? x - width / 2 : (align === 'right' ? x - width : x);
+  return { left, right: left + width, top: y - ASCENT, bottom: y + DESCENT };
+};
+// How far apart two boxes stand: less than 0 when they overlap.
+export const apart = (one, other) => Math.max(other.left - one.right, one.left - other.right, other.top - one.bottom, one.top - other.bottom);
+
+// The labels and the marks whose places the calls decide, where the drawing puts them: the labels of the timeout and of
+// the delay, and the count of the sweep where it rests at the delay, all 12 px above the first call; the reply of each
+// slow call, as shipped and with the rule; and the dotted lines of the timeout and of the delay.
+export function pictureOf(trace) {
+  const { calls, timeout, delay, slow } = trace;
+  const count = `${calls.filter((call) => call.first <= delay).length} of ${calls.length} answered`;
+  const label = (what, text, seconds) => ({ what, ...textBox(text, xOf(seconds) + 6, ROW_TOP - 12) });
+  const labels = {
+    timeout: label('the label of the timeout', `timeout ${timeout.toFixed(2)}`, timeout),
+    delay: label('the label of the delay', `delay ${delay.toFixed(2)}`, delay),
+    count: label(`the count of the sweep at the delay, ${count}`, count, delay),
+  };
+  const marks = slow.flatMap((number) => [['as shipped', calls[number - 1].shipped], ['with the rule', calls[number - 1].rule]].map(([how, seconds]) => ({
+    what: `the reply of call ${number} ${how}`, number, left: xOf(seconds), right: xOf(seconds) + MARK, top: rowY(number - 1) - 5, bottom: rowY(number - 1) + 7 })));
+  const lines = [['timeout', timeout], ['delay', delay]].map(([name, seconds]) => ({
+    what: `the dotted line of the ${name}`, left: xOf(seconds), right: xOf(seconds) + DOTTED, top: ROW_TOP - 8, bottom: AXIS_Y }));
+  return { labels, marks, lines };
+}
+
+// The first two labels or marks of the picture that stand less than GAP apart. Of the labels only the count and the
+// label of the timeout can meet: the label of the delay starts where the count does, is shorter, and stands there once
+// the count is gone. A mark stands on its call's line, 12 px tall on lines 12.4 px apart, so the marks of two calls
+// meet only on neighboring lines, at nearly the same seconds, where they would read as one.
+function clashOf(trace) {
+  const { labels, marks, lines } = pictureOf(trace);
+  if (apart(labels.count, labels.timeout) < GAP) {
+    return `${labels.count.what} comes within ${GAP} px of ${labels.timeout.what}: clear of it, as the count stands beside that label while the sweep rests at the delay`;
+  }
+  for (const mark of marks) {
+    for (const line of lines) if (apart(mark, line) < GAP) return `${mark.what} comes within ${GAP} px of ${line.what}: clear of it, as a reply is seen apart from the line`;
+  }
+  for (const [place, mark] of marks.entries()) {
+    for (const other of marks.slice(place + 1)) {
+      if (apart(mark, other) < GAP) return `${mark.what} and ${other.what} come within ${GAP} px of each other: apart, as each reply is seen on its own`;
+    }
+  }
+  return null;
+}
+
 export function buildTrace(data) {
+  refuseInput(data);
+  const trace = traceOf(data);
+  refuseTrace(trace);
+  return trace;
+}
+
+function traceOf(data) {
   const { timeout, share, calls } = data;
   const firsts = calls.map(([first]) => first);
   const delay = percentile(firsts, share);

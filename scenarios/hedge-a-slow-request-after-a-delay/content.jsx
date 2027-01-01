@@ -102,6 +102,10 @@ export const content = {
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks the percentile against one found by counting, what shipped at and around the timeout, the rule with no delay, with a delay that never comes, and with a second replica that is slow too, every reply against the first answer among the events of the call walked in the order of the clock, the attempts counted, and the practice variation with five wrong versions of it, and pins the animation fixtures to the solution. The seeded property checks and the measurement of what shipped are in test_measurements.py, in the project download.' },
     { path: 'python/fixtures/calls.json', role: 'fixture', language: 'json',
       description: 'The timeout, the share, and the twenty calls exactly as solution.py defines them; the animation runs on this copy and a test pins it to the file.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further sets of calls that the animation replays after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further set of calls; only the tests read it.' },
   ],
 
   evidence: (

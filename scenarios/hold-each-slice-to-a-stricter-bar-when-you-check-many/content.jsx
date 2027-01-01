@@ -284,11 +284,17 @@ export const content = {
           0.05 / 8 reaches, and only the bar of billing gets there. Amber
           shows the practice variation, with a tick on each line for the
           bar that the slice is held to in turn. Three lines give the
-          results. Step through with the buttons. The figure rests for
-          two minutes before it plays again, and the motion setting in
-          the site header can slow or stop it. Every result comes from
-          the same functions in the browser and is compared with the
-          Python run.
+          results. In motion, the lines of the slices rise in one after
+          another, the bars grow, the red line grows down and a red ring
+          closes where each flagged bar crosses it, the green line slides
+          out from the red one and a green ring closes on the bar of
+          billing, the amber ticks drop into their places and a ring
+          closes on the tick of account, and each text rises in as it
+          comes. Step through with the buttons. The figure rests for two
+          minutes before it plays again, and the motion setting in the
+          site header can slow or stop it. Every result comes from the
+          same functions in the browser and is compared with the Python
+          run.
         </span>
       </figcaption>
     </figure>

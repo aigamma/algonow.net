@@ -28,7 +28,6 @@ const NOT_YET_ANIMATED = new Set([
   'cut-a-stalled-stream-with-an-idle-timeout',
   'finish-requests-in-flight-before-the-process-exits', 'fit-a-pairwise-leaderboard-to-all-games-at-once',
   'give-retries-a-budget-that-failures-use-up',
-  'hold-each-slice-to-a-stricter-bar-when-you-check-many',
   'keep-the-class-names-with-a-soft-label',
   'label-an-example-only-after-its-window-has-closed',
   'measure-drift-bin-by-bin',

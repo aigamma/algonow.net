@@ -7,6 +7,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, comb, chance, chances, inOrder, flagged, eachAlone, allTogether, inTurn, joined, flagsSaid, percent, four as told4, five as told5, byChance, rowY, reach, X_NOTE, ROWS, SCALE, ROOM, PERCENT, W, H, STEP_MS } from '../scenarios/hold-each-slice-to-a-stricter-bar-when-you-check-many/visuals/stricterBarModel.js';
+import { DROP, CLOSE_IN, ease } from '../src/viz/lessonMotion.js';
 
 const from = (relative) => new URL(`../scenarios/hold-each-slice-to-a-stricter-bar-when-you-check-many/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(from('slices.json'), 'utf8'));
@@ -22,10 +23,10 @@ const beatOf = (kind) => timeline.beats.find((beat) => beat.kind === kind);
 const endOf = (kind) => beatOf(kind).start + beatOf(kind).duration - 0.01;
 const at = (kind, seconds) => beatOf(kind).start + seconds;
 const INK = '#e9edf6', DIM = '#9aa5bd', BG = '#0d1119', TRACK = '#33405c', GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c';
-// A context that writes down what is drawn: texts and filled boxes, and apart from them the boxes that clear the canvas.
+// A context that writes down what is drawn: texts, filled boxes and outlined boxes (the rings), and apart from them the boxes that clear the canvas.
 function recorder() {
   const calls = new Set();
-  const written = [], rects = [], clears = [];
+  const written = [], rects = [], clears = [], strokes = [];
   const state = { globalAlpha: 1 };
   const ctx = new Proxy({}, {
     get: (target_, name) => (name === 'canvas' ? { width: W, height: H } : (...args) => {
@@ -33,13 +34,17 @@ function recorder() {
       if (name === 'fillText') written.push({ text: String(args[0]), x: args[1], y: args[2], color: state.fillStyle, alpha: state.globalAlpha, align: state.textAlign, font: state.font, base: state.textBaseline });
       if (name === 'fillRect' && args[2] === W && args[3] === H) clears.push([args[0], args[1], state.fillStyle, state.globalAlpha, written.length + rects.length]);
       if (name === 'fillRect' && !(args[2] === W && args[3] === H)) rects.push({ x: args[0], y: args[1], w: args[2], h: args[3], color: state.fillStyle, alpha: state.globalAlpha });
+      if (name === 'rect') strokes.push({ x: args[0], y: args[1], w: args[2], h: args[3], color: state.strokeStyle, alpha: state.globalAlpha, width: state.lineWidth });
       return undefined;
     }),
     set: (target_, name, value) => { state[name] = value; return true; },
   });
-  return { ctx, calls, written, rects, clears };
+  return { ctx, calls, written, rects, clears, strokes };
 }
-const drawn = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, of(seconds)); return out; };
+// The picture at rest, which a reader who asks for less motion sees, and the picture in motion.
+const resting = (seconds, of = scene) => ({ ...of(seconds), motion: undefined });
+const drawn = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, resting(seconds, of)); return out; };
+const moving = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, of(seconds)); return out; };
 // A place in the picture, kept to four decimals.
 const four = (value) => (typeof value === 'number' ? Math.round(value * 1e4) / 1e4 : value);
 // The lesson, written out here: the eight slices from the smallest chance on, with their counts, their chances as two whole numbers each, the chances as they are shown, whether each is flagged by itself and with the rule, and how far the bar of each reaches.
@@ -391,9 +396,9 @@ test('the final scene holds the slices with their chances, bars and verdicts, th
     before = values;
   }
   const { ctx, calls, written } = recorder();
-  for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, scene(t));
+  for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, resting(t));
   written.length = 0;
-  drawScene(ctx, scene(timeline.duration));
+  drawScene(ctx, resting(timeline.duration));
   assert.deepEqual([...calls].sort(), ['fillRect', 'fillText']);
   const saidAll = written.map((entry) => entry.text);
   for (const text of [TITLE, SECOND, 'slice', 'lost, won', 'chance', '5% each', '5% in all', '1', '0.1', '0.01', '0.001', ...NAMES, ...COUNTS.map(([lost, won]) => `${lost} lost, ${won} won`), ...SHOWN, 'flagged', '-', '0.05', '0.05 / 8', PRACTICE, PRACTICE_END, OLD_LINE, NEW_LINE, PRACTICE_LINE,
@@ -413,8 +418,203 @@ test('the final scene holds the slices with their chances, bars and verdicts, th
     [[[0, 0, BG, 1, 0]], true, [[0, 0, BG, 1, 0]]], 'the canvas is cleared once, before anything is drawn; the heading is larger than every other text');
   const faint = recorder();
   faint.ctx.globalAlpha = 0.3;
-  drawScene(faint.ctx, scene(5));
+  drawScene(faint.ctx, resting(5));
   assert.deepEqual([faint.clears, faint.written.length > 5 && faint.written.every((entry) => entry.alpha === 1)], [[[0, 0, BG, 1, 0]], true], 'a context that comes in faint is set right before the canvas is cleared');
   const picture = (seconds) => { const out = drawn(seconds); return JSON.stringify([out.written, out.rects]); };
   assert.equal(picture(timeline.duration), picture(timeline.duration + 60), 'the still picture is the frame the animation rests on');
+});
+
+// ------------------------------------------------------------------ motion
+// Two pictures are the same where every text, box and ring is the same, numbers to a millionth. A progress within a
+// billionth of its start or of its end is that start or that end; the step at t; how far a part of a step has come at t,
+// at an even pace over `duration` seconds from `from` seconds into its step; and a ring of a step at t: it closes from
+// CLOSE_IN px out in 0.3 seconds, holds, and fades in 0.4 seconds from 0.35 seconds after it came.
+const same = (one, other_) => (Array.isArray(one) ? Array.isArray(other_) && one.length === other_.length && one.every((each, index) => same(each, other_[index]))
+  : (typeof one === 'number' && typeof other_ === 'number' ? Math.abs(one - other_) < 1e-6 : one === other_));
+const pictureOf = (picture) => [picture.written.map((each) => [each.text, each.x, each.y, each.color, each.alpha]), picture.rects.map((each) => [each.x, each.y, each.w, each.h, each.color, each.alpha]),
+  picture.strokes.map((each) => [each.x, each.y, each.w, each.h, each.color, each.alpha, each.width])];
+const snapped = (p) => (p > 1 - 1e-9 ? 1 : (p < 1e-9 ? 0 : p));
+const stepAt = (line, t) => { const found = line.beats.findIndex((beat) => t < beat.start + beat.duration); return found < 0 ? line.beats.length - 1 : found; };
+const comeAt = (line, t, kind, from, duration) => {
+  const of = line.beats.findIndex((beat) => beat.kind === kind), now = stepAt(line, Math.min(t, line.duration));
+  return now > of ? 1 : (now < of ? 0 : Math.max(0, Math.min(1, (Math.min(t, line.duration) - line.beats[of].start - from) / duration)));
+};
+const ringAt = (line, t, kind, start, [x, top, wide, high], color) => {
+  const of = line.beats.findIndex((beat) => beat.kind === kind);
+  if (stepAt(line, Math.min(t, line.duration)) !== of) return [];
+  const local = Math.min(t, line.duration) - line.beats[of].start, close = snapped(Math.max(0, Math.min(1, (local - start) / 0.3))), gone = snapped(Math.max(0, Math.min(1, (local - (start + 0.35)) / 0.4)));
+  const out = CLOSE_IN * (1 - ease(close));
+  return close > 0 && gone < 1 ? [[x - out, top - out, wide + 2 * out, high + 2 * out, color, 1 - gone, 1.5]] : [];
+};
+// How far a chance reaches, worked out here: 135 for each time it is ten times smaller than 1, kept to a hundredth, and 432 at most.
+const reached = (value) => Math.min(432, Math.round(135 * Math.log10(1 / value) * 100) / 100);
+// The runs the motion is checked on: the lesson, and four others, with two, three and eight slices, at each alpha, where
+// the rule flags one slice, none, or every slice, and where the practice variation ends on the second, the first, or no
+// slice, or on the fourth of eight.
+const RUNS = [{ name: 'the lesson', given: data, traced: trace, line: timeline, of: scene },
+  { name: 'two slices at 0.1', ...other({ alpha: 0.1, slices: [['b', 3, 3], ['a', 5, 0]] }) },
+  { name: 'three slices at 0.01, none flagged', ...other({ alpha: 0.01, slices: [['x', 3, 3], ['y', 2, 4], ['z', 4, 2]] }) },
+  { name: 'three slices at 0.1, every one flagged', ...other({ alpha: 0.1, slices: [['p', 10, 0], ['q', 9, 0], ['r', 8, 0]] }) },
+  { name: 'eight slices at the edge of the room', ...other({ alpha: 0.01, slices: [['abcdefgha', 40, 0], ['abcdefghb', 30, 10], ['abcdefghc', 25, 15], ['abcdefghd', 20, 20], ['abcdefghe', 10, 30], ['abcdefghf', 0, 40], ['abcdefghg', 12, 0], ['abcdefghh', 0, 0]] }) }];
+
+// The picture in motion at t, worked out here from the picture at rest at t and from the trace. The line of a slice rises
+// DROP px into its place as it fades in, one after another, over 2.4 seconds from 0.45 seconds into the step of the
+// slices, the pace at which the lines come at rest; the bars grow eased, where at rest they grow at an even pace, and the
+// chances, the marks of the scale and the heading of the chances rise in as they grow; the red line grows down from its
+// top as it fades in, and the bar under it rises in; each verdict rises in as it comes, over 2.4 seconds from 1.15
+// seconds into its step, with the heading of its column as the first verdict comes; the green line slides out from the
+// red one to its place over 0.7 seconds from 0.4 seconds into the step of the rule, eased, while the bar under it rises in
+// where it stands; each tick of the practice variation drops DROP px into its place as it fades in, over 1.5 seconds from
+// 0.45 seconds into its step; and every line of text at the bottom rises in as it fades in. Rings close as a verdict
+// comes, 3 px around the bar of a flagged slice and 4 px to each side of its line: red where a bar reaches the red line,
+// green where it reaches the green one; and amber 3 px around the tick of the slice that ends the practice variation, as
+// that tick comes.
+function inMotion(c, t) {
+  const now = c.of(t), still = drawn(t, c.of), { traced, line } = c, size = traced.slices.length;
+  const rise = (p) => DROP * (1 - ease(p)), clamp = (value) => Math.max(0, Math.min(1, value));
+  const rows = size * comeAt(line, t, 'slices', 0.45, 2.4), red = size * comeAt(line, t, 'each', 1.15, 2.4), green = size * comeAt(line, t, 'rule', 1.15, 2.4);
+  const slide = comeAt(line, t, 'rule', 0.4, 0.7), ticks = traced.practice.bars.length * comeAt(line, t, 'practice', 0.45, 1.5);
+  const redX = 430 + reached(traced.bars.alone), greenX = 430 + reached(traced.bars.together), lineEnd = 96 + 24 * (size - 1) + 6;
+  const texts = still.written.map((each) => {
+    const place = (each.y - 96) / 24, row = Number.isInteger(place) && place >= 0 && place < size;
+    let p = null;
+    if (each.y === 74 && each.x >= 222 && each.x !== 280 && each.x !== 345) p = now.grown;
+    else if (each.y === 74 && each.x === 280) p = clamp(red);
+    else if (each.y === 74 && each.x === 345) p = clamp(green);
+    else if (row && (each.x === 28 || each.x === 110)) p = clamp(rows - place);
+    else if (row && each.x === 222) p = now.grown;
+    else if (row && each.x === 280) p = clamp(red - place);
+    else if (row && each.x === 345) p = clamp(green - place);
+    else if (each.y === lineEnd + 14 || (each.y >= 342 && each.y <= 422)) p = each.alpha;
+    return p === null ? [each.text, each.x, each.y, each.color, each.alpha] : [each.text, each.x, each.y + rise(p), each.color, p];
+  });
+  const rects = still.rects.map((each) => {
+    if (each.h === 8 && each.x === 430) return [430, each.y, reached(traced.slices[(each.y + 8 - 96) / 24].chance) * ease(now.grown), 8, each.color, each.alpha];
+    if (each.w === 1 && each.y === 84 && each.color === RED) return [redX, 84, 1, (lineEnd - 84) * ease(now.redLine), RED, each.alpha];
+    if (each.w === 1 && each.y === 84 && each.color === GREEN) return [redX + (greenX - redX) * ease(slide), 84, 1, each.h, GREEN, each.alpha];
+    if (each.w === 2 && each.color === AMBER) { const p = clamp(ticks - (each.y + 11 - 96) / 24); return [each.x, each.y - rise(p), 2, 14, AMBER, p]; }
+    return [each.x, each.y, each.w, each.h, each.color, each.alpha];
+  });
+  const strokes = [];
+  traced.slices.forEach((slice, place) => {
+    const top = 96 + 24 * place - 11, start = 1.15 + (2.4 * place) / size;
+    if (slice.alone) strokes.push(...ringAt(line, t, 'each', start, [redX - 4, top, 9, 14], RED));
+    if (slice.together) strokes.push(...ringAt(line, t, 'rule', start, [greenX - 4, top, 9, 14], GREEN));
+  });
+  const { turn, ends, bars } = traced.practice;
+  if (ends !== null) strokes.push(...ringAt(line, t, 'practice', 0.45 + (1.5 * turn.length) / bars.length, [430 + reached(bars[turn.length]) - 3, 96 + 24 * turn.length - 14, 8, 20], AMBER));
+  return [texts, rects, strokes];
+}
+
+test('in motion the lines of the slices rise in one after another, the bars grow eased with the chances rising in, and the red line grows down', () => {
+  const texts = (picture, y0, y1) => picture.written.filter((each) => each.y > y0 && each.y < y1).map((each) => [each.text, each.x, each.y, each.color, each.alpha]);
+  // 0.6 seconds in, half of the first line has come: billing at half strength 4 px low, and no other line yet; 0.8 seconds in, login has a sixth of its way,
+  // 53/54 of 8 px low.
+  assert.ok(same([texts(moving(0.6), 60, 330), texts(moving(0.8), 60, 330).slice(-2)],
+    [[['slice', 28, 74, DIM, 1], ['lost, won', 110, 74, DIM, 1], ['billing', 28, 100, INK, 0.5], ['15 lost, 2 won', 110, 100, DIM, 0.5]],
+      [['login', 28, 120 + 8 * 53 / 54, INK, 1 / 6], ['12 lost, 2 won', 110, 120 + 8 * 53 / 54, DIM, 1 / 6]]]), 'the first two lines rising in');
+  // 0.95 seconds into the chances, a quarter of the growth: every bar at ease(1/4) = 1/16 of its length (24.721875 for billing, where at rest it has
+  // 98.8875), and the chances, the heading and the marks of the scale at a quarter strength, 7.5 px low.
+  const grown = moving(at('chances', 0.95));
+  assert.ok(same([grown.rects.filter((each) => each.h === 8).map((each) => each.w), drawn(at('chances', 0.95)).rects.filter((each) => each.h === 8).map((each) => each.w)[0],
+    texts(grown, 60, 90).filter((each) => each[1] >= 222), texts(grown, 90, 100).filter((each) => each[1] === 222)],
+    [REACH.map((wide) => wide / 16), 98.8875, [['chance', 222, 81.5, DIM, 0.25], ['1', 434, 81.5, DIM, 0.25], ['0.1', 569, 81.5, DIM, 0.25], ['0.01', 704, 81.5, DIM, 0.25], ['0.001', 839, 81.5, DIM, 0.25]], []]),
+    'the bars a sixteenth of the way, the chances a quarter of the way up');
+  assert.ok(same(texts(grown, 100, 104), [['0.0012', 222, 103.5, INK, 0.25]]), 'the chance of billing 7.5 px low');
+  // 1.85 seconds into the chances, 0.7 of the growth, eased to 1 - 0.6^3 / 2 = 0.892 (where an even pace would have 0.7 and a square 0.49): every bar at
+  // 0.892 of its length, and the chance of billing at 0.7 strength, 8 * 0.108 px low.
+  const later = moving(at('chances', 1.85));
+  assert.ok(same([later.rects.filter((each) => each.h === 8).map((each) => each.w), texts(later, 95, 100).filter((each) => each[1] === 222)],
+    [REACH.map((wide) => wide * 0.892), [['0.0012', 222, 96.864, INK, 0.7]]]), 'the bars 0.892 of the way');
+  // 0.5 seconds into the step of every slice by itself, the red line has a fifth of its fade, at 0.2 strength, and has grown an eased 4 * 0.2^3 = 0.032
+  // of its 186 px, where an even pace would have a fifth; 0.05 under it is 8 * 0.968 px low.
+  const started = moving(at('each', 0.5));
+  assert.ok(same([started.rects.filter((each) => each.color === RED && each.w === 1).map((each) => [each.h, each.alpha]), texts(started, 280, 300)],
+    [[[5.952, 0.2]], [['0.05', 609.64, 291.744, RED, 0.2]]]), 'the red line an eased fifth of its way down');
+  // 0.65 seconds into the step of every slice by itself, the red line is half grown and at half strength, 93 of its 186 px, with 0.05 under it at half
+  // strength 4 px low.
+  const lined = moving(at('each', 0.65));
+  assert.ok(same([lined.rects.filter((each) => each.color === RED && each.w === 1).map((each) => [each.x, each.y, each.w, each.h, each.alpha]), texts(lined, 280, 300)],
+    [[[RED_X, 84, 1, 93, 0.5]], [['0.05', 609.64, 288, RED, 0.5]]]), 'the red line half grown');
+});
+
+test('in motion each verdict rises in as it comes, with a ring where the bar of a flagged slice crosses its line, and the green line slides out from the red one', () => {
+  const texts = (picture, x) => picture.written.filter((each) => each.x === x && each.y < 300).map((each) => [each.text, each.y, each.color, each.alpha]);
+  const rings = (picture) => picture.strokes.map((each) => [each.x, each.y, each.w, each.h, each.color, each.alpha, each.width]);
+  // 1.6 seconds into the step of every slice by itself, a verdict and a half have come: billing's whole, login's at half strength 4 px low. The ring of
+  // billing closed 1.15 seconds in and is a quarter gone; the ring of login came 1.45 seconds in and is half closed, 3 px out.
+  // 1.3 seconds into the step of every slice by itself, half of the first verdict has come, with the heading of its column, 4 px low, and the red ring on
+  // billing is half closed, 3 px out.
+  const first = moving(at('each', 1.3));
+  assert.ok(same([texts(first, 280), rings(first)], [[['5% each', 78, DIM, 0.5], ['flagged', 100, RED, 0.5]], [[598.64, 82, 15, 20, RED, 1, 1.5]]]), 'the first verdict as shipped, its heading and its ring');
+  const marked = moving(at('each', 1.6));
+  assert.ok(same([texts(marked, 280), rings(marked)],
+    [[['5% each', 74, DIM, 1], ['flagged', 96, RED, 1], ['flagged', 124, RED, 0.5]], [[601.64, 85, 9, 14, RED, 0.75, 1.5], [598.64, 106, 15, 20, RED, 1, 1.5]]]), 'verdicts and rings as shipped');
+  assert.deepEqual([rings(moving(at('each', 1.14))), rings(moving(at('each', 2.6))).length, rings(moving(at('each', 2.49))).map((each) => each[1]), rings(drawn(at('each', 1.6)))], [[], 0, [133], []],
+    'no ring before the first verdict, none once the ring of account is gone, the ring of account last, and none at rest');
+  // 0.75 seconds into the rule, the green line is half way out from the red one, at 605.64 + 60.96, at 0.7 strength, and its bar rises in where it stands,
+  // 8 * 0.108 px low.
+  const sliding = moving(at('rule', 0.75));
+  assert.ok(same([sliding.rects.filter((each) => each.color === GREEN && each.w === 1).map((each) => [each.x, each.y, each.w, each.h, each.alpha]), sliding.written.filter((each) => each.color === GREEN).map((each) => [each.text, each.x, each.y, each.alpha])],
+    [[[666.6, 84, 1, 186, 0.7]], [['0.05 / 8', 731.56, 284.864, 0.7]]]), 'the green line sliding out');
+  // 0.54 seconds into the rule, the slide has come a fifth of its way, eased to 4 * 0.2^3 = 0.032 of it (where an even pace would have 0.2), and the line
+  // and its bar are at 0.28 strength, the bar 8 * (1 - 4 * 0.28^3) = 7.297536 px low.
+  const early = moving(at('rule', 0.54));
+  assert.ok(same([early.rects.filter((each) => each.color === GREEN && each.w === 1).map((each) => [each.x, each.alpha]), early.written.filter((each) => each.color === GREEN).map((each) => [each.x, each.y, each.alpha])],
+    [[[609.54144, 0.28]], [[731.56, 291.297536, 0.28]]]), 'the green line an eased fifth of its way out');
+  // 1.3 seconds into the rule, half of the first verdict of the rule has come, with the heading of its column, and the green ring on billing is half closed.
+  const ruled = moving(at('rule', 1.3));
+  assert.ok(same([texts(ruled, 345), rings(ruled), ruled.rects.filter((each) => each.color === GREEN && each.w === 1).map((each) => each.x)],
+    [[['5% in all', 78, DIM, 0.5], ['flagged', 100, GREEN, 0.5]], [[720.56, 82, 15, 20, GREEN, 1, 1.5]], [GREEN_X]]), 'the first verdict and the ring of the rule');
+  // 1.6 seconds into the rule, the green ring on billing is a quarter gone, and login, flagged by itself but not with the rule, has no ring.
+  assert.ok(same(rings(moving(at('rule', 1.6))), [[723.56, 85, 9, 14, GREEN, 0.75, 1.5]]), 'no green ring on login');
+});
+
+test('in motion the ticks of the practice variation drop into their places, an amber ring closes on the tick of account, and every line at the bottom rises in', () => {
+  const ticks = (picture) => picture.rects.filter((each) => each.color === AMBER && each.y < 430).map((each) => [each.x, each.y, each.w, each.h, each.alpha]);
+  const rings = (picture) => picture.strokes.map((each) => [each.x, each.y, each.w, each.h, each.color, each.alpha, each.width]);
+  const bottom = (picture) => picture.written.filter((each) => each.y > 330 && each.y < 440).map((each) => [each.text, each.y, each.color, each.alpha]);
+  // 0.7 seconds into the practice variation, the first tick is half way, 4 px high; both lines of the practice variation at 0.6 strength, 8 * 0.256 px low.
+  const first = moving(at('practice', 0.7));
+  assert.ok(same([ticks(first), bottom(first).slice(0, 2)], [[[727.56, 81, 2, 14, 0.5]], [[PRACTICE, 344.048, AMBER, 0.6], [PRACTICE_END, 366.048, AMBER, 0.6]]]), 'the first tick and the lines rising in');
+  // 1.6 seconds in, the third tick is 0.3 of the way, 8 * 0.892 px high, and the amber ring on it came 1.45 seconds in and is half closed.
+  const third = moving(at('practice', 1.6));
+  assert.ok(same([ticks(third), rings(third)], [[[727.56, 85, 2, 14, 1], [719.73, 109, 2, 14, 1], [710.69, 125.864, 2, 14, 0.3]], [[704.69, 127, 14, 26, AMBER, 1, 1.5]]]), 'the third tick and its ring');
+  // Each result rises in as it fades in: at half strength, 4 px low.
+  assert.ok(same([bottom(moving(at('many', 0.65))), bottom(moving(at('both', 0.65))).slice(-1), bottom(moving(at('practice', 2.85))).slice(-1)],
+    [[[OLD_LINE, 390, RED, 0.5]], [[NEW_LINE, 408, GREEN, 0.5]], [[PRACTICE_LINE, 426, AMBER, 0.5]]]), 'the results rising in');
+});
+
+test('the whole picture in motion is the picture at rest moved as the steps bring each part, for the lesson and four other runs, at every moment', () => {
+  let moments = 0, held = 0, moved = 0;
+  for (const c of RUNS) {
+    const every = c.name === 'the lesson' ? 0.02 : 0.05;
+    for (let k = 0; k * every <= c.line.duration + 1e-9; k += 1) {
+      const t = k * every, picture = pictureOf(moving(t, c.of)), wanted = inMotion(c, t);
+      assert.ok(same(picture, wanted), `${c.name} at ${t.toFixed(2)}`);
+      moments += 1;
+      held += picture[2].length > 0 ? 1 : 0;
+      moved += same(picture, pictureOf(drawn(t, c.of))) ? 0 : 1;
+    }
+    assert.ok(same(pictureOf(moving(999, c.of)), pictureOf(drawn(999, c.of))), `${c.name}: the last picture in motion is the picture at rest`);
+  }
+  assert.deepEqual([moments, held > 200, moved > 1500], [3905, true, true], `${moments} moments, ${held} with a ring and ${moved} in motion`);
+  // What each other run is, worked out by hand: its slices in the order of their chances, what each way flags, and where the practice variation ends.
+  assert.deepEqual(RUNS.slice(1).map((c) => [c.traced.slices.map((slice) => slice.name).join(' '), c.traced.flagged.alone.length, c.traced.flagged.together.length, c.traced.practice.turn.length, c.traced.practice.ends]),
+    [['a b', 1, 1, 1, 'b'], ['z x y', 0, 0, 0, 'z'], ['p q r', 3, 3, 3, null], ['abcdefgha abcdefghg abcdefghb abcdefghc abcdefghd abcdefghe abcdefghf abcdefghh', 3, 3, 3, 'abcdefghc']]);
+});
+
+test('every step starts and ends on the picture at rest, with no ring, and the picture at rest never holds a ring', () => {
+  for (const c of RUNS) {
+    for (const beat of c.line.beats) {
+      for (const t of [beat.start, beat.start + beat.duration - 1e-6]) {
+        const picture = moving(t, c.of);
+        assert.ok(same(pictureOf(picture), pictureOf(drawn(t, c.of))) && picture.strokes.length === 0, `${c.name}: ${beat.kind} at ${t}`);
+      }
+    }
+    for (let k = 0; k * 0.05 <= c.line.duration + 1e-9; k += 1) assert.equal(drawn(k * 0.05, c.of).strokes.length, 0, `${c.name}: no ring at rest at ${k * 0.05}`);
+  }
+  const calls = recorder();
+  for (let t = 0; t <= timeline.duration; t += 0.05) drawScene(calls.ctx, scene(t));
+  assert.deepEqual([...calls.calls].sort(), ['beginPath', 'fillRect', 'fillText', 'rect', 'stroke'], 'in motion the rings are outlined boxes, and nothing else is drawn another way');
 });

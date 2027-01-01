@@ -5,6 +5,7 @@
 // scene for any moment. Tests compare the trace with
 // python/fixtures/expected-trace.json, which the Python suite derives from
 // the real functions, so the picture cannot drift.
+import { ease, away, lerp, ringsFor, drawRings } from '../../../src/viz/lessonMotion.js';
 
 export const W = 900;
 export const H = 486;
@@ -150,6 +151,18 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const indexOf_ = (kind) => timeline.beats.findIndex((b) => b.kind === kind);
   const state = (kind, from, duration) => (beatIndex > indexOf_(kind) ? 1 : (beatIndex === indexOf_(kind) ? ramp(local, from, duration) : 0));
   const size = trace.slices.length;
+  const { bars, practice } = trace;
+  // Rings close as a verdict comes, where the bar of a flagged slice crosses its line, 3 px around the bar and 4 px to
+  // each side of the line: red as shipped and green with the rule; and amber around the tick of the slice that ends the
+  // practice variation, as that tick comes.
+  const [rings, ring] = ringsFor(beat.kind, local);
+  trace.slices.forEach((slice, place) => {
+    const y = rowY(place) - SCALE.up - 3, at = 1.15 + (2.4 * place) / size;
+    if (slice.alone) ring({ box: [SCALE.left + reach(bars.alone) - 4, y, 9, 14] }, RED, 'each', at);
+    if (slice.together) ring({ box: [SCALE.left + reach(bars.together) - 4, y, 9, 14] }, GREEN, 'rule', at);
+  });
+  const ends = practice.turn.length;
+  if (practice.ends !== null) ring({ box: [SCALE.left + reach(practice.bars[ends]) - 3, rowY(ends) - SCALE.tickUp - 3, 8, SCALE.tickHigh + 6] }, AMBER, 'practice', 0.45 + (1.5 * ends) / practice.bars.length);
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace,
     rows: Math.ceil(state('slices', 0.45, 2.4) * size),
     grown: state('chances', 0.45, 2.0),
@@ -162,6 +175,10 @@ export function sceneAt(timeline, trace, data, elapsed) {
     practiceLine: state('practice', 0.4, 0.5),
     ticks: Math.ceil(state('practice', 0.45, 1.5) * trace.practice.bars.length),
     practiceResult: state('practice', 2.6, 0.5),
+    // In motion: how far the rows, the verdicts and the ticks have come, one after another, at the pace at which they
+    // come at rest; how far the green line has slid out from the red one; and the rings.
+    motion: { rows: state('slices', 0.45, 2.4) * size, redMarks: state('each', 1.15, 2.4) * size, slide: state('rule', 0.4, 0.7),
+      greenMarks: state('rule', 1.15, 2.4) * size, ticks: state('practice', 0.45, 1.5) * practice.bars.length, rings },
     finished };
 }
 
@@ -198,57 +215,71 @@ export function drawScene(ctx, scene) {
   const pct = percent(alpha);
   const { alone, together } = trace.flagged;
   const { turn, ends, bars } = trace.practice;
+  // In motion a text that comes rises DROP px into its place as it fades in, where at rest it stands whole as it comes;
+  // and a text that fades in rises as it does.
+  const m = scene.motion;
+  const come = (p, text, x, y, color) => (m ? say(p, text, x, y + away(p), color) : label_(ctx, text, x, y, color));
+  const rise = (p, text, x, y, color) => say(p, text, x, y + (m ? away(p) : 0), color);
   label_(ctx, `flagged at ${pct} each: ${alone.length} of ${size} slices; at ${pct} for all of them together: ${together.length} of ${size}`, X_NOTE, 30, INK, 13);
   label_(ctx, 'each bar shows how unlikely so many losses are if nothing changed; a bar that reaches a line is flagged', X_NOTE, 50, DIM);
 
   // The headings, and the marks of the scale: at each the chance is ten times smaller than at the one before.
   label_(ctx, 'slice', X_NOTE, ROWS.head);
   label_(ctx, 'lost, won', ROWS.counts, ROWS.head);
+  // In motion the chances and the marks of the scale rise in as the bars grow, and each heading of a verdict with the
+  // first verdict under it.
   if (scene.grown > 0) {
-    label_(ctx, 'chance', ROWS.chance, ROWS.head);
+    come(scene.grown, 'chance', ROWS.chance, ROWS.head, DIM);
     SCALE.marks.forEach((mark) => {
       bar(SCALE.left + reach(mark), ROWS.head + 4, 1, 4, DIM);
-      label_(ctx, String(mark), SCALE.left + reach(mark) + 4, ROWS.head);
+      come(scene.grown, String(mark), SCALE.left + reach(mark) + 4, ROWS.head, DIM);
     });
   }
-  if (scene.redMarks > 0) label_(ctx, `${pct} each`, ROWS.each, ROWS.head);
-  if (scene.greenMarks > 0) label_(ctx, `${pct} in all`, ROWS.all, ROWS.head);
+  if (scene.redMarks > 0) come(m ? clamp01(m.redMarks) : 1, `${pct} each`, ROWS.each, ROWS.head, DIM);
+  if (scene.greenMarks > 0) come(m ? clamp01(m.greenMarks) : 1, `${pct} in all`, ROWS.all, ROWS.head, DIM);
 
   // The slices, as far as they have come: the name, the counts, the chance, the two verdicts, and the bar, which
   // is green once the rule has flagged the slice, red once it is flagged by itself, and the color of the track else.
+  // In motion each line rises in as it comes, each verdict as it comes, and the bars grow eased.
   trace.slices.slice(0, scene.rows).forEach((slice, place) => {
-    const y = rowY(place);
-    label_(ctx, slice.name, X_NOTE, y, INK);
-    label_(ctx, `${slice.lost} lost, ${slice.won} won`, ROWS.counts, y);
+    const y = rowY(place), p = m ? clamp01(m.rows - place) : 1;
+    come(p, slice.name, X_NOTE, y, INK);
+    come(p, `${slice.lost} lost, ${slice.won} won`, ROWS.counts, y, DIM);
     if (scene.grown > 0) {
-      label_(ctx, four(slice.chance), ROWS.chance, y, INK);
+      come(scene.grown, four(slice.chance), ROWS.chance, y, INK);
       const green = slice.together && place < scene.greenMarks;
       const red = slice.alone && place < scene.redMarks;
-      bar(SCALE.left, y - SCALE.up, reach(slice.chance) * scene.grown, SCALE.high, green ? GREEN : (red ? RED : TRACK));
+      bar(SCALE.left, y - SCALE.up, reach(slice.chance) * (m ? ease(scene.grown) : scene.grown), SCALE.high, green ? GREEN : (red ? RED : TRACK));
     }
-    if (place < scene.redMarks) label_(ctx, slice.alone ? 'flagged' : '-', ROWS.each, y, slice.alone ? RED : DIM);
-    if (place < scene.greenMarks) label_(ctx, slice.together ? 'flagged' : '-', ROWS.all, y, slice.together ? GREEN : DIM);
+    if (place < scene.redMarks) come(m ? clamp01(m.redMarks - place) : 1, slice.alone ? 'flagged' : '-', ROWS.each, y, slice.alone ? RED : DIM);
+    if (place < scene.greenMarks) come(m ? clamp01(m.greenMarks - place) : 1, slice.together ? 'flagged' : '-', ROWS.all, y, slice.together ? GREEN : DIM);
   });
 
   // The two lines: a bar that reaches the red one is under alpha, and one that reaches the green one is under alpha
-  // divided by the number of slices. Under each stands its bar.
+  // divided by the number of slices. Under each stands its bar. In motion the red line grows down from its top as it
+  // fades in, the green line slides out from the red one to its place, and the bar under each rises in.
   const lineEnd = rowY(size - 1) + SCALE.lineUnder;
+  const redX = SCALE.left + reach(trace.bars.alone), greenX = SCALE.left + reach(trace.bars.together);
   faded(scene.redLine, () => {
-    bar(SCALE.left + reach(trace.bars.alone), SCALE.lineTop, 1, lineEnd - SCALE.lineTop, RED);
-    label_(ctx, String(alpha), SCALE.left + reach(trace.bars.alone) + 4, lineEnd + SCALE.label, RED);
+    bar(redX, SCALE.lineTop, 1, (lineEnd - SCALE.lineTop) * (m ? ease(scene.redLine) : 1), RED);
+    label_(ctx, String(alpha), redX + 4, lineEnd + SCALE.label + (m ? away(scene.redLine) : 0), RED);
   });
   faded(scene.greenLine, () => {
-    bar(SCALE.left + reach(trace.bars.together), SCALE.lineTop, 1, lineEnd - SCALE.lineTop, GREEN);
-    label_(ctx, `${alpha} / ${size}`, SCALE.left + reach(trace.bars.together) + 4, lineEnd + SCALE.label, GREEN);
+    bar(m ? lerp(redX, greenX, ease(m.slide)) : greenX, SCALE.lineTop, 1, lineEnd - SCALE.lineTop, GREEN);
+    label_(ctx, `${alpha} / ${size}`, greenX + 4, lineEnd + SCALE.label + (m ? away(scene.greenLine) : 0), GREEN);
   });
 
-  // The practice variation: a tick on the line of each slice whose turn came, at the bar that it is held to.
-  bars.slice(0, scene.ticks).forEach((held, place) => bar(SCALE.left + reach(held), rowY(place) - SCALE.tickUp, 2, SCALE.tickHigh, AMBER));
-  say(scene.practiceLine, `practice: flagged in turn: ${flagsSaid(turn)}`, X_NOTE, 342, AMBER);
-  say(scene.practiceLine, ends === null ? `practice: every slice is flagged, and the last is held to ${alpha} / 1` : `practice: ${ends} ends it, with ${four(trace.slices[turn.length].chance)} over ${alpha} / ${size - turn.length} = ${five(bars[turn.length])}`, X_NOTE, 364, AMBER);
-  say(scene.oldResult, `flagged at ${alpha} each: ${alone.length} of ${size} slices`, X_NOTE, 386, RED);
-  say(scene.newResult, `flagged at ${alpha} / ${size} = ${five(trace.bars.together)} each: ${together.length} of ${size} slices`, X_NOTE, 404, GREEN);
-  say(scene.practiceResult, `practice: in turn, each slice is held to ${alpha} over the number of slices still open`, X_NOTE, 422, AMBER);
+  // The practice variation: a tick on the line of each slice whose turn came, at the bar that it is held to. In motion
+  // each tick drops into its place as it fades in, and the lines of text rise in as they fade in.
+  bars.slice(0, scene.ticks).forEach((held, place) => {
+    const p = m ? clamp01(m.ticks - place) : 1;
+    faded(p, () => bar(SCALE.left + reach(held), rowY(place) - SCALE.tickUp - (m ? away(p) : 0), 2, SCALE.tickHigh, AMBER));
+  });
+  rise(scene.practiceLine, `practice: flagged in turn: ${flagsSaid(turn)}`, X_NOTE, 342, AMBER);
+  rise(scene.practiceLine, ends === null ? `practice: every slice is flagged, and the last is held to ${alpha} / 1` : `practice: ${ends} ends it, with ${four(trace.slices[turn.length].chance)} over ${alpha} / ${size - turn.length} = ${five(bars[turn.length])}`, X_NOTE, 364, AMBER);
+  rise(scene.oldResult, `flagged at ${alpha} each: ${alone.length} of ${size} slices`, X_NOTE, 386, RED);
+  rise(scene.newResult, `flagged at ${alpha} / ${size} = ${five(trace.bars.together)} each: ${together.length} of ${size} slices`, X_NOTE, 404, GREEN);
+  rise(scene.practiceResult, `practice: in turn, each slice is held to ${alpha} over the number of slices still open`, X_NOTE, 422, AMBER);
 
   // The key.
   bar(30, 446, 18, 2, RED);
@@ -257,4 +288,6 @@ export function drawScene(ctx, scene) {
   label_(ctx, `the rule: ${pct} for all slices together`, 355, 451);
   bar(778, 446, 18, 2, AMBER);
   label_(ctx, 'practice', 803, 451);
+  // The rings of the scene, over everything.
+  if (m) drawRings(ctx, m.rings, (each) => each.box);
 }

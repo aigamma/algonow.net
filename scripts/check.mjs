@@ -599,7 +599,10 @@ if (!existsSync('dist/assets')) {
     const gzOf = (p) => gzipSync(readFileSync(p)).length;
     budget('data.css', gzOf('dist/data.css'), 4 * 1024);
     budget('new-puzzles.js', gzOf('dist/new-puzzles.js'), 1024);
-    budget('html problem index', gzOf('dist/problem/index.html'), 12 * 1024);
+    // 13 KB since the author notice for the double-blind review (0ed829b6) lengthened the shared footer, taking the
+    // 648-row index from 12,266 bytes gzipped to 12,298, past 12 KB; the markup that could still go saves a byte at most
+    // once compressed.
+    budget('html problem index', gzOf('dist/problem/index.html'), 13 * 1024);
     budget('html problem by-rivals', gzOf('dist/problem/by-rivals/index.html'), 12 * 1024);
     for (const [surface, file] of [
       ['prerendered site chrome', 'dist/problem/index.html'],

@@ -22,7 +22,6 @@ const NOT_YET_ANIMATED = new Set([
   'break-even-volume-for-a-distilled-student',
   'check-a-metric-against-people-by-rank-not-by-value',
   'check-paged-model-usage',
-  'compare-recipes-over-several-seeds',
   'compare-vectors-of-one-embedding-model-only',
   'cut-a-stalled-stream-with-an-idle-timeout',
   'finish-requests-in-flight-before-the-process-exits', 'fit-a-pairwise-leaderboard-to-all-games-at-once',

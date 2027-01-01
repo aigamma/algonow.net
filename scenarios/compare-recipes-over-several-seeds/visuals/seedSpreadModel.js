@@ -5,6 +5,8 @@
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
 
+import { ease, away, ringsFor, drawRings, CLOSE_IN } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -120,6 +122,26 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const indexOf = (kind) => timeline.beats.findIndex((b) => b.kind === kind);
   const state = (kind, from, duration) => (beatIndex > indexOf(kind) ? 1 : (beatIndex === indexOf(kind) ? ramp(local, from, duration) : 0));
   const seeds = trace.recipes[0].runs.length;
+  // Rings close where the captions point: in white around the two runs of the first seed with which new is behind,
+  // once the last seed has come; on the two means, once they are written whole, and then around the lowest and the
+  // highest run of old, the ends of its spread; around the heading and the count of the splits of old and new once the
+  // count is written whole, in the colour of the count; around the white part of each bar of the splits of old and wide
+  // once the bars stand; and, in the step of what it all means, around the heading and the count of each picture, in
+  // the colour of its count. A ring stands 3 px around a dot with its seed, and around a text at 6.3 px a character,
+  // from 11 px over its foot to 3 px under it; a ring around a bar stands 1 px off its sides, 3 px over and under it.
+  const [rings, ring] = ringsFor(beat.kind, local), [old, fresh] = trace.recipes;
+  const runAt = (index, seed) => ({ box: [xOf(trace.recipes[index].runs[seed]) - DOT - 3, rowY(index) - SEED_UP - 9, 2 * DOT + 6, SEED_UP + 2 * DOT + 7] });
+  const meanAt = (index) => ({ box: [X_MEAN - 3, rowY(index) - 7, 6.3 * `mean ${pointsOf(trace.recipes[index].mean, trace.examples).toFixed(2)}`.length + 6, 14] });
+  const countOf = (which) => { const test = trace.tests[which], texts = [headingOf(test, seeds), countText(test)];
+    return [{ box: [CENTERS[which] - BINS * BIN_W - 3, 201, 6.3 * Math.max(...texts.map((text) => text.length)) + 6, 30] }, test.shown ? GREEN : INK]; };
+  const behind = trace.bySeed.findIndex((difference) => difference < 0);
+  if (behind >= 0) [0, 1].forEach((index) => ring(runAt(index, behind), INK, 'seeds', 3.7));
+  [0, 1].forEach((index) => ring(meanAt(index), INK, 'means', 1.3));
+  [old.lowest, old.highest].forEach((run) => ring(runAt(0, old.runs.indexOf(run)), INK, 'means', 2.3));
+  ring(...countOf(0), 'splits', 3.7);
+  binsOf(trace.tests[1], trace).filter((bin) => bin.far > 0).forEach((bin) => ring({ box: [barX(bin, CENTERS[1]), BASE - bin.count * BAR_SCALE - 3, BIN_W, bin.far * BAR_SCALE + 6] }, INK, 'wide', 3.7));
+  ring(...countOf(0), 'totals', 2.2);
+  ring(...countOf(1), 'totals', 2.8);
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace,
     // The runs of old and new that are drawn: the seed 0 first, then one seed after another.
     seedDots: state('intro', 0.4, 0.6) + state('seeds', 0.5, 3.0) * (seeds - 1),
@@ -134,6 +156,8 @@ export function sceneAt(timeline, trace, data, elapsed) {
     shippedLine: state('totals', 0.5, 0.5),
     ruleLine: state('totals', 1.4, 0.5),
     practiceLine: state('practice', 0.6, 0.5),
+    // In motion the parts above come as they fade in, and the rings close.
+    motion: { rings },
     finished };
 }
 
@@ -168,6 +192,9 @@ export function binsOf(test, trace) {
   return [...bins.values()].sort((one, other) => one.side * (one.index + 0.5) - other.side * (other.index + 0.5));
 }
 export const barX = (bin, center) => (bin.side > 0 ? center + bin.index * BIN_W : center - (bin.index + 1) * BIN_W);
+// The heading of a picture of the splits, and its count.
+const headingOf = (test, seeds) => `old against ${test.name}: the ${test.splits} splits of their ${2 * seeds} runs`;
+const countText = (test) => `${test.far} of ${test.splits} as far apart: chance ${test.chance.toFixed(3)}, ${test.shown ? 'shown' : 'not shown'}`;
 
 function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
   ctx.font = `${size}px ${MONO}`;
@@ -194,11 +221,11 @@ function mark(ctx, x, y, color) {
   ctx.fill();
 }
 
-function ring(ctx, x, y, color) {
+function ring(ctx, x, y, color, out = 0) {
   ctx.strokeStyle = color;
   ctx.lineWidth = 1.5;
   ctx.beginPath();
-  ctx.arc(x, y, DOT + 4, 0, 2 * Math.PI);
+  ctx.arc(x, y, DOT + 4 + out, 0, 2 * Math.PI);
   ctx.stroke();
 }
 
@@ -214,6 +241,8 @@ export function drawScene(ctx, scene) {
     label(ctx, text, x, y, color, size, align);
     ctx.globalAlpha = 1;
   };
+  // In motion a part that fades in rises DROP px into its place as it does, where at rest it fades in where it stands.
+  const m = scene.motion, lift = (p) => (m ? away(p) : 0), rise = (alpha, text, x, y, color) => say(alpha, text, x, y + lift(alpha), color);
   const { trace } = scene;
   const [old, fresh] = trace.recipes;
   const points = (right) => pointsOf(Math.abs(right), trace.examples).toFixed(1);
@@ -233,25 +262,27 @@ export function drawScene(ctx, scene) {
     const y = rowY(index);
     const shownDots = recipe.name === 'wide' ? scene.wideDots : scene.seedDots;
     const tick = recipe.name === 'wide' ? scene.wideMean : scene.meanTicks;
-    if (shownDots > 0) label(ctx, recipe.name, X_NAME, y + 4, INK);
+    // In motion the name of a row comes with its first run, where at rest it stands whole from the start.
+    if (shownDots > 0) say(m ? Math.min(1, shownDots) : 1, recipe.name, X_NAME, y + 4 + lift(Math.min(1, shownDots)), INK);
     recipe.runs.forEach((run, seed) => {
       const appear = clamp01(shownDots - seed);
       if (appear <= 0) return;
       ctx.globalAlpha = appear;
-      dot(ctx, xOf(run), y, TINT[recipe.name]);
-      label(ctx, `${seed}`, xOf(run), y - SEED_UP, DIM, 9, 'center');
+      dot(ctx, xOf(run), y + lift(appear), TINT[recipe.name]);
+      label(ctx, `${seed}`, xOf(run), y - SEED_UP + lift(appear), DIM, 9, 'center');
       ctx.globalAlpha = 1;
     });
     // The two runs that shipped stand in a ring.
     if (recipe.name !== 'wide' && scene.shippedMark > 0) {
       ctx.globalAlpha = scene.shippedMark;
-      ring(ctx, xOf(recipe.runs[0]), y, RED);
+      // In motion the ring closes in on its run as it fades in.
+      ring(ctx, xOf(recipe.runs[0]), y, RED, m ? CLOSE_IN * (1 - ease(scene.shippedMark)) : 0);
       ctx.globalAlpha = 1;
     }
     if (tick > 0) {
       ctx.globalAlpha = tick;
-      mark(ctx, xOf(recipe.mean), y + MARK_TOP, INK);
-      label(ctx, `mean ${pointsOf(recipe.mean, trace.examples).toFixed(2)}`, X_MEAN, y + 4, INK);
+      mark(ctx, xOf(recipe.mean), y + MARK_TOP + lift(tick), INK);
+      label(ctx, `mean ${pointsOf(recipe.mean, trace.examples).toFixed(2)}`, X_MEAN, y + 4 + lift(tick), INK);
       ctx.globalAlpha = 1;
     }
   });
@@ -259,10 +290,11 @@ export function drawScene(ctx, scene) {
   if (scene.shippedMark > 0) {
     ctx.globalAlpha = scene.shippedMark;
     ctx.fillStyle = RED;
-    ctx.fillRect(xOf(old.runs[0]), SHIPPED_Y, xOf(fresh.runs[0]) - xOf(old.runs[0]), 1);
+    // In motion the line grows from the run of old to the run of new.
+    ctx.fillRect(xOf(old.runs[0]), SHIPPED_Y, (xOf(fresh.runs[0]) - xOf(old.runs[0])) * (m ? ease(scene.shippedMark) : 1), 1);
     ctx.fillRect(xOf(old.runs[0]), SHIPPED_Y - 3, 1, 7);
     ctx.fillRect(xOf(fresh.runs[0]), SHIPPED_Y - 3, 1, 7);
-    label(ctx, `the seed 0: new is ${points(trace.shipped)} points ahead`, xOf(fresh.runs[0]) + 10, SHIPPED_Y + 4, RED, 9);
+    label(ctx, `the seed 0: new is ${points(trace.shipped)} points ahead`, xOf(fresh.runs[0]) + 10, SHIPPED_Y + 4 + lift(scene.shippedMark), RED, 9);
     ctx.globalAlpha = 1;
   }
 
@@ -274,20 +306,26 @@ export function drawScene(ctx, scene) {
     const center = CENTERS[which];
     const left = center - BINS * BIN_W;
     const apart = gapPoints(test.gap, trace);
-    label(ctx, `old against ${test.name}: the ${test.splits} splits of their ${2 * old.runs.length} runs`, left, 212, INK);
+    // In motion the heading and the axis come in as the bars start to grow, where at rest they stand whole at once.
+    const frame = m ? Math.min(1, grow * 4) : 1;
+    ctx.globalAlpha = frame;
+    label(ctx, headingOf(test, old.runs.length), left, 212 + lift(frame), INK);
     ctx.fillStyle = DIM;
     ctx.fillRect(left, BASE, 2 * BINS * BIN_W, 1);
     for (let whole = -2; whole <= 2; whole += 1) {
       const x = center + whole * BIN_W / BIN;
       ctx.fillStyle = DIM;
       ctx.fillRect(x, BASE, 1, 4);
-      label(ctx, whole > 0 ? `+${whole}` : `${whole}`, x, BASE + 15, DIM, 9, 'center');
+      label(ctx, whole > 0 ? `+${whole}` : `${whole}`, x, BASE + 15 + lift(frame), DIM, 9, 'center');
     }
-    label(ctx, 'the second group minus the first, in points', left, BASE + 29, DIM, 9);
+    label(ctx, 'the second group minus the first, in points', left, BASE + 29 + lift(frame), DIM, 9);
+    ctx.globalAlpha = 1;
+    // In motion the bars grow with an ease.
+    const grown = m ? ease(grow) : grow;
     for (const bin of binsOf(test, trace)) {
       const x = barX(bin, center);
-      const near = (bin.count - bin.far) * BAR_SCALE * grow;
-      const far = bin.far * BAR_SCALE * grow;
+      const near = (bin.count - bin.far) * BAR_SCALE * grown;
+      const far = bin.far * BAR_SCALE * grown;
       if (near > 0) { ctx.fillStyle = SLATE; ctx.fillRect(x + 1, BASE - near, BIN_W - 2, near); }
       if (far > 0) { ctx.fillStyle = INK; ctx.fillRect(x + 1, BASE - near - far, BIN_W - 2, far); }
     }
@@ -295,21 +333,23 @@ export function drawScene(ctx, scene) {
       ctx.globalAlpha = verdict;
       // The two recipes themselves, and the same distance in the other direction.
       ctx.fillStyle = TINT[test.name];
-      ctx.fillRect(center + apart * BIN_W / BIN, 250, 1, BASE - 250);
-      ctx.fillRect(center - apart * BIN_W / BIN, 250, 1, BASE - 250);
+      // In motion the two lines grow down from their top.
+      const long = (BASE - 250) * (m ? ease(verdict) : 1);
+      ctx.fillRect(center + apart * BIN_W / BIN, 250, 1, long);
+      ctx.fillRect(center - apart * BIN_W / BIN, 250, 1, long);
       const text = `${test.name}: +${apart.toFixed(2)}`;
-      if (which === 0) label(ctx, text, center + apart * BIN_W / BIN + 5, 245, TINT[test.name], 9);
-      else label(ctx, text, center + apart * BIN_W / BIN, 245, TINT[test.name], 9, 'right');
-      label(ctx, `${test.far} of ${test.splits} as far apart: chance ${test.chance.toFixed(3)}, ${test.shown ? 'shown' : 'not shown'}`, left, 228, test.shown ? GREEN : INK);
+      if (which === 0) label(ctx, text, center + apart * BIN_W / BIN + 5, 245 + lift(verdict), TINT[test.name], 9);
+      else label(ctx, text, center + apart * BIN_W / BIN, 245 + lift(verdict), TINT[test.name], 9, 'right');
+      label(ctx, countText(test), left, 228 + lift(verdict), test.shown ? GREEN : INK);
       ctx.globalAlpha = 1;
     }
   });
 
   const [newTest, wideTest] = trace.tests;
   const [newAhead, wideAhead, thinAhead] = trace.practice;
-  say(scene.shippedLine, `as shipped, the seed 0 alone: new is ${points(trace.shipped)} points ahead of old, and it shipped as the better recipe`, X_NAME, 398, RED);
-  say(scene.ruleLine, `five seeds: new is +${gapPoints(newTest.gap, trace).toFixed(2)} points with a chance of ${newTest.chance.toFixed(3)}, not shown; wide is +${gapPoints(wideTest.gap, trace).toFixed(2)} with ${wideTest.chance.toFixed(3)}, shown`, X_NAME, 416, GREEN);
-  say(scene.practiceLine, `practice, one direction: new is ahead in ${newAhead.far} of ${newAhead.splits} splits, wide in ${wideAhead.far}, and thin, which is behind, in all ${thinAhead.far}`, X_NAME, 434, AMBER);
+  rise(scene.shippedLine, `as shipped, the seed 0 alone: new is ${points(trace.shipped)} points ahead of old, and it shipped as the better recipe`, X_NAME, 398, RED);
+  rise(scene.ruleLine, `five seeds: new is +${gapPoints(newTest.gap, trace).toFixed(2)} points with a chance of ${newTest.chance.toFixed(3)}, not shown; wide is +${gapPoints(wideTest.gap, trace).toFixed(2)} with ${wideTest.chance.toFixed(3)}, shown`, X_NAME, 416, GREEN);
+  rise(scene.practiceLine, `practice, one direction: new is ahead in ${newAhead.far} of ${newAhead.splits} splits, wide in ${wideAhead.far}, and thin, which is behind, in all ${thinAhead.far}`, X_NAME, 434, AMBER);
 
   // The key.
   let x = X_NAME;
@@ -323,4 +363,6 @@ export function drawScene(ctx, scene) {
   label(ctx, 'the two runs that shipped', x + 26, 463);
   ctx.lineWidth = 1;
   ctx.globalAlpha = 1;
+  // The rings of the scene, over everything.
+  if (m) drawRings(ctx, m.rings, (each) => each.box);
 }

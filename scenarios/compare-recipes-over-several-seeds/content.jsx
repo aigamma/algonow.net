@@ -247,10 +247,17 @@ export const content = {
           the first, in quarter points. The white bars are the splits at least as far apart as
           the two recipes: 96 of them. Then wide comes, with every run above every run of old,
           and in its picture only the two outermost splits are white. Lines at the bottom give
-          what shipped, what five seeds say, and the result of the practice variation. Step
-          through with the buttons. The figure rests for two minutes before it plays again, and
-          the motion setting in the site header can slow or stop it. Every result comes from the
-          same functions run in the browser and is compared with the Python run.
+          what shipped, what five seeds say, and the result of the practice variation. In motion,
+          the runs rise into their rows with their seeds, the red rings of the two runs that
+          shipped close in as the line between them grows, the means, the counts and the lines at
+          the bottom rise in, and the bars and the lines of each recipe grow; white rings close
+          around the two runs of the seed 1, on the two means, around the lowest and the highest
+          run of old, around the heading and count of old and new and around the two white bars of
+          wide, and at the end a white ring closes around that heading and count again and a green
+          ring around those of old and wide. Step through with the buttons. The figure rests for
+          two minutes before it plays again, and the motion setting in the site header can slow or
+          stop it. Every result comes from the same functions run in the browser and is compared
+          with the Python run.
         </span>
       </figcaption>
     </figure>

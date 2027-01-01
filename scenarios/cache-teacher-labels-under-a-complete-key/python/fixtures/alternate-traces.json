@@ -1,0 +1,398 @@
+[
+ {
+  "prompts": [
+   "checkout page is down",
+   "charged twice for one order",
+   "refund for a jacket that never came",
+   "change my delivery address",
+   "invoice for my company",
+   "refund to the old card",
+   "error when applying a coupon",
+   "where do I track my parcel",
+   "partial refund for a broken lid",
+   "payment error at checkout",
+   "cancel my order and refund it",
+   "add a gift note to my order"
+  ],
+  "runs": [
+   {
+    "model": "teacher-v1",
+    "instruction": "old",
+    "shipped": {
+     "calls": 12,
+     "labels": [
+      "outage",
+      "billing",
+      "billing",
+      "account",
+      "billing",
+      "billing",
+      "outage",
+      "account",
+      "billing",
+      "outage",
+      "billing",
+      "account"
+     ],
+     "stale": []
+    },
+    "rule": {
+     "calls": 12,
+     "labels": [
+      "outage",
+      "billing",
+      "billing",
+      "account",
+      "billing",
+      "billing",
+      "outage",
+      "account",
+      "billing",
+      "outage",
+      "billing",
+      "account"
+     ],
+     "stale": []
+    }
+   },
+   {
+    "model": "teacher-v1",
+    "instruction": "old",
+    "shipped": {
+     "calls": 0,
+     "labels": [
+      "outage",
+      "billing",
+      "billing",
+      "account",
+      "billing",
+      "billing",
+      "outage",
+      "account",
+      "billing",
+      "outage",
+      "billing",
+      "account"
+     ],
+     "stale": []
+    },
+    "rule": {
+     "calls": 0,
+     "labels": [
+      "outage",
+      "billing",
+      "billing",
+      "account",
+      "billing",
+      "billing",
+      "outage",
+      "account",
+      "billing",
+      "outage",
+      "billing",
+      "account"
+     ],
+     "stale": []
+    }
+   },
+   {
+    "model": "teacher-v2",
+    "instruction": "new",
+    "shipped": {
+     "calls": 0,
+     "labels": [
+      "outage",
+      "billing",
+      "billing",
+      "account",
+      "billing",
+      "billing",
+      "outage",
+      "account",
+      "billing",
+      "outage",
+      "billing",
+      "account"
+     ],
+     "stale": [
+      2,
+      5,
+      8,
+      10
+     ]
+    },
+    "rule": {
+     "calls": 12,
+     "labels": [
+      "outage",
+      "billing",
+      "refund",
+      "account",
+      "billing",
+      "refund",
+      "outage",
+      "account",
+      "refund",
+      "outage",
+      "refund",
+      "account"
+     ],
+     "stale": []
+    }
+   },
+   {
+    "model": "teacher-v2",
+    "instruction": "new",
+    "shipped": {
+     "calls": 0,
+     "labels": [
+      "outage",
+      "billing",
+      "billing",
+      "account",
+      "billing",
+      "billing",
+      "outage",
+      "account",
+      "billing",
+      "outage",
+      "billing",
+      "account"
+     ],
+     "stale": [
+      2,
+      5,
+      8,
+      10
+     ]
+    },
+    "rule": {
+     "calls": 0,
+     "labels": [
+      "outage",
+      "billing",
+      "refund",
+      "account",
+      "billing",
+      "refund",
+      "outage",
+      "account",
+      "refund",
+      "outage",
+      "refund",
+      "account"
+     ],
+     "stale": []
+    }
+   }
+  ],
+  "cache": {
+   "shipped": 12,
+   "rule": 24
+  },
+  "calls": {
+   "shipped": 12,
+   "rule": 24
+  },
+  "practice": {
+   "shared": "mabc",
+   "keys": 24
+  }
+ },
+ {
+  "prompts": [
+   "projector in room 12 is down",
+   "cannot log in to the grade book",
+   "new laptop for a teacher",
+   "printer error on the second floor",
+   "invoice from the software vendor",
+   "wifi is down in the gym",
+   "log in fails on the library PCs",
+   "reset a student email account",
+   "charge for the lost tablet",
+   "add a class to the timetable",
+   "error 404 on the school website",
+   "order more headphones"
+  ],
+  "runs": [
+   {
+    "model": "teacher-v1",
+    "instruction": "old",
+    "shipped": {
+     "calls": 12,
+     "labels": [
+      "outage",
+      "outage",
+      "account",
+      "outage",
+      "billing",
+      "outage",
+      "outage",
+      "account",
+      "billing",
+      "account",
+      "outage",
+      "account"
+     ],
+     "stale": []
+    },
+    "rule": {
+     "calls": 12,
+     "labels": [
+      "outage",
+      "outage",
+      "account",
+      "outage",
+      "billing",
+      "outage",
+      "outage",
+      "account",
+      "billing",
+      "account",
+      "outage",
+      "account"
+     ],
+     "stale": []
+    }
+   },
+   {
+    "model": "teacher-v1",
+    "instruction": "old",
+    "shipped": {
+     "calls": 0,
+     "labels": [
+      "outage",
+      "outage",
+      "account",
+      "outage",
+      "billing",
+      "outage",
+      "outage",
+      "account",
+      "billing",
+      "account",
+      "outage",
+      "account"
+     ],
+     "stale": []
+    },
+    "rule": {
+     "calls": 0,
+     "labels": [
+      "outage",
+      "outage",
+      "account",
+      "outage",
+      "billing",
+      "outage",
+      "outage",
+      "account",
+      "billing",
+      "account",
+      "outage",
+      "account"
+     ],
+     "stale": []
+    }
+   },
+   {
+    "model": "teacher-v2",
+    "instruction": "new",
+    "shipped": {
+     "calls": 0,
+     "labels": [
+      "outage",
+      "outage",
+      "account",
+      "outage",
+      "billing",
+      "outage",
+      "outage",
+      "account",
+      "billing",
+      "account",
+      "outage",
+      "account"
+     ],
+     "stale": [
+      1,
+      6
+     ]
+    },
+    "rule": {
+     "calls": 12,
+     "labels": [
+      "outage",
+      "account",
+      "account",
+      "outage",
+      "billing",
+      "outage",
+      "account",
+      "account",
+      "billing",
+      "account",
+      "outage",
+      "account"
+     ],
+     "stale": []
+    }
+   },
+   {
+    "model": "teacher-v2",
+    "instruction": "new",
+    "shipped": {
+     "calls": 0,
+     "labels": [
+      "outage",
+      "outage",
+      "account",
+      "outage",
+      "billing",
+      "outage",
+      "outage",
+      "account",
+      "billing",
+      "account",
+      "outage",
+      "account"
+     ],
+     "stale": [
+      1,
+      6
+     ]
+    },
+    "rule": {
+     "calls": 0,
+     "labels": [
+      "outage",
+      "account",
+      "account",
+      "outage",
+      "billing",
+      "outage",
+      "account",
+      "account",
+      "billing",
+      "account",
+      "outage",
+      "account"
+     ],
+     "stale": []
+    }
+   }
+  ],
+  "cache": {
+   "shipped": 12,
+   "rule": 24
+  },
+  "calls": {
+   "shipped": 12,
+   "rule": 24
+  },
+  "practice": {
+   "shared": "mabc",
+   "keys": 24
+  }
+ }
+]

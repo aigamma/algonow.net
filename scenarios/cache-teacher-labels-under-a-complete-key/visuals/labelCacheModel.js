@@ -4,7 +4,9 @@
 // recorded as a trace, laid out on a reading-pace timeline, and turned into a
 // drawable scene for any moment. Tests compare the trace with
 // python/fixtures/expected-trace.json, which the Python suite derives from the
-// real functions, so the picture cannot drift.
+// real functions, so the picture cannot drift. After each rest the figure
+// replays two further sets of prompts, and buildTrace refuses any input it
+// cannot draw truthfully.
 
 import { along, clamp01, ease, ramp } from '../../../src/viz/lessonMotion.js';
 
@@ -50,7 +52,71 @@ export function stalePlaces(labels, model, instruction, prompts) {
 export const textKeyShipped = (model, instruction, prompt) => model + instruction + prompt;
 export const textKey = (model, instruction, prompt) => `[${[model, instruction, prompt].map((part) => JSON.stringify(part)).join(', ')}]`;
 
+// ------------------------------------------------------------------ limits
+
+// The figure draws any twelve prompts whose four runs it can tell truthfully and whose picture fits: the lesson's own
+// and two further sets (python/fixtures/alternate-inputs.json), which it replays after each rest. Anything else is
+// refused here, with the first limit it breaks, and the Python suite mirrors every limit in the same order.
+export const PREFIX = 'these prompts cannot be drawn truthfully: ';
+export const FIELDS = ['old', 'new', 'runs', 'prompts'];
+// The title counts twelve prompts.
+export const COUNT = 12;
+// The captions count the stale labels as several.
+export const SEVERAL = 2;
+// The note of each stale label leaves the teacher 0.4 s after the one before, from 0.6 s into its step, and travels for
+// 0.8 s: the fifth arrives at 3.0 s, before the line as shipped begins at 3.2 s, and a sixth would arrive at 3.4 s.
+export const MOST_STALE = 5;
+// A prompt is written from 28 px: 36 characters of 6.3 px, 0.6 em, end at 254.8 px, 1.2 px short of the cursor that walks
+// down the column of what shipped, at 256, and 37 would reach 261.1.
+export const LONGEST = 36;
+// The teacher box writes the name of the teacher from 8 px into it, and the new name slides in from 24 px: 16 and 13
+// characters end at 878.8 and 875.9 px, inside the right edge of the box at 882, and one more would run past it.
+export const NAMES = [16, 13];
+
+const cannotDraw = (reason) => { throw new RangeError(PREFIX + reason); };
+const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+const keyed = (value, keys) => isRecord(value) && Object.keys(value).length === keys.length && keys.every((name) => Object.hasOwn(value, name));
+const shown = (value) => (typeof value === 'number' ? String(value) : (JSON.stringify(value) ?? String(value)));
+const listed = (value) => (Array.isArray(value) ? `a list of ${value.length}` : shown(value));
+// A text the figure can write and measure: one or more characters from the space to the tilde, each 0.6 em wide.
+const isText = (value) => typeof value === 'string' && /^[\x20-\x7e]+$/.test(value);
+const isRun = (run) => Array.isArray(run) && run.length === 2 && run.every((part) => typeof part === 'string');
+const sameRun = (one, other) => one[0] === other[0] && one[1] === other[1];
+
+function refuseInput(data) {
+  if (!keyed(data, FIELDS)) cannotDraw('the input holds exactly old, new, runs and prompts');
+  const { old, new: fresh, runs, prompts } = data;
+  if (!(typeof old === 'string' && typeof fresh === 'string' && old !== fresh)) {
+    cannotDraw(`the instructions are ${shown(old)} and ${shown(fresh)}: two different texts, as the caption says that the new teacher comes with a new instruction`);
+  }
+  if (!(Array.isArray(runs) && runs.length === 4 && runs.every(isRun) && sameRun(runs[1], runs[0]) && sameRun(runs[3], runs[2]) && runs[0][1] === old && runs[2][1] === fresh)) {
+    cannotDraw(`the runs are ${shown(runs)}: four, each a teacher and an instruction, run 1 with the old instruction and run 3 with the new one, and run 2 and run 4 the runs before them again, as the captions tell run 2 as run 1 repeated and run 4 as run 3 repeated, and the columns name the instruction of run 1 old and that of run 3 new`);
+  }
+  const [[first], , [second]] = runs;
+  if (!(isText(first) && first.length <= NAMES[0] && isText(second) && second.length <= NAMES[1] && first !== second)) {
+    cannotDraw(`the teachers are ${shown(first)} and ${shown(second)}: two different names of printable ASCII characters, from the space to the tilde, the first of at most ${NAMES[0]} and the second of at most ${NAMES[1]}, as the caption says that the teacher becomes the second, and the teacher box writes each name from 8 px into it, the second sliding in from 24 px, so that ${NAMES[0]} and ${NAMES[1]} characters end at 878.8 and 875.9 px, inside its right edge at 882`);
+  }
+  if (!(Array.isArray(prompts) && prompts.length === COUNT)) cannotDraw(`the prompts are ${listed(prompts)}: a list of ${COUNT}, as the title counts twelve prompts`);
+  const odd = prompts.findIndex((prompt) => !(isText(prompt) && prompt.length <= LONGEST));
+  if (odd >= 0) {
+    cannotDraw(`prompt ${odd + 1} is ${shown(prompts[odd])}: a text of 1 to ${LONGEST} printable ASCII characters, from the space to the tilde, as a prompt is written in one line from 28 px, and ${LONGEST} characters end at 254.8 px, 1.2 px short of the cursor that walks down the column of what shipped, at 256`);
+  }
+  const twice = prompts.findIndex((prompt, place) => prompts.indexOf(prompt) !== place);
+  if (twice >= 0) {
+    cannotDraw(`prompt ${twice + 1} is prompt ${prompts.indexOf(prompts[twice]) + 1} again: ${COUNT} different prompts, as the caption says that run 1 asks for all ${COUNT} labels, and a prompt that came twice would be found in the cache the second time`);
+  }
+  const stale = prompts.filter((prompt) => teacher(first, old, prompt, []) !== teacher(second, fresh, prompt, [])).length;
+  if (!(stale >= SEVERAL && stale <= MOST_STALE)) {
+    cannotDraw(`the new teacher gives another label for ${stale} of the ${COUNT}: ${SEVERAL} to ${MOST_STALE}, as the captions count the stale labels as several, and the note of each comes 0.4 s after the one before from 0.6 s into its step and travels for 0.8 s, so that the fifth arrives at 3.0 s, before the line as shipped begins at 3.2 s, and a sixth would arrive at 3.4 s`);
+  }
+}
+
 export function buildTrace(data) {
+  refuseInput(data);
+  return traceOf(data);
+}
+
+function traceOf(data) {
   const { prompts, runs } = data;
   const oldCache = new Map();
   const newCache = new Map();
@@ -196,7 +262,7 @@ export const PRACTICE_PARTS = [['m', 'ab', 'c'], ['m', 'a', 'bc']];
 const INK = '#e9edf6', DIM = '#9aa5bd', BG = '#0d1119';
 const GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c', CELL = '#232d45', STALE = '#5a2630', FRESH = '#1f4a36', BOX = '#1a2236';
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
-const CHAR = 6.3;          // the width of one sign of the 10.5 px face, for the parts that run together
+export const CHAR = 6.3;   // the width of one sign of the 10.5 px face, for the parts that run together
 
 function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
   ctx.font = `${size}px ${MONO}`;

@@ -1,0 +1,74 @@
+[
+ {
+  "old": "Label the ticket as billing, outage, or account.",
+  "new": "Label the ticket as billing, refund, outage, or account.",
+  "runs": [
+   [
+    "teacher-v1",
+    "Label the ticket as billing, outage, or account."
+   ],
+   [
+    "teacher-v1",
+    "Label the ticket as billing, outage, or account."
+   ],
+   [
+    "teacher-v2",
+    "Label the ticket as billing, refund, outage, or account."
+   ],
+   [
+    "teacher-v2",
+    "Label the ticket as billing, refund, outage, or account."
+   ]
+  ],
+  "prompts": [
+   "checkout page is down",
+   "charged twice for one order",
+   "refund for a jacket that never came",
+   "change my delivery address",
+   "invoice for my company",
+   "refund to the old card",
+   "error when applying a coupon",
+   "where do I track my parcel",
+   "partial refund for a broken lid",
+   "payment error at checkout",
+   "cancel my order and refund it",
+   "add a gift note to my order"
+  ]
+ },
+ {
+  "old": "Label the ticket as billing, outage, or account.",
+  "new": "Label the ticket as billing, refund, outage, or account.",
+  "runs": [
+   [
+    "teacher-v1",
+    "Label the ticket as billing, outage, or account."
+   ],
+   [
+    "teacher-v1",
+    "Label the ticket as billing, outage, or account."
+   ],
+   [
+    "teacher-v2",
+    "Label the ticket as billing, refund, outage, or account."
+   ],
+   [
+    "teacher-v2",
+    "Label the ticket as billing, refund, outage, or account."
+   ]
+  ],
+  "prompts": [
+   "projector in room 12 is down",
+   "cannot log in to the grade book",
+   "new laptop for a teacher",
+   "printer error on the second floor",
+   "invoice from the software vendor",
+   "wifi is down in the gym",
+   "log in fails on the library PCs",
+   "reset a student email account",
+   "charge for the lost tablet",
+   "add a class to the timetable",
+   "error 404 on the school website",
+   "order more headphones"
+  ]
+ }
+]

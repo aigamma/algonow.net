@@ -102,6 +102,10 @@ export const content = {
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks the labels of the stand-in teacher for both teachers and both instructions, the two keys, a run that is repeated, the change of teacher both ways, every cached run against the same run with no cache at all in three orders, a return to the old teacher, prompts that are new, and the practice variation with five wrong versions of it, and pins the animation fixtures to the solution. The seeded property checks and the measurement of what shipped are in test_measurements.py, in the project download.' },
     { path: 'python/fixtures/prompts.json', role: 'fixture', language: 'json',
       description: 'The two instructions, the four runs, and the twelve prompts exactly as solution.py defines them; the animation runs on this copy and a test pins it to the file.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further sets of twelve prompts that the animation replays after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further set of prompts; only the tests read it.' },
   ],
 
   evidence: (

@@ -240,7 +240,12 @@ export const content = {
           index appear, and green bars grow for the scores of the rule: the four
           billing pages with both words have the longest, and b1, b2, and b3 are
           the best three. A line compares a1 and b1 both ways. Three lines give the
-          results, and a last line the practice variation. Step through with the
+          results, and a last line the practice variation. In motion, the documents
+          rise in one after another, the counts of each shard come in with its line,
+          the bars grow, and the numbers and places rise in; red rings close on the
+          line of each shard and on the places as shipped, green rings on the line of
+          the whole index and on the places with the rule, and then rings on both
+          scores of a1 and on the green score of b1. Step through with the
           buttons. The figure rests for two minutes before it plays again, and the
           motion setting in the site header can slow or stop it. Every result comes
           from the same functions in the browser and is compared with the Python

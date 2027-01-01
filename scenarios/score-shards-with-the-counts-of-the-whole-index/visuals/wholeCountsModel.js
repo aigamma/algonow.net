@@ -6,6 +6,8 @@
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
 
+import { ease, away, ringsFor, drawRings } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -131,6 +133,35 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const indexOf = (kind) => timeline.beats.findIndex((b) => b.kind === kind);
   const state = (kind, from, duration) => (beatIndex > indexOf(kind) ? 1 : (beatIndex === indexOf(kind) ? ramp(local, from, duration) : 0));
   const rows = rowsOf(trace);
+  // The documents the picture draws, and where each stands; the line of a shard stands over its documents, and is
+  // drawn once a document at or after it has come, so a shard with no document at the end has none.
+  const count = rows.reduce((sum, shard) => sum + shard.documents.length, 0), lines = [], documentY = new Map();
+  rows.reduce(([y, before], shard) => {
+    if (before < count) lines.push([shard, y]);
+    shard.documents.forEach((document, place) => documentY.set(document.name, y + TABLE.pitch * (place + 1)));
+    return [y + TABLE.pitch * (shard.documents.length + 1) + TABLE.gap, before + shard.documents.length];
+  }, [TABLE.top, 0]);
+  // Rings close where the captions point, red on the counts of a shard and on what they give, and green on the counts
+  // of the whole index and on what they give, as the key colors the two: on the line of each shard with its counts,
+  // one after another, once both have come; on the places of the best three as shipped, one after another, once the
+  // places stand; on the line of the counts of the whole index; on the places of the best three with the rule; and on
+  // the scores of the document that came first as shipped, both ways, and then on the score with the rule of the
+  // document first with the rule, or on its two scores where it is the same document. A ring stands 3 px around a
+  // text at 6.3 px a character, from 11 px over its foot to 3 px under it, and only on what the picture draws; a ring
+  // on counts closes on their whole line, which starts where the ring starts in any font.
+  const [rings, ring] = ringsFor(beat.kind, local), around = (x, y, text) => ({ box: [x - 3, y - 11, 6.3 * text.length + 6, 14] });
+  lines.forEach(([shard, y], at) => ring(around(X_NOTE, y, `${shard.name}: ${counted(shard.total, shard.found, trace.query)}`), RED, 'counts', 2.3 + 0.4 * at));
+  const places = (names, column, color, kind) => names.forEach((name, place) => { if (documentY.has(name)) ring(around(column.place, documentY.get(name), PLACES[place]), color, kind, 2.7 + 0.3 * place); });
+  places(trace.shipped.names, OWN, RED, 'shipped');
+  ring(around(X_NOTE, TABLE.whole, `the whole index: ${counted(trace.total, trace.found, trace.query)}`), GREEN, 'whole', 1.3);
+  places(trace.rule.names, RULE, GREEN, 'rule');
+  if (trace.shipped.names.length) {
+    const first = documentOf(trace, trace.shipped.names[0]), right = documentOf(trace, trace.rule.names[0]);
+    const onScore = (document, column, points, color, start) => { if (documentY.has(document.name)) ring(around(column.value, documentY.get(document.name), two(points)), color, 'one', start); };
+    onScore(first, OWN, first.own, RED, 1.3);
+    onScore(first, RULE, first.whole, GREEN, 1.7);
+    if (first.name !== right.name) onScore(right, RULE, right.whole, GREEN, 2.1);
+  }
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace,
     // The documents, one after another, with the words of the query that they have.
     documents: Math.ceil(state('start', 0.4, 2.4) * rows.reduce((sum, shard) => sum + shard.documents.length, 0)),
@@ -150,6 +181,11 @@ export function sceneAt(timeline, trace, data, elapsed) {
     one: state('one', 0.5, 0.5),
     practice: state('practice', 0.4, 0.5),
     practiceLine: state('practice', 2.6, 0.5),
+    // In motion: how far the documents and the counts of the shards have come, one after another, at the pace at which
+    // they come at rest; how far the numbers of each set of scores have faded in with their heading, where at rest they
+    // stand whole as soon as their bars start; and the rings.
+    motion: { documents: state('start', 0.4, 2.4) * count, heads: state('counts', 0.5, 1.6) * rows.length,
+      own: state('shipped', 0.4, 0.4), rule: state('rule', 0.4, 0.4), rings },
     finished };
 }
 
@@ -185,6 +221,11 @@ export function drawScene(ctx, scene) {
     label_(ctx, text, x, y, color);
     ctx.globalAlpha = 1;
   };
+  // In motion a text that fades in rises DROP px into its place as it does, and a text that comes fades and rises in as
+  // it comes, where at rest it stands whole.
+  const m = scene.motion;
+  const rise = (alpha, text, x, y, color) => say(alpha, text, x, y + (m ? away(alpha) : 0), color);
+  const come = (p, text, x, y, color) => (m ? say(p, text, x, y + away(p), color) : label_(ctx, text, x, y, color));
   const bar = (x, y, wide, high, color) => { ctx.fillStyle = color; ctx.fillRect(x, y, wide, high); };
   const { trace } = scene;
   const { query, shards, shipped, rule, practice } = trace;
@@ -197,25 +238,36 @@ export function drawScene(ctx, scene) {
   // The longest bar is the highest score of the picture, whichever counts gave it.
   const most = Math.max(0, ...drawn.map((document) => Math.max(document.own, document.whole)));
   const wide = (points, full) => (most > 0 ? Math.round(full * points / most) : 0);
-  // One score of a document: the number, a bar on a dark track that grows, and its place among the best three.
-  const scoreOf = (points, y, column, grown, color, names, name, placed) => {
-    label_(ctx, two(points), column.value, y, points > 0 ? color : DIM);
+  // One score of a document: the number, a bar on a dark track that grows, and its place among the best three. In
+  // motion the number comes with its heading, the bar grows with an ease, where at rest it grows at an even pace, and
+  // the place comes.
+  const scoreOf = (points, y, column, grown, color, names, name, placed, shown) => {
+    come(shown, two(points), column.value, y, points > 0 ? color : DIM);
     bar(column.left, y - BAR.up, column.full, BAR.high, READ);
-    bar(column.left, y - BAR.up, Math.round(wide(points, column.full) * grown), BAR.high, color);
-    if (placed > 0 && names.includes(name)) label_(ctx, PLACES[names.indexOf(name)], column.place, y, color);
+    bar(column.left, y - BAR.up, Math.round(wide(points, column.full) * (m ? ease(grown) : grown)), BAR.high, color);
+    if (placed > 0 && names.includes(name)) come(placed, PLACES[names.indexOf(name)], column.place, y, color);
   };
-  if (scene.own > 0) label_(ctx, 'with the counts of its shard', OWN.value, TABLE.head, RED);
-  if (scene.rule > 0) label_(ctx, 'with the counts of the whole index', RULE.value, TABLE.head, GREEN);
+  if (scene.own > 0) come(m ? m.own : 1, 'with the counts of its shard', OWN.value, TABLE.head, RED);
+  if (scene.rule > 0) come(m ? m.rule : 1, 'with the counts of the whole index', RULE.value, TABLE.head, GREEN);
+  // In motion each document fades and rises into its place as it comes, and the line of its shard with the first of
+  // them; the counts of a shard come in with their line as they come, where at rest each stands whole as soon as it
+  // comes.
   let y = TABLE.top, shown = 0;
   rows.forEach((shard, at) => {
-    if (shown < scene.documents) label_(ctx, at < scene.heads ? `${shard.name}: ${counted(shard.total, shard.found, query)}` : shard.name, X_NOTE, y, at < scene.heads ? INK : DIM);
+    if (shown < scene.documents) {
+      if (at < scene.heads) come(m ? Math.min(1, m.heads - at) : 1, `${shard.name}: ${counted(shard.total, shard.found, query)}`, X_NOTE, y, INK);
+      else come(m ? Math.min(1, m.documents - shown) : 1, shard.name, X_NOTE, y, DIM);
+    }
     y += TABLE.pitch;
     for (const document of shard.documents) {
       if (shown < scene.documents) {
-        label_(ctx, document.name, TABLE.name, y, INK);
-        label_(ctx, document.words.length ? document.words.join(' ') : 'none', TABLE.words, y, document.words.length === query.length ? INK : DIM);
-        if (scene.own > 0) scoreOf(document.own, y, OWN, scene.own, RED, shipped.names, document.name, scene.ownRanks);
-        if (scene.rule > 0) scoreOf(document.whole, y, RULE, scene.rule, GREEN, rule.names, document.name, scene.ruleRanks);
+        const p = m ? Math.min(1, m.documents - shown) : 1, lift = m ? away(p) : 0;
+        ctx.globalAlpha = p;
+        label_(ctx, document.name, TABLE.name, y + lift, INK);
+        label_(ctx, document.words.length ? document.words.join(' ') : 'none', TABLE.words, y + lift, document.words.length === query.length ? INK : DIM);
+        ctx.globalAlpha = 1;
+        if (scene.own > 0) scoreOf(document.own, y, OWN, scene.own, RED, shipped.names, document.name, scene.ownRanks, m ? m.own : 1);
+        if (scene.rule > 0) scoreOf(document.whole, y, RULE, scene.rule, GREEN, rule.names, document.name, scene.ruleRanks, m ? m.rule : 1);
       }
       shown += 1;
       y += TABLE.pitch;
@@ -223,19 +275,19 @@ export function drawScene(ctx, scene) {
     y += TABLE.gap;
   });
   // The counts of the whole index, and one document both ways.
-  if (scene.whole > 0) label_(ctx, `the whole index: ${counted(trace.total, trace.found, query)}`, X_NOTE, TABLE.whole, GREEN);
+  if (scene.whole > 0) come(scene.whole, `the whole index: ${counted(trace.total, trace.found, query)}`, X_NOTE, TABLE.whole, GREEN);
   if (scene.one > 0 && shipped.names.length) {
     const first = documentOf(trace, shipped.names[0]), right = documentOf(trace, rule.names[0]);
-    label_(ctx, first.name === right.name ? `${first.name} is first both ways: ${two(first.own)} with the counts of its shard, ${two(first.whole)} with those of the index`
+    come(scene.one, first.name === right.name ? `${first.name} is first both ways: ${two(first.own)} with the counts of its shard, ${two(first.whole)} with those of the index`
       : `${first.name}, ${several(first.words.length, 'word', 'words')}: ${two(first.own)} and ${two(first.whole)}; ${right.name}, ${several(right.words.length, 'word', 'words')}: ${two(right.own)} and ${two(right.whole)}`, X_NOTE, TABLE.one, INK);
   }
 
   // The practice variation.
-  say(scene.practice, 'practice: every shard sends its best 4, and not its share of 4', X_NOTE, 364, AMBER);
+  rise(scene.practice, 'practice: every shard sends its best 4, and not its share of 4', X_NOTE, 364, AMBER);
 
-  say(scene.shippedLine, `as shipped: ${bestOf(shipped)}`, X_NOTE, 386, RED);
-  say(scene.ruleLine, `with the rule: ${bestOf(rule)}`, X_NOTE, 404, GREEN);
-  say(scene.practiceLine, `practice: with shares the search gives ${named(practice.shipped.names)}; with 4 from each shard, ${named(practice.answer.names)}`, X_NOTE, 422, AMBER);
+  rise(scene.shippedLine, `as shipped: ${bestOf(shipped)}`, X_NOTE, 386, RED);
+  rise(scene.ruleLine, `with the rule: ${bestOf(rule)}`, X_NOTE, 404, GREEN);
+  rise(scene.practiceLine, `practice: with shares the search gives ${named(practice.shipped.names)}; with 4 from each shard, ${named(practice.answer.names)}`, X_NOTE, 422, AMBER);
 
   // The key.
   bar(29, 444, 18, 6, RED);
@@ -244,4 +296,6 @@ export function drawScene(ctx, scene) {
   label_(ctx, 'a score with the counts of the whole index', 355, 451);
   bar(778, 444, 18, 6, AMBER);
   label_(ctx, 'practice', 803, 451);
+  // The rings of the scene, over everything.
+  if (m) drawRings(ctx, m.rings, (each) => each.box);
 }

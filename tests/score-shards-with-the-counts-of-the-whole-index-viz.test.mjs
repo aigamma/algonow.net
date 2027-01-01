@@ -8,6 +8,8 @@ import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, counts, score, best, searchAsShipped, whole, fromShard, search, practiceSearch, matched, several, all, bestOf, alike, counted, named, documentOf, two, rowsOf, X_NOTE, TABLE, OWN,
   RULE, BAR, W, H, STEP_MS } from '../scenarios/score-shards-with-the-counts-of-the-whole-index/visuals/wholeCountsModel.js';
 
+import { DROP, CLOSE_IN, ease } from '../src/viz/lessonMotion.js';
+
 const from = (relative) => new URL(`../scenarios/score-shards-with-the-counts-of-the-whole-index/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(from('index.json'), 'utf8'));
 const expected = JSON.parse(fs.readFileSync(from('expected-trace.json'), 'utf8'));
@@ -24,10 +26,10 @@ function seeded(seed) {
   let state = seed;
   return () => { state = (state * 1103515245 + 12345) % 2147483648; return (Math.floor(state / 65536) % 10000 + 0.5) / 10000; };
 }
-// A context that writes down what is drawn: texts and filled boxes, and apart from them the boxes that clear the canvas.
+// A context that writes down what is drawn: texts, filled boxes and rings, and apart from them the boxes that clear the canvas.
 function recorder() {
   const calls = new Set();
-  const written = [], rects = [], clears = [];
+  const written = [], rects = [], clears = [], strokes = [];
   const state = { globalAlpha: 1 };
   const ctx = new Proxy({}, {
     get: (target, name) => (name === 'canvas' ? { width: W, height: H } : (...args) => {
@@ -35,13 +37,18 @@ function recorder() {
       if (name === 'fillText') written.push({ text: String(args[0]), x: args[1], y: args[2], color: state.fillStyle, alpha: state.globalAlpha, align: state.textAlign, font: state.font, base: state.textBaseline });
       if (name === 'fillRect' && args[2] === W && args[3] === H) clears.push([args[0], args[1], state.fillStyle, state.globalAlpha, written.length + rects.length]);
       if (name === 'fillRect' && !(args[2] === W && args[3] === H)) rects.push({ x: args[0], y: args[1], w: args[2], h: args[3], color: state.fillStyle });
+      if (name === 'rect') strokes.push({ x: args[0], y: args[1], w: args[2], h: args[3], color: state.strokeStyle, alpha: state.globalAlpha, width: state.lineWidth });
       return undefined;
     }),
     set: (target, name, value) => { state[name] = value; return true; },
   });
-  return { ctx, calls, written, rects, clears };
+  return { ctx, calls, written, rects, clears, strokes };
 }
-const drawn = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, of(seconds)); return out; };
+// The picture at rest, which the tests above read: the scene without its motion, as a reader with motion off sees it
+// at every moment; and the picture in motion.
+const resting = (seconds, of = scene) => ({ ...of(seconds), motion: undefined });
+const drawn = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, resting(seconds, of)); return out; };
+const moving = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, of(seconds)); return out; };
 // Places in the picture, worked out here. The line of the billing shard stands at 94 and its five documents at
 // 112, 130, 148, 166, and 184; the line of the api shard at 212 and its documents at 230 to 302. A row has the name
 // of a document at 42 and its words at 78. The score with the counts of its shard stands at 216, with a bar from
@@ -380,7 +387,8 @@ test('the final scene holds the ten documents with both scores, the counts, and 
   for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, scene(t));
   written.length = 0;
   drawScene(ctx, scene(timeline.duration));
-  assert.deepEqual([...calls].sort(), ['fillRect', 'fillText']);
+  // The animation also closes rings, each a path around a box, stroked.
+  assert.deepEqual([...calls].sort(), ['beginPath', 'fillRect', 'fillText', 'rect', 'stroke']);
   const said = written.map((entry) => entry.text);
   for (const text of ['download invoice: as shipped 1 of the best 3 has every word, with the rule 3 of 3', 'a row for each document: its words of the query, and its score with each of two sets of counts', 'with the counts of its shard',
     'with the counts of the whole index', 'billing: 5 documents, download in 4, invoice in 5', 'api: 5 documents, download in 1, invoice in 1', 'b1', 'download invoice', 'none', '1.79', '2.08', '0.00', '1st', '2nd', '3rd',
@@ -401,4 +409,298 @@ test('the final scene holds the ten documents with both scores, the counts, and 
     [[[0, 0, BG, 1, 0]], true, [[0, 0, BG, 1, 0]]], 'the canvas is cleared once, before anything is drawn; the heading is larger than every other text');
   const picture = (seconds) => { const out = drawn(seconds); return JSON.stringify([out.written, out.rects]); };
   assert.equal(picture(timeline.duration), picture(timeline.duration + 60), 'the still picture is the frame the animation rests on');
+});
+
+// ------------------------------------------------------------------ motion
+// Two pictures are the same where every text, bar and ring is the same, numbers to a millionth. A progress within a
+// billionth of its start or of its end is that start or that end; the step at t; how far a part of a step has come at
+// t, at an even pace over `duration` seconds from `from` seconds into its step; and a ring of a step at t: it closes
+// from CLOSE_IN px out in 0.3 seconds, holds, and fades in 0.4 seconds from 0.35 seconds after it came.
+const same = (one_, other_) => (Array.isArray(one_) ? Array.isArray(other_) && one_.length === other_.length && one_.every((each, index) => same(each, other_[index]))
+  : (typeof one_ === 'number' && typeof other_ === 'number' ? Math.abs(one_ - other_) < 1e-6 : one_ === other_));
+const pictureOf = (picture) => [picture.written.map((each) => [each.text, each.x, each.y, each.color, each.alpha, each.align, each.font]),
+  picture.rects.map((each) => [each.x, each.y, each.w, each.h, each.color]), picture.strokes.map((each) => [each.x, each.y, each.w, each.h, each.color, each.alpha, each.width]), picture.clears];
+const snapped = (p) => (p > 1 - 1e-9 ? 1 : (p < 1e-9 ? 0 : p));
+const stepAt = (line, t) => { const found = line.beats.findIndex((beat) => t < beat.start + beat.duration); return found < 0 ? line.beats.length - 1 : found; };
+const comeAt = (line, t, kind, from_, duration) => {
+  const of = line.beats.findIndex((beat) => beat.kind === kind), now = stepAt(line, Math.min(t, line.duration));
+  return now > of ? 1 : (now < of ? 0 : Math.max(0, Math.min(1, (Math.min(t, line.duration) - line.beats[of].start - from_) / duration)));
+};
+const ringAt = (line, t, kind, start, [x, top, wide, high], color) => {
+  const of = line.beats.findIndex((beat) => beat.kind === kind);
+  if (stepAt(line, Math.min(t, line.duration)) !== of) return [];
+  const local = Math.min(t, line.duration) - line.beats[of].start, close = snapped(Math.max(0, Math.min(1, (local - start) / 0.3))), gone = snapped(Math.max(0, Math.min(1, (local - (start + 0.35)) / 0.4)));
+  const out = CLOSE_IN * (1 - ease(close));
+  return close > 0 && gone < 1 ? [[x - out, top - out, wide + 2 * out, high + 2 * out, color, 1 - gone, 1.5]] : [];
+};
+const rings = (picture) => picture.strokes.map((each) => [each.x, each.y, each.w, each.h, each.color, each.alpha, each.width]);
+const awayOf = (p) => DROP * (1 - ease(p));
+const atIn = (c, kind, seconds) => c.line.beats.find((beat) => beat.kind === kind).start + seconds;
+const at = (kind, seconds) => beatOf(kind).start + seconds;
+// Where the picture draws each line of a shard and each document, walked here: a line, its documents 18 apart, and 10
+// more before the next line, over the shards and the documents the picture has room for. The line of a shard is drawn
+// once a document at or after it has come, so a shard with no document after the last one has no line. Each line
+// keeps which shard it is and how many documents come before it, and each row its document and its number.
+function layoutOf(traced) {
+  const rows = rowsOf(traced), count = rows.reduce((sum, shard) => sum + shard.documents.length, 0), lines = [], placed = [];
+  let y = 94, before = 0;
+  rows.forEach((shard) => {
+    if (before < count) lines.push({ shard, y, before });
+    y += 18;
+    for (const document of shard.documents) { placed.push({ document, y, index: before }); before += 1; y += 18; }
+    y += 10;
+  });
+  return { count, lines, placed, rowY: new Map(placed.map((row) => [row.document.name, row.y])) };
+}
+// Where the captions point in a run, worked out here: 3 px around a text at 6.3 px a character, from 11 px over its
+// foot to 3 px under it. The line of each shard with its counts, one after another from 2.3 seconds into the step of
+// the counts, 0.4 seconds apart; the places of the best three as shipped, at 446, from 2.7 seconds into the step of the
+// scores, 0.3 seconds apart, the place of a document the picture does not draw left out in its turn; the line of the
+// whole index, 1.3 seconds into its step; the places with the rule, at 760, as those as shipped; and in the step of one
+// document, the score with its shard, at 216, of the document first as shipped at 1.3 seconds, its score with the index,
+// at 530, at 1.7, and the score with the index of the document first with the rule at 2.1, where it is another.
+const scheduleOf = (traced) => {
+  const { lines, rowY } = layoutOf(traced), around = (x, y, text) => [x - 3, y - 11, 6.3 * text.length + 6, 14], out = [];
+  lines.forEach(({ shard, y }, number) => out.push(['counts', 2.3 + 0.4 * number, around(28, y, `${shard.name}: ${counted(shard.total, shard.found, traced.query)}`), RED]));
+  const places = (names, x, color, kind) => names.forEach((name, place) => { if (rowY.has(name)) out.push([kind, 2.7 + 0.3 * place, around(x, rowY.get(name), ['1st', '2nd', '3rd'][place]), color]); });
+  places(traced.shipped.names, 446, RED, 'shipped');
+  out.push(['whole', 1.3, around(28, 330, `the whole index: ${counted(traced.total, traced.found, traced.query)}`), GREEN]);
+  places(traced.rule.names, 760, GREEN, 'rule');
+  if (traced.shipped.names.length) {
+    const find = (name) => traced.shards.flatMap((shard) => shard.documents).find((document) => document.name === name);
+    const first = find(traced.shipped.names[0]), right = find(traced.rule.names[0]);
+    const on = (document, x, points, color, start) => { if (rowY.has(document.name)) out.push(['one', start, around(x, rowY.get(document.name), points.toFixed(2)), color]); };
+    on(first, 216, first.own, RED, 1.3);
+    on(first, 530, first.whole, GREEN, 1.7);
+    if (first.name !== right.name) on(right, 530, right.whole, GREEN, 2.1);
+  }
+  return out;
+};
+// The runs the motion is checked on: the lesson, and eight others. A third shard whose document comes first as shipped,
+// which the picture has no room for. Two shards whose document x1 comes first both ways. A query of one word, with five
+// documents. Two shards with no document at all. A shard with no document before a full one, and after it. The ten
+// documents of the lesson in one shard, of which the picture draws five. And no shard at all.
+const FULL = [doc('y1', 'download', 'invoice'), doc('y2', 'download')];
+const RUNS = [{ name: 'the lesson', traced: trace, line: timeline, of: scene },
+  { name: 'a third shard with the best document, not drawn', ...other({ shards: [...data.shards, { name: 'mobile', documents: [doc('m1', 'download', 'invoice'), doc('m2', 'app'), doc('m3', 'push'), doc('m4', 'login'), doc('m5', 'theme')] }] }) },
+  { name: 'the same document first both ways', ...other({ shards: [{ name: 'x', documents: [doc('x1', 'download', 'invoice'), doc('x2', 'download')] }, { name: 'y', documents: [doc('y1', 'invoice'), doc('y2', 'tax')] }] }) },
+  { name: 'a query of one word', ...other({ query: ['download'], shards: [{ name: 'x', documents: [doc('x1', 'download'), doc('x2', 'tax')] }, { name: 'y', documents: [doc('y1', 'download'), doc('y2', 'tax'), doc('y3', 'pdf')] }] }) },
+  { name: 'two shards with no document', ...other({ shards: [{ name: 'billing', documents: [] }, { name: 'api', documents: [] }] }) },
+  { name: 'an empty shard before a full one', ...other({ shards: [{ name: 'x', documents: [] }, { name: 'y', documents: FULL }] }) },
+  { name: 'an empty shard after a full one', ...other({ shards: [{ name: 'y', documents: FULL }, { name: 'x', documents: [] }] }) },
+  { name: 'one shard', ...other({ shards: [{ name: 'all', documents: data.shards.flatMap((shard) => shard.documents) }] }) }, { name: 'no shard at all', ...other({ shards: [] }) }];
+const runNamed = (name) => RUNS.find((each) => each.name === name);
+
+// The picture in motion at t, worked out from the picture at rest at t and from the trace: each document fades and
+// rises DROP px into its place as it comes, and the line of its shard with the first document at or after it; the
+// counts of a shard come in with their line as they come; the numbers of each set of scores fade and rise in with their
+// heading over the 0.4 seconds after the bars start; each bar has the eased share of its length; each place fades and
+// rises in as it comes; the line of the whole index and the line of one document come; each line below them rises into
+// its place as it fades in; and the rings close where the captions point. A text at no strength at all is not drawn.
+function inMotion(c, t) {
+  const rest = drawn(t, c.of), now = resting(t, c.of), { traced, line } = c, { count, lines, placed } = layoutOf(traced);
+  const lineAt = new Map(lines.map((each, number) => [each.y, { number, before: each.before }])), rowAt = new Map(placed.map((row) => [row.y, row]));
+  const documents = comeAt(line, t, 'start', 0.4, 2.4) * count, heads = comeAt(line, t, 'counts', 0.5, 1.6) * rowsOf(traced).length;
+  const ownShown = comeAt(line, t, 'shipped', 0.4, 0.4), ruleShown = comeAt(line, t, 'rule', 0.4, 0.4), lift = (each, p) => ({ ...each, y: each.y + awayOf(p), alpha: p });
+  const written = rest.written.map((each) => {
+    if (each.y < 60 || each.y > 440) return each;
+    if (each.y === 72) return lift(each, each.x === 216 ? ownShown : ruleShown);
+    if (each.y === 330) return lift(each, now.whole);
+    if (each.y === 346) return lift(each, now.one);
+    if (each.y >= 364) return { ...each, y: each.y + awayOf(each.alpha) };
+    if (lineAt.has(each.y)) { const { number, before } = lineAt.get(each.y); return lift(each, each.color === INK ? Math.min(1, heads - number) : Math.min(1, documents - before)); }
+    const { index } = rowAt.get(each.y);
+    if (each.x === 42 || each.x === 78) return lift(each, Math.min(1, documents - index));
+    if (each.x === 216) return lift(each, ownShown);
+    if (each.x === 530) return lift(each, ruleShown);
+    return lift(each, each.x === 446 ? now.ownRanks : now.ruleRanks);
+  });
+  const most = Math.max(0, ...placed.map(({ document }) => Math.max(document.own, document.whole)));
+  const rects = rest.rects.map((each) => {
+    if (each.y > 430 || each.color === READ) return each;
+    const { document } = rowAt.get(each.y + 9), [points, grown] = each.color === RED ? [document.own, now.own] : [document.whole, now.rule];
+    return { ...each, w: Math.round((most > 0 ? Math.round((180 * points) / most) : 0) * ease(grown)) };
+  });
+  return [written.filter((each) => each.alpha > 0).map((each) => [each.text, each.x, each.y, each.color, each.alpha, each.align, each.font]), rects.map((each) => [each.x, each.y, each.w, each.h, each.color]),
+    scheduleOf(traced).flatMap(([kind, start, box, color]) => ringAt(line, t, kind, start, box, color)), rest.clears];
+}
+
+test('in motion each document fades and rises into its place as it comes, the line of its shard with the first of them, and what is drawn after the rows stands at full strength', () => {
+  const table = (picture) => picture.written.filter((each) => each.x <= 78 && each.y > 80 && each.y < 320).map((each) => [each.text, each.y, each.alpha]);
+  // 1.456 seconds in, 0.44 of the way from 0.4 to 2.8 seconds: 4.4 of the 10 documents have come. The line of billing
+  // and four documents stand whole, and b5 is at 0.4 strength 8 * (1 - 4 * 0.4^3) = 5.952 px low, where at rest it
+  // stands whole.
+  const whole = [['billing', 94, 1], ['b1', 112, 1], ['download invoice', 112, 1], ['b2', 130, 1], ['download invoice', 130, 1], ['b3', 148, 1], ['download invoice', 148, 1], ['b4', 166, 1], ['invoice', 166, 1]];
+  assert.ok(same(table(moving(1.456)), [...whole, ['b5', 189.952, 0.4], ['download invoice', 189.952, 0.4]]), 'the fifth document rising in');
+  assert.ok(same(table(drawn(1.456)), [...whole, ['b5', 184, 1], ['download invoice', 184, 1]]), 'at rest it stands whole as soon as it comes');
+  // 1.696 seconds in, 5.4 documents: the line of api comes with a1, both at 0.4 strength 5.952 px low.
+  assert.ok(same(table(moving(1.696)).slice(11), [['api', 217.952, 0.4], ['a1', 235.952, 0.4], ['download', 235.952, 0.4]]), 'the line of a shard comes with its first document');
+  assert.ok(same(moving(1.456).written.filter((each) => each.y < 60 || each.y > 440).map((each) => each.alpha), [1, 1, 1, 1, 1]), 'the heading, its line and the key at full strength');
+});
+
+test('in motion the counts of each shard come in with its line, and red rings close on the line of each shard with its counts, one after the other', () => {
+  const heads = (picture) => picture.written.filter((each) => each.x === 28 && (each.y > 90 && each.y < 100 || each.y > 210 && each.y < 220)).map((each) => [each.text, each.y, each.color, each.alpha]);
+  // 0.82 seconds into the step, 0.2 of the way from 0.5 to 2.1 seconds: 0.4 of the two shards have their counts. The line
+  // of billing with its counts at 0.4 strength 5.952 px low, where at rest it stands whole, and the name of api alone.
+  assert.ok(same([heads(moving(at('counts', 0.82))), heads(drawn(at('counts', 0.82)))], [[['billing: 5 documents, download in 4, invoice in 5', 99.952, INK, 0.4], ['api', 212, DIM, 1]],
+    [['billing: 5 documents, download in 4, invoice in 5', 94, INK, 1], ['api', 212, DIM, 1]]]), 'the counts of billing coming in with its line');
+  assert.ok(same(heads(moving(at('counts', 1.62))), [['billing: 5 documents, download in 4, invoice in 5', 94, INK, 1], ['api: 5 documents, download in 1, invoice in 1', 217.952, INK, 0.4]]), 'and then those of api');
+  // From 2.3 seconds a red ring closes on the line of billing, 49 characters, and from 2.7 seconds on that of api, 45:
+  // 2.39 seconds in the first is 0.3 closed, 6 * (1 - 0.108) = 5.352 px out; 2.79 seconds in it is closed and 0.35 gone,
+  // and the second is 0.3 closed.
+  assert.ok(same([rings(moving(at('counts', 2.39))), rings(moving(at('counts', 2.79)))], [[[19.648, 77.648, 325.404, 24.704, RED, 1, 1.5]], [[25, 83, 314.7, 14, RED, 0.65, 1.5], [19.648, 195.648, 300.204, 24.704, RED, 1, 1.5]]]),
+    'the rings on the lines of the shards');
+  assert.deepEqual([rings(moving(at('counts', 2.29))), rings(moving(at('counts', 3.46))), drawn(at('counts', 2.79)).strokes], [[], [], []], 'none before the first comes, once the second is gone, or at rest');
+});
+
+test('in motion the bars as shipped grow with an ease, their numbers and heading fade and rise in, the places come, and red rings close on the places of the best three, one after the other', () => {
+  const widths = (picture, color) => picture.rects.filter((each) => each.color === color && each.y < 430).map((each) => each.w);
+  // 0.88 seconds into the step, 0.3 of the way from 0.4 to 2 seconds: each bar has an eased 4 * 0.3^3 = 0.108 of its
+  // length, where at rest it has 0.3. The bar of b1 is round(180 * 1.504077 / 2.079442) = 130 long in full, so 14, not
+  // 39, and that of b4 is 60, so 6, not 18.
+  assert.deepEqual([[0, 3].map((row) => widths(moving(at('shipped', 0.88)), RED)[row]), [0, 3].map((row) => widths(drawn(at('shipped', 0.88)), RED)[row])], [[14, 6], [39, 18]], 'the bars grow with an ease');
+  // 0.52 seconds in, 0.3 of the way from 0.4 to 0.8 seconds: the heading and the numbers at 0.3 strength 7.136 px low.
+  const column = (picture) => picture.written.filter((each) => each.x === 216 && each.y < 120).map((each) => [each.text, each.y, each.alpha]);
+  assert.ok(same([column(moving(at('shipped', 0.52))), column(drawn(at('shipped', 0.52)))], [[['with the counts of its shard', 79.136, 0.3], ['1.50', 119.136, 0.3]], [['with the counts of its shard', 72, 1], ['1.50', 112, 1]]]),
+    'the heading and the numbers rising in');
+  // 2.32 seconds in, 0.3 of the way from 2.2 to 2.6 seconds: 3rd for b1, 1st for a1, and 2nd for a2 at 0.3 strength.
+  const places = (picture) => picture.written.filter((each) => each.x === 446).map((each) => [each.text, each.y, each.alpha]);
+  assert.ok(same(places(moving(at('shipped', 2.32))), [['3rd', 119.136, 0.3], ['1st', 237.136, 0.3], ['2nd', 255.136, 0.3]]), 'the places rising in');
+  // From 2.7 seconds red rings close on 1st, 2nd and 3rd, 0.3 seconds apart: 3 px around 3 characters.
+  assert.ok(same([rings(moving(at('shipped', 2.79))), rings(moving(at('shipped', 3.09))), rings(moving(at('shipped', 3.39)))], [[[437.648, 213.648, 35.604, 24.704, RED, 1, 1.5]],
+    [[443, 219, 24.9, 14, RED, 0.9, 1.5], [437.648, 231.648, 35.604, 24.704, RED, 1, 1.5]], [[443, 219, 24.9, 14, RED, 0.15, 1.5], [443, 237, 24.9, 14, RED, 0.9, 1.5], [437.648, 95.648, 35.604, 24.704, RED, 1, 1.5]]]), 'the rings on the places');
+  assert.deepEqual([rings(moving(at('shipped', 2.69))), rings(moving(at('shipped', 4.06))), drawn(at('shipped', 3.39)).strokes], [[], [], []], 'none before the first comes, once the last is gone, or at rest');
+  assert.ok(same(results(moving(at('shipped', 3.1))).map((each) => [each.color, each.y, each.alpha]), [[RED, 393.744, 0.2]]), 'the result as shipped rising in');
+});
+
+test('in motion the line of the counts of the whole index comes, and a green ring closes on it', () => {
+  // 0.65 seconds into the step, 0.3 of the way from 0.5 to 1 second: the line at 0.3 strength 7.136 px low.
+  const wholeLine = (picture) => picture.written.filter((each) => each.y > 320 && each.y < 340).map((each) => [each.text, each.y, each.color, each.alpha]);
+  assert.ok(same([wholeLine(moving(at('whole', 0.65))), wholeLine(drawn(at('whole', 0.65)))], [[[WHOLE_LINE[0][0], 337.136, GREEN, 0.3]], [[WHOLE_LINE[0][0], 330, GREEN, 1]]]), 'the line rising in');
+  assert.ok(same([rings(moving(at('whole', 1.39))), rings(moving(at('whole', 1.89)))], [[[19.648, 313.648, 382.104, 24.704, GREEN, 1, 1.5]], [[25, 319, 371.4, 14, GREEN, 0.4, 1.5]]]), 'the ring on the line, 58 characters');
+  assert.deepEqual([rings(moving(at('whole', 1.29))), rings(moving(at('whole', 2.06))), drawn(at('whole', 1.39)).strokes], [[], [], []], 'none before it comes, once it is gone, or at rest');
+});
+
+test('in motion the bars with the rule grow with an ease, their numbers and heading fade and rise in, the places come, and green rings close on the places of the best three, one after the other', () => {
+  const widths = (picture) => picture.rects.filter((each) => each.color === GREEN && each.y < 430).map((each) => each.w);
+  // 0.88 seconds into the step the bars at 0.108 of their lengths: b1, the best score of all, round(180 * 0.108) = 19,
+  // where at rest 54; b4, 85 in full, 9; and a1, 95 in full, 10.
+  assert.deepEqual([[0, 3, 5].map((row) => widths(moving(at('rule', 0.88)))[row]), widths(drawn(at('rule', 0.88)))[0]], [[19, 9, 10], 54], 'the bars grow with an ease');
+  const column = (picture) => picture.written.filter((each) => each.x === 530 && each.y < 120).map((each) => [each.text, each.y, each.alpha]);
+  assert.ok(same(column(moving(at('rule', 0.52))), [['with the counts of the whole index', 79.136, 0.3], ['2.08', 119.136, 0.3]]), 'the heading and the numbers rising in');
+  const places = (picture) => picture.written.filter((each) => each.x === 760).map((each) => [each.text, each.y, each.alpha]);
+  assert.ok(same(places(moving(at('rule', 2.32))), [['1st', 119.136, 0.3], ['2nd', 137.136, 0.3], ['3rd', 155.136, 0.3]]), 'the places rising in');
+  assert.ok(same([rings(moving(at('rule', 2.79))), rings(moving(at('rule', 3.09)))], [[[751.648, 95.648, 35.604, 24.704, GREEN, 1, 1.5]], [[757, 101, 24.9, 14, GREEN, 0.9, 1.5], [751.648, 113.648, 35.604, 24.704, GREEN, 1, 1.5]]]), 'the rings on the places');
+  assert.deepEqual([rings(moving(at('rule', 2.69))), rings(moving(at('rule', 4.06))), drawn(at('rule', 3.09)).strokes], [[], [], []], 'none before the first comes, once the last is gone, or at rest');
+  assert.ok(same(results(moving(at('rule', 3.1))).map((each) => [each.color, each.y, each.alpha]), [[RED, 386, 1], [GREEN, 411.744, 0.2]]), 'the result of the rule rising in');
+});
+
+test('in motion the line of one document comes, red and green rings close on the two scores of the document first as shipped, and a green ring on the score with the rule of the document first with the rule', () => {
+  const oneLine = (picture) => picture.written.filter((each) => each.y > 340 && each.y < 360).map((each) => [each.text, each.y, each.alpha]);
+  assert.ok(same(oneLine(moving(at('one', 0.65))), [[ONE_LINE[0][0], 353.136, 0.3]]), 'the line rising in');
+  // From 1.3 seconds a red ring on 1.79, the score of a1 with its shard; from 1.7 seconds a green ring on 1.10, its
+  // score with the index; and from 2.1 seconds a green ring on 2.08, the score of b1 with the index.
+  assert.ok(same([rings(moving(at('one', 1.39))), rings(moving(at('one', 1.79))), rings(moving(at('one', 2.19)))], [[[207.648, 213.648, 41.904, 24.704, RED, 1, 1.5]],
+    [[213, 219, 31.2, 14, RED, 0.65, 1.5], [521.648, 213.648, 41.904, 24.704, GREEN, 1, 1.5]], [[527, 219, 31.2, 14, GREEN, 0.65, 1.5], [521.648, 95.648, 41.904, 24.704, GREEN, 1, 1.5]]]), 'the rings on the scores');
+  assert.deepEqual([rings(moving(at('one', 1.29))), rings(moving(at('one', 2.86))), drawn(at('one', 1.79)).strokes], [[], [], []], 'none before the first comes, once the last is gone, or at rest');
+});
+
+test('in motion the practice line and the result of the practice variation rise in', () => {
+  // The practice line 0.5 seconds into its step at 0.2 strength 7.744 px low, and its result 2.78 seconds in at 0.36
+  // strength 6.507008 px low.
+  assert.ok(same([moving(at('practice', 0.5)).written.filter((each) => each.color === AMBER && each.y > 360 && each.y < 380).map((each) => [each.y, each.alpha]), results(moving(at('practice', 2.78))).map((each) => [each.color, each.y, each.alpha])],
+    [[[371.744, 0.2]], [[RED, 386, 1], [GREEN, 404, 1], [AMBER, 428.507008, 0.36]]]), 'the practice line and its result rising in');
+});
+
+test('in the other runs the rings close only on what the picture draws, in their turns, and the rows come at the pace of their number', () => {
+  const at_ = (name, kind, seconds) => rings(moving(atIn(runNamed(name), kind, seconds), runNamed(name).of));
+  // A third shard: m1 comes first as shipped in mobile, which the picture has no room for, so no ring closes at 2.7
+  // seconds, and the rings on 2nd for a1 and 3rd for a2 come at 3.0 and 3.3; only the two shards drawn get a ring on
+  // their line, the second at 2.7 seconds; and in the step of one document only the green ring on 2.08 of b1 comes.
+  const third = 'a third shard with the best document, not drawn';
+  assert.ok(same([at_(third, 'shipped', 2.79), at_(third, 'shipped', 3.09), at_(third, 'shipped', 3.39), at_(third, 'counts', 3.19), at_(third, 'one', 1.39), at_(third, 'one', 1.79), at_(third, 'one', 2.19)],
+    [[], [[437.648, 213.648, 35.604, 24.704, RED, 1, 1.5]], [[443, 219, 24.9, 14, RED, 0.9, 1.5], [437.648, 231.648, 35.604, 24.704, RED, 1, 1.5]], [[25, 201, 289.5, 14, RED, 0.65, 1.5]], [], [], [[521.648, 95.648, 41.904, 24.704, GREEN, 1, 1.5]]]),
+    'a third shard');
+  // x1 first both ways: the line of y stands at 158; the places as shipped are 1st for x1 at 112, 2nd for y1 at 176 and
+  // 3rd for x2 at 130; and in the step of one document a red ring on 1.79 and a green one on 2.20 of x1, and no third.
+  const both = 'the same document first both ways';
+  assert.ok(same([at_(both, 'counts', 2.79), at_(both, 'shipped', 3.39), at_(both, 'one', 1.39), at_(both, 'one', 2.19)],
+    [[[25, 83, 276.9, 14, RED, 0.65, 1.5], [19.648, 141.648, 287.604, 24.704, RED, 1, 1.5]], [[443, 101, 24.9, 14, RED, 0.15, 1.5], [443, 165, 24.9, 14, RED, 0.9, 1.5], [437.648, 113.648, 35.604, 24.704, RED, 1, 1.5]],
+      [[207.648, 95.648, 41.904, 24.704, RED, 1, 1.5]], [[527, 101, 31.2, 14, GREEN, 0.65, 1.5]]]), 'the same document first both ways');
+  // Two shards with no document: no line is drawn, so no ring closes in the step of the counts, and none on a place; the
+  // ring on the line of the whole index, 57 characters, closes all the same.
+  const none = 'two shards with no document';
+  assert.ok(same([at_(none, 'counts', 2.39), at_(none, 'counts', 2.79), at_(none, 'shipped', 2.79), at_(none, 'whole', 1.39), at_(none, 'one', 1.39)], [[], [], [], [[19.648, 313.648, 375.804, 24.704, GREEN, 1, 1.5]], []]), 'two shards with no document');
+  // No shard at all: the line of the whole index says 0 documents, 28 characters, and its ring closes all the same.
+  assert.ok(same(at_('no shard at all', 'whole', 1.39), [[19.648, 313.648, 193.104, 24.704, GREEN, 1, 1.5]]), 'no shard at all');
+  // One shard: its counts come at the pace of one, 0.82 seconds in at 0.2 strength 7.744 px low, and a single ring closes
+  // on its line, 46 characters.
+  const single = runNamed('one shard');
+  assert.ok(same([moving(atIn(single, 'counts', 0.82), single.of).written.filter((each) => each.x === 28 && each.y > 90 && each.y < 110).map((each) => [each.text, each.y, each.alpha]), at_('one shard', 'counts', 2.39), at_('one shard', 'counts', 2.79)],
+    [[['all: 10 documents, download in 5, invoice in 6', 101.744, 0.2]], [[19.648, 77.648, 306.504, 24.704, RED, 1, 1.5]], [[25, 83, 295.8, 14, RED, 0.65, 1.5]]]), 'one shard');
+  // Its rows come at the pace of the five documents the picture draws, not of all ten: 1.072 seconds in, 0.28 of the
+  // way, 1.4 documents, and b2 at 0.4 strength 5.952 px low.
+  assert.ok(same(moving(atIn(single, 'start', 1.072), single.of).written.filter((each) => each.x <= 78 && each.y > 80 && each.y < 320).map((each) => [each.text, each.y, each.alpha]),
+    [['all', 94, 1], ['b1', 112, 1], ['download invoice', 112, 1], ['b2', 135.952, 0.4], ['download invoice', 135.952, 0.4]]), 'the rows of one shard at the pace of the five drawn');
+  // A shard with no document before a full one: its line stands at 94 and gets its ring, and the line of y at 122, its
+  // documents at 140 and 158; after a full one it has no line and no ring.
+  assert.ok(same([at_('an empty shard before a full one', 'counts', 2.79), at_('an empty shard before a full one', 'shipped', 3.09), at_('an empty shard after a full one', 'counts', 2.79), at_('an empty shard after a full one', 'counts', 3.19)],
+    [[[25, 83, 276.9, 14, RED, 0.65, 1.5], [19.648, 105.648, 287.604, 24.704, RED, 1, 1.5]], [[443, 129, 24.9, 14, RED, 0.9, 1.5], [437.648, 141.648, 35.604, 24.704, RED, 1, 1.5]], [[25, 83, 276.9, 14, RED, 0.65, 1.5]], []]),
+    'an empty shard before and after a full one');
+  // The rows at the pace of their number: with two documents, 0.88 seconds in, 0.2 of the way, 0.4 of a document has
+  // come, and both lines come with y1, all at 0.4 strength 5.952 px low.
+  const first = runNamed('an empty shard before a full one');
+  assert.ok(same(moving(atIn(first, 'start', 0.88), first.of).written.filter((each) => each.x <= 78 && each.y > 80 && each.y < 320).map((each) => [each.text, each.y, each.alpha]),
+    [['x', 99.952, 0.4], ['y', 127.952, 0.4], ['y1', 145.952, 0.4], ['download invoice', 145.952, 0.4]]), 'the rows at the pace of their number');
+});
+
+test('the whole picture in motion is the picture at rest moved as the steps say, with every ring where the captions point, in every run', () => {
+  // What each run is, worked out by hand: the shards and the documents the picture draws, the first as shipped and the
+  // first with the rule, and the number of its rings.
+  assert.deepEqual(RUNS.map((c) => [c.name, rowsOf(c.traced).length, layoutOf(c.traced).count, c.traced.shipped.names[0] ?? '', c.traced.rule.names[0] ?? '', scheduleOf(c.traced).length]),
+    [['the lesson', 2, 10, 'a1', 'b1', 12], ['a third shard with the best document, not drawn', 2, 10, 'm1', 'b1', 9], ['the same document first both ways', 2, 4, 'x1', 'x1', 11], ['a query of one word', 2, 5, 'y1', 'x1', 12],
+      ['two shards with no document', 2, 0, '', '', 1], ['an empty shard before a full one', 2, 2, 'y1', 'y1', 9], ['an empty shard after a full one', 2, 2, 'y1', 'y1', 8], ['one shard', 1, 5, 'b1', 'b1', 10],
+      ['no shard at all', 0, 0, '', '', 1]], 'what each run is');
+  let count = 0, held = 0, moved = 0;
+  for (const c of RUNS) {
+    const every = c.name === 'the lesson' ? 0.02 : 0.05;
+    for (let step = 0; step * every <= c.line.duration + 1e-9; step += 1) {
+      const t = Math.min(step * every, c.line.duration), picture = moving(t, c.of), expected = inMotion(c, t);
+      assert.ok(same(pictureOf(picture), expected), `${c.name} at ${t.toFixed(2)}`);
+      count += 1;
+      if (picture.strokes.length) held += 1;
+      if (!same(pictureOf(picture), pictureOf(drawn(t, c.of)))) moved += 1;
+    }
+  }
+  assert.equal(count, 1501 + 8 * 601, 'every moment counted');
+  assert.ok(held > 900 && moved > 2550, `${held} moments with a ring, ${moved} in motion`);
+});
+
+test('every step starts and ends on the picture at rest, with no ring, in every run, and the picture at rest never has a ring', () => {
+  const calls = new Set();
+  for (const c of RUNS) {
+    for (const beat of c.line.beats) {
+      for (const t of [beat.start, beat.start + beat.duration - 1e-6]) {
+        const picture = moving(t, c.of);
+        assert.ok(same(pictureOf(picture), pictureOf(drawn(t, c.of))) && picture.strokes.length === 0, `${c.name}, the ${beat.kind} step at ${t.toFixed(2)}`);
+        for (const name of picture.calls) calls.add(name);
+      }
+    }
+    for (let t = 0; t <= c.line.duration; t += 0.05) { assert.equal(drawn(t, c.of).strokes.length, 0, `${c.name} at rest at ${t.toFixed(2)}`); for (const name of moving(t, c.of).calls) calls.add(name); }
+  }
+  assert.deepEqual([...calls].sort(), ['beginPath', 'fillRect', 'fillText', 'rect', 'stroke'], 'the calls the picture makes');
+});
+
+test('the picture at rest stands whole as each part comes, as a reader with motion off sees it', () => {
+  // Mid-fade at rest: every document that has come whole, the counts of a shard whole with its line, the heading and the
+  // numbers whole as the bars start, each place whole, the two lines whole, and the practice line in its place at its
+  // strength.
+  const table = drawn(1.456).written.filter((each) => each.x <= 78 && each.y > 80 && each.y < 320).map((each) => [each.y, each.alpha]);
+  assert.ok(same(table, [[94, 1], [112, 1], [112, 1], [130, 1], [130, 1], [148, 1], [148, 1], [166, 1], [166, 1], [184, 1], [184, 1]]), 'the documents');
+  const heads = drawn(at('counts', 0.82)).written.filter((each) => each.x === 28 && each.y > 80 && each.y < 320).map((each) => [each.y, each.color, each.alpha]);
+  const numbers = drawn(at('shipped', 0.52)).written.filter((each) => each.x === 216).map((each) => [each.y, each.alpha]);
+  const places = drawn(at('shipped', 2.32)).written.filter((each) => each.x === 446).map((each) => [each.y, each.alpha]);
+  assert.ok(same([heads, numbers, places], [[[94, INK, 1], [212, DIM, 1]], [72, ...ROWS].map((y) => [y, 1]), [[112, 1], [230, 1], [248, 1]]]), 'the counts, the numbers and the places');
+  const lines = [drawn(at('whole', 0.65)), drawn(at('one', 0.65)), drawn(at('practice', 0.5))].map((picture) => picture.written.filter((each) => each.y > 320 && each.y < 380).map((each) => [each.y, each.alpha]));
+  assert.ok(same(lines, [[[330, 1]], [[330, 1], [346, 1]], [[330, 1], [346, 1], [364, 0.2]]]), 'the line of the whole index, the line of one document, and the practice line');
 });

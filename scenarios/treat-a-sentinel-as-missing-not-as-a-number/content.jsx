@@ -231,10 +231,15 @@ export const content = {
           it. Then the -1 are struck out one by one, and a green dot moves from each ring to
           the mean of the ratings that are present: three dots end to the right of the line,
           and one answer gets no dot at all. Lines at the bottom give both results and the
-          result of the practice variation. Step through with the buttons. The figure rests
-          for two minutes before it plays again, and the motion setting in the site header can
-          slow or stop it. Every result comes from the same functions run in the browser and
-          is compared with the Python run.
+          result of the practice variation. In motion, the answers rise in one after another,
+          the red rings close in on the means as shipped, the line at 4.0 grows down, each
+          strike is drawn across its box in turn, and the dots slide; rings close on both
+          means of refund steps, on the answer kept as shipped, on the answer with no rating,
+          and on the two answers that shipped drops and the rule keeps; and each text rises in
+          as it comes. Step through with the buttons. The figure rests for two minutes before
+          it plays again, and the motion setting in the site header can slow or stop it.
+          Every result comes from the same functions run in the browser and is compared with
+          the Python run.
         </span>
       </figcaption>
     </figure>

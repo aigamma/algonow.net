@@ -45,7 +45,6 @@ const NOT_YET_ANIMATED = new Set([
   'start-every-trial-from-a-fresh-copy-of-the-weights',
   'stop-generating-when-the-client-has-gone', 
   'take-weight-decay-out-of-the-gradient',
-  'treat-a-sentinel-as-missing-not-as-a-number',
   'turn-top-log-probabilities-into-soft-labels', 
   'verify-quote-playback-window',
 ]);

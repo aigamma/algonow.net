@@ -5,6 +5,7 @@
 // reading-pace timeline, and turned into a drawable scene for any moment.
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
+import { ease, away, ringsFor, drawRings, CLOSE_IN } from '../../../src/viz/lessonMotion.js';
 
 export const W = 900;
 export const H = 486;
@@ -93,6 +94,24 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const finished = t >= timeline.duration;
   const indexOf = (kind) => timeline.beats.findIndex((b) => b.kind === kind);
   const state = (kind, from, duration) => (beatIndex > indexOf(kind) ? 1 : (beatIndex === indexOf(kind) ? ramp(local, from, duration) : 0));
+  // Rings close where the two readings part, 3 px around a text at 6.3 px a character, from 11 px over its foot to 3 px
+  // under it: red on the mean as shipped of the first answer whose sentinels pull its mean, as that mean comes; white on
+  // each answer kept as shipped, as the decisions come; green on the mean of that first answer by the rule and on each
+  // answer with no rating, as the means by the rule come; and, as each result comes, on each decision that the rule
+  // turns: red as shipped, green by the rule.
+  const [rings, ring] = ringsFor(beat.kind, local), { rows } = trace, size = rows.length;
+  const around = (x, index, text) => ({ box: [x - 3, rowY(index) - 11, 6.3 * text.length + 6, 14] });
+  const first = rows.findIndex((row) => row.mean !== null && row.mean !== row.shipped);
+  ring(around(X_SHIPPED, first, two(rows[first].shipped)), RED, 'shipped', 1.1 + (2.4 * first) / size);
+  rows.forEach((row, index) => {
+    if (row.keptShipped) ring(around(X_SHIPPED + 44, index, 'keep'), INK, 'line', 1.2);
+    if (index === first) ring(around(X_RULED, index, `${two(row.mean)} from ${row.count}`), GREEN, 'ruled', 2.9);
+    if (row.mean === null) ring(around(X_RULED, index, 'no rating'), GREEN, 'ruled', 2.9);
+    if (row.kept !== row.keptShipped) {
+      ring(around(X_SHIPPED + 44, index, row.keptShipped ? 'keep' : 'drop'), RED, 'totals', 0.5);
+      ring(around(X_RULED + 86, index, row.kept ? 'keep' : 'drop'), GREEN, 'totals', 1.4);
+    }
+  });
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace,
     // How many answers are shown so far, from the top.
     rows: state('ratings', 0.4, 3.0) * trace.rows.length,
@@ -109,6 +128,8 @@ export function sceneAt(timeline, trace, data, elapsed) {
     shippedLine: state('totals', 0.5, 0.5),
     ruleLine: state('totals', 1.4, 0.5),
     practiceLine: state('practice', 0.6, 0.5),
+    // In motion: the rings; every other motion follows the parts of the picture at rest.
+    motion: { rings },
     finished };
 }
 
@@ -146,6 +167,9 @@ export function drawScene(ctx, scene) {
   const { trace } = scene;
   const { rows } = trace;
   const last = rows.length - 1;
+  // In motion a text that fades in rises DROP px into its place as it does.
+  const m = scene.motion;
+  const rise = (alpha, text, x, y, color, size = 10.5, align = 'left') => say(alpha, text, x, y + (m ? away(alpha) : 0), color, size, align);
   label(ctx, `${rows.length === 6 ? 'six' : rows.length} answers and their ratings: ${trace.missing} stands for no rating, and an answer is kept from a mean of ${trace.keep.toFixed(1)}`, X_NAME, 30, INK, 13);
   label(ctx, 'a box is what the export holds for one user; a ring and a dot on the line are the mean of an answer, in stars', X_NAME, 50, DIM);
   label(ctx, 'exported', X_CELL, 84, DIM);
@@ -158,16 +182,16 @@ export function drawScene(ctx, scene) {
   if (scene.line > 0) {
     ctx.globalAlpha = scene.line;
     ctx.fillStyle = INK;
-    ctx.fillRect(starX(trace.keep), 96, 1, rowY(last) - 96 + 10);
+    ctx.fillRect(starX(trace.keep), 96, 1, (rowY(last) - 96 + 10) * (m ? ease(scene.line) : 1));
     ctx.globalAlpha = 1;
-    say(scene.line, `kept from ${trace.keep.toFixed(1)}`, starX(trace.keep), 84, INK, 10.5, 'center');
+    rise(scene.line, `kept from ${trace.keep.toFixed(1)}`, starX(trace.keep), 84, INK, 10.5, 'center');
   }
 
   let order = 0;       // the place of a sentinel among all sentinels, in reading order
   rows.forEach((row, index) => {
     const appear = clamp01(scene.rows - index);
     if (appear <= 0) { order += row.ratings.filter((value) => value === trace.missing).length; return; }
-    const y = rowY(index);
+    const lift = m ? away(appear) : 0, y = rowY(index) + lift;
     ctx.globalAlpha = appear;
     label(ctx, row.answer, X_NAME, y, INK);
     row.ratings.forEach((value, place) => {
@@ -179,11 +203,13 @@ export function drawScene(ctx, scene) {
       const out = scene.struck >= order + 1 - 1e-9;
       label(ctx, String(value), x + CELL_W / 2, y, out ? DIM : (scene.counted > 0 ? RED : INK), 10.5, 'center');
       if (out) { ctx.fillStyle = DIM; ctx.fillRect(x + 4, y - 4, CELL_W - 8, 1); }
+      // In motion the strike is drawn across the box, from the left, as the turn of the sentinel comes.
+      else if (m && scene.struck > order) { ctx.fillStyle = DIM; ctx.fillRect(x + 4, y - 4, (CELL_W - 8) * ease(scene.struck - order), 1); }
       order += 1;
     });
     // The line of stars of this answer.
     ctx.fillStyle = TRACK;
-    ctx.fillRect(X0, lineY(index), (HIGH - LOW) * PX, 1);
+    ctx.fillRect(X0, lineY(index) + lift, (HIGH - LOW) * PX, 1);
     ctx.globalAlpha = 1;
 
     // As shipped: a ring at the mean of the list as exported, and the mean as a number.
@@ -194,29 +220,29 @@ export function drawScene(ctx, scene) {
       ctx.strokeStyle = RED;
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(starX(row.shipped), lineY(index), RING, 0, Math.PI * 2);
+      ctx.arc(starX(row.shipped), lineY(index), RING + (m ? CLOSE_IN * (1 - ease(ring)) : 0), 0, Math.PI * 2);
       ctx.stroke();
       ctx.lineWidth = 1;
       ctx.globalAlpha = 1;
-      say(ring, two(row.shipped), X_SHIPPED, y, wrong ? RED : DIM);
+      rise(ring, two(row.shipped), X_SHIPPED, y, wrong ? RED : DIM);
     }
-    say(scene.decided, row.keptShipped ? 'keep' : 'drop', X_SHIPPED + 44, y, wrong ? RED : DIM);
+    rise(scene.decided, row.keptShipped ? 'keep' : 'drop', X_SHIPPED + 44, y, wrong ? RED : DIM);
 
     // By the rule: a dot that moves from the mean as shipped to the mean of the ratings that are present.
     if (scene.slide > 0 && row.mean !== null) {
       ctx.fillStyle = GREEN;
       ctx.beginPath();
-      ctx.arc(starX(row.shipped + (row.mean - row.shipped) * scene.slide), lineY(index), DOT, 0, Math.PI * 2);
+      ctx.arc(starX(row.shipped + (row.mean - row.shipped) * (m ? ease(scene.slide) : scene.slide)), lineY(index), DOT, 0, Math.PI * 2);
       ctx.fill();
     }
-    say(scene.ruled, row.mean === null ? 'no rating' : `${two(row.mean)} from ${row.count}`, X_RULED, y, GREEN);
-    say(scene.ruled, row.kept ? 'keep' : 'drop', X_RULED + 86, y, GREEN);
+    rise(scene.ruled, row.mean === null ? 'no rating' : `${two(row.mean)} from ${row.count}`, X_RULED, y, GREEN);
+    rise(scene.ruled, row.kept ? 'keep' : 'drop', X_RULED + 86, y, GREEN);
   });
 
   const { practice } = trace;
-  say(scene.shippedLine, `as shipped: ${trace.keptShipped} of ${rows.length} answers kept; every ${trace.missing} counted as a rating, in ${trace.gaps} of ${trace.cells} values`, X_NAME, 386, RED);
-  say(scene.ruleLine, `by the rule: ${trace.kept} of ${rows.length} answers kept; answers with no rating at all, and so with no mean: ${trace.unrated}`, X_NAME, 404, GREEN);
-  say(scene.practiceLine, `practice: a second source writes 0 for no rating; with both sentinels known, ${practice.kept} of ${practice.answers} answers kept, and not ${practice.keptShipped}`, X_NAME, 422, AMBER);
+  rise(scene.shippedLine, `as shipped: ${trace.keptShipped} of ${rows.length} answers kept; every ${trace.missing} counted as a rating, in ${trace.gaps} of ${trace.cells} values`, X_NAME, 386, RED);
+  rise(scene.ruleLine, `by the rule: ${trace.kept} of ${rows.length} answers kept; answers with no rating at all, and so with no mean: ${trace.unrated}`, X_NAME, 404, GREEN);
+  rise(scene.practiceLine, `practice: a second source writes 0 for no rating; with both sentinels known, ${practice.kept} of ${practice.answers} answers kept, and not ${practice.keptShipped}`, X_NAME, 422, AMBER);
 
   // The key.
   let x = X_NAME;
@@ -233,4 +259,6 @@ export function drawScene(ctx, scene) {
   ctx.fillStyle = DIM; ctx.fillRect(x, 447, 16, 1);
   label(ctx, 'struck out: no rating', x + 24, 451);
   ctx.globalAlpha = 1;
+  // The rings of the scene, over everything.
+  if (m) drawRings(ctx, m.rings, (each) => each.box);
 }

@@ -231,8 +231,16 @@ export const content = {
           drawn for the first request for each prompt only. Then the other requests are drawn: a
           thin line from the arrival to the end of the call that the request waits for, or a small
           square for an answer from the cache. Counts beside each panel give the model calls and the
-          waiting, and the last step gives the result of the practice variation. Step through with
-          the buttons. The figure rests for two minutes before it plays again, and the motion
+          waiting, and the last step gives the result of the practice variation. In motion, the
+          requests rise into their rows with the marks of their arrival, the bars and the thin lines
+          grow, and the small squares, the counts and the practice line rise in; red rings close
+          around the first call for the refund policy and the five calls that start before it is
+          done, a red ring closes on the count as shipped and white rings around the three answers
+          from the cache as shipped, green rings close around the two calls with the rule, a white
+          ring closes around the wait that is answered the most sooner than its call as shipped and
+          then a red ring around that call, and with the totals a red ring closes on the count as
+          shipped and a green ring on the count with the rule. Step through with the buttons. The
+          figure rests for two minutes before it plays again, and the motion
           setting in the site header can slow or stop it. Every result comes from the same functions
           run in the browser and is compared with the Python run.
         </span>

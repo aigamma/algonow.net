@@ -170,10 +170,11 @@ export function stepsTo(points, frontNames, last) {
   return corners;
 }
 
-// Where the name of a configuration stands beside its point, so that no two names meet.
+// Where the name of a configuration stands beside its point, so that no two names meet. medium-rag-8k's stands below
+// the dashed line of the target, which runs 6.39 px under its point, and clear of the red line from large.
 export const NAME_AT = {
   small: [-9, 4, 'right'], 'small-rag': [-9, 4, 'right'], 'small-rag-8k': [9, 14, 'left'], medium: [9, 15, 'left'],
-  'medium-rag': [0, -14, 'center'], 'medium-rag-8k': [9, 12, 'left'], large: [9, 4, 'left'], 'large-rag': [0, -14, 'center'],
+  'medium-rag': [0, -14, 'center'], 'medium-rag-8k': [9, 18, 'left'], large: [9, 4, 'left'], 'large-rag': [0, -14, 'center'],
 };
 
 function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {

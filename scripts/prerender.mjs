@@ -16,7 +16,7 @@ import {
   SITE_NAME,
   SOCIAL_CARD,
 } from '../src/data/puzzles.js';
-import { CONNECTED_SITES, CREATOR_LINK, HEADER_LINKS } from '../src/data/site-chrome.js';
+import { AUTHOR_NOTICE, CONNECTED_SITES, HEADER_LINKS } from '../src/data/site-chrome.js';
 
 const ATLAS = 'src/data/atlas';
 const OUT = 'dist';
@@ -152,7 +152,7 @@ ${og}${head}${counter}</head><body>
 <nav class="crumbs">${crumbs.map((c) => (c.href ? `<a href="${c.href}">${esc(c.label)}</a>` : `<span>${esc(c.label)}</span>`)).join('<i aria-hidden="true">/</i>')}</nav>
 ${body}
 </main>
-<footer class="df"><p>Preserved classic algorithm reference. <a href="/legacy/">Legacy lessons ▸</a> · <a href="/">AI engineering in Python ▸</a> · <a href="/stats/">Stats</a></p><a class="fa" href="${CREATOR_LINK.href}">${CREATOR_LINK.label}</a>${counter ? menu : ''}</footer>
+<footer class="df"><p>Preserved classic algorithm reference. <a href="/legacy/">Legacy lessons ▸</a> · <a href="/">AI engineering in Python ▸</a> · <a href="/stats/">Stats</a></p><span class="fa">${esc(AUTHOR_NOTICE)}</span>${counter ? menu : ''}</footer>
 </body></html>`;
 }
 

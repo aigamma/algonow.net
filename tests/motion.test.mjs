@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { CREATOR_LINK, HEADER_LINKS } from '../src/data/site-chrome.js';
+import { AUTHOR_NOTICE, CONNECTED_SITES, HEADER_LINKS } from '../src/data/site-chrome.js';
 
 let nonce = 0;
 // Each import gets a fresh module instance, because the level is memoized.
@@ -248,8 +248,11 @@ test('SiteShell and the motion control render with no browser present', async (t
         `${link.label} carries its ${link.tone} pill tone`,
       );
     }
-    assert.ok(html.includes(`href="${CREATOR_LINK.href}"`), 'the creator footer links to About');
-    assert.ok(html.includes(CREATOR_LINK.label), 'the creator footer carries the standard credit');
+    assert.ok(html.includes(`<span class="site-footer-author">${AUTHOR_NOTICE}</span>`));
+    const menu = html.match(/<nav aria-label="Connected sites">(.+?)<\/nav>/)?.[1] ?? '';
+    for (const host of CONNECTED_SITES) {
+      assert.ok(menu.includes(`href="https://${host}/"`), `${host} stays in Connected sites`);
+    }
   } finally {
     fs.rmSync(outfile, { force: true });
   }

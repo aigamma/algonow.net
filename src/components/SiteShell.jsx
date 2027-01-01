@@ -1,5 +1,5 @@
 import MotionControl from './MotionControl.jsx';
-import { CREATOR_LINK, HEADER_LINKS, CONNECTED_SITES } from '../data/site-chrome.js';
+import { AUTHOR_NOTICE, HEADER_LINKS, CONNECTED_SITES } from '../data/site-chrome.js';
 
 export function Wordmark() {
   return (
@@ -41,9 +41,7 @@ export default function SiteShell({ children }) {
             <a href="https://www.python.org" rel="noopener">Python</a>
           </span>
           <a href="/stats/">Stats</a>
-          <a className="site-footer-author" href={CREATOR_LINK.href}>
-            {CREATOR_LINK.label}
-          </a>
+          <span className="site-footer-author">{AUTHOR_NOTICE}</span>
           <details data-connected-sites="">
             <summary>Connected sites</summary>
             <nav aria-label="Connected sites">

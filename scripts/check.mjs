@@ -7,7 +7,7 @@ import { LIVE_SCENARIOS, SCENARIOS, ENGINEERING_TRACKS } from '../src/data/engin
 import { FIRST_CARDS } from '../src/data/catalog.js';
 import { CATEGORIES, CATEGORY_OF_TOPIC } from '../src/data/atlas-categories.js';
 import { REGISTRY_KEYS } from '../src/data/atlas-registry.js';
-import { CREATOR_LINK, HEADER_LINKS } from '../src/data/site-chrome.js';
+import { AUTHOR_NOTICE, HEADER_LINKS } from '../src/data/site-chrome.js';
 
 let failures = 0;
 let warnings = 0;
@@ -601,19 +601,20 @@ if (!existsSync('dist/assets')) {
     budget('new-puzzles.js', gzOf('dist/new-puzzles.js'), 1024);
     budget('html problem index', gzOf('dist/problem/index.html'), 12 * 1024);
     budget('html problem by-rivals', gzOf('dist/problem/by-rivals/index.html'), 12 * 1024);
-    const chromeLinks = [...HEADER_LINKS, CREATOR_LINK];
     for (const [surface, file] of [
       ['prerendered site chrome', 'dist/problem/index.html'],
       ['404 site chrome', 'dist/404.html'],
     ]) {
       const chrome = readFileSync(file, 'utf8');
-      const missingChrome = chromeLinks.filter(
+      const missingChrome = HEADER_LINKS.filter(
         (link) => !chrome.includes(`href="${link.href}"`) || !chrome.includes(link.label),
       );
       if (missingChrome.length) {
         fail(`${surface} missing: ${missingChrome.map((link) => link.label).join(', ')}`);
+      } else if (!chrome.includes(`<span class="fa">${AUTHOR_NOTICE}</span>`)) {
+        fail(`${surface} missing the unlinked author notice`);
       } else {
-        ok(`${surface}: ${HEADER_LINKS.length} header links plus creator footer`);
+        ok(`${surface}: ${HEADER_LINKS.length} header links plus author notice`);
       }
     }
     // The by-rivals view must actually be sorted by rival depth: read its own

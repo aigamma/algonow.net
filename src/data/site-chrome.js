@@ -1,4 +1,4 @@
-// One source of truth for the stable links shared by the React shell and the
+// One source of truth for the links and notice shared by the React shell and the
 // prerendered reference pages. Tones alternate after the green new-puzzle
 // status pill so every destination reads as part of one navigation system.
 export const HEADER_LINKS = [
@@ -23,7 +23,4 @@ export const CONNECTED_SITES = [
   'worldthought.com',
 ];
 
-export const CREATOR_LINK = {
-  href: 'https://labs.aigamma.com/',
-  label: 'Created by Eric Allione',
-};
+export const AUTHOR_NOTICE = 'Author identity withheld until September 2027 for double-blind review.';

@@ -29,7 +29,6 @@ const NOT_YET_ANIMATED = new Set([
   'finish-requests-in-flight-before-the-process-exits', 'fit-a-pairwise-leaderboard-to-all-games-at-once',
   'give-retries-a-budget-that-failures-use-up',
   'keep-the-class-names-with-a-soft-label',
-  'label-an-example-only-after-its-window-has-closed',
   'measure-drift-bin-by-bin',
   'one-call-for-identical-requests-in-flight', 'one-prompt-template-for-training-and-serving',
   'one-queue-in-front-of-all-replicas', 'one-search-for-each-part-of-a-question', 'overfit-one-batch-before-the-long-run',

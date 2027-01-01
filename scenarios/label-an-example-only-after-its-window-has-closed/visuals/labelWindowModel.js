@@ -5,6 +5,7 @@
 // scene for any moment. Tests compare the trace with
 // python/fixtures/expected-trace.json, which the Python suite derives from
 // the real functions, so the picture cannot drift.
+import { ease, away, ringsFor, drawRings, CLOSE_IN } from '../../../src/viz/lessonMotion.js';
 
 export const W = 900;
 export const H = 486;
@@ -121,6 +122,33 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const state = (kind, from, duration) => (beatIndex > indexOf(kind) ? 1 : (beatIndex === indexOf(kind) ? ramp(local, from, duration) : 0));
   const count = trace.tickets.length;
   const span = daysBetween(trace.today, trace.monthLater);
+  // Rings close where the captions point, as each part comes (white where a red box, which marks a label that changed,
+  // would be misread): white on the no that shipped for the youngest ticket with a no and for the oldest; white where the line of the snapshot cuts each open window, once its window has come; green on
+  // the no of the rule for the ticket escalated after its window, and on its dot, and white on each not yet; and a month
+  // later white on a dot that comes, and green on the label of the rule of each ticket that waited and has one now. A
+  // ring stands 3 px around a label, at 6.3 px a character, from 11 px over its foot to 3 px under it; 3 px around a
+  // dot; and 4.5 px to each side of a line.
+  const [rings, ring] = ringsFor(beat.kind, local), { tickets } = trace;
+  const when = (place) => 0.5 + (2.4 * place) / count;
+  const around = (right, place, text) => ({ box: [right - 6.3 * text.length - 3, rowY(place) - 7, 6.3 * text.length + 6, 14] });
+  const onDot = (day, place) => ({ box: [dayX(trace, day) - 6.5, rowY(place) - 6.5, 13, 13] });
+  const noes = tickets.filter((ticket) => ticket.shipped === 0);
+  const youngest = noes.reduce((best, ticket) => (best === null || ticket.days < best.days ? ticket : best), null);
+  const oldest = noes.reduce((best, ticket) => (best === null || ticket.days > best.days ? ticket : best), null);
+  if (youngest && oldest && youngest.days < oldest.days) for (const place of [tickets.indexOf(youngest), tickets.indexOf(oldest)]) ring(around(X_SHIPPED, place, 'no'), INK, 'shipped', when(place));
+  const outside = tickets.findIndex((ticket) => ticket.rule === 0 && ticket.escalated !== null);
+  if (outside >= 0) {
+    ring(around(X_RULE, outside, 'no'), GREEN, 'rule', when(outside));
+    ring(onDot(tickets[outside].escalated, outside), GREEN, 'rule', when(outside));
+  }
+  tickets.forEach((ticket, place) => {
+    const filed = ticket.escalated === null && ticket.escalatedLater !== null ? daysBetween(trace.today, ticket.escalatedLater) + 1 : -1;
+    if (filed >= 1 && filed <= span) ring(onDot(ticket.escalatedLater, place), INK, 'later', 0.5 + (2.0 * filed) / span);
+    if (ticket.rule !== null) return;
+    ring({ box: [dayX(trace, trace.today) - 4.5, rowY(place) - 7, 9, 14] }, INK, 'windows', when(place + 1));
+    ring(around(X_RULE, place, 'not yet'), INK, 'rule', when(place));
+    if (ticket.ruleLater !== null) ring(around(X_RULE_LATER, place, textOf(ticket.ruleLater)), GREEN, 'later', 3.1);
+  });
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace,
     // How many tickets are on the picture, and then the line of the snapshot.
     rows: Math.ceil(state('start', 0.4, 1.6) * count),
@@ -135,6 +163,11 @@ export function sceneAt(timeline, trace, data, elapsed) {
     shippedLine: state('totals', 0.5, 0.5),
     ruleLine: state('totals', 1.4, 0.5),
     practiceLine: state('practice', 0.6, 0.5),
+    // In motion: how far the rows, the labels of each column and the windows have come, one after another, at the pace at
+    // which they come at rest; how many days the line has moved on, not only whole days; how far the words a month later
+    // have come; and the rings.
+    motion: { rows: state('start', 0.4, 1.6) * count, shipped: state('shipped', 0.5, 2.4) * count, windows: state('windows', 0.5, 2.4) * count,
+      ruled: state('rule', 0.5, 2.4) * count, days: state('later', 0.5, 2.0) * span, month: state('later', 2.5, 0.4), rings },
     finished };
 }
 
@@ -191,6 +224,11 @@ export function drawScene(ctx, scene) {
   const axis = axisOf(trace);
   const short = (day) => day.slice(5);
   const given = rule.yes + rule.no;
+  // In motion a text that fades in rises DROP px into its place as it does, and a label that comes fades and rises in
+  // as it comes, where at rest it stands whole as soon as it comes.
+  const m = scene.motion;
+  const rise = (alpha, text, tx, ty, color, size = 10.5, align = 'left') => say(alpha, text, tx, ty + (m ? away(alpha) : 0), color, size, align);
+  const come = (p, text, tx, ty, color) => (m ? say(p, text, tx, ty + away(p), color, 10.5, 'right') : label_(ctx, text, tx, ty, color, 10.5, 'right'));
   label_(ctx, `a label is a question with a deadline: was the ticket escalated in its first ${window} days?`, X_NOTE, 30, INK, 13);
   label_(ctx, 'a row for each ticket: a bar for its window, from the day it was opened; a dot for an escalation; a line for the snapshot', X_NOTE, 50, DIM);
 
@@ -208,12 +246,14 @@ export function drawScene(ctx, scene) {
 
   // The tickets: a name, a bar for the window once the windows are drawn, and a dot for an escalation that is on file
   // on the day the line stands on. A bar is filled when its window has closed by that day, and an outline until then.
+  // In motion each row fades and rises into its place as it comes, and each window grows from the day its ticket was opened.
   tickets.forEach((ticket, place) => {
     if (place >= scene.rows) return;
-    const y = rowY(place);
+    const p = m ? clamp01(m.rows - place) : 1, y = rowY(place) + (m ? away(p) : 0);
+    ctx.globalAlpha = p;
     label_(ctx, ticket.name, PLOT.left - 12, y + 4, INK, 10.5, 'right');
     const from = x(ticket.opened);
-    const to = x(ticket.readyOn);
+    const to = from + (x(ticket.readyOn) - from) * (m ? ease(clamp01(m.windows - place)) : 1);
     if (place < scene.windowCount) {
       if (dayNumber(ticket.readyOn) <= lineDay) {
         ctx.fillStyle = TRACK;
@@ -228,53 +268,61 @@ export function drawScene(ctx, scene) {
     }
     const escalated = ticket.escalated !== null ? ticket.escalated : (ticket.escalatedLater !== null && dayNumber(ticket.escalatedLater) < lineDay ? ticket.escalatedLater : null);
     if (escalated !== null) dot(ctx, x(escalated), y, INK);
+    ctx.globalAlpha = 1;
   });
 
   // The line of the snapshot; a month later a second line, and the first one stays where it was.
   if (scene.snapshot > 0) {
     ctx.globalAlpha = scene.snapshot;
-    path(ctx, [[x(trace.today), PLOT.top], [x(trace.today), PLOT.bottom]], scene.laterDays > 0 ? DIM : INK);
-    label_(ctx, 'snapshot', x(trace.today), PLOT.top - 6, scene.laterDays > 0 ? DIM : INK, 10.5, 'center');
+    path(ctx, [[x(trace.today), PLOT.top], [x(trace.today), PLOT.top + (PLOT.bottom - PLOT.top) * (m ? ease(scene.snapshot) : 1)]], scene.laterDays > 0 ? DIM : INK);
+    label_(ctx, 'snapshot', x(trace.today), PLOT.top - 6 + (m ? away(scene.snapshot) : 0), scene.laterDays > 0 ? DIM : INK, 10.5, 'center');
     ctx.globalAlpha = 1;
   }
-  if (scene.laterDays > 0) {
-    path(ctx, [[x(dayText(lineDay)), PLOT.top], [x(dayText(lineDay)), PLOT.bottom]], INK);
-    if (arrived) label_(ctx, 'a month later', x(trace.monthLater), PLOT.top - 6, INK, 10.5, 'center');
+  // In motion the line peels off the line of the snapshot and glides on between whole days, where at rest it stands on a
+  // whole day, and its words rise in once it has arrived.
+  if (m ? m.days > 0 : scene.laterDays > 0) {
+    const across = m ? PLOT.left + (dayNumber(trace.today) + m.days - axis.first) * (PLOT.right - PLOT.left) / axis.days : x(dayText(lineDay));
+    path(ctx, [[across, PLOT.top], [across, PLOT.bottom]], INK);
+    if (arrived) rise(m ? m.month : 1, 'a month later', x(trace.monthLater), PLOT.top - 6, INK, 10.5, 'center');
   }
 
   // The labels: two columns for the day of the snapshot, and two for a month later.
   label_(ctx, `on ${short(trace.today)}`, (X_SHIPPED + X_RULE) / 2 - 22, HEAD_GROUP, DIM, 10.5, 'center');
   label_(ctx, 'shipped', X_SHIPPED, HEAD, RED, 10.5, 'right');
   label_(ctx, 'rule', X_RULE, HEAD, GREEN, 10.5, 'right');
-  say(scene.laterLabels, `on ${short(trace.monthLater)}`, (X_SHIPPED_LATER + X_RULE_LATER) / 2 - 22, HEAD_GROUP, DIM, 10.5, 'center');
-  say(scene.laterLabels, 'shipped', X_SHIPPED_LATER, HEAD, RED, 10.5, 'right');
-  say(scene.laterLabels, 'rule', X_RULE_LATER, HEAD, GREEN, 10.5, 'right');
+  rise(scene.laterLabels, `on ${short(trace.monthLater)}`, (X_SHIPPED_LATER + X_RULE_LATER) / 2 - 22, HEAD_GROUP, DIM, 10.5, 'center');
+  rise(scene.laterLabels, 'shipped', X_SHIPPED_LATER, HEAD, RED, 10.5, 'right');
+  rise(scene.laterLabels, 'rule', X_RULE_LATER, HEAD, GREEN, 10.5, 'right');
   tickets.forEach((ticket, place) => {
     const y = rowY(place) + 4;
-    if (place < scene.shippedCount) label_(ctx, textOf(ticket.shipped), X_SHIPPED, y, RED, 10.5, 'right');
-    if (place < scene.ruleCount) label_(ctx, textOf(ticket.rule), X_RULE, y, ticket.rule === null ? DIM : GREEN, 10.5, 'right');
-    say(scene.laterLabels, textOf(ticket.shippedLater), X_SHIPPED_LATER, y, RED, 10.5, 'right');
-    say(scene.laterLabels, textOf(ticket.ruleLater), X_RULE_LATER, y, ticket.ruleLater === null ? DIM : GREEN, 10.5, 'right');
-    // A box around a label that was given on the day of the snapshot and is another one a month later.
-    if (scene.laterLabels > 0 && shipped.changed.includes(ticket.name)) { ctx.globalAlpha = scene.laterLabels; ctx.strokeStyle = RED; ctx.lineWidth = 1.5; ctx.strokeRect(X_SHIPPED_LATER - 48, y - 13, 52, 18); ctx.globalAlpha = 1; }
-    if (scene.laterLabels > 0 && rule.changed.includes(ticket.name)) { ctx.globalAlpha = scene.laterLabels; ctx.strokeStyle = RED; ctx.lineWidth = 1.5; ctx.strokeRect(X_RULE_LATER - 48, y - 13, 52, 18); ctx.globalAlpha = 1; }
+    if (place < scene.shippedCount) come(m ? clamp01(m.shipped - place) : 1, textOf(ticket.shipped), X_SHIPPED, y, RED);
+    if (place < scene.ruleCount) come(m ? clamp01(m.ruled - place) : 1, textOf(ticket.rule), X_RULE, y, ticket.rule === null ? DIM : GREEN);
+    rise(scene.laterLabels, textOf(ticket.shippedLater), X_SHIPPED_LATER, y, RED, 10.5, 'right');
+    rise(scene.laterLabels, textOf(ticket.ruleLater), X_RULE_LATER, y, ticket.ruleLater === null ? DIM : GREEN, 10.5, 'right');
+    // A box around a label that was given on the day of the snapshot and is another one a month later. In motion it closes
+    // in from CLOSE_IN px out as it fades in.
+    const out = m ? CLOSE_IN * (1 - ease(scene.laterLabels)) : 0;
+    if (scene.laterLabels > 0 && shipped.changed.includes(ticket.name)) { ctx.globalAlpha = scene.laterLabels; ctx.strokeStyle = RED; ctx.lineWidth = 1.5; ctx.strokeRect(X_SHIPPED_LATER - 48 - out, y - 13 - out, 52 + 2 * out, 18 + 2 * out); ctx.globalAlpha = 1; }
+    if (scene.laterLabels > 0 && rule.changed.includes(ticket.name)) { ctx.globalAlpha = scene.laterLabels; ctx.strokeStyle = RED; ctx.lineWidth = 1.5; ctx.strokeRect(X_RULE_LATER - 48 - out, y - 13 - out, 52 + 2 * out, 18 + 2 * out); ctx.globalAlpha = 1; }
   });
 
-  // The practice variation: the first day on which a waiting ticket can be labeled, at the end of its window.
+  // The practice variation: the first day on which a waiting ticket can be labeled, at the end of its window. In motion
+  // each mark drops into its place with its day as it fades in.
   if (scene.practiceLine > 0) {
     ctx.globalAlpha = scene.practiceLine;
     tickets.forEach((ticket, place) => {
       if (ticket.rule !== null) return;
       const at = x(ticket.readyOn);
-      path(ctx, [[at, rowY(place) - 9], [at, rowY(place) + 9]], AMBER, 1.5);
-      label_(ctx, short(ticket.readyOn), at + 6, rowY(place) + 4, AMBER);
+      const drop = m ? away(scene.practiceLine) : 0;
+      path(ctx, [[at, rowY(place) - 9 - drop], [at, rowY(place) + 9 - drop]], AMBER, 1.5);
+      label_(ctx, short(ticket.readyOn), at + 6, rowY(place) + 4 - drop, AMBER);
     });
     ctx.globalAlpha = 1;
   }
 
-  say(scene.shippedLine, `as shipped: ${tickets.length} labels, ${shipped.yes} yes and ${shipped.no} no; a month later ${shipped.changed.length} of ${tickets.length} changed${shipped.changed.length ? `: ${shipped.changed.join(', ')}` : ''}`, X_NOTE, 386, RED);
-  say(scene.ruleLine, `with the rule: ${given} labels, ${rule.yes} yes and ${rule.no} no, and ${rule.waiting} not yet; a month later ${rule.changed.length} of ${given} changed`, X_NOTE, 404, GREEN);
-  say(scene.practiceLine, practice.length ? `practice: a ticket can be labeled from the day it was opened plus ${window} days: ${practice.map(([name, day]) => `${name} from ${short(day)}`).join(', ')}` : 'practice: no ticket waits', X_NOTE, 422, AMBER);
+  rise(scene.shippedLine, `as shipped: ${tickets.length} labels, ${shipped.yes} yes and ${shipped.no} no; a month later ${shipped.changed.length} of ${tickets.length} changed${shipped.changed.length ? `: ${shipped.changed.join(', ')}` : ''}`, X_NOTE, 386, RED);
+  rise(scene.ruleLine, `with the rule: ${given} labels, ${rule.yes} yes and ${rule.no} no, and ${rule.waiting} not yet; a month later ${rule.changed.length} of ${given} changed`, X_NOTE, 404, GREEN);
+  rise(scene.practiceLine, practice.length ? `practice: a ticket can be labeled from the day it was opened plus ${window} days: ${practice.map(([name, day]) => `${name} from ${short(day)}`).join(', ')}` : 'practice: no ticket waits', X_NOTE, 422, AMBER);
 
   // The key.
   ctx.fillStyle = TRACK;
@@ -290,4 +338,6 @@ export function drawScene(ctx, scene) {
   label_(ctx, 'a label that changed', 467, 451);
   path(ctx, [[632, 439], [632, 455]], AMBER, 1.5);
   label_(ctx, 'practice: labeled from this day', 644, 451);
+  // The rings of the scene, over everything.
+  if (m) drawRings(ctx, m.rings, (each) => each.box);
 }

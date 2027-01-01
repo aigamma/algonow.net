@@ -233,10 +233,17 @@ export const content = {
           line, and not yet where the line cuts the bar. Then the line moves on a month. One
           more dot appears, on the row of t6, and a box marks the label that shipped and has
           changed. Lines at the bottom give both results and the result of the practice
-          variation, with a mark at the day from which a waiting ticket can be labeled. Step
-          through with the buttons. The figure rests for two minutes before it plays again,
-          and the motion setting in the site header can slow or stop it. Every result comes
-          from the same functions in the browser and is compared with the Python run.
+          variation, with a mark at the day from which a waiting ticket can be labeled. In
+          motion, the rows rise in one after another, the line of the snapshot grows down,
+          each label rises in as it comes, and each window grows from the day its ticket was
+          opened; rings close on the no of the youngest and of the oldest ticket with a no,
+          where the line cuts each open window, on the no of t3 and on its dot after its
+          window, and on each not yet. A month later the line glides on, a ring closes on the
+          new dot of t6, the box closes in, and rings close on the labels of the three
+          tickets that waited; the marks of the practice variation drop into their places.
+          Step through with the buttons. The figure rests for two minutes before it plays
+          again, and the motion setting in the site header can slow or stop it. Every result
+          comes from the same functions in the browser and is compared with the Python run.
         </span>
       </figcaption>
     </figure>

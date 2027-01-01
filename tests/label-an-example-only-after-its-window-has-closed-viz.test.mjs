@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildTrace, buildTimeline, sceneAt, drawScene, dayNumber, dayText, daysBetween, asShipped, label, readyOn, textOf, tally, changed, listOf, axisOf, dayX, rowY,
   PLOT, ROW_TOP, ROW_GAP, BAR, X_NOTE, TICK_DAYS, X_SHIPPED, X_RULE, X_SHIPPED_LATER, X_RULE_LATER, HEAD_GROUP, HEAD, W, H } from '../scenarios/label-an-example-only-after-its-window-has-closed/visuals/labelWindowModel.js';
+import { DROP, CLOSE_IN, ease } from '../src/viz/lessonMotion.js';
 
 const at = (relative) => new URL(`../scenarios/label-an-example-only-after-its-window-has-closed/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(at('tickets.json'), 'utf8'));
@@ -36,7 +37,7 @@ function seeded(seed) {
   const next = () => { state = (state * 1103515245 + 12345) % 2147483648; return (Math.floor(state / 65536) % 10000) / 10000; };
   return { next, day: () => plusDays('2023-01-01', Math.floor(next() * 2500)) };
 }
-// A context that writes down what is drawn: texts, lines, dots, filled bars, and outlined boxes, with their color.
+// A context that writes down what is drawn: texts, lines, dots, filled bars, outlined boxes, and rings, with their color.
 function recorder() {
   const calls = new Set();
   const written = [];
@@ -44,6 +45,7 @@ function recorder() {
   const dots = [];
   const rects = [];
   const boxes = [];
+  const strokes = [];
   const state = { globalAlpha: 1 };
   let arc = null;
   let points = [];
@@ -58,13 +60,18 @@ function recorder() {
       if (name === 'stroke' && points.length > 1) paths.push({ points, color: state.strokeStyle, width: state.lineWidth, alpha: state.globalAlpha });
       if (name === 'fillRect' && state.fillStyle !== BG) rects.push({ x: args[0], y: args[1], w: args[2], h: args[3], color: state.fillStyle, alpha: state.globalAlpha });
       if (name === 'strokeRect') boxes.push({ x: args[0], y: args[1], w: args[2], h: args[3], color: state.strokeStyle, width: state.lineWidth, alpha: state.globalAlpha });
+      if (name === 'rect') strokes.push({ x: args[0], y: args[1], w: args[2], h: args[3], color: state.strokeStyle, alpha: state.globalAlpha, width: state.lineWidth });
       return undefined;
     }),
     set: (target, name, value) => { state[name] = value; return true; },
   });
-  return { ctx, calls, written, paths, dots, rects, boxes };
+  return { ctx, calls, written, paths, dots, rects, boxes, strokes };
 }
-const drawn = (seconds) => { const out = recorder(); drawScene(out.ctx, scene(seconds)); return out; };
+// The picture at rest, which the tests above read: the scene without its motion, as a reader with motion off sees it
+// at every moment; and the picture in motion.
+const resting = (seconds, of = scene) => ({ ...of(seconds), motion: undefined });
+const drawn = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, resting(seconds, of)); return out; };
+const moving = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, of(seconds)); return out; };
 // Where a day stands across, worked out here from the scale: the axis begins on March 1, and 62 days fill 516 units.
 const X = (day) => 84 + daysAnother('2026-03-01', day) * 516 / 62;
 const Y = (place) => 100 + place * 28;
@@ -285,4 +292,318 @@ test('the final scene holds the windows, both pairs of columns, and the three re
   assert.deepEqual([bars(last).length, plotDots(last).length, marks(last).length, column(last, X_SHIPPED).length, column(last, X_RULE).length, column(last, X_SHIPPED_LATER).length, column(last, X_RULE_LATER).length, written.filter((entry) => entry.color === AMBER).length], [8, 5, 1, 8, 8, 8, 8, 4]);
   const picture = (seconds) => { const out = drawn(seconds); return JSON.stringify([out.written, out.paths, out.dots, out.rects, out.boxes]); };
   assert.equal(picture(timeline.duration), picture(timeline.duration + 60), 'the still picture is the frame the animation rests on');
+});
+
+// ------------------------------------------------------------------ motion
+// Two pictures are the same where every text, line, dot, bar, box and ring is the same, numbers to a millionth. A
+// progress within a billionth of its start or of its end is that start or that end; the step at t; how far a part of a
+// step has come at t, at an even pace over `duration` seconds from `from` seconds into its step; and a ring of a step at
+// t: it closes from CLOSE_IN px out in 0.3 seconds, holds, and fades in 0.4 seconds from 0.35 seconds after it came.
+const same = (one, other_) => (Array.isArray(one) ? Array.isArray(other_) && one.length === other_.length && one.every((each, index) => same(each, other_[index]))
+  : (typeof one === 'number' && typeof other_ === 'number' ? Math.abs(one - other_) < 1e-6 : one === other_));
+const pictureOf = (picture) => [picture.written.map((each) => [each.text, each.x, each.y, each.color, each.alpha, each.align]),
+  picture.paths.map((each) => [each.points, each.color, each.width, each.alpha]), picture.dots.map((each) => [each.x, each.y, each.r, each.color, each.alpha]),
+  picture.rects.map((each) => [each.x, each.y, each.w, each.h, each.color, each.alpha]), picture.boxes.map((each) => [each.x, each.y, each.w, each.h, each.color, each.width, each.alpha]),
+  picture.strokes.map((each) => [each.x, each.y, each.w, each.h, each.color, each.alpha, each.width])];
+const snapped = (p) => (p > 1 - 1e-9 ? 1 : (p < 1e-9 ? 0 : p));
+const stepAt = (line, t) => { const found = line.beats.findIndex((beat) => t < beat.start + beat.duration); return found < 0 ? line.beats.length - 1 : found; };
+const comeAt = (line, t, kind, from, duration) => {
+  const of = line.beats.findIndex((beat) => beat.kind === kind), now = stepAt(line, Math.min(t, line.duration));
+  return now > of ? 1 : (now < of ? 0 : Math.max(0, Math.min(1, (Math.min(t, line.duration) - line.beats[of].start - from) / duration)));
+};
+const ringAt = (line, t, kind, start, [x, top, wide, high], color) => {
+  const of = line.beats.findIndex((beat) => beat.kind === kind);
+  if (stepAt(line, Math.min(t, line.duration)) !== of) return [];
+  const local = Math.min(t, line.duration) - line.beats[of].start, close = snapped(Math.max(0, Math.min(1, (local - start) / 0.3))), gone = snapped(Math.max(0, Math.min(1, (local - (start + 0.35)) / 0.4)));
+  const out = CLOSE_IN * (1 - ease(close));
+  return close > 0 && gone < 1 ? [[x - out, top - out, wide + 2 * out, high + 2 * out, color, 1 - gone, 1.5]] : [];
+};
+const into = (kind, seconds) => beatOf(kind).start + seconds;
+const rowOf = (y) => Math.round((y - 100) / 28);
+const rings = (picture) => picture.strokes.map((each) => [each.x, each.y, each.w, each.h, each.color, each.alpha, each.width]);
+const labelsOf = (picture, x) => picture.written.filter((each) => each.x === x && each.y > HEAD + DROP && each.y < 376).map((each) => [each.text, each.y, each.color, each.alpha]);
+// Where a day stands across in a run, on the calendar written out by hand: the axis begins the day before the first
+// ticket was opened and ends two days after the later day; `plus` days further on for a line between whole days.
+const acrossOf = (traced) => {
+  const first = traced.tickets.map((ticket) => ticket.opened).sort()[0], days = daysAnother(first, traced.monthLater) + 3, known = new Map();
+  return (day, plus = 0) => { if (!known.has(day)) known.set(day, daysAnother(first, day)); return 84 + (known.get(day) + 1 + plus) * 516 / days; };
+};
+// Where the captions point in a run, worked out here: the youngest and the oldest ticket with a no as shipped, the
+// first of equals, ringed only when they differ in age; the first ticket whose window closed with no escalation
+// inside it while one is on file; and each ticket whose escalation is filed after the snapshot, with the count of days
+// the line has moved on when its dot comes (the day after its escalation), ringed only if that is within the month.
+const scheduleOf = (traced) => {
+  const { tickets } = traced, noes = tickets.filter((ticket) => ticket.shipped === 0).map((ticket) => [ticket, daysAnother(ticket.opened, traced.today)]);
+  const young = [...noes].sort((one, two) => one[1] - two[1])[0], old = [...noes].sort((one, two) => two[1] - one[1])[0];
+  const span = daysAnother(traced.today, traced.monthLater);
+  return { ages: young && young[1] < old[1] ? [tickets.indexOf(young[0]), tickets.indexOf(old[0])] : [], outside: tickets.findIndex((ticket) => ticket.rule === 0 && ticket.escalated !== null),
+    filed: tickets.map((ticket, place) => (ticket.escalated === null && ticket.escalatedLater !== null && ticket.escalatedLater >= traced.today ? [place, daysAnother(traced.today, ticket.escalatedLater) + 1] : null)).filter((each) => each && each[1] <= span), span };
+};
+const other = (given) => { const traced = buildTrace(given), line = buildTimeline(traced); return { traced, line, of: (seconds) => sceneAt(line, traced, given, seconds), across: acrossOf(traced) }; };
+// The runs the motion is checked on: the lesson, and five others. Five tickets with a window of 10 days, where no
+// ticket is escalated after its window and the ticket escalated a month later was opened 7 days before the snapshot.
+// Four tickets that are all escalated, with a window of 7 days, so that no label that shipped is a no, and two tickets
+// escalated after their windows, of which the caption names the first. Four tickets with a window of 35 days, two of
+// them still open a month later, opened on the same day, so that the youngest ticket with a no is the first of equals;
+// one of them has an escalation filed the day after the snapshot. Eight tickets, the room of the figure, across the new
+// year, where the two oldest tickets with a no were opened on the same day, one escalation is filed on the later day
+// itself, too late for its dot, and one escalation inside its window is filed only a month later, which turns a label
+// of the rule. And three tickets with a single no, which is the youngest and the oldest at once.
+const RUNS = [{ name: 'the lesson', traced: trace, line: timeline, of: scene, across: acrossOf(trace) },
+  { name: 'five tickets, a window of 10 days', ...other({ tickets: [['a1', '2026-01-05', '2026-01-06'], ['a2', '2026-01-12', null], ['a3', '2026-01-25', null], ['a4', '2026-01-28', '2026-01-30'], ['a5', '2026-01-30', null]], today: '2026-02-01', window: 10, later: { a3: '2026-02-20' }, monthLater: '2026-03-03' }) },
+  { name: 'four tickets all escalated, a window of 7 days', ...other({ tickets: [['b1', '2026-06-01', '2026-06-03'], ['b2', '2026-06-05', '2026-06-20'], ['b3', '2026-06-10', '2026-06-25'], ['b4', '2026-06-24', '2026-06-26']], today: '2026-06-28', window: 7, later: {}, monthLater: '2026-07-28' }) },
+  { name: 'a window of 35 days, two still open a month later', ...other({ tickets: [['c1', '2026-09-01', null], ['c2', '2026-09-20', '2026-10-05'], ['c3', '2026-10-12', null], ['c4', '2026-10-12', null]], today: '2026-10-15', window: 35, later: { c3: '2026-10-16' }, monthLater: '2026-11-14' }) },
+  { name: 'eight tickets across the new year', ...other({ tickets: [['d1', '2026-11-10', null], ['d2', '2026-11-12', '2026-11-20'], ['d3', '2026-11-10', null], ['d4', '2026-11-18', '2026-12-05'], ['d5', '2026-11-25', '2026-12-09'], ['d6', '2026-11-30', null], ['d7', '2026-12-04', '2026-12-06'], ['d8', '2026-12-08', null]], today: '2026-12-10', window: 14, later: { d1: '2026-11-23', d3: '2026-12-20', d6: '2027-01-09' }, monthLater: '2027-01-09' }) },
+  { name: 'a single no, a window of 21 days', ...other({ tickets: [['e1', '2026-04-01', '2026-04-10'], ['e2', '2026-04-15', null], ['e3', '2026-04-20', '2026-04-22']], today: '2026-05-01', window: 21, later: { e2: '2026-05-20' }, monthLater: '2026-05-31' }) }];
+
+// The picture in motion at t, worked out here from the picture at rest at t and from the trace. Each row fades and
+// rises DROP px into its place as it comes, with its name, its mark or its window and its dot, one after another over
+// 1.6 seconds from 0.4 seconds into the first step, at the pace at which the rows come at rest; each label that shipped
+// and each label of the rule fades and rises in the same way, one after another over 2.4 seconds from half a second into
+// its step. Every other text that fades in rises DROP px as it does, and the days of the practice variation drop DROP px
+// into their places with their marks. The line of the snapshot grows down from its top as it fades in, and each window
+// grows from the day its ticket was opened, one after another as the windows come. A month later the line peels off the
+// line of the snapshot and glides on between whole days; its words rise in over 0.4 seconds once it has arrived; and each
+// box around a label that changed closes in from CLOSE_IN px out as it fades in. Rings close 3 px around a label at 6.3 px
+// a character, from 11 px over its foot to 3 px under it, 3 px around a dot, and 4.5 px to each side of a line: white on
+// the no that shipped for the youngest ticket with a no and for the oldest, as each comes; white where the line of the
+// snapshot cuts each open window, as its window has come; green on the no of the rule for the first ticket escalated
+// after its window, and on its dot, and white on each not yet, as each comes; and a month later white on each dot that
+// comes, as it comes, and green on the label of the rule of each ticket that waited and has one now, 3.1 seconds in.
+function inMotion(c, t) {
+  const still = drawn(t, c.of), { traced, line, across } = c, { tickets } = traced, count = tickets.length;
+  const rise = (alpha) => DROP * (1 - ease(alpha)), clamp = (value) => Math.max(0, Math.min(1, value));
+  const rows = comeAt(line, t, 'start', 0.4, 1.6) * count, windows = comeAt(line, t, 'windows', 0.5, 2.4) * count;
+  const columns = { [X_SHIPPED]: comeAt(line, t, 'shipped', 0.5, 2.4) * count, [X_RULE]: comeAt(line, t, 'rule', 0.5, 2.4) * count };
+  const { ages, outside, filed, span } = scheduleOf(traced), days = comeAt(line, t, 'later', 0.5, 2.0) * span, month = comeAt(line, t, 'later', 2.5, 0.4);
+  const inRows = (y) => y > HEAD && y < PLOT.bottom, rowAlpha = (y) => clamp(rows - rowOf(y)), grown = (y) => ease(clamp(windows - rowOf(y)));
+  const texts = [];
+  for (const each of still.written) {
+    let { alpha } = each;
+    if (each.x === PLOT.left - 12 && inRows(each.y)) alpha = rowAlpha(each.y);
+    else if ((each.x === X_SHIPPED || each.x === X_RULE) && inRows(each.y)) alpha = clamp(columns[each.x] - rowOf(each.y));
+    else if (each.text === 'a month later') alpha = month;
+    if (alpha <= 0) continue;
+    texts.push([each.text, each.x, each.color === AMBER && each.y < 376 ? each.y - rise(alpha) : each.y + rise(alpha), each.color, alpha, each.align]);
+  }
+  const paths = [];
+  for (const each of still.paths) {
+    const [[x0, y0], [x1, y1]] = each.points, upright = x0 === x1 && y0 === PLOT.top && y1 === PLOT.bottom;
+    if (each.color === DIM && x0 === x1 && y1 - y0 === BAR && inRows(y0)) paths.push([[[x0, y0 + rise(rowAlpha(y0))], [x1, y1 + rise(rowAlpha(y0))]], each.color, each.width, rowAlpha(y0)]);
+    else if (upright && Math.abs(x0 - across(traced.today)) < 1e-9) {
+      paths.push([[[x0, y0], [x1, PLOT.top + (PLOT.bottom - PLOT.top) * ease(each.alpha)]], each.color, each.width, each.alpha]);
+      if (days > 0) paths.push([[[across(traced.today, days), PLOT.top], [across(traced.today, days), PLOT.bottom]], INK, 1, 1]);
+    } else if (upright) continue;
+    else if (each.color === AMBER && y0 < 376) paths.push([[[x0, y0 - rise(each.alpha)], [x1, y1 - rise(each.alpha)]], each.color, each.width, each.alpha]);
+    else paths.push([each.points, each.color, each.width, each.alpha]);
+  }
+  const dots = still.dots.map((each) => (each.y > 400 ? [each.x, each.y, each.r, each.color, each.alpha] : [each.x, each.y + rise(rowAlpha(each.y)), each.r, each.color, rowAlpha(each.y)]));
+  const rects = still.rects.map((each) => (each.y > 400 ? [each.x, each.y, each.w, each.h, each.color, each.alpha] : [each.x, each.y + rise(rowAlpha(each.y)), each.w * grown(each.y), each.h, each.color, rowAlpha(each.y)]));
+  const boxes = still.boxes.map((each) => {
+    if (each.y > 400) return [each.x, each.y, each.w, each.h, each.color, each.width, each.alpha];
+    if (each.color === RED) { const out = CLOSE_IN * (1 - ease(each.alpha)); return [each.x - out, each.y - out, each.w + 2 * out, each.h + 2 * out, each.color, each.width, each.alpha]; }
+    return [each.x, each.y + rise(rowAlpha(each.y)), each.w * grown(each.y), each.h, each.color, each.width, rowAlpha(each.y)];
+  });
+  const when = (place) => 0.5 + (2.4 * place) / count, Yof = (place) => 100 + 28 * place;
+  const around = (right, place, text) => [right - 6.3 * text.length - 3, Yof(place) - 7, 6.3 * text.length + 6, 14], onDot = (day, place) => [across(day) - 6.5, Yof(place) - 6.5, 13, 13];
+  const strokes = [];
+  for (const place of ages) strokes.push(...ringAt(line, t, 'shipped', when(place), around(X_SHIPPED, place, 'no'), INK));
+  if (outside >= 0) strokes.push(...ringAt(line, t, 'rule', when(outside), around(X_RULE, outside, 'no'), GREEN), ...ringAt(line, t, 'rule', when(outside), onDot(tickets[outside].escalated, outside), GREEN));
+  tickets.forEach((ticket, place) => {
+    const dotFiled = filed.find(([at]) => at === place);
+    if (dotFiled) strokes.push(...ringAt(line, t, 'later', 0.5 + (2.0 * dotFiled[1]) / span, onDot(ticket.escalatedLater, place), INK));
+    if (ticket.rule !== null) return;
+    strokes.push(...ringAt(line, t, 'windows', when(place + 1), [across(traced.today) - 4.5, Yof(place) - 7, 9, 14], INK), ...ringAt(line, t, 'rule', when(place), around(X_RULE, place, 'not yet'), INK));
+    if (ticket.ruleLater !== null) strokes.push(...ringAt(line, t, 'later', 3.1, around(X_RULE_LATER, place, textOf(ticket.ruleLater)), GREEN));
+  });
+  return [texts, paths, dots, rects, boxes, strokes];
+}
+
+test('in motion each row fades and rises into its place as it comes, and the line of the snapshot grows down from its top as it fades in', () => {
+  // 1.28 seconds in, 4.4 of the eight rows have come: four are whole, and t5 has 0.4 of its way, eased to 4 * 0.4^3 = 0.256 (where an even pace would
+  // have 0.4 and a square 0.16): its name, its mark and its dot at 0.4 strength, 8 * 0.744 = 5.952 px low; no other row yet.
+  const rising = moving(1.28);
+  assert.ok(same([rising.written.filter((each) => each.x === PLOT.left - 12).map((each) => [each.text, each.y, each.alpha]),
+    rising.paths.filter((each) => each.color === DIM && each.points[0][1] < 376).map((each) => [each.points[0][0], each.points[0][1], each.points[1][1], each.alpha]),
+    rising.dots.filter((each) => each.y < 376).map((each) => [each.x, each.y, each.alpha])],
+  [[['t1', 104, 1], ['t2', 132, 1], ['t3', 160, 1], ['t4', 188, 1], ['t5', 221.952, 0.4]],
+    [[X('2026-03-02'), 96, 104, 1], [X('2026-03-04'), 124, 132, 1], [X('2026-03-06'), 152, 160, 1], [X('2026-03-10'), 180, 188, 1], [X('2026-03-14'), 213.952, 221.952, 0.4]],
+    [[X('2026-03-05'), 100, 1], [X('2026-03-28'), 156, 1], [X('2026-03-20'), 217.952, 0.4]]]), 'the fifth row rising in');
+  assert.deepEqual(rising.written.filter((each) => each.y === HEAD || each.y === HEAD_GROUP).map((each) => [each.text, each.alpha]), [['on 03-31', 1], ['shipped', 1], ['rule', 1]], 'what is drawn after the rows at full strength');
+  // 0.12 seconds after the line of the snapshot starts to fade in, a fifth of its fade: it reaches an eased 4 * 0.2^3 = 0.032 of the way down its 252 px
+  // (to 86.064), and its word stands 8 * 0.968 = 7.744 px low; 0.48 seconds in, 0.968 of the way (to 321.936), its word 0.256 px low.
+  const snapshot = (picture) => [picture.paths.filter((each) => each.color === INK && each.points[0][1] === PLOT.top).map((each) => [each.points[0][0], each.points[1][1], each.alpha]),
+    picture.written.filter((each) => each.text === 'snapshot').map((each) => [each.y, each.alpha])];
+  assert.ok(same([snapshot(moving(2.32)), snapshot(moving(2.68))], [[[[X('2026-03-31'), 86.064, 0.2]], [[79.744, 0.2]]], [[[X('2026-03-31'), 321.936, 0.8]], [[72.256, 0.8]]]]), 'the line of the snapshot growing down');
+});
+
+test('in motion each label that shipped fades and rises in as it comes, and white rings close on the no of the youngest ticket with a no and of the oldest', () => {
+  // 0.89 seconds into the step, 1.3 of the labels have come: yes for t1, whole, and no for t2 at 0.3 strength, 8 * (1 - 4 * 0.3^3) = 7.136 px low. The
+  // white ring on it came at 0.8 seconds, as it came, 2.4 / 8 seconds after the first label: 0.3 closed, eased to 0.108, it is 6 * 0.892 = 5.352 px out
+  // around [700.4, 121, 18.6, 14], 3 px around no at 6.3 px a character, from 11 px over its foot to 3 px under it.
+  const first = moving(into('shipped', 0.89));
+  assert.ok(same([labelsOf(first, X_SHIPPED), rings(first)], [[['yes', 104, RED, 1], ['no', 139.136, RED, 0.3]], [[695.048, 115.648, 29.304, 24.704, INK, 1, 1.5]]]), 'no for t2, the oldest ticket with a no, rising in with its ring');
+  // 2.69 seconds in, no for t8, the youngest ticket with a no, at 0.3 strength 7.136 px low, with its ring 0.3 closed; the ring of t2 is gone. 1.22
+  // seconds in, the ring of t2 was whole and 0.175 gone.
+  const last = moving(into('shipped', 2.69));
+  assert.ok(same([labelsOf(last, X_SHIPPED).slice(-1), rings(last), rings(moving(into('shipped', 1.22)))], [[['no', 307.136, RED, 0.3]], [[695.048, 283.648, 29.304, 24.704, INK, 1, 1.5]], [[700.4, 121, 18.6, 14, INK, 0.825, 1.5]]]), 'no for t8 and its ring');
+  assert.deepEqual([rings(moving(into('shipped', 0.79))), rings(moving(into('shipped', 1.56))), rings(moving(into('shipped', 2.59))), rings(moving(into('shipped', 3.36))), rings(drawn(into('shipped', 0.89)))], [[], [], [], [], []],
+    'no ring before it comes or once it is gone, and none at rest');
+});
+
+test('in motion each window grows from the day its ticket was opened, and white rings close where the line of the snapshot cuts each open window once it has come', () => {
+  // 1.22 seconds into the windows, 2.4 of them have come: the windows of t1 and t2 are whole, 14 * 516 / 62 px wide, and the window of t3 has 0.4 of
+  // its way, eased to 0.256 of its width, from the day t3 was opened; the other five tickets keep their marks.
+  const wide = 14 * 516 / 62, growing = moving(into('windows', 1.22));
+  assert.ok(same([growing.rects.filter((each) => each.y < 376).map((each) => [each.x, each.y, each.w, each.h, each.color]), growing.paths.filter((each) => each.color === DIM && each.points[0][1] < 376 && each.points[0][1] !== PLOT.top).length],
+    [[[X('2026-03-02'), 96, wide, 8, TRACK], [X('2026-03-04'), 124, wide, 8, TRACK], [X('2026-03-06'), 152, wide * 0.256, 8, TRACK]], 5]), 'the window of t3 growing');
+  // 2.39 seconds in, the open window of t6 is whole, and the open window of t7 has 0.3 of its way, eased to 0.108 of its width; the white ring where the
+  // line of the snapshot cuts the window of t6 came at 2.3 seconds, once that window had come, and is 0.3 closed, 5.352 px out around a box 4.5 px to
+  // each side of the line.
+  const cut = moving(into('windows', 2.39)), line = X('2026-03-31');
+  assert.ok(same([cut.boxes.filter((each) => each.y < 376).map((each) => [each.x, each.y, each.w, each.h, each.color]), rings(cut)],
+    [[[X('2026-03-20'), 236, wide, 8, DIM], [X('2026-03-24'), 264, wide * 0.108, 8, DIM]], [[line - 4.5 - 5.352, 233 - 5.352, 9 + 10.704, 14 + 10.704, INK, 1, 1.5]]]), 'the ring where the line cuts the window of t6');
+  // 3.14 seconds in, the ring of t7 is 0.475 gone, and the ring of t8 is 0.8 closed, eased to 0.968, 0.192 px out.
+  assert.ok(same(rings(moving(into('windows', 3.14))), [[line - 4.5, 261, 9, 14, INK, 0.525, 1.5], [line - 4.692, 288.808, 9.384, 14.384, INK, 1, 1.5]]), 'the rings of t7 and t8');
+  assert.deepEqual([rings(moving(into('windows', 2.29))), rings(moving(into('windows', 3.66))), rings(drawn(into('windows', 2.39)))], [[], [], []], 'no ring before the first comes or once the last is gone, and none at rest');
+});
+
+test('in motion each label of the rule fades and rises in as it comes, green rings close on the no of t3 and on its dot after its window, and white rings on each not yet', () => {
+  // 1.22 seconds into the rule, 2.4 of the labels have come: yes and no for t1 and t2, whole, and no for t3 at 0.4 strength, 5.952 px low. Green rings
+  // came at 1.1 seconds, as it came, on it and on the dot of t3, escalated on March 28, eight days after its window closed: 0.4 closed, they are
+  // 6 * 0.744 = 4.464 px out.
+  const outside = moving(into('rule', 1.22));
+  assert.ok(same([labelsOf(outside, X_RULE), rings(outside)], [[['yes', 104, GREEN, 1], ['no', 132, GREEN, 1], ['no', 165.952, GREEN, 0.4]],
+    [[758.4 - 4.464, 149 - 4.464, 18.6 + 8.928, 14 + 8.928, GREEN, 1, 1.5], [X('2026-03-28') - 6.5 - 4.464, 149.5 - 4.464, 13 + 8.928, 13 + 8.928, GREEN, 1, 1.5]]]), 'no for t3 and the rings on it and on its dot');
+  // 2.09 seconds in, not yet for t6 at 0.3 strength, 7.136 px low, in the dim color of a label not given, and a white ring 0.3 closed around it.
+  const open = moving(into('rule', 2.09));
+  assert.ok(same([labelsOf(open, X_RULE).slice(-1), rings(open)], [[['not yet', 251.136, DIM, 0.3]], [[726.9 - 5.352, 233 - 5.352, 50.1 + 10.704, 14 + 10.704, INK, 1, 1.5]]]), 'not yet for t6 and its ring');
+  assert.deepEqual([rings(moving(into('rule', 1.09))), rings(moving(into('rule', 1.86))), rings(moving(into('rule', 3.36))), rings(drawn(into('rule', 1.22)))], [[], [], [], []], 'no ring before it comes or once it is gone, and none at rest');
+});
+
+test('a month later in motion the line peels off the line of the snapshot and glides on, rings close on the dot that comes and on the labels of the three that waited, and the box closes in', () => {
+  // 0.56 seconds into the month, 0.9 of a day has gone by: the line has peeled 0.9 * 516 / 62 px off the line of the snapshot, which is still white,
+  // where at rest no second line stands before a whole day has gone by; 1.11 seconds in, 9.15 days, the line glides between whole days at
+  // 84 + 39.15 * 516 / 62, where at rest it stands on April 9.
+  const uprights_ = (picture) => picture.paths.filter((each) => each.points[0][1] === PLOT.top && each.points[1][1] === PLOT.bottom && each.points[0][0] === each.points[1][0]).map((each) => [each.points[0][0], each.color]);
+  const snapshot = X('2026-03-31');
+  assert.ok(same([uprights_(moving(into('later', 0.56))), uprights_(drawn(into('later', 0.56))), uprights_(moving(into('later', 1.11))), uprights_(drawn(into('later', 1.11)))],
+    [[[snapshot, INK], [84 + 30.9 * 516 / 62, INK]], [[snapshot, INK]], [[snapshot, DIM], [84 + 39.15 * 516 / 62, INK]], [[snapshot, DIM], [X('2026-04-09'), INK]]]), 'the line peeling off and gliding');
+  // The dot of t6, escalated on April 1, comes when the line reaches April 2, 0.5 + 2.0 * 2 / 30 seconds in, and a white ring comes with it: 0.09
+  // seconds later it is 0.3 closed, 5.352 px out around [342 - 6.5, 233.5, 13, 13]; 0.004 seconds before, there is neither the dot nor its ring.
+  const dotOf = (picture) => picture.dots.filter((each) => each.y === Y(5)).map((each) => [each.x, each.alpha]);
+  const comes = moving(into('later', 0.5 + 4 / 30 + 0.09)), before = moving(into('later', 0.5 + 4 / 30 - 0.004));
+  assert.ok(same([dotOf(comes), rings(comes), dotOf(before), rings(before)], [[[342, 1]], [[335.5 - 5.352, 233.5 - 5.352, 23.704, 23.704, INK, 1, 1.5]], [], []]), 'the dot of t6 and its ring');
+  // 3.04 seconds in, the labels a month later have 0.4 of their fade, 5.952 px low, with the heads of their columns, and the box around the label of t6
+  // that shipped closes in from 4.464 px out; a month later came at 2.5 seconds and is whole, where 0.08 seconds after it came it had a fifth of its
+  // fade, 7.744 px low, and stood whole in its place at rest.
+  const labels = moving(into('later', 3.04)), month = (picture) => picture.written.filter((each) => each.text === 'a month later').map((each) => [each.y, each.alpha]);
+  assert.ok(same([labelsOf(labels, X_SHIPPED_LATER).map(([text, y, , alpha]) => [text, y, alpha]).slice(4, 6), labels.written.filter((each) => each.y < HEAD + 8 && each.x > X_RULE).map((each) => [each.text, each.y, each.alpha]),
+    labels.boxes.filter((each) => each.color === RED && each.y < 376).map((each) => [each.x, each.y, each.w, each.h, each.alpha]), month(labels), month(moving(into('later', 2.58))), month(drawn(into('later', 2.58)))],
+  [[['yes', 221.952, 0.4], ['yes', 249.952, 0.4]], [['on 04-30', 73.952, 0.4], ['shipped', 89.952, 0.4], ['rule', 89.952, 0.4]], [[779.536, 226.536, 60.928, 26.928, 0.4]], [[72, 1]], [[79.744, 0.2]], [[72, 1]]]), 'the labels a month later rising in, and the box closing in');
+  assert.ok(same(labelsOf(labels, X_RULE_LATER).slice(5), [['yes', 249.952, GREEN, 0.4], ['yes', 277.952, GREEN, 0.4], ['no', 305.952, GREEN, 0.4]]), 'the labels of the rule a month later rising in with them');
+  // 3.22 seconds in, green rings 0.4 closed, 4.464 px out, close on the labels of the rule of t6, t7 and t8, the three that waited, labeled now: yes, yes,
+  // and no.
+  assert.ok(same(rings(moving(into('later', 3.22))), [[868.1 - 4.464, 233 - 4.464, 33.828, 22.928, GREEN, 1, 1.5], [868.1 - 4.464, 261 - 4.464, 33.828, 22.928, GREEN, 1, 1.5], [874.4 - 4.464, 289 - 4.464, 27.528, 22.928, GREEN, 1, 1.5]]), 'the rings on the three that waited');
+  assert.deepEqual([rings(moving(into('later', 3.09))), rings(moving(into('later', 3.86))), rings(drawn(into('later', 3.22)))], [[], [], []], 'no ring before they come or once they are gone, and none at rest');
+  // In the run of eight tickets across the new year, the escalation of d1 inside its window, filed only a month later, turns its label of the rule from
+  // no to yes: 3.04 seconds into the month, the box around that label closes in from 4.464 px out at 0.4 strength, as the box of the labels that shipped.
+  const turned = RUNS.find((c) => c.name === 'eight tickets across the new year'), turning = moving(into('later', 3.04), turned.of);
+  assert.ok(same(turning.boxes.filter((each) => each.color === RED && each.y < 376).map((each) => [each.x, each.y, each.w, each.h, each.alpha]),
+    [[779.536, 86.536, 60.928, 26.928, 0.4], [837.536, 86.536, 60.928, 26.928, 0.4], [779.536, 142.536, 60.928, 26.928, 0.4], [779.536, 226.536, 60.928, 26.928, 0.4]]), 'the boxes of d1, both, and of d3 and d6 as shipped, closing in');
+});
+
+test('in motion the results rise in, and the marks of the practice variation drop into their places with their days', () => {
+  const bottom = (picture) => picture.written.filter((each) => each.y > 376 && each.y < 440).map((each) => [each.y, each.color, each.alpha]);
+  // 0.6 seconds into the results, the result as shipped at 0.2 strength 7.744 px low; 1.58 seconds in, it is whole and the result of the rule at 0.36
+  // strength, 8 * (1 - 4 * 0.36^3) = 6.507008 px low.
+  assert.ok(same([bottom(moving(into('totals', 0.6))), bottom(moving(into('totals', 1.58)))], [[[393.744, RED, 0.2]], [[386, RED, 1], [410.507008, GREEN, 0.36]]]), 'the results rising in');
+  // 0.7 seconds into the practice variation, a fifth of its fade: its line 7.744 px low, and each mark with its day 7.744 px above its place.
+  const practice = moving(into('practice', 0.7));
+  assert.ok(same([bottom(practice), practice.paths.filter((each) => each.color === AMBER && each.points[0][1] < 376).map((each) => [each.points[0][0], each.points[0][1], each.points[1][1], each.alpha]),
+    practice.written.filter((each) => each.color === AMBER && each.y < 376).map((each) => [each.text, each.y, each.alpha])],
+  [[[386, RED, 1], [404, GREEN, 1], [429.744, AMBER, 0.2]], [[X('2026-04-03'), 223.256, 241.256, 0.2], [X('2026-04-07'), 251.256, 269.256, 0.2], [X('2026-04-12'), 279.256, 297.256, 0.2]],
+    [['04-03', 236.256, 0.2], ['04-07', 264.256, 0.2], ['04-12', 292.256, 0.2]]]), 'the marks dropping into their places with their days');
+});
+
+test('in the other runs the rings close on the first of equals and on the first ticket escalated after its window, and never on a single no, a dot that never comes, or a label not given', () => {
+  const run = (name) => RUNS.find((c) => c.name === name), at = (c, kind, seconds) => rings(moving(c.line.beats.find((beat) => beat.kind === kind).start + seconds, c.of));
+  const equals = run('a window of 35 days, two still open a month later'), eight = run('eight tickets across the new year'), all = run('four tickets all escalated, a window of 7 days'), single = run('a single no, a window of 21 days');
+  // With four tickets a label comes every 0.6 seconds. c3 and c4 were opened on the same day, and the youngest ticket with a no is c3, the first of
+  // equals: 1.79 seconds into the labels that shipped, 0.09 seconds after it came, its ring is 0.3 closed, where the ring of c4 would come 0.6 seconds
+  // later. Among the eight, d1 and d3 were opened on the same day, and the oldest is d1: 0.59 seconds in its ring is 0.3 closed, where the ring of d3
+  // would come at 1.1 seconds.
+  assert.ok(same([at(equals, 'shipped', 1.79), at(eight, 'shipped', 0.59)], [[[695.048, 143.648, 29.304, 24.704, INK, 1, 1.5]], [[695.048, 87.648, 29.304, 24.704, INK, 1, 1.5]]]), 'the first of equals');
+  // A single no is the youngest and the oldest at once, and no ring closes on it: none 1.39 seconds in, 0.09 seconds after it came.
+  assert.deepEqual(at(single, 'shipped', 1.39), [], 'no ring on a single no');
+  // b2 and b3 are both escalated after their windows, and the caption names b2, the first: 1.19 seconds into the rule, green rings 0.3 closed on its no
+  // and on its dot of June 20, which stands at 84 + 20 * 516 / 60 = 256 on an axis of 60 days from May 31.
+  assert.ok(same(at(all, 'rule', 1.19), [[753.048, 115.648, 29.304, 24.704, GREEN, 1, 1.5], [244.148, 116.148, 23.704, 23.704, GREEN, 1, 1.5]]), 'the first ticket escalated after its window');
+  // The escalation of d6 is filed on the later day itself, and its dot never comes, so no ring closes on it: none 2.66 seconds into the month. c3 and c4
+  // are still open a month later, and only c2, labeled yes now, has a green ring 3.22 seconds in.
+  assert.deepEqual(at(eight, 'later', 2.66), [], 'no ring on a dot that never comes');
+  assert.ok(same(at(equals, 'later', 3.22), [[863.636, 116.536, 33.828, 22.928, GREEN, 1, 1.5]]), 'no ring on a label not given');
+});
+
+test('the whole picture in motion is the picture at rest moved as the steps bring each part, for the lesson and five other runs, at every moment', () => {
+  let moments = 0, held = 0, moved = 0;
+  for (const c of RUNS) {
+    const every = c.name === 'the lesson' ? 0.02 : 0.05;
+    for (let k = 0; k * every <= c.line.duration + 1e-9; k += 1) {
+      const t = k * every, picture = pictureOf(moving(t, c.of));
+      assert.ok(same(picture, inMotion(c, t)), `${c.name} at ${t.toFixed(2)}`);
+      moments += 1;
+      held += picture[5].length > 0 ? 1 : 0;
+      moved += same(picture, pictureOf(drawn(t, c.of))) ? 0 : 1;
+    }
+    assert.ok(same(pictureOf(moving(999, c.of)), pictureOf(drawn(999, c.of))), `${c.name}: the last picture in motion is the picture at rest`);
+  }
+  // 30.8 seconds: 1,540 intervals of 0.02 s in the lesson, and 616 of 0.05 s in each other run, each with its moment at 0.
+  assert.deepEqual([moments, held > 700, moved > 2000], [1541 + 5 * 617, true, true], `${moments} moments, ${held} with a ring and ${moved} in motion`);
+  // What each run is, worked out by hand: for each ticket its label as shipped, its label by the rule, its label by the rule a month later, and its age on
+  // the day of the snapshot; the labels that shipped and changed; and where the captions point: the youngest and the oldest ticket with a no, the first
+  // ticket escalated after its window, and each dot that comes a month later, with the days the line has moved on when it comes.
+  assert.deepEqual(RUNS.map((c) => [c.traced.tickets.map((ticket) => [ticket.shipped, ticket.rule, ticket.ruleLater, daysAnother(ticket.opened, c.traced.today)]), c.traced.shipped.changed, c.traced.rule.changed, scheduleOf(c.traced)]),
+    [[[[1, 1, 1, 29], [0, 0, 0, 27], [1, 0, 0, 25], [0, 0, 0, 21], [1, 1, 1, 17], [0, null, 1, 11], [1, null, 1, 7], [0, null, 0, 2]], ['t6'], [], { ages: [7, 1], outside: 2, filed: [[5, 2]], span: 30 }],
+      [[[1, 1, 1, 27], [0, 0, 0, 20], [0, null, 0, 7], [1, null, 1, 4], [0, null, 0, 2]], ['a3'], [], { ages: [4, 1], outside: -1, filed: [[2, 20]], span: 30 }],
+      [[[1, 1, 1, 27], [1, 0, 0, 23], [1, 0, 0, 18], [1, null, 1, 4]], [], [], { ages: [], outside: 1, filed: [], span: 30 }],
+      [[[0, 0, 0, 44], [1, null, 1, 25], [0, null, null, 3], [0, null, null, 3]], ['c3'], [], { ages: [2, 0], outside: -1, filed: [[2, 2]], span: 30 }],
+      [[[0, 0, 1, 30], [1, 1, 1, 28], [0, 0, 0, 30], [1, 0, 0, 22], [1, 0, 0, 15], [0, null, 0, 10], [1, null, 1, 6], [0, null, 0, 2]], ['d1', 'd3', 'd6'], ['d1'], { ages: [7, 0], outside: 3, filed: [[2, 11]], span: 30 }],
+      [[[1, 1, 1, 30], [0, null, 0, 16], [1, null, 1, 11]], ['e2'], [], { ages: [], outside: -1, filed: [[1, 20]], span: 30 }]]);
+});
+
+test('every step starts and ends on the picture at rest, with no ring, and the picture at rest never holds a ring', () => {
+  for (const c of RUNS) {
+    for (const beat of c.line.beats) {
+      for (const t of [beat.start, beat.start + beat.duration - 1e-6]) {
+        const picture = moving(t, c.of);
+        assert.ok(same(pictureOf(picture), pictureOf(drawn(t, c.of))) && picture.strokes.length === 0, `${c.name}: ${beat.kind} at ${t}`);
+      }
+    }
+    for (let k = 0; k * 0.05 <= c.line.duration + 1e-9; k += 1) assert.equal(drawn(k * 0.05, c.of).strokes.length, 0, `${c.name}: no ring at rest at ${k * 0.05}`);
+  }
+  const calls = recorder();
+  for (let t = 0; t <= timeline.duration; t += 0.05) drawScene(calls.ctx, scene(t));
+  assert.deepEqual([...calls.calls].sort(), ['arc', 'beginPath', 'fill', 'fillRect', 'fillText', 'lineTo', 'moveTo', 'rect', 'stroke', 'strokeRect'], 'in motion the rings are outlined boxes, and nothing else is drawn another way');
+});
+
+test('at rest nothing rises, grows, glides or closes in: each part comes whole where it stands, or fades in where it stands', () => {
+  // 1.28 seconds in, t5 stands whole in its place with its dot; 2.32 seconds in, the line of the snapshot is whole at 0.2 strength, its word in its place.
+  const rows = drawn(1.28), snap = drawn(2.32);
+  assert.ok(same([rows.written.filter((each) => each.x === PLOT.left - 12).map((each) => [each.text, each.y, each.alpha]).slice(-1), rows.dots.filter((each) => each.y < 376).map((each) => [each.y, each.alpha]).slice(-1),
+    snap.paths.filter((each) => each.color === INK && each.points[0][1] === PLOT.top).map((each) => [each.points[1][1], each.alpha]), snap.written.filter((each) => each.text === 'snapshot').map((each) => [each.y, each.alpha])],
+  [[['t5', 216, 1]], [[212, 1]], [[PLOT.bottom, 0.2]], [[72, 0.2]]]), 'the rows and the line of the snapshot');
+  // 0.89 seconds into the labels that shipped, no for t2 stands whole in its place; 1.22 seconds into the windows, the window of t3 is whole; 2.39
+  // seconds in, so is the open window of t7.
+  const wide = 14 * 516 / 62;
+  assert.ok(same([labelsOf(drawn(into('shipped', 0.89)), X_SHIPPED), drawn(into('windows', 1.22)).rects.filter((each) => each.y < 376).map((each) => each.w), drawn(into('windows', 2.39)).boxes.filter((each) => each.y < 376).map((each) => each.w),
+    labelsOf(drawn(into('rule', 2.09)), X_RULE).slice(-1)],
+  [[['yes', 104, RED, 1], ['no', 132, RED, 1]], [wide, wide, wide], [wide, wide], [['not yet', 244, DIM, 1]]]), 'the labels and the windows');
+  // 3.04 seconds into the month, the box around the label of t6 stands at its size at 0.4 strength, and the labels in their places; 0.7 seconds into
+  // the practice variation, the marks and their days stand in their places; and the lines at the bottom fade in where they stand.
+  const labels = drawn(into('later', 3.04)), practice = drawn(into('practice', 0.7));
+  assert.ok(same([labels.boxes.filter((each) => each.color === RED && each.y < 376).map((each) => [each.x, each.y, each.w, each.h, each.alpha]), labelsOf(labels, X_SHIPPED_LATER).map(([, y]) => y).slice(4, 6),
+    practice.paths.filter((each) => each.color === AMBER && each.points[0][1] < 376).map((each) => [each.points[0][1], each.alpha]), practice.written.filter((each) => each.y > 376 && each.y < 440).map((each) => [each.y, each.alpha]),
+    drawn(into('totals', 1.58)).written.filter((each) => each.y > 376 && each.y < 440).map((each) => [each.y, each.alpha])],
+  [[[784, 231, 52, 18, 0.4]], [216, 244], [[231, 0.2], [259, 0.2], [287, 0.2]], [[386, 1], [404, 1], [422, 0.2]], [[386, 1], [404, 0.36]]]), 'the box, the marks and the lines at the bottom');
 });

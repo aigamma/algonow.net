@@ -1,0 +1,206 @@
+[
+ {
+  "prompts": [
+   {
+    "id": "c101",
+    "text": "Buy cheap followers now",
+    "label": "spam"
+   },
+   {
+    "id": "c102",
+    "text": "You are an idiot",
+    "label": "abuse"
+   },
+   {
+    "id": "c103",
+    "text": "Thanks for the quick fix",
+    "label": "praise"
+   },
+   {
+    "id": "c104",
+    "text": "Free money if you click here",
+    "label": "spam"
+   },
+   {
+    "id": "c105",
+    "text": "Shut up and read the docs",
+    "label": "abuse"
+   },
+   {
+    "id": "c106",
+    "text": "Does this run on Linux",
+    "label": "other"
+   }
+  ],
+  "killedAt": 4,
+  "cut": "{\"id\": \"c104\", \"label\": \"sp",
+  "shipped": {
+   "first": {
+    "calls": 4,
+    "labels": 0
+   },
+   "second": {
+    "calls": 6,
+    "labels": 6
+   },
+   "calls": 10,
+   "twice": 3
+  },
+  "rule": {
+   "first": {
+    "calls": 4,
+    "labels": [
+     "c101",
+     "c102",
+     "c103"
+    ],
+    "broken": 1,
+    "whole": false
+   },
+   "second": {
+    "calls": 3,
+    "asked": [
+     "c104",
+     "c105",
+     "c106"
+    ],
+    "labels": 6,
+    "broken": 1,
+    "whole": true
+   },
+   "calls": 7,
+   "twice": 0,
+   "lines": [
+    "{\"id\": \"c101\", \"label\": \"spam\"}",
+    "{\"id\": \"c102\", \"label\": \"abuse\"}",
+    "{\"id\": \"c103\", \"label\": \"praise\"}",
+    "{\"id\": \"c104\", \"label\": \"sp",
+    "{\"id\": \"c104\", \"label\": \"spam\"}",
+    "{\"id\": \"c105\", \"label\": \"abuse\"}",
+    "{\"id\": \"c106\", \"label\": \"other\"}"
+   ]
+  },
+  "practice": {
+   "t1": {
+    "c101": "spam",
+    "c102": "abuse",
+    "c103": "praise"
+   },
+   "t2": {
+    "c102": "harassment",
+    "c104": "spam"
+   },
+   "broken": 1,
+   "whole": false
+  }
+ },
+ {
+  "prompts": [
+   {
+    "id": "q1",
+    "text": "buy running shoes size 10",
+    "label": "purchase"
+   },
+   {
+    "id": "q2",
+    "text": "how to tie a bowline knot",
+    "label": "howto"
+   },
+   {
+    "id": "q3",
+    "text": "gmail login page",
+    "label": "navigate"
+   },
+   {
+    "id": "q4",
+    "text": "pizza near me open now",
+    "label": "local"
+   },
+   {
+    "id": "q5",
+    "text": "price of a used kayak",
+    "label": "purchase"
+   },
+   {
+    "id": "q6",
+    "text": "how to fix a flat tire",
+    "label": "howto"
+   },
+   {
+    "id": "q7",
+    "text": "weather tomorrow",
+    "label": "other"
+   },
+   {
+    "id": "q8",
+    "text": "bank login",
+    "label": "navigate"
+   }
+  ],
+  "killedAt": 3,
+  "cut": "{\"id\": \"q3\", \"label\"",
+  "shipped": {
+   "first": {
+    "calls": 3,
+    "labels": 0
+   },
+   "second": {
+    "calls": 8,
+    "labels": 8
+   },
+   "calls": 11,
+   "twice": 2
+  },
+  "rule": {
+   "first": {
+    "calls": 3,
+    "labels": [
+     "q1",
+     "q2"
+    ],
+    "broken": 1,
+    "whole": false
+   },
+   "second": {
+    "calls": 6,
+    "asked": [
+     "q3",
+     "q4",
+     "q5",
+     "q6",
+     "q7",
+     "q8"
+    ],
+    "labels": 8,
+    "broken": 1,
+    "whole": true
+   },
+   "calls": 9,
+   "twice": 0,
+   "lines": [
+    "{\"id\": \"q1\", \"label\": \"purchase\"}",
+    "{\"id\": \"q2\", \"label\": \"howto\"}",
+    "{\"id\": \"q3\", \"label\"",
+    "{\"id\": \"q3\", \"label\": \"navigate\"}",
+    "{\"id\": \"q4\", \"label\": \"local\"}",
+    "{\"id\": \"q5\", \"label\": \"purchase\"}",
+    "{\"id\": \"q6\", \"label\": \"howto\"}",
+    "{\"id\": \"q7\", \"label\": \"other\"}",
+    "{\"id\": \"q8\", \"label\": \"navigate\"}"
+   ]
+  },
+  "practice": {
+   "t1": {
+    "q1": "purchase",
+    "q2": "howto"
+   },
+   "t2": {
+    "q2": "tutorial",
+    "q4": "local",
+    "q5": "purchase"
+   },
+   "broken": 0,
+   "whole": false
+  }
+ }
+]

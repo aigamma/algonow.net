@@ -5,7 +5,9 @@
 // recorded as a trace, laid out on a reading-pace timeline, and turned into a
 // drawable scene for any moment. Tests compare the trace with
 // python/fixtures/expected-trace.json, which the Python suite derives from the
-// real functions on real files, so the picture cannot drift.
+// real functions on real files, so the picture cannot drift. After each rest
+// the figure replays two further labeling jobs, and buildTrace refuses any
+// prompts it cannot draw truthfully.
 
 import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
 
@@ -68,7 +70,108 @@ export function runRule(prompts, file, killAt, words) {
   return { calls, file: text, killed: false, asked, found: Object.keys(before.labels).length };
 }
 
+// ------------------------------------------------------------------ limits
+
+// The figure draws any job whose steps it can tell truthfully and whose picture fits: the lesson's own and two further
+// jobs (python/fixtures/alternate-inputs.json), which it replays after each rest. Anything else is refused here, with
+// the first limit it breaks, and the Python suite mirrors every limit in the same order.
+export const PREFIX = 'these prompts cannot be drawn truthfully: ';
+export const FIELDS = ['prompts', 'words', 'killedAt', 'cut', 'practice'];
+export const FEWEST = 4;                 // the kill comes during call 3 or later, and the next run with the rule asks for two prompts or more
+export const MOST = 8;                   // the rows have room for 8 tiles: the eighth ends at 886 px, and a ninth would end at 976
+export const FIRST_KILL = 3;             // as shipped the calls before the kill are paid for twice: two or more, as the captions count them
+export const LATEST_KILL = 6;            // the note after the line the kill cut off ends at 825.1 px after call 6, and at 915.1 after call 7
+export const RIGHT = 886;                // the right edge of the tiles, where the eighth ends: every text ends within it
+export const LONGEST_LINE = 136;         // the line of the practice, written from 28 px: 136 characters end at 884.8, and 137 at 891.1
+export const PACE = 60;                  // characters a second at most: a caption is read at a reading pace
+
+const cannotDraw = (reason) => { throw new RangeError(PREFIX + reason); };
+const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+const keyed = (value, keys) => isRecord(value) && Object.keys(value).length === keys.length && keys.every((name) => Object.hasOwn(value, name));
+const shown = (value) => JSON.stringify(value) ?? String(value);
+const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
+const ID = /^[A-Za-z][A-Za-z0-9]{0,11}$/;
+const TEXT = /^[\x20-\x7e]+$/;
+const WORD = /^[a-z]+(?: [a-z]+)*$/;
+const LABEL = /^[a-z]{1,12}$/;
+// A line of the practice: a record as json.dumps writes it, with an id, a label, and the teacher t1 or t2 or none.
+const RECORD = /^\{"id": "([A-Za-z][A-Za-z0-9]*)", "label": "[a-z]+"(?:, "teacher": "(t[12])")?\}$/;
+// The start of such a record, cut before its end: each piece of a record in turn, each but the first only after the
+// whole of the one before it, and the record stopped anywhere before its closing brace.
+const PIECES = [...'{"id": "', '[A-Za-z][A-Za-z0-9]*', ...'", "label": "', '[a-z]+', ...'", "teacher": "', 't', '[12]', '"']
+  .map((piece) => (piece === '{' ? '\\{' : piece));
+const CUT_RECORD = new RegExp(`^${PIECES.reduceRight((rest, piece) => `(?:${piece}${rest})?`, '')}$`);
+export const isCutRecord = (line) => line.length > 0 && CUT_RECORD.test(line);
+
+function refuseInput(data) {
+  if (!keyed(data, FIELDS)) cannotDraw(`the input holds exactly ${and(FIELDS)}`);
+  const { prompts, words, killedAt, cut, practice } = data;
+  if (!(Array.isArray(prompts) && prompts.length >= FEWEST && prompts.length <= MOST)) {
+    cannotDraw(`${Array.isArray(prompts) ? `there ${prompts.length === 1 ? 'is' : 'are'} ${plural(prompts.length, 'prompt')}` : `the prompts are ${shown(prompts)}`}: a list of ${FEWEST} to ${MOST}, as the first run is killed during call ${FIRST_KILL} or later and the next run with the rule asks for two prompts or more, and the rows have room for ${MOST} tiles: the eighth ends at 886 px, and a ninth would end at 976, past the canvas at 900`);
+  }
+  const odd = prompts.findIndex((prompt) => !keyed(prompt, ['id', 'text']));
+  if (odd >= 0) cannotDraw(`prompt ${odd + 1} is ${shown(prompts[odd])}: exactly an id and a text`);
+  const unnamed = prompts.findIndex(({ id }) => !(typeof id === 'string' && ID.test(id) && !(id in {})));
+  if (unnamed >= 0) {
+    cannotDraw(`the id of prompt ${unnamed + 1} is ${shown(prompts[unnamed].id)}: 1 to 12 letters and digits that begin with a letter, as it is written on its tile, 84 px wide, 4 px clear of each side (12 characters take 75.6 px at 0.6 em of 10.5 px, and 13 would take 81.9), and in each record as json.dumps writes it, and no name that every JavaScript object already has, as the run looks each id up among the labels it has read`);
+  }
+  const ids = prompts.map(({ id }) => id);
+  const twice = ids.find((id, place) => ids.indexOf(id) !== place);
+  if (twice !== undefined) cannotDraw(`the id ${twice} is given twice: once each, as the run asks for each id that the file does not have`);
+  const untold = prompts.findIndex(({ text }) => !(typeof text === 'string' && TEXT.test(text)));
+  if (untold >= 0) cannotDraw(`the text of prompt ${untold + 1} is ${shown(prompts[untold].text)}: 1 or more printable ASCII characters, as the stand-in reads the text in small letters, which JavaScript and Python write alike for these`);
+  if (!(Array.isArray(words) && words.every((rule) => Array.isArray(rule) && rule.length === 2))) {
+    cannotDraw(`the words are ${shown(words)}: a list of rules, each a list of a word and a label`);
+  }
+  const unworded = words.findIndex(([word]) => !(typeof word === 'string' && WORD.test(word)));
+  if (unworded >= 0) cannotDraw(`the word of rule ${unworded + 1} is ${shown(words[unworded][0])}: small letters, with a space between two words, as the stand-in looks for it in the text in small letters`);
+  const unlabeled = words.findIndex(([, label]) => !(typeof label === 'string' && LABEL.test(label)));
+  if (unlabeled >= 0) cannotDraw(`the label of rule ${unlabeled + 1} is ${shown(words[unlabeled][1])}: 1 to 12 small letters, as it is written on a tile, 84 px wide, 4 px clear of each side, and in each record as json.dumps writes it`);
+  if (!(Number.isInteger(killedAt) && killedAt >= FIRST_KILL && killedAt <= prompts.length - 1)) {
+    cannotDraw(`the kill comes during call ${shown(killedAt)}: a whole number from ${FIRST_KILL} to ${prompts.length - 1}, one less than the number of prompts, as the captions count in the plural the labels that are paid for twice as shipped, one fewer than the call of the kill, and the calls of the next run with the rule, from the call of the kill to the last`);
+  }
+  if (killedAt > LATEST_KILL) cannotDraw(`the kill comes during call ${killedAt}: at most ${LATEST_KILL}, as the note "counts as nothing" stands in the file after the line the kill cut off, 6 px into the tile after it, and after call 6 it ends at 825.1 px, and after call 7 at 915.1, past the canvas at 900`);
+  const killed = prompts[killedAt - 1];
+  const record = lineOf(killed.id, teacherLabel(killed.text, words));
+  if (!(typeof cut === 'string' && cut.length > 0 && cut.length < record.length && record.startsWith(cut))) {
+    cannotDraw(`the cut line is ${shown(cut)}: the start of the record of the call the kill came in, ${record}, cut before its end, as the kill comes while that line is written, and the figure outlines it under that call`);
+  }
+  if (!keyed(practice, ['lines'])) cannotDraw(`the practice is ${shown(practice)}: exactly the lines of a file`);
+  const { lines } = practice;
+  if (!(Array.isArray(lines) && lines.length > 0 && lines.every((line, place) => typeof line === 'string' && (RECORD.test(line) || (place === lines.length - 1 && isCutRecord(line)))))) {
+    cannotDraw(`the lines of the practice are ${shown(lines)}: 1 or more records as json.dumps writes them, each with an id of letters and digits that begins with a letter, a label of small letters, and the teacher t1 or t2 or none, of which the last may be cut off before its end, as a kill leaves it, so that JavaScript and Python read every line alike`);
+  }
+  const records = lines.map((line) => RECORD.exec(line) ?? []);
+  const teachers = records.map((match) => match[2] ?? null);
+  const newer = [...new Set(records.filter((match) => match[2] === 't2').map((match) => match[1]))];
+  if (!(teachers.includes('t1') && teachers.includes('t2') && teachers.lastIndexOf('t1') < teachers.indexOf('t2') && newer.length >= 2)) {
+    cannotDraw(`the records of the practice name the teachers ${teachers.map((name) => name ?? 'none').join(' ')}, and those of t2 the ids ${and(newer) || 'none'}: records of t1 and then of t2, and of two ids or more for t2, as the caption says that a newer teacher takes over, and names the records of each, those of t2 in the plural`);
+  }
+}
+
+// The line of the practice at the foot, which grows with the ids of the records of t2, written by one function for the
+// drawing and for the limits. It joins the ids as the captions join them: with commas, and the last with and.
+export const practiceLineOf = (practice) => `practice: of the records of two teachers, only those of the named one count: ${and(Object.keys(practice.t2))} for t2`;
+
+// Every text ends within the right edge of the tiles, and every caption is read at a reading pace.
+function refuseTrace(trace) {
+  const line = practiceLineOf(trace.practice);
+  if (line.length > LONGEST_LINE) cannotDraw(`the line of the practice has ${line.length} characters: at most ${LONGEST_LINE}, which written from 28 px end at 884.8, within the right edge of the tiles at ${RIGHT}`);
+  const { beats } = buildTimeline(trace);
+  const hurried = beats.findIndex((beat) => beat.caption.length / beat.duration > PACE);
+  if (hurried >= 0) {
+    cannotDraw(`the caption of step ${hurried + 1} has ${beats[hurried].caption.length} characters for ${beats[hurried].duration} seconds: at most ${PACE} a second, as a caption is read at a reading pace`);
+  }
+}
+
 export function buildTrace(data) {
+  refuseInput(data);
+  const trace = traceOf(data);
+  refuseTrace(trace);
+  return trace;
+}
+
+function traceOf(data) {
   const { prompts, words, killedAt, cut, practice } = data;
   const oldFirst = runShipped(prompts, '', killedAt, words);
   const oldBetween = finished(oldFirst.file);
@@ -271,7 +374,7 @@ export function drawScene(ctx, scene) {
   say(scene.shippedLine, `as shipped: ${shipped.first.calls} and ${shipped.second.calls} calls, ${shipped.calls} for ${shipped.second.labels} labels; ${shipped.twice} labels were paid for twice`, LEFT, 378, RED);
   say(scene.ruleLine, `with the rule: ${rule.first.calls} and ${rule.second.calls} calls, ${rule.calls} for ${rule.second.labels} labels; ${rule.twice} were paid for twice`, LEFT, 396, GREEN);
   say(scene.totalsLine, 'either way one call is lost with the kill: the one it came in', LEFT, 414, INK);
-  say(scene.practiceLine, `practice: of the records of two teachers, only those of the named one count: ${Object.keys(scene.practice.t2).join(' and ')} for t2`, LEFT, 432, AMBER);
+  say(scene.practiceLine, practiceLineOf(scene.practice), LEFT, 432, AMBER);
 
   // The key.
   let x = LEFT;

@@ -1,0 +1,134 @@
+[
+ {
+  "prompts": [
+   {
+    "id": "c101",
+    "text": "Buy cheap followers now"
+   },
+   {
+    "id": "c102",
+    "text": "You are an idiot"
+   },
+   {
+    "id": "c103",
+    "text": "Thanks for the quick fix"
+   },
+   {
+    "id": "c104",
+    "text": "Free money if you click here"
+   },
+   {
+    "id": "c105",
+    "text": "Shut up and read the docs"
+   },
+   {
+    "id": "c106",
+    "text": "Does this run on Linux"
+   }
+  ],
+  "words": [
+   [
+    "buy cheap",
+    "spam"
+   ],
+   [
+    "free money",
+    "spam"
+   ],
+   [
+    "idiot",
+    "abuse"
+   ],
+   [
+    "shut up",
+    "abuse"
+   ],
+   [
+    "thank",
+    "praise"
+   ]
+  ],
+  "killedAt": 4,
+  "cut": "{\"id\": \"c104\", \"label\": \"sp",
+  "practice": {
+   "lines": [
+    "{\"id\": \"c101\", \"label\": \"spam\", \"teacher\": \"t1\"}",
+    "{\"id\": \"c102\", \"label\": \"abuse\", \"teacher\": \"t1\"}",
+    "{\"id\": \"c103\", \"label\": \"praise\", \"teacher\": \"t1\"}",
+    "{\"id\": \"c102\", \"label\": \"harassment\", \"teacher\": \"t2\"}",
+    "{\"id\": \"c104\", \"label\": \"spam\", \"teacher\": \"t2\"}",
+    "{\"id\": \"c105\", \"label\": \"abu"
+   ]
+  }
+ },
+ {
+  "prompts": [
+   {
+    "id": "q1",
+    "text": "buy running shoes size 10"
+   },
+   {
+    "id": "q2",
+    "text": "how to tie a bowline knot"
+   },
+   {
+    "id": "q3",
+    "text": "gmail login page"
+   },
+   {
+    "id": "q4",
+    "text": "pizza near me open now"
+   },
+   {
+    "id": "q5",
+    "text": "price of a used kayak"
+   },
+   {
+    "id": "q6",
+    "text": "how to fix a flat tire"
+   },
+   {
+    "id": "q7",
+    "text": "weather tomorrow"
+   },
+   {
+    "id": "q8",
+    "text": "bank login"
+   }
+  ],
+  "words": [
+   [
+    "buy",
+    "purchase"
+   ],
+   [
+    "price",
+    "purchase"
+   ],
+   [
+    "how to",
+    "howto"
+   ],
+   [
+    "login",
+    "navigate"
+   ],
+   [
+    "near me",
+    "local"
+   ]
+  ],
+  "killedAt": 3,
+  "cut": "{\"id\": \"q3\", \"label\"",
+  "practice": {
+   "lines": [
+    "{\"id\": \"q1\", \"label\": \"purchase\", \"teacher\": \"t1\"}",
+    "{\"id\": \"q2\", \"label\": \"howto\", \"teacher\": \"t1\"}",
+    "{\"id\": \"q3\", \"label\": \"navigate\"}",
+    "{\"id\": \"q2\", \"label\": \"tutorial\", \"teacher\": \"t2\"}",
+    "{\"id\": \"q4\", \"label\": \"local\", \"teacher\": \"t2\"}",
+    "{\"id\": \"q5\", \"label\": \"purchase\", \"teacher\": \"t2\"}"
+   ]
+  }
+ }
+]

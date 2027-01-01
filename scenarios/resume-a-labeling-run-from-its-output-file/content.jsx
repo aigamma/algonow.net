@@ -103,6 +103,10 @@ export const content = {
       description: 'Runs the three lesson files alone, compares their output byte for byte, and checks that they leave no file behind; checks append and write, the stand-in teacher, that what shipped writes nothing until it is done, the reading of whole, cut, blank, and foreign lines against a reading made another way, that every label is in the file before the next call, a kill during each of the eight calls with and without a cut line, labels that are already in the file, and the practice variation with seven wrong versions of it, and pins the animation fixtures to the solution. The seeded property checks and the measurement of what shipped are in test_measurements.py, in the project download.' },
     { path: 'python/fixtures/prompts.json', role: 'fixture', language: 'json',
       description: 'The eight prompts, the rules of the stand-in teacher, the call of the kill, and the cut line exactly as the lesson files have them, with the lines of the practice variation; the animation runs on this copy and a test pins it to the files.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further labeling jobs that the animation replays after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further labeling job; only the tests read it.' },
   ],
 
   evidence: (

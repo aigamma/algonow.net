@@ -287,10 +287,21 @@ export const content = {
           returns, and the 0.85 that the login has for account stands
           under billing. Then the rule, in green: each bar slides to the
           class of its name, and the row says what it teaches. Amber shows
-          the practice variation, a row that still has an old name. Three
-          lines give the results. Step through with the buttons. The
-          figure rests for two minutes before it plays again, and the
-          motion setting in the site header can slow or stop it. Every
+          the practice variation, a row that still has an old name. Three lines give the results. In
+          motion, the rows fade and rise into their bands one after another, their shares growing,
+          and a white ring closes around the classes of the training code; read by place, red grows
+          over the shares of each row, what it teaches rises in, and white rings close around what
+          the four rows teach, in order; red marks rise in beside the parcel and the login, red
+          rings close around what they teach as shipped and white rings around shipping and account,
+          the names that the teacher gave their largest shares, and the result as shipped rises in
+          with a white ring around 1.00, the lowest sum; with the rule each share slides with an
+          ease to the class of its name, and once the shares of a row have arrived, what it teaches
+          rises in and a green ring closes around it; the result of the rule rises in, a red ring
+          closes around 2 of 4 in the result as shipped, and then a green ring around 4 of 4; and in
+          the practice variation its two lines rise in, an amber ring closes around misc for other,
+          a red ring around refused, and a green ring around other 0.70, and its result rises in.
+          Step through with the buttons. The figure rests for two minutes before it plays again, and
+          the motion setting in the site header can slow or stop it. Every
           result comes from the same functions in the browser and is
           compared with the Python run.
         </span>

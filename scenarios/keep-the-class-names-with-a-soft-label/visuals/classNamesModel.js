@@ -6,6 +6,8 @@
 // the Python suite derives from the real functions, so the picture cannot
 // drift.
 
+import { ease, away, ringsFor, drawRings } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -98,6 +100,12 @@ export const lowest = (trace) => Math.min(...trace.rows.map((row) => row.shipped
 export const oldName = (trace) => { const name = trace.practice.row.classes.find((one) => Object.hasOwn(trace.practice.renamed, one)); return `${name} for ${trace.practice.renamed[name]}`; };
 // What the rows from one place up to another are told to teach, one way: "where is my parcel" teaches returns 0.90.
 export const taught = (trace, way, from, to) => joined(trace.rows.slice(from, to).map((row) => `"${row.text}" teaches ${verdict(row[way].top)}`));
+// The lines of the results and of the practice variation, each as its words in parts, so that a ring can name the
+// part it closes around and the words before it in its line.
+const oldWords = (trace) => ['as shipped: another class than the teacher named in ', `${misread(trace).length} of ${trace.rows.length}`, ' rows, and no row adds up to less than ', lowest(trace).toFixed(2)];
+const newWords = (trace) => ['with the rule: the class that the teacher named in ', `${trace.fixed} of ${trace.rows.length}`, ' rows'];
+const refusedWords = (trace) => [`practice: "${trace.practice.row.text}" still says `, oldName(trace), '; as shipped the row is ', 'refused'];
+const answerWords = (trace) => ['practice: with the answer it teaches ', verdict(trace.practice.answer.top)];
 
 export function buildTimeline(trace) {
   const beats = [];
@@ -141,6 +149,32 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const indexOf_ = (kind) => timeline.beats.findIndex((b) => b.kind === kind);
   const state = (kind, from, duration) => (beatIndex > indexOf_(kind) ? 1 : (beatIndex === indexOf_(kind) ? ramp(local, from, duration) : 0));
   const first = half(trace);
+  // Rings close where the captions point: in white around the classes of the training code once every row stands; in
+  // white around what each row teaches as shipped, in the order of the rows, once every row is read; in red around
+  // what each row that is read wrong teaches as shipped, and then in white around the name that the teacher gave its
+  // largest share, and in white around the lowest sum once the result says it; in green around what each row teaches
+  // with the rule once its shares have arrived; in red and then in green around the counts of the two results; and, in
+  // the practice variation, in amber around the old name, in red around the word refused, and in green around what the
+  // row teaches with the answer. Every ring is gone before its step ends. A ring names its text, where its line
+  // begins, and the words before it in that line, or where the last text that it closes around begins, and the
+  // drawing sizes it.
+  const [rings, ring] = ringsFor(beat.kind, local);
+  const around = (text, x, y, before = '', to = undefined) => ({ text: String(text), x, y, before, to });
+  const inTurn = (list, of, from, spread, each) => list.forEach((item, order) => ring(...each(item), of, from + (spread * order) / Math.max(1, list.length - 1)));
+  const places = trace.rows.map((row, place) => place), wrong = misread(trace), last = trace.classes.length - 1;
+  const shippedAt = (place) => around(`as shipped: ${verdict(trace.rows[place].shipped.top)}`, X_NOTE, bandTop(place) + BANDS.shipped);
+  const [o0, o1, o2, o3] = oldWords(trace), [n0, n1] = newWords(trace), [r0, r1, r2, r3] = refusedWords(trace), [a0, a1] = answerWords(trace);
+  ring(around(trace.classes[last], slotX(0), BANDS.head, '', slotX(last)), INK, 'rows', 3.1);
+  inTurn(places, 'place', 2.6, 0.6, (place) => [shippedAt(place), INK]);
+  inTurn(wrong, 'wrong', 1.0, 0.6, (place) => [shippedAt(place), RED]);
+  inTurn(wrong, 'wrong', 1.3, 0.6, (place) => { const row = trace.rows[place], slot = row.shares.indexOf(Math.max(...row.shares)); return [around(row.classes[slot], slotX(slot), bandTop(place) + BANDS.names), INK]; });
+  ring(around(o3, X_NOTE, 386, o0 + o1 + o2), INK, 'wrong', 2.6);
+  places.forEach((place) => ring(around(`the rule: ${verdict(trace.rows[place].rule.top)}`, X_NOTE, bandTop(place) + BANDS.rule), GREEN, place < first ? 'first' : 'second', 1.85 + 1.7 * (place < first ? place : place - first)));
+  ring(around(o1, X_NOTE, 386, o0), RED, 'both', 1.2);
+  ring(around(n1, X_NOTE, 404, n0), GREEN, 'both', 1.8);
+  ring(around(r1, X_NOTE, 342, r0), AMBER, 'practice', 1.2);
+  ring(around(r3, X_NOTE, 342, r0 + r1 + r2), RED, 'practice', 1.6);
+  ring(around(a1, X_NOTE, 364, a0), GREEN, 'practice', 2.0);
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace,
     shown: Math.ceil(state('rows', 0.45, 2.4) * trace.rows.length),
     read: Math.ceil(state('place', 0.45, 2.4) * trace.rows.length),
@@ -150,6 +184,10 @@ export function sceneAt(timeline, trace, data, elapsed) {
     newResult: state('both', 0.4, 0.5),
     practiceLine: state('practice', 0.4, 0.5),
     practiceResult: state('practice', 2.6, 0.5),
+    // In motion: the rings; how far the rows have come and have been read, as fractions of rows; and how far what each
+    // row teaches with the rule has faded in, over 0.3 seconds from the moment its shares arrive.
+    motion: { rings, coming: state('rows', 0.45, 2.4) * trace.rows.length, reading: state('place', 0.45, 2.4) * trace.rows.length,
+      telling: trace.rows.map((row, place) => (place < first ? state('first', 1.75 + 1.7 * place, 0.3) : state('second', 1.75 + 1.7 * (place - first), 0.3))) },
     finished };
 }
 
@@ -158,6 +196,11 @@ export function sceneAt(timeline, trace, data, elapsed) {
 const INK = '#e9edf6', DIM = '#9aa5bd', BG = '#0d1119', TRACK = '#33405c';
 const GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c';
 const MONO = 'ui-monospace, Menlo, Consolas, monospace';
+
+// A text's width: measured by the canvas where it can measure, and at 0.6 em of its 10.5 px a character where it
+// cannot.
+export const CHAR = 6.3;
+export const widthOf = (ctx, text) => ctx.measureText(text)?.width ?? lengthOf(text) * CHAR;
 
 function label_(ctx, text, x, y, color = DIM, size = 10.5) {
   ctx.font = `${size}px ${MONO}`;
@@ -192,15 +235,27 @@ export function drawScene(ctx, scene) {
 
   // The rows, as far as they have come: the text, the names that the row has, and its shares as it wrote them, in
   // red once the row is read by place, with what it then teaches.
+  // In motion a row fades and rises 8 px into its band as it comes, its shares growing with an ease; read by place,
+  // red grows over its shares with an ease, and what it then teaches fades and rises in; the marks rise in; the shares
+  // by name move with an ease; what a row teaches with the rule fades and rises in once its shares have arrived; and
+  // the lines of the results and of the practice variation rise in. At rest each of them stands whole at once, and a
+  // share by name moves at an even pace.
+  const m = scene.motion, lift = (p) => (m ? away(p) : 0), grown = (p) => (m ? ease(p) : 1);
+  const rise = (alpha, text, x, y, color) => say(alpha, text, x, y + lift(alpha), color);
   trace.rows.slice(0, scene.shown).forEach((row, place) => {
-    const y = bandTop(place);
-    const isRead = place < scene.read;
-    label_(ctx, row.text, X_NOTE, y + BANDS.text, INK);
-    row.classes.forEach((name, slot) => label_(ctx, name, slotX(slot), y + BANDS.names));
-    row.shares.forEach((share, slot) => bar(slotX(slot), y + BANDS.old, BANDS.wide * share, BANDS.bar, isRead ? RED : TRACK));
-    if (isRead) label_(ctx, `as shipped: ${verdict(row.shipped.top)}`, X_NOTE, y + BANDS.shipped, RED);
+    const come = m ? clamp01(m.coming - place) : 1, read = place < scene.read ? (m ? clamp01(m.reading - place) : 1) : 0;
+    const y = bandTop(place) + lift(come);
+    faded(come, () => {
+      label_(ctx, row.text, X_NOTE, y + BANDS.text, INK);
+      row.classes.forEach((name, slot) => label_(ctx, name, slotX(slot), y + BANDS.names));
+    });
+    row.shares.forEach((share, slot) => {
+      if (read < 1) bar(slotX(slot), y + BANDS.old, BANDS.wide * share * grown(come), BANDS.bar, TRACK);
+      if (read > 0) bar(slotX(slot), y + BANDS.old, BANDS.wide * share * grown(read), BANDS.bar, RED);
+    });
+    if (read > 0) rise(read, `as shipped: ${verdict(row.shipped.top)}`, X_NOTE, bandTop(place) + BANDS.shipped, RED);
   });
-  faded(scene.marks, () => wrong.forEach((place) => bar(BANDS.mark, bandTop(place) + BANDS.markTop, BANDS.markSize, BANDS.markSize, RED)));
+  faded(scene.marks, () => wrong.forEach((place) => bar(BANDS.mark, bandTop(place) + BANDS.markTop + lift(scene.marks), BANDS.markSize, BANDS.markSize, RED)));
 
   // The reading by name: each share on its way from its place to the class of its name, and what the row teaches
   // once every share has arrived.
@@ -210,17 +265,17 @@ export function drawScene(ctx, scene) {
     const y = bandTop(place);
     row.shares.forEach((share, slot) => {
       const from = slotX(slot);
-      bar(from + (slotX(trace.classes.indexOf(row.classes[slot])) - from) * gone, y + BANDS.fresh, BANDS.wide * share, BANDS.bar, GREEN);
+      bar(from + (slotX(trace.classes.indexOf(row.classes[slot])) - from) * (m ? ease(gone) : gone), y + BANDS.fresh, BANDS.wide * share, BANDS.bar, GREEN);
     });
-    if (gone >= 1) label_(ctx, `the rule: ${verdict(row.rule.top)}`, X_NOTE, y + BANDS.rule, GREEN);
+    if (gone >= 1) rise(m ? m.telling[place] : 1, `the rule: ${verdict(row.rule.top)}`, X_NOTE, y + BANDS.rule, GREEN);
   });
 
   // The practice variation, and the three results.
-  say(scene.practiceLine, `practice: "${trace.practice.row.text}" still says ${oldName(trace)}; as shipped the row is refused`, X_NOTE, 342, AMBER);
-  say(scene.practiceLine, `practice: with the answer it teaches ${verdict(trace.practice.answer.top)}`, X_NOTE, 364, AMBER);
-  say(scene.oldResult, `as shipped: another class than the teacher named in ${wrong.length} of ${size} rows, and no row adds up to less than ${lowest(trace).toFixed(2)}`, X_NOTE, 386, RED);
-  say(scene.newResult, `with the rule: the class that the teacher named in ${trace.fixed} of ${size} rows`, X_NOTE, 404, GREEN);
-  say(scene.practiceResult, 'practice: an old name of a class is read under its new name', X_NOTE, 422, AMBER);
+  rise(scene.practiceLine, refusedWords(trace).join(''), X_NOTE, 342, AMBER);
+  rise(scene.practiceLine, answerWords(trace).join(''), X_NOTE, 364, AMBER);
+  rise(scene.oldResult, oldWords(trace).join(''), X_NOTE, 386, RED);
+  rise(scene.newResult, newWords(trace).join(''), X_NOTE, 404, GREEN);
+  rise(scene.practiceResult, 'practice: an old name of a class is read under its new name', X_NOTE, 422, AMBER);
 
   // The key.
   bar(30, 446, 18, 2, RED);
@@ -229,4 +284,10 @@ export function drawScene(ctx, scene) {
   label_(ctx, 'the rule: each share by its name', 355, 451);
   bar(778, 446, 18, 2, AMBER);
   label_(ctx, 'practice', 803, 451);
+  // The rings of the scene, over everything: 3 px around what they close around, from 11 px over the foot of its text
+  // to 3 px under it, from where the words before it in its line end to where its last text ends.
+  if (m) {
+    ctx.font = `10.5px ${MONO}`;
+    drawRings(ctx, m.rings, (each) => { const left = each.x + widthOf(ctx, each.before), right = (each.to ?? left) + widthOf(ctx, each.text); return [left - 3, each.y - 11, right - left + 6, 14]; });
+  }
 }

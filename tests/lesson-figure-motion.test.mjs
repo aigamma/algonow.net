@@ -25,7 +25,6 @@ const NOT_YET_ANIMATED = new Set([
   'compare-vectors-of-one-embedding-model-only',
   'cut-a-stalled-stream-with-an-idle-timeout',
   'finish-requests-in-flight-before-the-process-exits', 'fit-a-pairwise-leaderboard-to-all-games-at-once',
-  'keep-the-class-names-with-a-soft-label',
   'measure-drift-bin-by-bin',
   'one-prompt-template-for-training-and-serving',
   'one-queue-in-front-of-all-replicas', 'overfit-one-batch-before-the-long-run',

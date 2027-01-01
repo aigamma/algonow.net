@@ -6,7 +6,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { buildTrace, buildTimeline, sceneAt, drawScene, byPlace, byName, top, joined, verdict, misread, half, lowest, oldName, taught, slotX, bandTop, X_NOTE, BANDS, ROOM, W, H, STEP_MS } from '../scenarios/keep-the-class-names-with-a-soft-label/visuals/classNamesModel.js';
+import { buildTrace, buildTimeline, sceneAt, drawScene, byPlace, byName, top, joined, verdict, misread, half, lowest, oldName, taught, slotX, bandTop, X_NOTE, BANDS, ROOM, W, H, STEP_MS, CHAR, widthOf } from '../scenarios/keep-the-class-names-with-a-soft-label/visuals/classNamesModel.js';
+import { DROP, CLOSE_IN, ease } from '../src/viz/lessonMotion.js';
 
 const from = (relative) => new URL(`../scenarios/keep-the-class-names-with-a-soft-label/python/fixtures/${relative}`, import.meta.url);
 const data = JSON.parse(fs.readFileSync(from('rows.json'), 'utf8'));
@@ -22,10 +23,11 @@ const beatOf = (kind) => timeline.beats.find((beat) => beat.kind === kind);
 const endOf = (kind) => beatOf(kind).start + beatOf(kind).duration - 0.01;
 const at = (kind, seconds) => beatOf(kind).start + seconds;
 const INK = '#e9edf6', DIM = '#9aa5bd', BG = '#0d1119', TRACK = '#33405c', GREEN = '#62d98a', AMBER = '#f0b94b', RED = '#e2606c';
-// A context that writes down what is drawn: texts and filled boxes, and apart from them the boxes that clear the canvas.
+// A context that writes down what is drawn: texts, filled boxes and rings around boxes, and apart from them the boxes
+// that clear the canvas.
 function recorder() {
   const calls = new Set();
-  const written = [], rects = [], clears = [];
+  const written = [], rects = [], clears = [], strokes = [];
   const state = { globalAlpha: 1 };
   const ctx = new Proxy({}, {
     get: (target_, name) => (name === 'canvas' ? { width: W, height: H } : (...args) => {
@@ -33,13 +35,18 @@ function recorder() {
       if (name === 'fillText') written.push({ text: String(args[0]), x: args[1], y: args[2], color: state.fillStyle, alpha: state.globalAlpha, align: state.textAlign, font: state.font, base: state.textBaseline });
       if (name === 'fillRect' && args[2] === W && args[3] === H) clears.push([args[0], args[1], state.fillStyle, state.globalAlpha, written.length + rects.length]);
       if (name === 'fillRect' && !(args[2] === W && args[3] === H)) rects.push({ x: args[0], y: args[1], w: args[2], h: args[3], color: state.fillStyle, alpha: state.globalAlpha });
+      if (name === 'rect') strokes.push({ x: args[0], y: args[1], w: args[2], h: args[3], color: state.strokeStyle, alpha: state.globalAlpha, width: state.lineWidth });
       return undefined;
     }),
     set: (target_, name, value) => { state[name] = value; return true; },
   });
-  return { ctx, calls, written, rects, clears };
+  return { ctx, calls, written, rects, clears, strokes };
 }
-const drawn = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, of(seconds)); return out; };
+// The picture at rest, which the tests above read: the scene without its motion, as a reader with motion off sees it
+// at every moment; and the picture in motion.
+const resting = (seconds, of = scene) => ({ ...of(seconds), motion: undefined });
+const drawn = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, resting(seconds, of)); return out; };
+const moving = (seconds, of = scene) => { const out = recorder(); drawScene(out.ctx, of(seconds)); return out; };
 // A place in the picture, kept to four decimals: the model and this file work a place out in other ways, and they agree to far more than that.
 const four = (value) => (typeof value === 'number' ? Math.round(value * 1e4) / 1e4 : value);
 // The lesson, written out here: the five classes of the training code, and for each row its text, the names that it has, its shares, the place among the classes of the training code that each of its names has, and what it teaches by place and by name.
@@ -380,9 +387,9 @@ test('the final scene holds the rows with their shares both ways, the marks, wha
     before = values;
   }
   const { ctx, calls, written } = recorder();
-  for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, scene(t));
+  for (let t = 0; t <= timeline.duration; t += 0.7) drawScene(ctx, resting(t));
   written.length = 0;
-  drawScene(ctx, scene(timeline.duration));
+  drawScene(ctx, resting(timeline.duration));
   assert.deepEqual([...calls].sort(), ['fillRect', 'fillText']);
   const saidAll = written.map((entry) => entry.text);
   for (const text of [TITLE, SECOND, 'the training code:', ...CLASSES, ...ROWS.map((row) => row.text), ...ROWS.map((row) => `as shipped: ${row.shipped}`), ...ROWS.map((row) => `the rule: ${row.rule}`), PRACTICE, PRACTICE_ANSWER, OLD_LINE, NEW_LINE, PRACTICE_LINE, 'as shipped: the shares by place',
@@ -402,8 +409,295 @@ test('the final scene holds the rows with their shares both ways, the marks, wha
     [[[0, 0, BG, 1, 0]], true, [[0, 0, BG, 1, 0]]], 'the canvas is cleared once, before anything is drawn; the heading is larger than every other text');
   const faint = recorder();
   faint.ctx.globalAlpha = 0.3;
-  drawScene(faint.ctx, scene(5));
+  drawScene(faint.ctx, resting(5));
   assert.deepEqual([faint.clears, faint.written.length > 5 && faint.written.every((entry) => entry.alpha === 1)], [[[0, 0, BG, 1, 0]], true], 'a context that comes in faint is set right before the canvas is cleared');
   const picture = (seconds) => { const out = drawn(seconds); return JSON.stringify([out.written, out.rects]); };
   assert.equal(picture(timeline.duration), picture(timeline.duration + 60), 'the still picture is the frame the animation rests on');
+});
+
+// ------------------------------------------------------------------ motion
+// Two pictures are the same where every text, box and ring is the same, numbers to a millionth. A progress within
+// a billionth of its start or of its end is that start or that end; the step at t; how far a part of a step has come
+// at t, at an even pace over `duration` seconds from `from_` seconds into its step; and a ring of a step at t: it
+// closes from CLOSE_IN px out in 0.3 seconds, holds, and fades in 0.4 seconds from 0.35 seconds after it came.
+const same = (one_, other_) => (Array.isArray(one_) ? Array.isArray(other_) && one_.length === other_.length && one_.every((each, index) => same(each, other_[index]))
+  : (typeof one_ === 'number' && typeof other_ === 'number' ? Math.abs(one_ - other_) < 1e-6 : one_ === other_));
+const pictureOf = (picture) => [picture.written.map((each) => [each.text, each.x, each.y, each.color, each.alpha, each.align]), picture.rects.map((each) => [each.x, each.y, each.w, each.h, each.color, each.alpha]),
+  picture.strokes.map((each) => [each.x, each.y, each.w, each.h, each.color, each.alpha, each.width])];
+const snapped = (p) => (p > 1 - 1e-9 ? 1 : (p < 1e-9 ? 0 : p));
+const stepAt = (line, t) => { const found = line.beats.findIndex((beat) => t < beat.start + beat.duration); return found < 0 ? line.beats.length - 1 : found; };
+const comeAt = (line, t, kind, from_, duration) => {
+  const of = line.beats.findIndex((beat) => beat.kind === kind), now = stepAt(line, Math.min(t, line.duration));
+  return now > of ? 1 : (now < of ? 0 : Math.max(0, Math.min(1, (Math.min(t, line.duration) - line.beats[of].start - from_) / duration)));
+};
+const ringAt = (line, t, kind, start, [x, top, wide, high], color) => {
+  const of = line.beats.findIndex((beat) => beat.kind === kind);
+  if (stepAt(line, Math.min(t, line.duration)) !== of) return [];
+  const local = Math.min(t, line.duration) - line.beats[of].start, close = snapped(Math.max(0, Math.min(1, (local - start) / 0.3))), gone = snapped(Math.max(0, Math.min(1, (local - (start + 0.35)) / 0.4)));
+  const out = CLOSE_IN * (1 - ease(close));
+  return close > 0 && gone < 1 ? [[x - out, top - out, wide + 2 * out, high + 2 * out, color, 1 - gone, 1.5]] : [];
+};
+const ringsOf = (picture) => picture.strokes.map((each) => [each.x, each.y, each.w, each.h, each.color, each.alpha, each.width]);
+const awayOf = (p) => DROP * (1 - ease(p));
+const inStepOf = (c, kind, seconds) => c.line.beats.find((beat) => beat.kind === kind).start + seconds;
+const sizeOf = (entry) => Number(/([\d.]+)px/.exec(entry.font)[1]);
+const rightEdge = (entry) => entry.x + [...entry.text].length * 0.6 * sizeOf(entry);
+// A text where it stands, with its strength; the grey and red bars of a line, with their color; the marks; and the
+// shares by name, where they stand and how wide they are.
+const textAt = (picture, text) => picture.written.filter((each) => each.text === text).map((each) => [each.x, each.y, each.alpha]);
+const barsAt = (picture, y) => picture.rects.filter((each) => Math.abs(each.y - y) < 1e-6 && each.x >= 300 && each.color !== GREEN).map((each) => [each.x, each.w, each.color]);
+const marksOf = (picture) => picture.rects.filter((each) => each.x === 14).map((each) => [each.x, each.y, each.alpha]);
+const greenAt = (picture, y) => picture.rects.filter((each) => each.color === GREEN && each.y === y).map((each) => [each.x, each.w]);
+// The runs the motion is checked on: the lesson, and two others. In the first two classes, spam and ham, and two
+// rows, of which the first is read wrong, each read by name in a step of its own. In the second three classes and
+// three rows, of which the first two are read wrong: the first has two equal shares, and the second one share alone.
+const RUNS = [{ name: 'the lesson', given: data, traced: trace, line: timeline, of: scene },
+  { name: 'two classes', ...other({ classes: ['spam', 'ham'], rows: [{ text: 'win a prize now', classes: ['ham', 'spam'], shares: [0.1, 0.9] }, { text: 'lunch at noon?', classes: ['spam', 'ham'], shares: [0.2, 0.8] }],
+    practice: { renamed: { junk: 'spam' }, row: { text: 'cheap pills', classes: ['junk', 'ham'], shares: [0.75, 0.25] } } }) },
+  { name: 'three rows', ...other({ classes: ['a', 'b', 'c'], rows: [{ text: 'one', classes: ['b', 'a'], shares: [0.5, 0.5] }, { text: 'two', classes: ['c'], shares: [0.4] }, { text: 'three', classes: ['a', 'b', 'c'], shares: [0.2, 0.3, 0.5] }],
+    practice: { renamed: { z: 'c' }, row: { text: 'four', classes: ['z'], shares: [1] } } }) }];
+const runNamed = (name) => RUNS.find((each) => each.name === name);
+
+// Where the captions point in a run, worked out here from the rows, and sized around the texts of the picture at rest
+// at its end. A ring stands 3 px around a text at 6.3 px a character, where a canvas cannot measure, from 11 px over
+// its foot to 3 px under it. In white around the classes of the training code 3.1 seconds into the first step; in
+// white around what each row teaches as shipped, from 2.6 seconds into the step of the reading by place, the last 0.6
+// seconds after the first; in red around what each row that is read wrong teaches as shipped from 1.0 seconds into
+// the next step, and in white around the name that the teacher gave its largest share from 1.3 seconds, the last of
+// each 0.6 seconds after the first, and in white around the lowest sum 2.6 seconds in; in green around what each row
+// teaches with the rule 1.85 seconds into its step of the rule, a row 1.7 seconds after the one before it; in red
+// around the count of the result as shipped 1.2 seconds into the step of the results, and in green around that of the
+// rule 1.8 seconds in; and in the practice variation in amber around the old name 1.2 seconds in, in red around the
+// word refused 1.6 seconds in, and in green around what the row teaches with the answer 2.0 seconds in.
+const textBox = (text, x, y, before = '') => [x + 6.3 * [...before].length - 3, y - 11, 6.3 * [...text].length + 6, 14];
+function scheduleOf(c) {
+  const { classes, rows, practice } = c.given, n = rows.length, first = Math.ceil(n / 2), end = drawn(c.line.duration, c.of).written, out = [];
+  const lineAt = (y) => end.find((each) => each.y === y).text, band = (row) => 92 + 58 * row, largest = (shares) => shares.indexOf(Math.max(...shares));
+  const inTurn = (list, kind, from_, spread, each) => list.forEach((item, order) => out.push([kind, from_ + (spread * order) / Math.max(1, list.length - 1), ...each(item)]));
+  // What the teacher named; what a row teaches by name, with a table of old names; and the rows that by place teach
+  // another class than the teacher named.
+  const told = (row) => row.classes[largest(row.shares)];
+  const taughtBy = (row, renamed = {}) => { const names = row.classes.map((name) => renamed[name] ?? name), target = classes.map((name) => (names.includes(name) ? row.shares[names.indexOf(name)] : 0)); return [classes[largest(target)], target[largest(target)]]; };
+  const wrong = rows.flatMap((row, index) => (classes[largest(classes.map((name, place) => (place < row.shares.length ? row.shares[place] : 0)))] !== told(row) ? [index] : []));
+  const fixed = rows.filter((row) => taughtBy(row)[0] === told(row)).length, shippedBox = (row) => textBox(lineAt(band(row) + 28), 28, band(row) + 28), last = classes.length - 1;
+  out.push(['rows', 3.1, [297, 67, 112 * last + 6.3 * [...classes[last]].length + 6, 14], INK]);
+  inTurn(rows.map((row, index) => index), 'place', 2.6, 0.6, (row) => [shippedBox(row), INK]);
+  inTurn(wrong, 'wrong', 1.0, 0.6, (row) => [shippedBox(row), RED]);
+  inTurn(wrong, 'wrong', 1.3, 0.6, (row) => [textBox(told(rows[row]), 300 + 112 * largest(rows[row].shares), band(row) + 12), INK]);
+  const old = lineAt(386), fresh = lineAt(404), refused = lineAt(342), answered = lineAt(364), lowestAt = old.lastIndexOf(' ') + 1;
+  out.push(['wrong', 2.6, textBox(old.slice(lowestAt), 28, 386, old.slice(0, lowestAt)), INK]);
+  rows.forEach((row, index) => out.push([index < first ? 'first' : 'second', 1.85 + 1.7 * (index < first ? index : index - first), textBox(lineAt(band(index) + 44), 28, band(index) + 44), GREEN]));
+  const counted = (words, y, count) => textBox(`${count} of ${n}`, 28, y, words.slice(0, words.indexOf(`${count} of ${n} rows`)));
+  out.push(['both', 1.2, counted(old, 386, wrong.length), RED], ['both', 1.8, counted(fresh, 404, fixed), GREEN]);
+  const oldOne = practice.row.classes.find((name) => name in practice.renamed), renaming = `${oldOne} for ${practice.renamed[oldOne]}`;
+  const [name, share] = taughtBy(practice.row, practice.renamed), answer = `${name} ${share.toFixed(2)}`;
+  out.push(['practice', 1.2, textBox(renaming, 28, 342, refused.slice(0, refused.indexOf(renaming))), AMBER], ['practice', 1.6, textBox('refused', 28, 342, refused.slice(0, -'refused'.length)), RED],
+    ['practice', 2.0, textBox(answer, 28, 364, answered.slice(0, -answer.length)), GREEN]);
+  return out;
+}
+const schedules = new Map();
+const scheduleFor = (c) => { if (!schedules.has(c)) schedules.set(c, scheduleOf(c)); return schedules.get(c); };
+
+// The picture in motion at t, worked out from the picture at rest at t and from the run: the texts of a row at how far
+// the row has come, what it teaches as shipped at how far it has been read, and what it teaches with the rule at how
+// far it has faded in, 0.3 seconds from the moment its shares arrive, each lowered by the eased rest of its strength,
+// as every other text is; the shares of a row that is coming grown with an ease, and those of a row that is being
+// read grey, with red grown over them with an ease; the marks lowered by the eased rest of their strength; each share
+// by name at the eased share of its way; and the rings where the captions point.
+function inMotion(c, t) {
+  const rest = drawn(t, c.of), line = c.line, { classes, rows } = c.given, n = rows.length, first = Math.ceil(n / 2);
+  const part = (p) => Math.max(0, Math.min(1, p)), coming = comeAt(line, t, 'rows', 0.45, 2.4) * n, reading = comeAt(line, t, 'place', 0.45, 2.4) * n;
+  const inHalf = (row, from_, duration) => (row < first ? comeAt(line, t, 'first', from_ + 1.7 * row, duration) : comeAt(line, t, 'second', from_ + 1.7 * (row - first), duration));
+  const rowAt = (y, offset) => { const row = (y - offset - 92) / 58; return Number.isInteger(row) && row >= 0 && row < n ? row : -1; };
+  const written = rest.written.flatMap((each) => {
+    const [texted, shipped, ruled] = [12, 28, 44].map((offset) => rowAt(each.y, offset));
+    const alpha = texted >= 0 ? part(coming - texted) : (shipped >= 0 ? part(reading - shipped) : (ruled >= 0 ? inHalf(ruled, 1.75, 0.3) : each.alpha));
+    return alpha > 0 ? [[each.text, each.x, each.y + awayOf(alpha), each.color, alpha, each.align]] : [];
+  });
+  const slots = rows.map(() => 0);
+  const rects = rest.rects.flatMap((each) => {
+    const bar = each.color === GREEN || each.x < 300 ? -1 : rowAt(each.y, 18), sliding = each.color === GREEN ? rowAt(each.y, 34) : -1;
+    if (bar >= 0) {
+      const come = part(coming - bar), read = part(reading - bar), y = each.y + awayOf(come);
+      if (each.color === TRACK) return [[each.x, y, each.w * ease(come), each.h, TRACK, 1]];
+      return read < 1 ? [[each.x, y, each.w, each.h, TRACK, 1], [each.x, y, each.w * ease(read), each.h, RED, 1]] : [[each.x, y, each.w, each.h, RED, 1]];
+    }
+    if (sliding >= 0) {
+      const slot = slots[sliding]++, from_ = 300 + 112 * slot, to = 300 + 112 * classes.indexOf(rows[sliding].classes[slot]);
+      return [[from_ + (to - from_) * ease(inHalf(sliding, 0.45, 1.3)), each.y, each.w, each.h, GREEN, 1]];
+    }
+    return [[each.x, each.y + (each.x === 14 ? awayOf(each.alpha) : 0), each.w, each.h, each.color, each.alpha]];
+  });
+  return [written, rects, scheduleFor(c).flatMap(([kind, start, box, color]) => ringAt(line, t, kind, start, box, color))];
+}
+
+test('in motion the rows fade and rise into their bands one after another, their shares growing with an ease, and a white ring closes around the classes once every row stands', () => {
+  // 1.29 seconds in, 1.4 rows: the first whole, and the second at 0.4 strength 8 * (1 - 4 * 0.4^3) = 5.952 px low, its
+  // shares 0.256 of their widths, where at rest it stands whole in its band; the third not there yet.
+  const coming = at('rows', 1.29);
+  assert.ok(same([textAt(moving(coming), 'where is my parcel'), textAt(moving(coming), 'I was charged twice'), barsAt(moving(coming), 173.952), textAt(moving(coming), 'I want to send the shoes back'),
+    textAt(drawn(coming), 'I was charged twice'), barsAt(drawn(coming), 168)],
+  [[[28, 104, 1]], [[28, 167.952, 0.4]], [[300, 1.024, TRACK], [412, 23.04, TRACK], [524, 1.024, TRACK], [636, 0.512, TRACK]], [], [[28, 162, 1]], [[300, 4, TRACK], [412, 90, TRACK], [524, 4, TRACK], [636, 2, TRACK]]]), 'the second row rising in');
+  // From 3.1 seconds a white ring closes around the classes, from account at 300 to the end of shipping at
+  // 748 + 8 * 6.3 = 798.4: 3.19 seconds in 0.3 closed, 6 * (1 - 4 * 0.3^3) = 5.352 px out; 3.61 seconds in closed
+  // and 0.4 gone.
+  assert.ok(same([ringsOf(moving(at('rows', 3.19))), ringsOf(moving(at('rows', 3.61)))], [[[291.648, 61.648, 515.104, 24.704, INK, 1, 1.5]], [[297, 67, 504.4, 14, INK, 0.6, 1.5]]]), 'the ring around the classes');
+  assert.deepEqual([ringsOf(moving(at('rows', 3.09))), ringsOf(moving(at('rows', 3.86))), ringsOf(moving(coming)), drawn(at('rows', 3.19)).strokes], [[], [], [], []], 'none before it comes, once it is gone, earlier, or at rest');
+});
+
+test('read by place, red grows with an ease over the shares of each row, what it teaches rises in, and white rings close around the four verdicts in the order of the rows', () => {
+  // 1.29 seconds into the reading, 1.4 rows: the first all red, and the second grey with red 0.256 of the way over its
+  // shares and billing 0.90 at 0.4 strength 5.952 px low, where at rest its shares are all red and its verdict whole.
+  const reading = at('place', 1.29);
+  assert.ok(same([barsAt(moving(reading), 110), barsAt(moving(reading), 168), textAt(moving(reading), 'as shipped: returns 0.90'), textAt(moving(reading), 'as shipped: billing 0.90'), barsAt(drawn(reading), 168),
+    textAt(drawn(reading), 'as shipped: billing 0.90')],
+  [[[300, 2, RED], [412, 3, RED], [524, 5, RED], [636, 90, RED]], [[300, 4, TRACK], [300, 1.024, RED], [412, 90, TRACK], [412, 23.04, RED], [524, 4, TRACK], [524, 1.024, RED], [636, 2, TRACK], [636, 0.512, RED]],
+    [[28, 120, 1]], [[28, 183.952, 0.4]], [[300, 4, RED], [412, 90, RED], [524, 4, RED], [636, 2, RED]], [[28, 178, 1]]]), 'the second row being read');
+  // From 2.6 seconds, 0.2 seconds apart, a ring closes around each verdict, 24 characters, 157.2 by 14 px: 2.69 seconds
+  // in the first 0.3 closed; 3.32 seconds in the first 0.925 gone, the second 0.425, the third closed, and the fourth
+  // 0.4 closed, 6 * (1 - 0.256) = 4.464 px out.
+  assert.ok(same([ringsOf(moving(at('place', 2.69))), ringsOf(moving(at('place', 3.32)))], [[[19.648, 103.648, 167.904, 24.704, INK, 1, 1.5]],
+    [[25, 109, 157.2, 14, INK, 0.075, 1.5], [25, 167, 157.2, 14, INK, 0.575, 1.5], [25, 225, 157.2, 14, INK, 1, 1.5], [20.536, 278.536, 166.128, 22.928, INK, 1, 1.5]]]), 'the rings around the verdicts');
+  assert.deepEqual([ringsOf(moving(at('place', 2.59))), ringsOf(moving(at('place', 3.96))), drawn(at('place', 2.69)).strokes], [[], [], []], 'none before the first comes, once the last is gone, or at rest');
+});
+
+test('the rows read wrong get red marks that rise in, red rings around what they teach and white rings around what the teacher named, and the lowest sum gets a white ring', () => {
+  // 0.6 seconds in, the marks at 0.4 strength 5.952 px low; 1.75 seconds in, the result at 0.3 strength
+  // 8 * (1 - 4 * 0.3^3) = 7.136 px low, where at rest both stand in their places.
+  const marking = at('wrong', 0.6), saying = at('wrong', 1.75);
+  assert.ok(same([marksOf(moving(marking)), marksOf(drawn(marking)), textAt(moving(saying), OLD_LINE), textAt(drawn(saying), OLD_LINE)],
+    [[[14, 117.952, 0.4], [14, 291.952, 0.4]], [[14, 112, 0.4], [14, 286, 0.4]], [[28, 393.136, 0.3]], [[28, 386, 0.3]]]), 'the marks and the result rising in');
+  // From 1.0 and 1.6 seconds red rings close around returns 0.90 and billing 0.85 as shipped, and from 1.3 and 1.9
+  // white rings around shipping, 8 characters, over the fourth share of the parcel, and account, 7, over the second
+  // of the login: 1.39 seconds in the first red 0.1 gone and the first white 0.3 closed; 1.99 seconds in the second
+  // red 0.1 gone, the first white 0.85 gone, and the second white 0.3 closed. From 2.6 a white ring closes around
+  // 1.00, where the 97 characters before it end: 2.69 seconds in 0.3 closed.
+  assert.ok(same([ringsOf(moving(at('wrong', 1.39))), ringsOf(moving(at('wrong', 1.99))), ringsOf(moving(at('wrong', 2.69)))], [[[25, 109, 157.2, 14, RED, 0.9, 1.5], [627.648, 87.648, 67.104, 24.704, INK, 1, 1.5]],
+    [[25, 283, 157.2, 14, RED, 0.9, 1.5], [633, 93, 56.4, 14, INK, 0.15, 1.5], [403.648, 261.648, 60.804, 24.704, INK, 1, 1.5]], [[630.748, 369.648, 41.904, 24.704, INK, 1, 1.5]]]), 'the rings of the rows read wrong');
+  assert.deepEqual([ringsOf(moving(at('wrong', 0.99))), ringsOf(moving(at('wrong', 3.36))), drawn(at('wrong', 1.39)).strokes], [[], [], []], 'none before the first comes, once the last is gone, or at rest');
+});
+
+test('with the rule each share slides with an ease to the class of its name, and what the row teaches rises in once its shares have arrived, with a green ring around it', () => {
+  // 0.97 seconds into the first step of the rule, the shares of the parcel 0.4 of the way: its 0.90 at
+  // 636 + 112 * 0.256 = 664.672, where at rest 636 + 112 * 0.4 = 680.8; 1.84 seconds in, shipping 0.90 at 0.3 strength
+  // 7.136 px low, where at rest it stands whole.
+  const sliding = at('first', 0.97), telling = at('first', 1.84);
+  assert.ok(same([greenAt(moving(sliding), 126), greenAt(drawn(sliding), 126), textAt(moving(telling), 'the rule: shipping 0.90'), textAt(drawn(telling), 'the rule: shipping 0.90')],
+    [[[300, 2], [412, 3], [524, 5], [664.672, 90]], [[300, 2], [412, 3], [524, 5], [680.8, 90]], [[28, 143.136, 0.3]], [[28, 136, 1]]]), 'the parcel read by name');
+  // 2.67 seconds into the second step the five shares of the login 0.4 of the way, each by 0.256 of its way, where at
+  // rest by 0.4 of it; 3.54 seconds in, account 0.85 at 0.3 strength 7.136 px low.
+  const mixing = at('second', 2.67);
+  assert.ok(same([greenAt(moving(mixing), 300), greenAt(drawn(mixing), 300), textAt(moving(at('second', 3.54)), 'the rule: account 0.85')],
+    [[[414.688, 2], [383.328, 85], [552.672, 1], [607.328, 8], [661.984, 4]], [[479.2, 2], [367.2, 85], [568.8, 1], [591.2, 8], [613.6, 4]], [[28, 317.136, 0.3]]]), 'the login read by name');
+  // A green ring closes around what a row teaches with the rule 1.85 seconds into its step and 1.7 seconds after the
+  // row before it: 23 characters for the parcel, 22 for the charge and for the login, each 0.3 closed.
+  assert.ok(same([ringsOf(moving(at('first', 1.94))), ringsOf(moving(at('first', 3.64))), ringsOf(moving(at('second', 3.64)))], [[[19.648, 119.648, 161.604, 24.704, GREEN, 1, 1.5]],
+    [[19.648, 177.648, 155.304, 24.704, GREEN, 1, 1.5]], [[19.648, 293.648, 155.304, 24.704, GREEN, 1, 1.5]]]), 'the green rings');
+  assert.deepEqual([ringsOf(moving(telling)), ringsOf(moving(at('first', 2.61))), ringsOf(moving(at('first', 3.54))), ringsOf(moving(at('second', 4.31))), drawn(at('first', 1.94)).strokes], [[], [], [], [], []],
+    'none before the first comes, between two of them, after the last, or at rest');
+});
+
+test('the result of the rule rises in, and a red and then a green ring close around the two counts', () => {
+  assert.ok(same([textAt(moving(at('both', 0.55)), NEW_LINE), textAt(drawn(at('both', 0.55)), NEW_LINE)], [[[28, 411.136, 0.3]], [[28, 404, 0.3]]]), 'the line of the rule rising in');
+  // A red ring closes around 2 of 4, where the 52 characters before it end, from 1.2 seconds, and a green ring around
+  // 4 of 4, where the 51 before it end, from 1.8, each 43.8 by 14 px: 1.29 seconds in the first 0.3 closed; 1.89
+  // seconds in the first 0.85 gone and the second 0.3 closed.
+  assert.ok(same([ringsOf(moving(at('both', 1.29))), ringsOf(moving(at('both', 1.89)))], [[[347.248, 369.648, 54.504, 24.704, RED, 1, 1.5]],
+    [[352.6, 375, 43.8, 14, RED, 0.15, 1.5], [340.948, 387.648, 54.504, 24.704, GREEN, 1, 1.5]]]), 'the rings around the two counts');
+  assert.deepEqual([ringsOf(moving(at('both', 1.19))), ringsOf(moving(at('both', 2.56))), drawn(at('both', 1.29)).strokes], [[], [], []], 'none before the first comes, once the last is gone, or at rest');
+});
+
+test('in the practice variation its lines rise in, and rings close around the old name in amber, the word refused in red, and what the row teaches with the answer in green', () => {
+  assert.ok(same([textAt(moving(at('practice', 0.55)), PRACTICE), textAt(moving(at('practice', 0.55)), PRACTICE_ANSWER), textAt(drawn(at('practice', 0.55)), PRACTICE),
+    textAt(moving(at('practice', 2.75)), PRACTICE_LINE)], [[[28, 349.136, 0.3]], [[28, 371.136, 0.3]], [[28, 342, 0.3]], [[28, 429.136, 0.3]]]), 'the lines rising in');
+  // From 1.2 seconds an amber ring closes around misc for other, where the 46 characters before it end; from 1.6 a
+  // red ring around refused, where the 84 before it end; and from 2.0 a green ring around other 0.70, where the 37
+  // before it end: 1.29 seconds in the amber 0.3 closed; 1.69 seconds in the amber 0.35 gone and the red 0.3 closed;
+  // 2.09 seconds in the red 0.35 gone and the green 0.3 closed.
+  assert.ok(same([ringsOf(moving(at('practice', 1.29))), ringsOf(moving(at('practice', 1.69))), ringsOf(moving(at('practice', 2.09)))], [[[309.448, 325.648, 104.904, 24.704, AMBER, 1, 1.5]],
+    [[314.8, 331, 94.2, 14, AMBER, 0.65, 1.5], [548.848, 325.648, 60.804, 24.704, RED, 1, 1.5]], [[554.2, 331, 50.1, 14, RED, 0.65, 1.5], [252.748, 347.648, 79.704, 24.704, GREEN, 1, 1.5]]]), 'the rings of the practice variation');
+  assert.deepEqual([ringsOf(moving(at('practice', 1.19))), ringsOf(moving(at('practice', 2.76))), drawn(at('practice', 1.29)).strokes], [[], [], []], 'none before the first comes, once the last is gone, or at rest');
+});
+
+test('in the other runs the rings close only where the captions point', () => {
+  const at_ = (name, kind, seconds) => { const c = runNamed(name); return ringsOf(moving(inStepOf(c, kind, seconds), c.of)); };
+  const captions = RUNS.slice(1).map((c) => c.line.beats.map((beat) => beat.caption).join(' '));
+  for (const [index, phrase] of [[0, 'in 1 of 2 rows: "win a prize now", where the teacher named spam.'], [0, 'The rule takes each share by its name. "win a prize now" teaches spam 0.90.'],
+    [0, 'The same for the rest: "lunch at noon?" teaches ham 0.80.'], [0, 'the row "cheap pills" still says junk for spam.'], [1, 'in 2 of 3 rows: "one", where the teacher named b and "two", where the teacher named c.'],
+    [1, '"one" teaches a 0.50 and "two" teaches c 0.40.'], [1, 'The same for the rest: "three" teaches c 0.50.']]) assert.ok(captions[index].includes(phrase), phrase);
+  // Two classes: the ring around spam and ham, 136.9 px from 300; the verdicts of the two rows, 20 characters, 0.6
+  // seconds apart; a red ring around the verdict of the first row alone and a white one around spam, over its second
+  // share; green rings around what each row teaches with the rule, each in a step of its own; and an amber ring around
+  // junk for spam, where the 35 characters before it end.
+  assert.ok(same([at_('two classes', 'rows', 3.19), at_('two classes', 'place', 3.29), at_('two classes', 'wrong', 1.39), at_('two classes', 'wrong', 1.99), at_('two classes', 'first', 1.94), at_('two classes', 'second', 1.94),
+    at_('two classes', 'practice', 1.29)], [[[291.648, 61.648, 147.604, 24.704, INK, 1, 1.5]], [[25, 109, 132, 14, INK, 0.15, 1.5], [19.648, 161.648, 142.704, 24.704, INK, 1, 1.5]],
+    [[25, 109, 132, 14, RED, 0.9, 1.5], [403.648, 87.648, 41.904, 24.704, INK, 1, 1.5]], [[409, 93, 31.2, 14, INK, 0.15, 1.5]], [[19.648, 119.648, 136.404, 24.704, GREEN, 1, 1.5]], [[19.648, 177.648, 130.104, 24.704, GREEN, 1, 1.5]],
+    [[240.148, 325.648, 98.604, 24.704, AMBER, 1, 1.5]]]), 'the rings of two classes');
+  // Three rows: the ring around a, b and c; the verdicts of the three rows, 18 characters, 0.3 seconds apart; red rings
+  // around the verdicts of the first two rows, and white ones around b, the first of the two equal shares of the
+  // first, and c, the one share of the second, both over the first place; green rings around what the first two rows
+  // teach with the rule in the first step and the third in the second; and the amber ring around z for c.
+  assert.ok(same([at_('three rows', 'rows', 3.19), at_('three rows', 'place', 3.29), at_('three rows', 'wrong', 1.99), at_('three rows', 'first', 3.64), at_('three rows', 'second', 1.94), at_('three rows', 'practice', 1.29)],
+    [[[291.648, 61.648, 247.004, 24.704, INK, 1, 1.5]], [[25, 109, 119.4, 14, INK, 0.15, 1.5], [25, 167, 119.4, 14, INK, 0.9, 1.5], [19.648, 219.648, 130.104, 24.704, INK, 1, 1.5]],
+      [[25, 167, 119.4, 14, RED, 0.9, 1.5], [297, 93, 12.3, 14, INK, 0.15, 1.5], [291.648, 145.648, 23.004, 24.704, INK, 1, 1.5]], [[19.648, 177.648, 117.504, 24.704, GREEN, 1, 1.5]],
+      [[19.648, 235.648, 117.504, 24.704, GREEN, 1, 1.5]], [[196.048, 325.648, 60.804, 24.704, AMBER, 1, 1.5]]]), 'the rings of three rows');
+  // Two rows come, and are read, over the same 2.4 seconds as four: 1.89 seconds in, 1.2 rows, the second at 0.2
+  // strength 8 * (1 - 4 * 0.2^3) = 7.744 px low, and read with its red 4 * 0.2^3 = 0.032 of the way over its shares.
+  const two = runNamed('two classes'), comingTwo = inStepOf(two, 'rows', 1.89), readingTwo = inStepOf(two, 'place', 1.89);
+  assert.ok(same([textAt(moving(comingTwo, two.of), 'lunch at noon?'), textAt(moving(readingTwo, two.of), 'as shipped: ham 0.80'), barsAt(moving(readingTwo, two.of), 168)],
+    [[[28, 169.744, 0.2]], [[28, 185.744, 0.2]], [[300, 20, TRACK], [300, 0.64, RED], [412, 80, TRACK], [412, 2.56, RED]]]), 'two rows coming and being read');
+});
+
+test('the whole picture in motion is the picture at rest moved as the steps say, with every ring where the captions point, in every run', () => {
+  // What each run is, worked out by hand: its rows, the rows read wrong, the places of the largest shares of those
+  // rows, the rows that the rule reads as the teacher named, and the number of rings.
+  const facts = (c) => [c.name, c.given.rows.length, misread(c.traced), misread(c.traced).map((row) => c.given.rows[row].shares.indexOf(Math.max(...c.given.rows[row].shares))), c.traced.fixed, scheduleFor(c).length];
+  assert.deepEqual(RUNS.map(facts), [['the lesson', 4, [0, 3], [3, 1], 4, 19], ['two classes', 2, [0], [1], 2, 13], ['three rows', 3, [0, 1], [0, 0], 2, 17]], 'what each run is');
+  let count = 0, held = 0, moved = 0;
+  for (const c of RUNS) {
+    const every = c.name === 'the lesson' ? 0.02 : 0.05;
+    for (let step = 0; step * every <= c.line.duration + 1e-9; step += 1) {
+      const t = Math.min(step * every, c.line.duration), picture = moving(t, c.of), expected_ = inMotion(c, t);
+      assert.ok(same(pictureOf(picture), expected_), `${c.name} at ${t.toFixed(2)}`);
+      count += 1;
+      if (picture.strokes.length) held += 1;
+      if (!same(pictureOf(picture), pictureOf(drawn(t, c.of)))) moved += 1;
+    }
+  }
+  assert.equal(count, 1501 + 2 * 601, 'every moment counted');
+  assert.ok(held > 820 && moved > 1630, `${held} moments with a ring, ${moved} in motion`);
+});
+
+test('every step starts and ends on the picture at rest, with no ring, in every run, and the picture at rest never has a ring', () => {
+  const calls = new Set();
+  for (const c of RUNS) {
+    for (const beat of c.line.beats) {
+      for (const t of [beat.start, beat.start + beat.duration - 1e-6]) {
+        const picture = moving(t, c.of);
+        assert.ok(same(pictureOf(picture), pictureOf(drawn(t, c.of))) && picture.strokes.length === 0, `${c.name}, the ${beat.kind} step at ${t.toFixed(2)}`);
+        for (const name of picture.calls) calls.add(name);
+      }
+    }
+    for (let t = 0; t <= c.line.duration; t += 0.05) {
+      const picture = moving(t, c.of);
+      assert.ok(drawn(t, c.of).strokes.length === 0 && picture.written.every((entry) => !/undefined|null|NaN/.test(entry.text) && rightEdge(entry) <= W && entry.y <= H - 4), `${c.name} at ${t.toFixed(2)}`);
+      for (const name of picture.calls) calls.add(name);
+    }
+  }
+  assert.deepEqual([...calls].sort(), ['beginPath', 'fillRect', 'fillText', 'measureText', 'rect', 'stroke'], 'the calls the picture makes');
+});
+
+test('a ring is as wide as its text measures on a canvas that can measure, in the font of the lines, and starts where the words before it end', () => {
+  // A canvas that measures 7 px a character in the 10.5 px font of the lines and 9 px in any other: the ring around the
+  // classes, 3.19 seconds in, ends at 748 + 7 * 8 = 804, and is 504 + 6 + 10.704 = 520.704 px wide; the ring around
+  // 1.00, 2.69 seconds into the step of the rows read wrong, starts at 28 + 7 * 97 - 3 - 5.352 = 698.648 and is
+  // 7 * 4 + 6 + 10.704 = 44.704 px wide.
+  const measuring = (seconds) => { const out = recorder(); let font = '';
+    const ctx = new Proxy(out.ctx, { get: (target, key) => (key === 'measureText' ? (text) => ({ width: String(text).length * (font.startsWith('10.5px') ? 7 : 9) }) : target[key]),
+      set: (target, key, value) => { if (key === 'font') font = value; target[key] = value; return true; } });
+    drawScene(ctx, scene(seconds)); return out; };
+  assert.ok(same([ringsOf(measuring(at('rows', 3.19))), ringsOf(measuring(at('wrong', 2.69)))], [[[291.648, 61.648, 520.704, 24.704, INK, 1, 1.5]], [[698.648, 369.648, 44.704, 24.704, INK, 1, 1.5]]]), 'the rings measured');
+  // Where the canvas cannot measure, 6.3 px a character, counted as a reader counts them: two faces are two characters.
+  assert.deepEqual([widthOf({ measureText: (text) => ({ width: text.length * 7 }) }, 'abc'), widthOf({ measureText: () => undefined }, 'abc'), widthOf({ measureText: () => undefined }, '\u{1F600}\u{1F601}'), CHAR],
+    [21, 3 * 6.3, 2 * 6.3, 6.3], 'a text is measured by the canvas where it can measure');
 });

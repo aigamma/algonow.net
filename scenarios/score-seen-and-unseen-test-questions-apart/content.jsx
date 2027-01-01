@@ -239,7 +239,11 @@ export const content = {
           shipped: 9 of 12 right. Then three questions are marked as word for word in the
           training data, and two more as having the same key. A second bar gives the score on
           those five, 5 of 5, and a third the score on the other seven, 4 of 7. Lines at the
-          bottom give both results and the result of the practice variation. Step through with
+          bottom give both results and the result of the practice variation. In motion, the
+          rows rise into their places one after another, the marks, the scores and the lines
+          rise in, and the bars grow; red rings close on the three wrong answers and on the
+          score as shipped, violet rings on the marks word for word, around the questions 2
+          and 6 and on the seen score, and green rings on the unseen score. Step through with
           the buttons. The figure rests for two minutes before it plays again, and the motion
           setting in the site header can slow or stop it. Every result comes from the same
           functions run in the browser and is compared with the Python run.

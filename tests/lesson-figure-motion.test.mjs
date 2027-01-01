@@ -34,7 +34,7 @@ const NOT_YET_ANIMATED = new Set([
   'resample-documents-not-questions-for-the-interval',
   'route-by-the-highest-hash-so-few-prompts-move',
   'scale-down-only-after-the-load-has-stayed-low',
-  'score-seen-and-unseen-test-questions-apart', 'search-a-follow-up-with-the-question-before-it',
+  'search-a-follow-up-with-the-question-before-it',
   'send-requests-only-to-a-replica-that-is-ready',
   'serve-by-due-time-so-chat-cannot-starve-a-batch-job', 'serve-the-student-at-temperature-one',
   'show-chosen-chunks-in-reading-order', 'size-a-test-set-for-the-difference-that-matters',

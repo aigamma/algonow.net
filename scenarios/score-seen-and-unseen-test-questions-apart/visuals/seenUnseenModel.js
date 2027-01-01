@@ -6,6 +6,8 @@
 // which the Python suite derives from the real functions, so the picture
 // cannot drift.
 
+import { ease, away, ringsFor, drawRings } from '../../../src/viz/lessonMotion.js';
+
 export const W = 900;
 export const H = 486;
 export const STEP_MS = 50;             // one animation tick; the motion preference stretches it
@@ -101,6 +103,24 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const finished = t >= timeline.duration;
   const indexOf = (kind) => timeline.beats.findIndex((b) => b.kind === kind);
   const state = (kind, from, duration) => (beatIndex > indexOf(kind) ? 1 : (beatIndex === indexOf(kind) ? ramp(local, from, duration) : 0));
+  // Rings close where the captions point, in the colour of what they mark: on each wrong answer, in red, 0.2 seconds
+  // after its row has come whole; on the score as shipped once it is written whole, in red; on the mark of each
+  // question that is in the training data word for word, one after another, in violet; around each question that only
+  // its key finds, one after another, in violet; on the score of the seen side in violet and on the score of the unseen
+  // side in green, each once it is written whole; and, in the step of what the scores mean, on the score as shipped and
+  // then on the score of the unseen side again. No more than six marks and five questions get a ring, so that every
+  // ring is gone before its step ends. A ring stands 3 px around a text at 6.3 px a character, from 11 px over its foot
+  // to 3 px under it.
+  const [rings, ring] = ringsFor(beat.kind, local), around = (x, y, text) => ({ box: [x - 3, y - 11, 6.3 * text.length + 6, 14] });
+  const scoreOf = (which, score) => around(X_BAR, BAR_TOP[which] + BAR_H + 16, told(score));
+  trace.test.forEach((item, index) => { if (!item.right) ring(around(X_ANSWER, rowY(index), 'wrong'), RED, 'questions', 0.6 + (3.0 * (index + 1)) / trace.test.length); });
+  ring(scoreOf(0, trace.shipped), RED, 'shipped', 2.0);
+  wordForWordOf(trace).slice(0, 6).forEach((number, place) => ring(around(X_SEEN, rowY(number - 1), 'word for word'), VIOLET, 'exact', 1.3 + 0.3 * place));
+  byKeyOf(trace).slice(0, 5).forEach((number, place) => ring(around(X_TEXT, rowY(number - 1), trace.test[number - 1].question), VIOLET, 'key', 1.3 + 0.4 * place));
+  ring(scoreOf(1, trace.seen), VIOLET, 'apart', 1.9);
+  ring(scoreOf(2, trace.unseen), GREEN, 'apart', 3.6);
+  ring(scoreOf(0, trace.shipped), RED, 'totals', 2.2);
+  ring(scoreOf(2, trace.unseen), GREEN, 'totals', 2.8);
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace,
     // The test questions that are shown so far, with their answers.
     rows: state('questions', 0.4, 3.0) * trace.test.length,
@@ -112,6 +132,8 @@ export function sceneAt(timeline, trace, data, elapsed) {
     shippedLine: state('totals', 0.5, 0.5),
     ruleLine: state('totals', 1.4, 0.5),
     practiceLine: state('practice', 0.6, 0.5),
+    // In motion the parts above rise into their places as they fade in, the bars grow with an ease, and the rings close.
+    motion: { rings },
     finished };
 }
 
@@ -143,6 +165,9 @@ export function drawScene(ctx, scene) {
     label(ctx, text, x, y, color, size, align);
     ctx.globalAlpha = 1;
   };
+  // In motion a text that fades in rises DROP px into its place as it does, where at rest it fades in where it stands.
+  const m = scene.motion, lift = (p) => (m ? away(p) : 0);
+  const rise = (alpha, text, x, y, color) => say(alpha, text, x, y + lift(alpha), color);
   const { trace } = scene;
   label(ctx, 'twelve test questions: one score for all of them, and two scores apart', X_NAME, 30, INK, 13);
   label(ctx, 'a row is a test question with the answer of the model; a mark says that the question is in the training data too', X_NAME, 50, DIM);
@@ -153,34 +178,35 @@ export function drawScene(ctx, scene) {
   trace.test.forEach((item, index) => {
     const appear = clamp01(scene.rows - index);
     if (appear <= 0) return;
-    const y = rowY(index);
+    const y = rowY(index), up = y + lift(appear);
     ctx.globalAlpha = appear;
-    label(ctx, `${index + 1}`, X_NUM, y, DIM, 10.5, 'right');
-    label(ctx, item.question, X_TEXT, y, INK);
-    label(ctx, item.right ? 'right' : 'wrong', X_ANSWER, y, item.right ? GREEN : RED);
+    label(ctx, `${index + 1}`, X_NUM, up, DIM, 10.5, 'right');
+    label(ctx, item.question, X_TEXT, up, INK);
+    label(ctx, item.right ? 'right' : 'wrong', X_ANSWER, up, item.right ? GREEN : RED);
     ctx.globalAlpha = 1;
     // A question that is in the training data: word for word, or only by its key.
-    if (item.wordForWord) say(scene.exact, 'word for word', X_SEEN, y, VIOLET);
-    else if (item.seen) say(scene.byKey, 'the same key', X_SEEN, y, VIOLET);
+    if (item.wordForWord) rise(scene.exact, 'word for word', X_SEEN, y, VIOLET);
+    else if (item.seen) rise(scene.byKey, 'the same key', X_SEEN, y, VIOLET);
   });
 
-  // The scores: a bar as long as the share of right answers.
+  // The scores: a bar as long as the share of right answers. In motion its name rises in as it fades in, the bar grows
+  // with an ease, and the score under it rises in.
   [[trace.shipped, scene.shippedBar, 'one score, as shipped', RED], [trace.seen, scene.seenBar, 'seen in training', VIOLET], [trace.unseen, scene.unseenBar, 'not seen', GREEN]].forEach(([score, grown, name, color], which) => {
     if (grown <= 0) return;
     const top = BAR_TOP[which];
     ctx.globalAlpha = Math.min(1, grown * 4);
-    label(ctx, name, X_BAR, top - 8, color);
+    label(ctx, name, X_BAR, top - 8 + lift(Math.min(1, grown * 4)), color);
     ctx.fillStyle = BAND;
     ctx.fillRect(X_BAR, top, BAR_W, BAR_H);
     ctx.fillStyle = color;
-    ctx.fillRect(X_BAR, top, BAR_W * (score.right / score.total) * grown, BAR_H);
+    ctx.fillRect(X_BAR, top, BAR_W * (score.right / score.total) * (m ? ease(grown) : grown), BAR_H);
     ctx.globalAlpha = 1;
-    say(clamp01(grown * 2 - 1), told(score), X_BAR, top + BAR_H + 16, INK);
+    rise(clamp01(grown * 2 - 1), told(score), X_BAR, top + BAR_H + 16, INK);
   });
 
-  say(scene.shippedLine, `as shipped, one score: ${told(trace.shipped)}`, X_NAME, 372, RED);
-  say(scene.ruleLine, `apart: ${told(trace.seen)} on the questions that are in the training data, and ${told(trace.unseen)} on the others`, X_NAME, 390, GREEN);
-  say(scene.practiceLine, `practice: ${Math.round(100 * trace.practice.limit)}% of the words in common counts as seen too; then ${told(trace.practice.unseen)} on the unseen side`, X_NAME, 408, AMBER);
+  rise(scene.shippedLine, `as shipped, one score: ${told(trace.shipped)}`, X_NAME, 372, RED);
+  rise(scene.ruleLine, `apart: ${told(trace.seen)} on the questions that are in the training data, and ${told(trace.unseen)} on the others`, X_NAME, 390, GREEN);
+  rise(scene.practiceLine, `practice: ${Math.round(100 * trace.practice.limit)}% of the words in common counts as seen too; then ${told(trace.practice.unseen)} on the unseen side`, X_NAME, 408, AMBER);
 
   // The key.
   let x = X_NAME;
@@ -191,4 +217,6 @@ export function drawScene(ctx, scene) {
   label(ctx, 'word for word', x, 449, VIOLET);
   label(ctx, 'the test question is in the training data', x + 98, 449);
   ctx.globalAlpha = 1;
+  // The rings of the scene, over everything.
+  if (m) drawRings(ctx, m.rings, (each) => each.box);
 }

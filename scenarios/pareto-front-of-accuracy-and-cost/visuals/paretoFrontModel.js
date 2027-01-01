@@ -5,6 +5,8 @@
 // reading-pace timeline, and turned into a drawable scene for any moment.
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
+// After each rest the figure replays two further sets of configurations, and
+// buildTrace refuses any configurations it cannot draw truthfully.
 
 import { along, clamp01, ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
 
@@ -58,7 +60,197 @@ export function cheapestReaching(configs, target) {
 const rounded = (value, places) => Math.round(value * 10 ** places) / 10 ** places;
 const namesOf = (configs) => configs.map((config) => config.name);
 
+// ------------------------------------------------------------------ limits
+
+// The figure draws any configurations whose steps it can tell truthfully and whose picture fits: the lesson's own and
+// two further sets (python/fixtures/alternate-inputs.json), which it replays after each rest. Anything else is refused
+// here, with the first limit it breaks, and the Python suite mirrors every limit in the same order.
+export const PREFIX = 'these configurations cannot be drawn truthfully: ';
+export const FIELDS = ['target', 'configs', 'practice'];
+export const CONFIG_FIELDS = ['name', 'accuracy', 'cost'];
+export const PRACTICE_FIELDS = ['name', 'accuracy', 'cost', 'seconds'];
+export const CONFIGS = 8;                // the title counts eight configurations
+export const BEATEN = 2;                 // the caption says that the one that beats them is more accurate than either
+export const CHAR = 6.3;                 // a character of the 10.5 px text, 0.6 em, as the audits measure it
+export const ASCENT = 8.19;              // a text reaches 0.78 of its size above its baseline
+export const DESCENT = 2.31;             // and 0.22 below it
+export const GAP = 1;                    // the least space between two texts or marks of the finished picture
+export const DOT = 4;                    // the radius of a point
+export const RING = 10;                  // a ring of radius 9, drawn 2 px wide, reaches 10 px from its point
+export const STEP = 0.75;                // half the width of the steps of the front, drawn 1.5 px wide
+export const LINE = 0.5;                 // half the width of a red line
+// Where a name may stand: clear of the labels of the accuracy, which end at 100 px, and of the labels of the cost, from
+// 310, and 28 px from the right edge, as the figure starts 28 px from the left. No name reaches up to the title, which
+// ends at 33 px: the highest point stands at 87.6, 75.1 px down, and no name stands more than 14 px above its point.
+export const AREA = { left: 104, right: 872, bottom: 306 };
+const NAME = /^[a-z0-9-]{1,16}$/;
+
+const cannotDraw = (reason) => { throw new RangeError(PREFIX + reason); };
+const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+const keyed = (value, keys) => isRecord(value) && Object.keys(value).length === keys.length && keys.every((name) => Object.hasOwn(value, name));
+const shown = (value) => (typeof value === 'number' ? String(value) : (JSON.stringify(value) ?? String(value)));
+const isNumber = (value) => typeof value === 'number' && Number.isFinite(value);
+const counted = (count, one, many) => `${count} ${count === 1 ? one : many}`;
+const writes = (value, places) => Number(value.toFixed(places)) === value;   // the number is exactly what its text with so many decimals says
+
+function refuseInput(data) {
+  if (!keyed(data, FIELDS)) cannotDraw(`the input holds exactly ${and(FIELDS)}`);
+  const { target, configs, practice } = data;
+  if (!(isNumber(target) && writes(target, 1) && target >= FLOOR && target <= TOP)) {
+    cannotDraw(`the target is ${shown(target)}: a number from 70.0 to 88.0 written with one decimal, as the captions write it with one decimal, and its dashed line runs across the plot, from 70 at its foot to 88 at its top`);
+  }
+  if (!Array.isArray(configs)) cannotDraw(`the configurations are ${shown(configs)}: a list of ${CONFIGS}, as the title counts eight`);
+  if (configs.length !== CONFIGS) cannotDraw(`the list holds ${counted(configs.length, 'configuration', 'configurations')}: ${CONFIGS}, as the title counts eight`);
+  const odd = configs.findIndex((config) => !keyed(config, CONFIG_FIELDS));
+  if (odd >= 0) cannotDraw(`configuration ${odd + 1} is ${shown(configs[odd])}: exactly a name, an accuracy and a cost`);
+  const unnamed = configs.find((config) => !(typeof config.name === 'string' && NAME.test(config.name)));
+  if (unnamed) {
+    cannotDraw(`a configuration is named ${shown(unnamed.name)}: 1 to 16 lowercase letters, digits and hyphens, as the captions and the lines join the names with commas, spaces and and, and the line of the beaten ones then ends within 872 px: with three names of 16 characters it ends at 721.0`);
+  }
+  const names = configs.map((config) => config.name);
+  const twice = names.find((name, place) => names.indexOf(name) !== place);
+  if (twice !== undefined) cannotDraw(`two configurations are named ${twice}: each name once, as the figure finds a point by its name`);
+  const vague = configs.find((config) => !(isNumber(config.accuracy) && writes(config.accuracy, 1) && yOf(config.accuracy) - DOT >= yOf(TOP) && yOf(config.accuracy) + DOT <= PLOT_BOTTOM));
+  if (vague) {
+    cannotDraw(`the accuracy of ${vague.name} is ${shown(vague.accuracy)}: a number from 70.4 to 87.6 written with one decimal, as the captions write it with one decimal, and its point stays on the plot, which runs from 70 at its foot to 88 at its top`);
+  }
+  const priced = configs.find((config) => !(isNumber(config.cost) && writes(config.cost, 2) && xOf(config.cost) - DOT >= PLOT_X && xOf(config.cost) + DOT <= PLOT_RIGHT));
+  if (priced) {
+    cannotDraw(`the cost of ${priced.name} is ${shown(priced.cost)}: a number from 0.04 to 6.56 written with two decimals, as the captions write it with two decimals, and its point stays on the plot, which runs from 0.00 at 110 px to 6.60 at 869`);
+  }
+  const same = configs.find((config, place) => configs.findIndex((other) => other.cost === config.cost) !== place);
+  if (same) cannotDraw(`two configurations cost ${same.cost.toFixed(2)}: each cost once, as the caption says that the one that beats the beaten ones costs less, and each step of the front has a width`);
+  if (!keyed(practice, ['configs'])) cannotDraw(`the practice is ${shown(practice)}: exactly configs, the lesson's configurations with the seconds of a reply`);
+  const three = practice.configs;
+  if (!(Array.isArray(three) && three.length === CONFIGS && three.every((config, place) => keyed(config, PRACTICE_FIELDS) && config.name === names[place]
+    && config.accuracy === configs[place].accuracy && config.cost === configs[place].cost && isNumber(config.seconds) && config.seconds > 0))) {
+    cannotDraw(`the configurations of the practice are ${shown(three)}: the lesson's ${CONFIGS} in its order, each with the seconds of a reply, a number above 0, as the practice counts the seconds as a third count`);
+  }
+  if (cheapestReaching(configs, target) === null) cannotDraw(`no configuration reaches the target, ${target.toFixed(1)}: one or more, as the caption names the cheapest configuration on the front that reaches it`);
+}
+
+// What the captions say of the front holds, and the finished picture has room for every name.
+function refuseTrace(trace) {
+  const beaten = trace.configs.filter((config) => !config.onFront);
+  if (beaten.length !== BEATEN) {
+    cannotDraw(`${counted(beaten.length, 'configuration is', 'configurations are')} beaten: ${BEATEN}, as the caption says that the one that beats them is more accurate than either`);
+  }
+  const winners = [...new Set(beaten.map((config) => config.beatenBy))];
+  if (winners.length !== 1) cannotDraw(`the beaten ones are beaten by ${and(winners)}: by one configuration, as the caption names one that is more accurate than either, and costs less`);
+  const winner = trace.configs.find((config) => config.name === winners[0]);
+  const even = beaten.find((config) => !(winner.accuracy > config.accuracy));
+  if (even) cannotDraw(`${winner.name} is as accurate as ${even.name}, ${even.accuracy.toFixed(1)}: more accurate, as the caption says that it is more accurate than either`);
+  if (trace.rule.name === trace.front[0]) {
+    cannotDraw(`the cheapest configuration on the front, ${trace.front[0]}, reaches the target already: one further along the front, as a dot walks the front from its cheapest point to the choice of the rule`);
+  }
+  if (trace.rule.name === trace.shipped.name) {
+    cannotDraw(`the rule takes ${trace.rule.name}, which is what shipped: a cheaper one, as the caption says that the choice of the rule is less accurate than what shipped, and cheaper`);
+  }
+  const { back } = trace.practice;
+  if (back.length !== 1) {
+    cannotDraw(`with the seconds counted ${counted(back.length, 'configuration is', 'configurations are')} back on the front: 1, as the caption says that one of the beaten ones is back`);
+  }
+  const clash = clashOf(trace);
+  if (clash) cannotDraw(clash);
+}
+
+// The box of a text of 10.5 px, measured as the audits measure text.
+export const textBox = (text, x, y, align) => {
+  const width = text.length * CHAR;
+  const left = align === 'center' ? x - width / 2 : (align === 'right' ? x - width : x);
+  return { left, right: left + width, top: y - ASCENT, bottom: y + DESCENT };
+};
+// How far apart two boxes stand: less than 0 when they overlap.
+export const apart = (one, other) => Math.max(other.left - one.right, one.left - other.right, other.top - one.bottom, one.top - other.bottom);
+// How far a box stands from a circle.
+export const fromCircle = (box, x, y, radius) => {
+  const dx = Math.max(box.left - x, 0, x - box.right);
+  const dy = Math.max(box.top - y, 0, y - box.bottom);
+  return Math.sqrt(dx * dx + dy * dy) - radius;
+};
+// Whether the line from (x0, y0) to (x1, y1) enters a box widened by `by` on every side: Liang and Barsky's clipping.
+export function crosses(box, x0, y0, x1, y1, by) {
+  let [from, to] = [0, 1];
+  for (const [p, q] of [[x0 - x1, x0 - (box.left - by)], [x1 - x0, box.right + by - x0], [y0 - y1, y0 - (box.top - by)], [y1 - y0, box.bottom + by - y0]]) {
+    if (p === 0) {
+      if (q < 0) return false;
+      continue;
+    }
+    const r = q / p;
+    if (p < 0) from = Math.max(from, r);
+    else to = Math.min(to, r);
+    if (from > to) return false;
+  }
+  return true;
+}
+
+// The texts and the marks of the finished picture, where the drawing puts them: the names and the label of the target,
+// the points, the two rings, the steps of the front widened by half their width, the red lines and the dashed line.
+export function pictureOf(trace) {
+  const points = trace.configs.map((config) => ({ ...config, x: xOf(config.cost), y: yOf(config.accuracy) }));
+  const byName = Object.fromEntries(points.map((point) => [point.name, point]));
+  const names = points.map((point) => {
+    const [dx, dy, align] = nameAt(point);
+    return { what: `the name of ${point.name}`, ...textBox(point.name, point.x + dx, point.y + dy, align) };
+  });
+  const label = { what: 'the label of the target', ...textBox(`accurate enough: ${trace.target.toFixed(1)}`, PLOT_X + 8, yOf(trace.target) - 6, 'left') };
+  const rings = [['the amber ring on', trace.shipped.name], ['the green ring on', trace.rule.name]].map(([what, name]) => ({ what: `${what} ${name}`, name, x: byName[name].x, y: byName[name].y }));
+  const corners = stepsTo(points, trace.front, trace.front[trace.front.length - 1]);
+  const steps = corners.slice(1).map((corner, place) => ({ left: Math.min(corners[place].x, corner.x) - STEP, right: Math.max(corners[place].x, corner.x) + STEP,
+    top: Math.min(corners[place].y, corner.y) - STEP, bottom: Math.max(corners[place].y, corner.y) + STEP }));
+  const lines = points.filter((point) => !point.onFront).map((point) => ({ what: `the red line from ${point.name} to ${point.beatenBy}`, from: point, to: byName[point.beatenBy] }));
+  const dashes = { left: PLOT_X, right: PLOT_RIGHT, top: yOf(trace.target), bottom: yOf(trace.target) + 1 };
+  return { points, names, label, rings, steps, lines, dashes };
+}
+
+// The first two texts or marks of the finished picture that stand less than GAP apart, or a name outside its area. A
+// red line may pass behind a point, as the one from large passes the point of medium-rag-8k in the lesson's own.
+function clashOf(trace) {
+  const { points, names, label, rings, steps, lines, dashes } = pictureOf(trace);
+  const texts = [...names, label];
+  const near = (what, other, why) => `${what} comes within ${GAP} px of ${other}: clear of it, as ${why}`;
+  const outside = names.find((text) => text.left < AREA.left || text.right > AREA.right || text.bottom > AREA.bottom);
+  if (outside) {
+    return `${outside.what} leaves the plot: within ${AREA.left} to ${AREA.right} px across and above ${AREA.bottom}, clear of the labels of the accuracy, which end at 100 px, and of the labels of the cost, from 310, and 28 px from the right edge`;
+  }
+  for (const [place, text] of texts.entries()) {
+    for (const other of texts.slice(place + 1)) if (apart(text, other) < GAP) return `${text.what} and ${other.what} come within ${GAP} px of each other: apart, as no two texts of the finished picture may touch`;
+  }
+  for (const text of texts) for (const point of points) if (fromCircle(text, point.x, point.y, DOT) < GAP) return near(text.what, `the dot of ${point.name}`, 'no text may stand over a point');
+  for (const text of texts) for (const ring of rings) if (fromCircle(text, ring.x, ring.y, RING) < GAP) return near(text.what, ring.what, 'a ring marks a choice, and is seen whole');
+  for (const text of texts) {
+    if (steps.some((step) => apart(text, step) < GAP)) return `${text.what} comes within ${GAP} px of the steps of the front: clear of them, as the front passes behind no text`;
+  }
+  for (const text of texts) {
+    for (const line of lines) if (crosses(text, line.from.x, line.from.y, line.to.x, line.to.y, LINE + GAP)) return near(text.what, line.what, 'a red line passes behind no text');
+  }
+  for (const text of names) if (apart(text, dashes) < GAP) return near(text.what, 'the dashed line of the target', 'the line passes behind no name');
+  for (const [place, point] of points.entries()) {
+    for (const other of points.slice(place + 1)) {
+      const [dx, dy] = [point.x - other.x, point.y - other.y];
+      if (Math.sqrt(dx * dx + dy * dy) - 2 * DOT < GAP) return `the dots of ${point.name} and ${other.name} come within ${GAP} px of each other: apart, as each point is seen on its own`;
+    }
+  }
+  for (const point of points) {
+    for (const ring of rings) {
+      const [dx, dy] = [point.x - ring.x, point.y - ring.y];
+      if (ring.name !== point.name && Math.sqrt(dx * dx + dy * dy) - DOT - RING < GAP) return near(`the dot of ${point.name}`, ring.what, 'a ring marks one point');
+    }
+  }
+  for (const point of points.filter((one) => !one.onFront)) {
+    if (steps.some((step) => fromCircle(step, point.x, point.y, DOT) < GAP)) return `the dot of ${point.name} comes within ${GAP} px of the steps of the front: clear of them, as the front passes above the points it beats`;
+  }
+  return null;
+}
+
 export function buildTrace(data) {
+  refuseInput(data);
+  const trace = traceOf(data);
+  refuseTrace(trace);
+  return trace;
+}
+
+function traceOf(data) {
   const { target, configs, practice } = data;
   const old = bestShipped(configs);
   const now = cheapestReaching(configs, target);
@@ -176,6 +368,11 @@ export const NAME_AT = {
   small: [-9, 4, 'right'], 'small-rag': [-9, 4, 'right'], 'small-rag-8k': [9, 14, 'left'], medium: [9, 15, 'left'],
   'medium-rag': [0, -14, 'center'], 'medium-rag-8k': [9, 18, 'left'], large: [9, 4, 'left'], 'large-rag': [0, -14, 'center'],
 };
+// Any other name stands above its point on the front, where the steps leave the point to the right and come to it from
+// below, and to the right of a beaten point, whose red line leaves it up and to the left.
+export const ABOVE = [0, -14, 'center'];
+export const BESIDE = [9, 4, 'left'];
+export const nameAt = (point) => (Object.hasOwn(NAME_AT, point.name) ? NAME_AT[point.name] : (point.onFront ? ABOVE : BESIDE));
 
 function label(ctx, text, x, y, color = DIM, size = 10.5, align = 'left') {
   ctx.font = `${size}px ${MONO}`;
@@ -298,7 +495,7 @@ export function drawScene(ctx, scene) {
     ctx.beginPath();
     ctx.arc(x, y, 4, 0, Math.PI * 2);
     ctx.fill();
-    const [dx, dy, align] = NAME_AT[point.name] || [9, 4, 'left'];
+    const [dx, dy, align] = nameAt(point);
     label(ctx, point.name, x + dx, y + dy, color, 10.5, align);
     ctx.globalAlpha = 1;
   }

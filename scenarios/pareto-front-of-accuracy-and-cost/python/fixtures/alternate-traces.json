@@ -1,0 +1,196 @@
+[
+ {
+  "target": 82.0,
+  "configs": [
+   {
+    "name": "mini",
+    "accuracy": 72.4,
+    "cost": 0.3,
+    "onFront": true,
+    "beatenBy": null
+   },
+   {
+    "name": "mini-grep",
+    "accuracy": 76.8,
+    "cost": 0.55,
+    "onFront": true,
+    "beatenBy": null
+   },
+   {
+    "name": "base-grep",
+    "accuracy": 79.6,
+    "cost": 1.1,
+    "onFront": true,
+    "beatenBy": null
+   },
+   {
+    "name": "base-index",
+    "accuracy": 83.1,
+    "cost": 1.7,
+    "onFront": true,
+    "beatenBy": null
+   },
+   {
+    "name": "base-think",
+    "accuracy": 81.3,
+    "cost": 2.9,
+    "onFront": false,
+    "beatenBy": "base-index"
+   },
+   {
+    "name": "xl-grep",
+    "accuracy": 84.2,
+    "cost": 3.6,
+    "onFront": true,
+    "beatenBy": null
+   },
+   {
+    "name": "xl",
+    "accuracy": 82.8,
+    "cost": 4.6,
+    "onFront": false,
+    "beatenBy": "base-index"
+   },
+   {
+    "name": "xl-index",
+    "accuracy": 85.3,
+    "cost": 6.2,
+    "onFront": true,
+    "beatenBy": null
+   }
+  ],
+  "front": [
+   "mini",
+   "mini-grep",
+   "base-grep",
+   "base-index",
+   "xl-grep",
+   "xl-index"
+  ],
+  "shipped": {
+   "name": "xl-index",
+   "accuracy": 85.3,
+   "cost": 6.2
+  },
+  "rule": {
+   "name": "base-index",
+   "accuracy": 83.1,
+   "cost": 1.7
+  },
+  "difference": {
+   "points": 2.2,
+   "cost": 4.5
+  },
+  "practice": {
+   "front": [
+    "mini",
+    "mini-grep",
+    "base-grep",
+    "base-index",
+    "xl-grep",
+    "xl",
+    "xl-index"
+   ],
+   "back": [
+    "xl"
+   ]
+  }
+ },
+ {
+  "target": 82.5,
+  "configs": [
+   {
+    "name": "tiny",
+    "accuracy": 70.9,
+    "cost": 0.1,
+    "onFront": true,
+    "beatenBy": null
+   },
+   {
+    "name": "tiny-shots",
+    "accuracy": 74.6,
+    "cost": 0.25,
+    "onFront": true,
+    "beatenBy": null
+   },
+   {
+    "name": "small-shots",
+    "accuracy": 78.3,
+    "cost": 0.7,
+    "onFront": true,
+    "beatenBy": null
+   },
+   {
+    "name": "small-tuned",
+    "accuracy": 80.4,
+    "cost": 1.4,
+    "onFront": true,
+    "beatenBy": null
+   },
+   {
+    "name": "mid",
+    "accuracy": 77.4,
+    "cost": 1.9,
+    "onFront": false,
+    "beatenBy": "small-shots"
+   },
+   {
+    "name": "mid-tuned",
+    "accuracy": 83.0,
+    "cost": 2.6,
+    "onFront": true,
+    "beatenBy": null
+   },
+   {
+    "name": "big",
+    "accuracy": 78.0,
+    "cost": 3.8,
+    "onFront": false,
+    "beatenBy": "small-shots"
+   },
+   {
+    "name": "big-tuned",
+    "accuracy": 84.6,
+    "cost": 5.3,
+    "onFront": true,
+    "beatenBy": null
+   }
+  ],
+  "front": [
+   "tiny",
+   "tiny-shots",
+   "small-shots",
+   "small-tuned",
+   "mid-tuned",
+   "big-tuned"
+  ],
+  "shipped": {
+   "name": "big-tuned",
+   "accuracy": 84.6,
+   "cost": 5.3
+  },
+  "rule": {
+   "name": "mid-tuned",
+   "accuracy": 83.0,
+   "cost": 2.6
+  },
+  "difference": {
+   "points": 1.6,
+   "cost": 2.7
+  },
+  "practice": {
+   "front": [
+    "tiny",
+    "tiny-shots",
+    "small-shots",
+    "small-tuned",
+    "mid",
+    "mid-tuned",
+    "big-tuned"
+   ],
+   "back": [
+    "mid"
+   ]
+  }
+ }
+]

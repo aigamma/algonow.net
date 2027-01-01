@@ -1,0 +1,196 @@
+[
+ {
+  "target": 82.0,
+  "configs": [
+   {
+    "name": "mini",
+    "accuracy": 72.4,
+    "cost": 0.3
+   },
+   {
+    "name": "mini-grep",
+    "accuracy": 76.8,
+    "cost": 0.55
+   },
+   {
+    "name": "base-grep",
+    "accuracy": 79.6,
+    "cost": 1.1
+   },
+   {
+    "name": "base-index",
+    "accuracy": 83.1,
+    "cost": 1.7
+   },
+   {
+    "name": "base-think",
+    "accuracy": 81.3,
+    "cost": 2.9
+   },
+   {
+    "name": "xl-grep",
+    "accuracy": 84.2,
+    "cost": 3.6
+   },
+   {
+    "name": "xl",
+    "accuracy": 82.8,
+    "cost": 4.6
+   },
+   {
+    "name": "xl-index",
+    "accuracy": 85.3,
+    "cost": 6.2
+   }
+  ],
+  "practice": {
+   "configs": [
+    {
+     "name": "mini",
+     "accuracy": 72.4,
+     "cost": 0.3,
+     "seconds": 0.5
+    },
+    {
+     "name": "mini-grep",
+     "accuracy": 76.8,
+     "cost": 0.55,
+     "seconds": 0.9
+    },
+    {
+     "name": "base-grep",
+     "accuracy": 79.6,
+     "cost": 1.1,
+     "seconds": 1.2
+    },
+    {
+     "name": "base-index",
+     "accuracy": 83.1,
+     "cost": 1.7,
+     "seconds": 1.6
+    },
+    {
+     "name": "base-think",
+     "accuracy": 81.3,
+     "cost": 2.9,
+     "seconds": 3.1
+    },
+    {
+     "name": "xl-grep",
+     "accuracy": 84.2,
+     "cost": 3.6,
+     "seconds": 2.4
+    },
+    {
+     "name": "xl",
+     "accuracy": 82.8,
+     "cost": 4.6,
+     "seconds": 1.1
+    },
+    {
+     "name": "xl-index",
+     "accuracy": 85.3,
+     "cost": 6.2,
+     "seconds": 2.9
+    }
+   ]
+  }
+ },
+ {
+  "target": 82.5,
+  "configs": [
+   {
+    "name": "tiny",
+    "accuracy": 70.9,
+    "cost": 0.1
+   },
+   {
+    "name": "tiny-shots",
+    "accuracy": 74.6,
+    "cost": 0.25
+   },
+   {
+    "name": "small-shots",
+    "accuracy": 78.3,
+    "cost": 0.7
+   },
+   {
+    "name": "small-tuned",
+    "accuracy": 80.4,
+    "cost": 1.4
+   },
+   {
+    "name": "mid",
+    "accuracy": 77.4,
+    "cost": 1.9
+   },
+   {
+    "name": "mid-tuned",
+    "accuracy": 83.0,
+    "cost": 2.6
+   },
+   {
+    "name": "big",
+    "accuracy": 78.0,
+    "cost": 3.8
+   },
+   {
+    "name": "big-tuned",
+    "accuracy": 84.6,
+    "cost": 5.3
+   }
+  ],
+  "practice": {
+   "configs": [
+    {
+     "name": "tiny",
+     "accuracy": 70.9,
+     "cost": 0.1,
+     "seconds": 0.3
+    },
+    {
+     "name": "tiny-shots",
+     "accuracy": 74.6,
+     "cost": 0.25,
+     "seconds": 0.5
+    },
+    {
+     "name": "small-shots",
+     "accuracy": 78.3,
+     "cost": 0.7,
+     "seconds": 0.9
+    },
+    {
+     "name": "small-tuned",
+     "accuracy": 80.4,
+     "cost": 1.4,
+     "seconds": 0.8
+    },
+    {
+     "name": "mid",
+     "accuracy": 77.4,
+     "cost": 1.9,
+     "seconds": 0.6
+    },
+    {
+     "name": "mid-tuned",
+     "accuracy": 83.0,
+     "cost": 2.6,
+     "seconds": 1.1
+    },
+    {
+     "name": "big",
+     "accuracy": 78.0,
+     "cost": 3.8,
+     "seconds": 1.6
+    },
+    {
+     "name": "big-tuned",
+     "accuracy": 84.6,
+     "cost": 5.3,
+     "seconds": 1.9
+    }
+   ]
+  }
+ }
+]

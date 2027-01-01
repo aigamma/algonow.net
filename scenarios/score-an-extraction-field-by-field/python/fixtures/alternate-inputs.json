@@ -1,0 +1,282 @@
+[
+ {
+  "fields": [
+   "vendor",
+   "date",
+   "total",
+   "currency",
+   "order"
+  ],
+  "expected": [
+   {
+    "vendor": "Juniper Print",
+    "date": "2026-11-04",
+    "total": "318.40",
+    "currency": "GBP",
+    "order": "PO-2210"
+   },
+   {
+    "vendor": "Kestrel Paper",
+    "date": "2026-11-09",
+    "total": "1475.00",
+    "currency": "GBP",
+    "order": "PO-2214"
+   },
+   {
+    "vendor": "Slate Works",
+    "date": "2026-11-17",
+    "total": "96.00",
+    "currency": "EUR",
+    "order": "PO-2219"
+   },
+   {
+    "vendor": "Juniper Print",
+    "date": "2026-11-23",
+    "total": "2208.75",
+    "currency": "GBP",
+    "order": "PO-2226"
+   },
+   {
+    "vendor": "Kestrel Paper",
+    "date": "2026-11-26",
+    "total": "540.00",
+    "currency": "GBP",
+    "order": "PO-2231"
+   },
+   {
+    "vendor": "Slate Works",
+    "date": "2026-11-30",
+    "total": "12.50",
+    "currency": "EUR",
+    "order": "PO-2237"
+   }
+  ],
+  "extracted": [
+   {
+    "vendor": "Juniper Print",
+    "date": "2026-04-11",
+    "total": "318.40",
+    "currency": "GBP",
+    "order": "PO-2210"
+   },
+   {
+    "vendor": "Kestrel Paper",
+    "date": "2026-09-11",
+    "total": "1475.00",
+    "currency": "GBP",
+    "order": "PO-2214"
+   },
+   {
+    "vendor": "Slate Works",
+    "date": "2026-11-17",
+    "total": "96.00",
+    "currency": "EUR",
+    "order": "PO-2219"
+   },
+   {
+    "vendor": "Juniper Print",
+    "date": "2026-11-23",
+    "total": "2280.75",
+    "currency": "GBP",
+    "order": "PO-2226"
+   },
+   {
+    "vendor": "Kestrel Paper",
+    "date": "2026-11-26",
+    "total": "540.00",
+    "currency": "GBP"
+   },
+   {
+    "vendor": "Slate Works",
+    "date": "2026-11-30",
+    "total": "12.50",
+    "currency": "EUR",
+    "vat": "20%"
+   }
+  ],
+  "practice": {
+   "extracted": [
+    {
+     "vendor": "Juniper Print",
+     "date": "2026-04-11",
+     "total": "318.40",
+     "currency": "GBP",
+     "order": "PO-2210"
+    },
+    {
+     "vendor": "Kestrel Paper",
+     "date": "2026-09-11",
+     "total": "1,475.00",
+     "currency": "GBP",
+     "order": "PO-2214"
+    },
+    {
+     "vendor": "Slate Works",
+     "date": "2026-11-17",
+     "total": "96.00",
+     "currency": "EUR",
+     "order": "PO-2219"
+    },
+    {
+     "vendor": "Juniper Print",
+     "date": "2026-11-23",
+     "total": "2,280.75",
+     "currency": "GBP",
+     "order": "PO-2226"
+    },
+    {
+     "vendor": "Kestrel Paper",
+     "date": "2026-11-26",
+     "total": "540.00",
+     "currency": "GBP"
+    },
+    {
+     "vendor": "Slate Works",
+     "date": "2026-11-30",
+     "total": "12.5",
+     "currency": "EUR",
+     "vat": "20%"
+    }
+   ]
+  }
+ },
+ {
+  "fields": [
+   "vendor",
+   "date",
+   "total",
+   "currency",
+   "order"
+  ],
+  "expected": [
+   {
+    "vendor": "Mesa Medical",
+    "date": "2026-07-01",
+    "total": "2860.00",
+    "currency": "USD",
+    "order": "PO-3302"
+   },
+   {
+    "vendor": "Orchard Labs",
+    "date": "2026-07-03",
+    "total": "74.25",
+    "currency": "USD",
+    "order": "PO-3305"
+   },
+   {
+    "vendor": "Bluefin Supply",
+    "date": "2026-07-08",
+    "total": "1920.00",
+    "currency": "CAD",
+    "order": "PO-3311"
+   },
+   {
+    "vendor": "Mesa Medical",
+    "date": "2026-07-10",
+    "total": "415.60",
+    "currency": "USD",
+    "order": "PO-3318"
+   },
+   {
+    "vendor": "Orchard Labs",
+    "date": "2026-07-12",
+    "total": "3050.00",
+    "currency": "USD",
+    "order": "PO-3320"
+   },
+   {
+    "vendor": "Bluefin Supply",
+    "date": "2026-07-21",
+    "total": "238.90",
+    "currency": "CAD",
+    "order": "PO-3327"
+   }
+  ],
+  "extracted": [
+   {
+    "vendor": "Mesa Medical",
+    "date": "2026-01-07",
+    "total": "2860.00",
+    "currency": "USD"
+   },
+   {
+    "vendor": "Orchard Labs",
+    "date": "2026-03-07",
+    "total": "74.25",
+    "currency": "USD",
+    "order": "PO-3305",
+    "notes": "rush"
+   },
+   {
+    "vendor": "Bluefin Supply",
+    "date": "2026-08-07",
+    "total": "192.00",
+    "currency": "CAD",
+    "order": "PO-3311"
+   },
+   {
+    "vendor": "Mesa Medical",
+    "date": "2026-10-07",
+    "total": "415.60",
+    "currency": "USD"
+   },
+   {
+    "vendor": "Orchard Labs",
+    "date": "2026-12-07",
+    "total": "3005.00",
+    "currency": "USD",
+    "order": "PO-3320"
+   },
+   {
+    "vendor": "Bluefin Supply",
+    "date": "2026-07-21",
+    "total": "238.90",
+    "currency": "CAD"
+   }
+  ],
+  "practice": {
+   "extracted": [
+    {
+     "vendor": "Mesa Medical",
+     "date": "2026-01-07",
+     "total": "2,860.00",
+     "currency": "USD"
+    },
+    {
+     "vendor": "Orchard Labs",
+     "date": "2026-03-07",
+     "total": "74.25",
+     "currency": "USD",
+     "order": "PO-3305",
+     "notes": "rush"
+    },
+    {
+     "vendor": "Bluefin Supply",
+     "date": "2026-08-07",
+     "total": "192.00",
+     "currency": "CAD",
+     "order": "PO-3311"
+    },
+    {
+     "vendor": "Mesa Medical",
+     "date": "2026-10-07",
+     "total": "415.6",
+     "currency": "USD"
+    },
+    {
+     "vendor": "Orchard Labs",
+     "date": "2026-12-07",
+     "total": "3,005.00",
+     "currency": "USD",
+     "order": "PO-3320"
+    },
+    {
+     "vendor": "Bluefin Supply",
+     "date": "2026-07-21",
+     "total": "238.9",
+     "currency": "CAD"
+    }
+   ]
+  }
+ }
+]

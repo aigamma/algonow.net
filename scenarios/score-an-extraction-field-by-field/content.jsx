@@ -105,6 +105,10 @@ export const content = {
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks that the wrong dates are the ones whose day could be a month, what shipped for records with a field changed, left out, or added, the table of counts against one made from a flat list of verdicts, the two shares for an extraction of nothing, a field that is made up, and a field that is left out, and the practice variation with five wrong versions of it, and pins the animation fixtures to the solution. The seeded property checks and the measurement of what shipped are in test_measurements.py, in the project download.' },
     { path: 'python/fixtures/records.json', role: 'fixture', language: 'json',
       description: 'The five fields, the six expected records, the six extracted ones, and the extracted records of the practice variation, exactly as the lesson files define them; the animation runs on this copy and a test pins it to the files.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further batches of six invoices, and what the extractor made of them, that the animation replays after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further batch of invoices; only the tests read it.' },
   ],
 
   evidence: (

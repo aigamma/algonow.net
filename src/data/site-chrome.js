@@ -8,7 +8,7 @@ export const HEADER_LINKS = [
 ];
 
 export const CONNECTED_SITES = [
-  'about.aigamma.com',
+  'labs.aigamma.com',
   'ai-firehose.com',
   'aigamma.com',
   'codexproof.com',
@@ -24,6 +24,6 @@ export const CONNECTED_SITES = [
 ];
 
 export const CREATOR_LINK = {
-  href: 'https://about.aigamma.com/',
+  href: 'https://labs.aigamma.com/',
   label: 'Created by Eric Allione',
 };

@@ -109,6 +109,10 @@ export const content = {
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks what the shipped parser takes, the cleaning, the label or the reason for every output, the same found another way by walking back from the end of each output, the two lists of collect, the limits of the rule, and the practice variation with four wrong versions of it, and pins the animation fixtures to the solution. The seeded property checks and the measurement of what shipped are in test_measurements.py, in the project download.' },
     { path: 'python/fixtures/outputs.json', role: 'fixture', language: 'json',
       description: 'The marker, the labels, and the twelve outputs exactly as solution.py defines them, with the three outputs of the practice variation; the animation runs on this copy and a test pins it to the files.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further sets of twelve outputs of the teacher, that the animation replays after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further set of outputs; only the tests read it.' },
   ],
 
   evidence: (

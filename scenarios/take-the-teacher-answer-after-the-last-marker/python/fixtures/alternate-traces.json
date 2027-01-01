@@ -1,0 +1,511 @@
+[
+ {
+  "marker": "Answer:",
+  "labels": [
+   "negative",
+   "neutral",
+   "positive"
+  ],
+  "outputs": [
+   {
+    "ticket": "r01",
+    "length": 83,
+    "markers": [
+     67
+    ],
+    "shipped": {
+     "from": 74,
+     "text": "positive",
+     "known": true
+    },
+    "rule": {
+     "from": 74,
+     "after": "' positive'",
+     "cleaned": "positive",
+     "label": "positive",
+     "reason": null
+    }
+   },
+   {
+    "ticket": "r02",
+    "length": 119,
+    "markers": [
+     14,
+     103
+    ],
+    "shipped": {
+     "from": 21,
+     "text": "and then one label. The scre...",
+     "known": false
+    },
+    "rule": {
+     "from": 110,
+     "after": "' negative'",
+     "cleaned": "negative",
+     "label": "negative",
+     "reason": null
+    }
+   },
+   {
+    "ticket": "r03",
+    "length": 77,
+    "markers": [
+     62
+    ],
+    "shipped": {
+     "from": 69,
+     "text": "neutral",
+     "known": true
+    },
+    "rule": {
+     "from": 69,
+     "after": "' neutral'",
+     "cleaned": "neutral",
+     "label": "neutral",
+     "reason": null
+    }
+   },
+   {
+    "ticket": "r04",
+    "length": 137,
+    "markers": [
+     0,
+     121
+    ],
+    "shipped": {
+     "from": 7,
+     "text": "negative? The box was crushe...",
+     "known": false
+    },
+    "rule": {
+     "from": 128,
+     "after": "' positive'",
+     "cleaned": "positive",
+     "label": "positive",
+     "reason": null
+    }
+   },
+   {
+    "ticket": "r05",
+    "length": 99,
+    "markers": [
+     82
+    ],
+    "shipped": {
+     "from": 89,
+     "text": "Negative.",
+     "known": false
+    },
+    "rule": {
+     "from": 89,
+     "after": "' Negative.'",
+     "cleaned": "negative",
+     "label": "negative",
+     "reason": null
+    }
+   },
+   {
+    "ticket": "r06",
+    "length": 84,
+    "markers": [],
+    "shipped": {
+     "from": 0,
+     "text": "The reviewer likes the desig...",
+     "known": false
+    },
+    "rule": {
+     "from": null,
+     "after": null,
+     "cleaned": null,
+     "label": null,
+     "reason": "no marker"
+    }
+   },
+   {
+    "ticket": "r07",
+    "length": 89,
+    "markers": [
+     73
+    ],
+    "shipped": {
+     "from": 80,
+     "text": "positive",
+     "known": true
+    },
+    "rule": {
+     "from": 80,
+     "after": "' positive'",
+     "cleaned": "positive",
+     "label": "positive",
+     "reason": null
+    }
+   },
+   {
+    "ticket": "r08",
+    "length": 77,
+    "markers": [
+     64
+    ],
+    "shipped": {
+     "from": 71,
+     "text": "mixed",
+     "known": false
+    },
+    "rule": {
+     "from": 71,
+     "after": "' mixed'",
+     "cleaned": "mixed",
+     "label": null,
+     "reason": "not a label"
+    }
+   },
+   {
+    "ticket": "r09",
+    "length": 84,
+    "markers": [
+     68
+    ],
+    "shipped": {
+     "from": 75,
+     "text": "NEGATIVE",
+     "known": false
+    },
+    "rule": {
+     "from": 75,
+     "after": "' NEGATIVE'",
+     "cleaned": "negative",
+     "label": "negative",
+     "reason": null
+    }
+   },
+   {
+    "ticket": "r10",
+    "length": 122,
+    "markers": [
+     18,
+     107
+    ],
+    "shipped": {
+     "from": 25,
+     "text": "and a label. The mouse works...",
+     "known": false
+    },
+    "rule": {
+     "from": 114,
+     "after": "' neutral'",
+     "cleaned": "neutral",
+     "label": "neutral",
+     "reason": null
+    }
+   },
+   {
+    "ticket": "r11",
+    "length": 72,
+    "markers": [],
+    "shipped": {
+     "from": 0,
+     "text": "The review only says that th...",
+     "known": false
+    },
+    "rule": {
+     "from": null,
+     "after": null,
+     "cleaned": null,
+     "label": null,
+     "reason": "no marker"
+    }
+   },
+   {
+    "ticket": "r12",
+    "length": 82,
+    "markers": [
+     69
+    ],
+    "shipped": {
+     "from": 76,
+     "text": "mixed",
+     "known": false
+    },
+    "rule": {
+     "from": 76,
+     "after": "' mixed'",
+     "cleaned": "mixed",
+     "label": null,
+     "reason": "not a label"
+    }
+   }
+  ],
+  "shipped": {
+   "examples": 12,
+   "different": 10,
+   "known": 3
+  },
+  "rule": {
+   "kept": 8,
+   "different": 3,
+   "rejected": 4
+  },
+  "practice": {
+   "outputs": 15,
+   "before": 8,
+   "after": 11,
+   "rejected": 4
+  }
+ },
+ {
+  "marker": "Answer:",
+  "labels": [
+   "access",
+   "hardware",
+   "network",
+   "printer",
+   "software"
+  ],
+  "outputs": [
+   {
+    "ticket": "i01",
+    "length": 77,
+    "markers": [
+     63
+    ],
+    "shipped": {
+     "from": 70,
+     "text": "access",
+     "known": true
+    },
+    "rule": {
+     "from": 70,
+     "after": "' access'",
+     "cleaned": "access",
+     "label": "access",
+     "reason": null
+    }
+   },
+   {
+    "ticket": "i02",
+    "length": 124,
+    "markers": [
+     0,
+     109
+    ],
+    "shipped": {
+     "from": 7,
+     "text": "printer? No, the printer pri...",
+     "known": false
+    },
+    "rule": {
+     "from": 116,
+     "after": "' network'",
+     "cleaned": "network",
+     "label": "network",
+     "reason": null
+    }
+   },
+   {
+    "ticket": "i03",
+    "length": 125,
+    "markers": [
+     15,
+     109
+    ],
+    "shipped": {
+     "from": 22,
+     "text": "urgent in the subject line. ...",
+     "known": false
+    },
+    "rule": {
+     "from": 116,
+     "after": "' hardware'",
+     "cleaned": "hardware",
+     "label": "hardware",
+     "reason": null
+    }
+   },
+   {
+    "ticket": "i04",
+    "length": 119,
+    "markers": [
+     22,
+     103
+    ],
+    "shipped": {
+     "from": 29,
+     "text": "and one team. The accounting...",
+     "known": false
+    },
+    "rule": {
+     "from": 110,
+     "after": "' software'",
+     "cleaned": "software",
+     "label": "software",
+     "reason": null
+    }
+   },
+   {
+    "ticket": "i05",
+    "length": 73,
+    "markers": [
+     58
+    ],
+    "shipped": {
+     "from": 65,
+     "text": "printer",
+     "known": true
+    },
+    "rule": {
+     "from": 65,
+     "after": "' printer'",
+     "cleaned": "printer",
+     "label": "printer",
+     "reason": null
+    }
+   },
+   {
+    "ticket": "i06",
+    "length": 89,
+    "markers": [],
+    "shipped": {
+     "from": 0,
+     "text": "The user asks for a second m...",
+     "known": false
+    },
+    "rule": {
+     "from": null,
+     "after": null,
+     "cleaned": null,
+     "label": null,
+     "reason": "no marker"
+    }
+   },
+   {
+    "ticket": "i07",
+    "length": 89,
+    "markers": [
+     76
+    ],
+    "shipped": {
+     "from": 83,
+     "text": "email",
+     "known": false
+    },
+    "rule": {
+     "from": 83,
+     "after": "' email'",
+     "cleaned": "email",
+     "label": null,
+     "reason": "not a label"
+    }
+   },
+   {
+    "ticket": "i08",
+    "length": 103,
+    "markers": [],
+    "shipped": {
+     "from": 0,
+     "text": "The video calls drop every f...",
+     "known": false
+    },
+    "rule": {
+     "from": null,
+     "after": null,
+     "cleaned": null,
+     "label": null,
+     "reason": "no marker"
+    }
+   },
+   {
+    "ticket": "i09",
+    "length": 134,
+    "markers": [
+     0,
+     117
+    ],
+    "shipped": {
+     "from": 7,
+     "text": "access, as it reads at first...",
+     "known": false
+    },
+    "rule": {
+     "from": 124,
+     "after": "' Software.'",
+     "cleaned": "software",
+     "label": "software",
+     "reason": null
+    }
+   },
+   {
+    "ticket": "i10",
+    "length": 93,
+    "markers": [
+     67
+    ],
+    "shipped": {
+     "from": 74,
+     "text": "access or hardware",
+     "known": false
+    },
+    "rule": {
+     "from": 74,
+     "after": "' access or hardware'",
+     "cleaned": "access or hardware",
+     "label": null,
+     "reason": "not a label"
+    }
+   },
+   {
+    "ticket": "i11",
+    "length": 87,
+    "markers": [
+     71
+    ],
+    "shipped": {
+     "from": 78,
+     "text": "SOFTWARE",
+     "known": false
+    },
+    "rule": {
+     "from": 78,
+     "after": "' SOFTWARE'",
+     "cleaned": "software",
+     "label": "software",
+     "reason": null
+    }
+   },
+   {
+    "ticket": "i12",
+    "length": 107,
+    "markers": [
+     93
+    ],
+    "shipped": {
+     "from": 100,
+     "text": "unsure",
+     "known": false
+    },
+    "rule": {
+     "from": 100,
+     "after": "' unsure'",
+     "cleaned": "unsure",
+     "label": null,
+     "reason": "not a label"
+    }
+   }
+  ],
+  "shipped": {
+   "examples": 12,
+   "different": 12,
+   "known": 2
+  },
+  "rule": {
+   "kept": 7,
+   "different": 5,
+   "rejected": 5
+  },
+  "practice": {
+   "outputs": 15,
+   "before": 7,
+   "after": 9,
+   "rejected": 6
+  }
+ }
+]

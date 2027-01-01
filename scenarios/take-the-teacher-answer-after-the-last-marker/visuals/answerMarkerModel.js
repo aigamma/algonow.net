@@ -4,7 +4,9 @@
 // trace, laid out on a reading-pace timeline, and turned into a drawable scene
 // for any moment. Tests compare the trace with
 // python/fixtures/expected-trace.json, which the Python suite derives from the
-// real functions, so the picture cannot drift.
+// real functions, so the picture cannot drift. After each rest the figure
+// replays two further sets of outputs, and buildTrace refuses any input it
+// cannot draw truthfully.
 
 import { clamp01, ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
 
@@ -69,7 +71,176 @@ export function short(text, width) {
 // A text as Python shows it with repr: in quotes, with a line end written as two signs. (The outputs hold plain characters only.)
 export const shown = (text) => `'${text.split('\\').join('\\\\').split('\n').join('\\n')}'`;
 
+// ------------------------------------------------------------------ limits
+// The figure draws any twelve outputs whose story its captions tell truthfully and whose picture fits: the lesson's own
+// and two further sets (python/fixtures/alternate-inputs.json), which it replays after each rest. Anything else is
+// refused here, with the first limit it breaks, and the Python suite mirrors every limit in the same order.
+export const PREFIX = 'these outputs cannot be drawn truthfully: ';
+export const INPUT = ['marker', 'labels', 'outputs', 'practice'];
+// The marker that the functions of solution.py look for.
+export const MARKER = 'Answer:';
+// The title counts twelve outputs, and the line of the practice three more.
+export const COUNT = 12, MORE = 3;
+// Where a text ends, in characters of 6.3 px, 0.6 em: a ticket, written from 28 px, at least 2 px before the strips at
+// 70 px, in 6 characters at most (6 end at 65.8 px, and 7 at 72.1); a text of the column of the rule, written from
+// 690 px, at least 2 px before the edge of the canvas at 900 px, in 33 (33 end at 897.9, and 34 at 904.2); and a label,
+// which that column first writes between the quotes of the text it is read from, in 31.
+export const ID = 6, RULE = 33, LABEL = 31;
+// The shortest output: its strip grows for an eighth of a second, at 160 characters a second.
+export const SHORTEST = 20;
+// The characters an output may hold: printable ASCII and the line end, which JavaScript strips, splits, lowers and
+// writes as Python does, each 6.3 px wide.
+export const ALPHABET = /^[\n\x20-\x7e]$/;
+const cannotDraw = (reason) => { throw new RangeError(PREFIX + reason); };
+const isText = (value) => typeof value === 'string';
+const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+const keyed = (value, keys) => isRecord(value) && Object.keys(value).length === keys.length && keys.every((name) => Object.hasOwn(value, name));
+const asText = (value) => JSON.stringify(value) ?? String(value);
+const asList = (value) => (Array.isArray(value) ? `a list of ${value.length}` : asText(value));
+const listed = (words) => (words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}`);
+const counted = (count, one, more) => `${count} ${count === 1 ? one : more}`;
+// A character by its number, as Unicode writes it.
+const numbered = (char) => `U+${char.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')}`;
+// Every place where a text holds the marker.
+function placesOf(text) {
+  const places = [];
+  for (let place = text.indexOf(MARKER); place >= 0; place = text.indexOf(MARKER, place + 1)) places.push(place);
+  return places;
+}
+// A note under the answer: after the last marker, once the white space around it is gone, more than one line.
+function noted(text) {
+  const place = text.lastIndexOf(MARKER);
+  return place >= 0 && stripOf(text.slice(place + MARKER.length), WHITE).includes('\n');
+}
+// The text after the last marker, read back from the way the column of the rule writes it.
+const unshown = (text) => text.slice(1, -1).replace(/\\(.)/g, (match, char) => (char === 'n' ? '\n' : char));
+// The answers that clean changes beyond the spaces and line ends around them, which the caption of the cleaning names:
+// what the teacher wrote after the last marker without those, and what clean gives back.
+export const examplesOf = (trace) => trace.outputs.filter((output) => output.rule.from !== null)
+  .map((output) => ({ ticket: output.ticket, written: stripOf(unshown(output.rule.after), ' \n'), cleaned: output.rule.cleaned }))
+  .filter((example) => example.written !== example.cleaned);
+
+function refuseInput(data) {
+  if (!keyed(data, INPUT)) cannotDraw('the input holds exactly a marker, labels, outputs and practice');
+  const { marker, labels, outputs, practice } = data;
+  if (marker !== MARKER) cannotDraw(`the marker is ${asText(marker)}: exactly ${asText(MARKER)}, as the functions of solution.py look for it`);
+  if (!(Array.isArray(labels) && labels.length >= 2)) {
+    cannotDraw(`the labels are ${asList(labels)}: a list of two at least, as the captions count the examples with one of the labels, and the different labels, among several`);
+  }
+  const word = new RegExp(`^[a-z]{1,${LABEL}}$`);
+  let place = labels.findIndex((label) => !(isText(label) && word.test(label)));
+  if (place >= 0) {
+    cannotDraw(`label ${place + 1} is ${asText(labels[place])}: 1 to ${LABEL} small letters, which clean can give back, and which the column of the rule writes between the quotes of its text before the edge of the canvas`);
+  }
+  if (labels.some((label, at) => at > 0 && !(labels[at - 1] < label))) {
+    cannotDraw(`the labels are ${listed(labels)}: in alphabetical order and each once, as the lesson holds them in a set and the trace lists them sorted`);
+  }
+  if (!(Array.isArray(outputs) && outputs.length === COUNT)) cannotDraw(`the outputs are ${asList(outputs)}: a list of ${COUNT}, as the title counts twelve outputs`);
+  if (!keyed(practice, ['more'])) cannotDraw(`the practice is ${asText(practice)}: exactly more outputs`);
+  const { more } = practice;
+  if (!(Array.isArray(more) && more.length === MORE)) cannotDraw(`the practice's more outputs are ${asList(more)}: a list of ${MORE}, as the line of the practice says three more outputs`);
+  const all = [...outputs, ...more];
+  const which = (at) => (at < COUNT ? `output ${at + 1}` : `the practice's output ${at - COUNT + 1}`);
+  place = all.findIndex((output) => !(Array.isArray(output) && output.length === 2 && isText(output[0]) && isText(output[1])));
+  if (place >= 0) cannotDraw(`${which(place)} is ${asText(all[place])}: a ticket and a text, two texts`);
+  const tickets = outputs.map(([ticket]) => ticket);
+  const spelled = new RegExp(`^[A-Za-z0-9]{1,${ID}}$`);
+  place = tickets.findIndex((ticket) => !spelled.test(ticket));
+  if (place >= 0) {
+    cannotDraw(`output ${place + 1} has the ticket ${asText(tickets[place])}: 1 to ${ID} plain letters or digits, as a ticket is written from 28 px in characters of 6.3 px and ends at least 2 px before the strips at 70 px`);
+  }
+  place = tickets.findIndex((ticket, at) => tickets.indexOf(ticket) < at);
+  if (place >= 0) {
+    cannotDraw(`outputs ${tickets.indexOf(tickets[place]) + 1} and ${place + 1} both have the ticket ${tickets[place]}: a ticket for each output, as each row is told by its ticket, and its label and its reason are found by it`);
+  }
+  const named = (at) => (at < COUNT ? tickets[at] : which(at));
+  place = all.findIndex(([, text]) => [...text].some((char) => !ALPHABET.test(char)));
+  if (place >= 0) {
+    const char = [...all[place][1]].find((one) => !ALPHABET.test(one));
+    cannotDraw(`the text of ${named(place)} holds ${numbered(char)}: each character printable ASCII or a line end, which JavaScript strips, splits, lowers and writes as Python does, in characters of 6.3 px`);
+  }
+  const texts = outputs.map(([, text]) => text);
+  place = texts.findIndex((text) => text.length < SHORTEST);
+  if (place >= 0) {
+    cannotDraw(`the text of ${tickets[place]} is ${counted(texts[place].length, 'character', 'characters')}: ${SHORTEST} at least, as its strip grows at ${GROW_SPEED} characters a second for an eighth of a second at least, and is seen growing`);
+  }
+  place = texts.findIndex((text) => stripOf(text, WHITE) === '');
+  if (place >= 0) cannotDraw(`the text of ${tickets[place]} is white space alone: a character at least that is not, as what shipped takes an output without a marker whole, and its column writes it`);
+  for (const [at, text] of texts.entries()) {
+    const done = GROW_AT + at * GROW_STEP + text.length / GROW_SPEED;
+    if (done > DURATION.intro) {
+      cannotDraw(`the strip of ${tickets[at]}, ${text.length} characters, is written out ${done.toFixed(3)} s into the first step, which lasts ${DURATION.intro} s: each strip grows at ${GROW_SPEED} characters a second, one output ${GROW_STEP} s after another, and is written out before the step ends`);
+    }
+  }
+  const places = texts.map(placesOf);
+  place = places.findIndex((found) => found.length > 2);
+  if (place >= 0) cannotDraw(`${tickets[place]} holds the marker ${places[place].length} times: twice at most, as the caption of the first step counts the outputs that hold it twice`);
+  place = places.findIndex((found, at) => found.length === 2 && stripOf(texts[at].slice(found[0] + MARKER.length, found[1]), WHITE) === '');
+  if (place >= 0) {
+    cannotDraw(`the two markers of ${tickets[place]} have nothing but white space between them: a piece of the reasoning, as the caption of the third step says the piece between the two is left out`);
+  }
+  const twice = places.filter((found) => found.length === 2).length;
+  if (twice < 2) {
+    cannotDraw(`the marker stands twice in ${counted(twice, 'output', 'outputs')}: in two at least, as the caption of the first step counts them in the plural, and that of the third tells what is left out between the two`);
+  }
+  // What follows the last marker of each output that holds one, with its ticket.
+  const afters = texts.map((text, at) => (places[at].length ? text.slice(places[at][places[at].length - 1] + MARKER.length) : null));
+  place = afters.findIndex((after) => after !== null && after.includes("'"));
+  if (place >= 0) {
+    cannotDraw(`the text after the last marker of ${tickets[place]} holds an apostrophe: none, as Python writes a text that holds one between double quotes, and the column of the rule writes it between single ones`);
+  }
+  place = afters.findIndex((after) => after !== null && shown(after).length > RULE);
+  if (place >= 0) {
+    const written = shown(afters[place]);
+    cannotDraw(`the text after the last marker of ${tickets[place]} is written ${written}, ${written.length} characters: at most ${RULE}, as it is written from 690 px in characters of 6.3 px and ends at least 2 px before the edge of the canvas at 900 px`);
+  }
+  place = afters.findIndex((after) => after !== null && clean(after) === '');
+  if (place >= 0) cannotDraw(`the answer of ${tickets[place]} is empty once cleaned: a character at least, as the check strikes out an answer that is not a label`);
+  // The column writes the text after the marker as Python shows it, with a line end or a backslash as two signs, and
+  // the answer once cleaned as clean gives it back: inside the answer, where clean leaves them, the two would differ.
+  place = afters.findIndex((after) => after !== null && /[\n\\]/.test(clean(after)));
+  if (place >= 0) {
+    cannotDraw(`the answer of ${tickets[place]} holds ${clean(afters[place]).includes('\n') ? 'a line end' : 'a backslash'} inside it: neither, as the column of the rule writes each as two signs until the answer is cleaned, and then as clean gives it back`);
+  }
+  for (const [at, text] of texts.entries()) {
+    const last = places[at].length ? places[at][places[at].length - 1] : 0;
+    const scanAt = SCAN_AT + at * SCAN_STEP;
+    const scanFor = SCAN_LEAST + (text.length - last) / SCAN_SPEED;
+    const done = scanAt + scanFor + (places[at].length ? TAKE_FOR : 0) + SHOW_FOR;
+    if (done > DURATION.last) {
+      cannotDraw(`the reading head of ${tickets[at]} runs back ${text.length - last} characters, and what the rule finds is shown ${done.toFixed(3)} s into the third step, which lasts ${DURATION.last} s: each head runs back at ${SCAN_SPEED} characters a second, one output ${SCAN_STEP} s after another, and is done before the step ends`);
+    }
+  }
+  const trace = traceOf(data);
+  const { shipped, rule } = trace;
+  if (shipped.different < 2) cannotDraw(`as shipped the twelve outputs give ${counted(shipped.different, 'label', 'different labels')}: two different at least, as the captions count them in the plural`);
+  if (shipped.known === 1) cannotDraw('as shipped 1 output gives one of the labels: none or two at least, as the caption of the second step counts those examples in the plural');
+  if (rule.kept < 2) cannotDraw(`with the rule ${counted(rule.kept, 'output is', 'outputs are')} kept: two at least, as the captions count the examples in the plural`);
+  if (rule.different < 2) cannotDraw(`with the rule the outputs kept have ${counted(rule.different, 'label', 'different labels')}: two different at least, as the captions count them in the plural`);
+  if (rule.rejected < 2) cannotDraw(`with the rule ${counted(rule.rejected, 'output is', 'outputs are')} set aside: two at least, as the caption of the fifth step counts them in the plural`);
+  const examples = examplesOf(trace);
+  if (examples.length !== 2) {
+    const whose = examples.length ? `those of ${listed(examples.map((example) => example.ticket))}` : 'none';
+    cannotDraw(`the answers that clean changes beyond the spaces and line ends around them are ${whose}: exactly two, as the caption of the fourth step names two`);
+  }
+  place = examples.findIndex((example) => example.written.includes('\n'));
+  if (place >= 0) {
+    cannotDraw(`the answer of ${examples[place].ticket}, which clean changes, is written on ${examples[place].written.split('\n').length} lines: on one, as the caption of the fourth step names it`);
+  }
+  if (examples[0].cleaned !== examples[1].cleaned) {
+    cannotDraw(`the answers of ${examples[0].ticket} and ${examples[1].ticket}, which clean changes, become ${asText(examples[0].cleaned)} and ${asText(examples[1].cleaned)}: one answer, as the caption of the fourth step says both become it`);
+  }
+  if (!more.some(([, text]) => noted(text))) {
+    cannotDraw('no output of the practice holds a note under its answer: one at least, as the line and the caption of the practice say the teacher writes a note under its answer');
+  }
+}
+
 export function buildTrace(data) {
+  refuseInput(data);
+  return traceOf(data);
+}
+
+function traceOf(data) {
   const { marker, labels, outputs, practice } = data;
   const [kept, rejected] = collect(outputs, labels, marker);
   const labelOf = new Map(kept);
@@ -117,7 +288,9 @@ export function buildTimeline(trace) {
   push('intro', `${trace.outputs.length} outputs of the teacher, each drawn as a strip as long as its text. A tick stands where the marker ${trace.marker} stands: twice in ${twice} outputs, and nowhere in ${none}.`);
   push('shipped', `As shipped, whatever follows the first marker is the label, and the whole output when there is no marker: ${shipped.different} different labels, and ${shipped.known} examples with one of the ${trace.labels.length}.`);
   push('last', `The rule takes what follows the last marker. Where the marker stands twice, the piece of the reasoning between the two is left out.`);
-  push('clean', 'Spaces, line ends, and full stops around the answer are removed, and capitals become small letters: Account. and ACCOUNT are both account.');
+  // The two answers that clean changes beyond the spaces and line ends around them, as the teacher wrote them.
+  const [first, second] = examplesOf(trace);
+  push('clean', `Spaces, line ends, and full stops around the answer are removed, and capitals become small letters: ${first.written} and ${second.written} are both ${first.cleaned}.`);
   push('check', `What is left counts only when it is one of the labels: ${rejected.length} outputs are set aside, each with its reason, and never become a label.`);
   push('totals', `With the rule there are ${rule.kept} examples with ${rule.different} different labels, where what shipped wrote ${shipped.examples} examples with ${shipped.different}.`);
   push('practice', `Practice variation: the teacher writes a note under its answer. Of ${practice.outputs} outputs, ${practice.before} are kept before the change, and ${practice.after} after it.`);

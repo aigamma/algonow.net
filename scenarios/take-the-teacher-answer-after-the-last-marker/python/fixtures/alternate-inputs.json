@@ -1,0 +1,152 @@
+[
+ {
+  "marker": "Answer:",
+  "labels": [
+   "negative",
+   "neutral",
+   "positive"
+  ],
+  "outputs": [
+   [
+    "r01",
+    "The reviewer loves the battery life and would buy the phone again.\nAnswer: positive"
+   ],
+   [
+    "r02",
+    "The format is Answer: and then one label. The screen cracked within a week, and support never replied.\nAnswer: negative"
+   ],
+   [
+    "r03",
+    "The lamp arrived on time and does what it says, nothing more.\nAnswer: neutral"
+   ],
+   [
+    "r04",
+    "Answer: negative? The box was crushed, but the reviewer praises the blender inside, and the blender is what is reviewed.\nAnswer: positive"
+   ],
+   [
+    "r05",
+    "The kettle stopped working after two days, and the reviewer wants the money back.\nAnswer: Negative."
+   ],
+   [
+    "r06",
+    "The reviewer likes the design of the watch and hates its app, so the review is split"
+   ],
+   [
+    "r07",
+    "The chair is comfortable, the reviewer writes, and it was easy to build.\nAnswer: positive"
+   ],
+   [
+    "r08",
+    "The reviewer would keep the jacket if it came in another color.\nAnswer: mixed"
+   ],
+   [
+    "r09",
+    "The speaker sounds thin, the reviewer writes, and it was sent back.\nAnswer: NEGATIVE"
+   ],
+   [
+    "r10",
+    "I should end with Answer: and a label. The mouse works, and the reviewer has nothing else to say about it.\nAnswer: neutral"
+   ],
+   [
+    "r11",
+    "The review only says that the parcel came and that the size is as listed"
+   ],
+   [
+    "r12",
+    "The reviewer calls the headphones good, but too tight after an hour.\nAnswer: mixed"
+   ]
+  ],
+  "practice": {
+   "more": [
+    [
+     "r13",
+     "The reviewer says the pan heats evenly and cleans easily.\nAnswer: positive\n(confidence: high)"
+    ],
+    [
+     "r14",
+     "The reviewer found the manual hard to follow, but the drill works.\nAnswer:\nneutral\n\nThe tone is flat rather than unhappy."
+    ],
+    [
+     "r15",
+     "The parcel was late, and the reviewer gives the seller one star.\nAnswer: Negative.\nThe late parcel is the only complaint."
+    ]
+   ]
+  }
+ },
+ {
+  "marker": "Answer:",
+  "labels": [
+   "access",
+   "hardware",
+   "network",
+   "printer",
+   "software"
+  ],
+  "outputs": [
+   [
+    "i01",
+    "The user cannot open the shared drive after a password change.\nAnswer: access"
+   ],
+   [
+    "i02",
+    "Answer: printer? No, the printer prints for everyone else. This laptop cannot reach the office Wi-Fi at all.\nAnswer: network"
+   ],
+   [
+    "i03",
+    "The user wrote Answer: urgent in the subject line. The screen of the new laptop flickers and then goes dark.\nAnswer: hardware"
+   ],
+   [
+    "i04",
+    "The last line must be Answer: and one team. The accounting program closes each time a report is saved.\nAnswer: software"
+   ],
+   [
+    "i05",
+    "The printer on the third floor jams on every second page.\nAnswer: printer"
+   ],
+   [
+    "i06",
+    "The user asks for a second monitor and a new keyboard, and a laptop stand if there is one"
+   ],
+   [
+    "i07",
+    "The user wants the new mail address to show up in the company address book.\nAnswer: email"
+   ],
+   [
+    "i08",
+    "The video calls drop every few minutes, but only in the meeting rooms, so the network is to blame there"
+   ],
+   [
+    "i09",
+    "Answer: access, as it reads at first. But the account works, and it is the app that fails to start after the update.\nAnswer: Software."
+   ],
+   [
+    "i10",
+    "The badge reader at the side door does not open for the new staff.\nAnswer: access or hardware"
+   ],
+   [
+    "i11",
+    "The spreadsheet program asks for a license key again after the update.\nAnswer: SOFTWARE"
+   ],
+   [
+    "i12",
+    "The laptop fan runs loud all day, and the machine is slow. It could be the fan or a program.\nAnswer: unsure"
+   ]
+  ],
+  "practice": {
+   "more": [
+    [
+     "i13",
+     "The user cannot print in color since the new driver.\nAnswer: printer\nConfidence: medium"
+    ],
+    [
+     "i14",
+     "The VPN connects and then drops after a minute.\nAnswer:\nnetwork\n\nIt may also be the VPN program."
+    ],
+    [
+     "i15",
+     "The user wants access to the finance folder.\nAnswer: folder access\n(the access team owns the folders)"
+    ]
+   ]
+  }
+ }
+]

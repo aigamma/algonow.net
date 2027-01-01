@@ -235,7 +235,12 @@ export const content = {
           bar shows the budget after each call: green while it is over half, gray
           when it is not. In the outage the budget is at half after two calls, and
           from there each request has one box. After the outage the bars grow by half
-          a token a call. A last line gives the practice variation. Step through with
+          a token a call. A last line gives the practice variation. In motion, the
+          calls rise into their rows one after another, the line over the outage
+          grows with them, and the line at half and the bars of the budget grow;
+          white rings close around the two calls of r03, on the word half, and around
+          the call after which no retry is sent, and red rings around the calls of
+          the outage both ways and around r18 and its bar. Step through with
           the buttons. The figure rests for two minutes before it plays again, and
           the motion setting in the site header can slow or stop it. Every result
           comes from the same functions in the browser and is compared with the

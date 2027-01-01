@@ -1,0 +1,112 @@
+[
+ {
+  "failsAfter": 6,
+  "yesterday": [
+   {
+    "id": "r01",
+    "label": "refund"
+   },
+   {
+    "id": "r02",
+    "label": "exchange"
+   },
+   {
+    "id": "r03",
+    "label": "damaged"
+   },
+   {
+    "id": "r04",
+    "label": "refund"
+   },
+   {
+    "id": "r05",
+    "label": "lost parcel"
+   }
+  ],
+  "today": [
+   {
+    "id": "r01",
+    "label": "refund"
+   },
+   {
+    "id": "r02",
+    "label": "exchange"
+   },
+   {
+    "id": "r03",
+    "label": "damaged"
+   },
+   {
+    "id": "r04",
+    "label": "refund"
+   },
+   {
+    "id": "r05",
+    "label": "lost parcel"
+   },
+   {
+    "id": "r06",
+    "label": "exchange"
+   },
+   {
+    "id": "r07",
+    "label": "refund"
+   },
+   {
+    "id": "r08",
+    "label": "damaged"
+   }
+  ]
+ },
+ {
+  "failsAfter": 4,
+  "yesterday": [
+   {
+    "id": "s01",
+    "label": "password"
+   },
+   {
+    "id": "s02",
+    "label": "two-factor"
+   },
+   {
+    "id": "s03",
+    "label": "locked out"
+   },
+   {
+    "id": "s04",
+    "label": "new device"
+   }
+  ],
+  "today": [
+   {
+    "id": "s01",
+    "label": "password"
+   },
+   {
+    "id": "s02",
+    "label": "two-factor"
+   },
+   {
+    "id": "s03",
+    "label": "locked out"
+   },
+   {
+    "id": "s04",
+    "label": "new device"
+   },
+   {
+    "id": "s05",
+    "label": "password"
+   },
+   {
+    "id": "s06",
+    "label": "locked out"
+   },
+   {
+    "id": "s07",
+    "label": "two-factor"
+   }
+  ]
+ }
+]

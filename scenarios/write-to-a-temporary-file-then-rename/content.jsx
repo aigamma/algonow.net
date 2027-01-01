@@ -103,6 +103,10 @@ export const content = {
       description: 'Runs the three lesson files alone and compares their output byte for byte, and checks on real files in a temporary folder: the bytes that each way of writing leaves after a run that ended and after one that failed, the order of flush, fsync, and the rename, what a reader finds when the source is stopped after every possible number of records, a first run that fails, a temporary file left by an earlier run, text with quotes and line breaks, and the practice variation with four wrong versions of it; it also pins the animation fixtures to the solution. The seeded property checks and the measurement of what shipped are in test_measurements.py, in the project download.' },
     { path: 'python/fixtures/tickets.json', role: 'fixture', language: 'json',
       description: 'The tickets of yesterday and of tonight, and the record after which the source goes away, exactly as solution.py defines them; the animation runs on this copy and a test pins it to the file.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further nights of the export that the animation replays after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further night; only the tests read it.' },
   ],
 
   evidence: (

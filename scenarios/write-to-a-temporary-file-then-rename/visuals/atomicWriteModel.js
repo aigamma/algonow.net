@@ -5,7 +5,8 @@
 // on a reading-pace timeline, and turned into a drawable scene for any moment.
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions on real files, so the picture
-// cannot drift.
+// cannot drift. After each rest the figure replays two further nights, and
+// buildTrace refuses any nightly write it cannot draw truthfully.
 
 import { ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
 
@@ -68,7 +69,61 @@ function attempt(write, files, path, records) {
   try { write(files, path, records); } catch (error) { if (error.message !== 'the source went away') throw error; }
 }
 
+// ------------------------------------------------------------------ limits
+
+// The figure draws any nightly write whose steps it can tell truthfully and whose picture fits: the lesson's own and two
+// further nights (python/fixtures/alternate-inputs.json), which it replays after each rest. Anything else is refused here,
+// with the first limit it breaks, and the Python suite mirrors every limit in the same order.
+export const PREFIX = 'this nightly write cannot be drawn truthfully: ';
+export const FIELDS = ['failsAfter', 'yesterday', 'today'];
+// The captions count yesterday's records, the records written before the source goes away and those missing after it
+// as several.
+export const SEVERAL = 2;
+// A box is as high as tonight's records, and the count of records stands under it: with 8 rows it reaches 300.3 px, and
+// with 9 it would reach 322.3, into the first line under the boxes, which starts at 321.8.
+export const ROWS = 8;
+// A record's id and label, two spaces apart, are written in its bar from 14 px into the box: 25 characters of 6.3 px,
+// 0.6 em, end at 171.5 px, 2.5 px short of the end of the bar at 174, and 26 would run past it.
+export const LONGEST = 25;
+export const CHAR = 6.3;
+
+const cannotDraw = (reason) => { throw new RangeError(PREFIX + reason); };
+const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+const keyed = (value, keys) => isRecord(value) && Object.keys(value).length === keys.length && keys.every((name) => Object.hasOwn(value, name));
+const shown = (value) => (typeof value === 'number' ? String(value) : (JSON.stringify(value) ?? String(value)));
+const listed = (value) => (Array.isArray(value) ? `a list of ${value.length}` : shown(value));
+// A text the figure can write and measure: one or more characters from the space to the tilde, each 0.6 em wide, which
+// json.dumps writes as they are.
+const isText = (value) => typeof value === 'string' && /^[\x20-\x7e]+$/.test(value);
+export const rowOf = (ticket) => `${ticket.id}  ${ticket.label}`;
+const isTicket = (ticket) => keyed(ticket, ['id', 'label']) && isText(ticket.id) && isText(ticket.label) && rowOf(ticket).length <= LONGEST;
+
+function refuseInput(data) {
+  if (!keyed(data, FIELDS)) cannotDraw('the input holds exactly failsAfter, yesterday and today');
+  const { failsAfter, yesterday, today } = data;
+  if (!(Array.isArray(yesterday) && yesterday.length >= SEVERAL && yesterday.length < ROWS)) {
+    cannotDraw(`yesterday's records are ${listed(yesterday)}: a list of ${SEVERAL} to ${ROWS - 1}, as the captions count them as several, and tonight's export holds more, in at most ${ROWS} rows`);
+  }
+  if (!(Array.isArray(today) && today.length > yesterday.length && today.length <= ROWS)) {
+    cannotDraw(`tonight's records are ${listed(today)}: a list of ${yesterday.length + 1} to ${ROWS}, more than yesterday's ${yesterday.length}, as the captions say that a reader finds ${yesterday.length} records before the rename and more after it, and at most ${ROWS}, as each box is as high as tonight's records, and with ${ROWS + 1} the count under a box would reach 322.3 px, into the first line under the boxes, which starts at 321.8`);
+  }
+  for (const [whose, tickets] of [["yesterday's", yesterday], ["tonight's", today]]) {
+    const odd = tickets.findIndex((ticket) => !isTicket(ticket));
+    if (odd >= 0) {
+      cannotDraw(`record ${odd + 1} of ${whose} is ${shown(tickets[odd])}: exactly an id and a label, each a text of printable ASCII characters, from the space to the tilde, and the two written two spaces apart in at most ${LONGEST} characters, as the bar of a record writes them in one line from 14 px into its box, and ${LONGEST} characters end at 171.5 px, 2.5 px short of the end of the bar`);
+    }
+  }
+  if (!(Number.isInteger(failsAfter) && failsAfter >= SEVERAL && failsAfter <= today.length - SEVERAL)) {
+    cannotDraw(`the source goes away after ${shown(failsAfter)}: a whole number from ${SEVERAL} to ${today.length - SEVERAL}, as the captions count the records written before it, and those missing after it, as several`);
+  }
+}
+
 export function buildTrace(data) {
+  refuseInput(data);
+  return traceOf(data);
+}
+
+function traceOf(data) {
   const { failsAfter, yesterday, today } = data;
   const files = new Map();
   writeShipped(files, 'shipped.jsonl', yesterday);

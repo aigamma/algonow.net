@@ -100,6 +100,10 @@ export const content = {
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks what batched reports for batches of every size, both means against the plain mean of a list that holds the loss of every single token, twelve batch sizes and three orders of the examples, a set without tokens, a batch without tokens, a loss of zero, and the practice variation with four wrong versions of it, and pins the animation fixtures to the solution. The seeded property checks and the measurement of what shipped are in test_measurements.py, in the project download.' },
     { path: 'python/fixtures/examples.json', role: 'fixture', language: 'json',
       description: 'The batch sizes and the ten examples exactly as solution.py defines them; the animation runs on this copy and a test pins it to the file.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further sets of examples that the animation replays after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further set of examples; only the tests read it.' },
   ],
 
   evidence: (

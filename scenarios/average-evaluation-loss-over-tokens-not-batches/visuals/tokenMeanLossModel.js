@@ -4,7 +4,9 @@
 // recorded as a trace, laid out on a reading-pace timeline, and turned into a
 // drawable scene for any moment. Tests compare the trace with
 // python/fixtures/expected-trace.json, which the Python suite derives from the
-// real functions, so the picture cannot drift.
+// real functions, so the picture cannot drift. After each rest the figure
+// replays two further sets of examples, and buildTrace refuses any examples it
+// cannot draw truthfully.
 
 export const W = 900;
 export const H = 486;
@@ -64,7 +66,198 @@ export function perplexity(batches) {
 
 const rounded = (value, places) => Math.round(value * 10 ** places) / 10 ** places;
 
+// ------------------------------------------------------------------ limits
+
+// The figure draws any examples whose steps it can tell truthfully and whose picture fits: the lesson's own and two
+// further sets (python/fixtures/alternate-inputs.json), which it replays after each rest. Anything else is refused here,
+// with the first limit it breaks, and the Python suite mirrors every limit in the same order.
+export const PREFIX = 'these examples cannot be drawn truthfully: ';
+export const FIELDS = ['sizes', 'examples'];
+export const SIZES = [1, 4, 10];         // the steps show batches of 4, of 1 and one batch of 10, and the table a row for each
+export const EXAMPLES = 10;              // the title counts ten examples
+export const HIGHEST = 3.3;              // the edges between batches are drawn from 3.30 down to the axis
+export const CHAR = 6.3;                 // a character of the 10.5 px text, 0.6 em, as the audits measure it
+export const ASCENT = 8.19;              // a text reaches 0.78 of its size above its baseline
+export const DESCENT = 2.31;             // and 0.22 below it
+export const GAP = 1;                    // the least space between a text and another text, a line, or the side of its column
+// Where the names in the margin may end: 28 px from the right edge, as the figure starts 28 px from the left.
+export const RIGHT = 872;
+
+const cannotDraw = (reason) => { throw new RangeError(PREFIX + reason); };
+const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+const keyed = (value, keys) => isRecord(value) && Object.keys(value).length === keys.length && keys.every((name) => Object.hasOwn(value, name));
+const shown = (value) => (typeof value === 'number' ? String(value) : (JSON.stringify(value) ?? String(value)));
+const isNumber = (value) => typeof value === 'number' && Number.isFinite(value);
+const counted = (count, one, many) => `${count} ${count === 1 ? one : many}`;
+const writes = (value, places) => Number(value.toFixed(places)) === value;   // the number is exactly what its text with so many decimals says
+const bySize = (trace, size) => trace.sizes.find((each) => each.size === size);
+// An example is its tokens, a whole number from 1, and the mean loss of a token in it, above 0 and at most 3.30, written
+// with two decimals.
+const isExample = (example) => Array.isArray(example) && example.length === 2 && Number.isInteger(example[0]) && example[0] >= 1
+  && isNumber(example[1]) && writes(example[1], 2) && example[1] > 0 && example[1] <= HIGHEST;
+
+function refuseInput(data) {
+  if (!keyed(data, FIELDS)) cannotDraw('the input holds exactly sizes and examples');
+  const { sizes, examples } = data;
+  if (!(Array.isArray(sizes) && sizes.length === SIZES.length && SIZES.every((size, place) => sizes[place] === size))) {
+    cannotDraw(`the batch sizes are ${shown(sizes)}: 1, 4 and 10, in that order, as the steps show batches of 4, of 1 and one batch of 10, and the table writes a row for each`);
+  }
+  if (!Array.isArray(examples)) cannotDraw(`the examples are ${shown(examples)}: a list of ${EXAMPLES}, as the title counts ten`);
+  if (examples.length !== EXAMPLES) cannotDraw(`the list holds ${counted(examples.length, 'example', 'examples')}: ${EXAMPLES}, as the title counts ten`);
+  const odd = examples.findIndex((example) => !isExample(example));
+  if (odd >= 0) {
+    cannotDraw(`example ${odd + 1} is ${shown(examples[odd])}: a pair of its tokens, a whole number from 1, and the mean loss of a token in it, above 0 and at most 3.30 written with two decimals, as the lesson writes a loss with two decimals and the edges between batches are drawn from 3.30 down to the axis, over every column`);
+  }
+  const place = examples.findIndex((example, index) => index > 0 && !(example[0] > examples[index - 1][0] && example[1] < examples[index - 1][1]));
+  if (place > 0) {
+    const [[tokens, loss], [before, above]] = [examples[place], examples[place - 1]];
+    cannotDraw(`example ${place + 1} has ${tokens} tokens at ${loss.toFixed(2)}, after ${before} tokens at ${above.toFixed(2)}: more tokens and a lower loss than the one before it, as the caption says that the examples come in the order of the loader, shortest first, and that the short ones are the high ones`);
+  }
+}
+
+// What the captions say of the examples holds, and the picture keeps its numbers inside their columns and apart.
+function refuseTrace(trace, data) {
+  const four = (value) => value.toFixed(4);
+  const main = bySize(trace, 4);
+  const name = textBox(`as shipped ${four(bySize(trace, 1).shipped)}`, xOf(trace.tokens) + 8, 0);
+  if (!(name.right <= RIGHT)) {
+    cannotDraw(`the ${trace.tokens} tokens make the plot ${trace.tokens} px wide, and the name of what shipped, 8 px right of it, would end at ${name.right.toFixed(1)} px: within ${RIGHT}, 28 px from the right edge, as the figure starts 28 px from the left`);
+  }
+  const tie = halfwayOf(data.examples);
+  if (tie) cannotDraw(tie);
+  if (!(main.shipped > trace.byTokens)) {
+    cannotDraw(`in batches of 4 what shipped is ${four(main.shipped)} and the mean loss of a token ${four(trace.byTokens)}: what shipped higher, as its line then stays above the line of the rule on every step, and the name above the one keeps apart from the name under the other`);
+  }
+  for (const size of [SIZES[1], SIZES[2]]) {
+    const row = bySize(trace, size);
+    batched(data.examples, size).forEach(([, loss], place) => {
+      const kept = row.batches[place].loss;
+      if (kept.toFixed(2) !== loss.toFixed(2)) {
+        cannotDraw(`${size === SIZES[2] ? `the one batch of ${size}` : `batch ${place + 1} of ${size}`} has a mean loss of ${shown(loss)}, which is ${loss.toFixed(2)} with two decimals, but the four the trace keeps, ${four(kept)}, read ${kept.toFixed(2)}: the same, as the caption and the column write the loss of a batch with two decimals from those four`);
+      }
+    });
+  }
+  const clash = clashOf(trace);
+  if (clash) cannotDraw(clash);
+}
+
+// The first mean the figure writes that falls exactly halfway between the two numbers it could be written as: the loss of
+// a batch of 4 or of the one batch of 10, between two hundredths, as its column and the caption write it, or between two
+// ten-thousandths, as the trace keeps it; and what shipped in batches of 4, between two ten-thousandths. Worked out in
+// whole numbers: a batch's tokens times its losses in hundredths, summed, over its tokens, is its mean in hundredths, so
+// a mean of h hundredths falls halfway between two of p decimals when 2 x 10^(p - 2) x h is an odd whole number. (The
+// mean of the examples, what shipped in batches of 1, has at most three decimals, and the rest the figure writes is one
+// of these or follows from them.) Away from halfway, every rounding of the figure comes out as the exact mean's.
+function halfwayOf(examples) {
+  const exact = (size) => {
+    const batches = [];
+    for (let start = 0; start < examples.length; start += size) {
+      let tokens = 0;
+      let summed = 0;
+      for (const [count, loss] of examples.slice(start, start + size)) {
+        tokens += count;
+        summed += count * Math.round(loss * 100);
+      }
+      batches.push({ tokens, summed });
+    }
+    return batches;
+  };
+  const halfway = (over, under, places) => {   // the mean over / under hundredths, at `places` decimals
+    const twice = 2 * over * 10 ** (places - 2);
+    return twice % under === 0 && (twice / under) % 2 === 1;
+  };
+  const between = (over, under, places) => {
+    const low = (2 * over * 10 ** (places - 2) / under - 1) / 2;
+    return `${(low / 10 ** places).toFixed(places)} and ${((low + 1) / 10 ** places).toFixed(places)}`;
+  };
+  for (const size of [SIZES[1], SIZES[2]]) {
+    for (const [place, { tokens, summed }] of exact(size).entries()) {
+      const which = size === SIZES[2] ? `the one batch of ${size}` : `batch ${place + 1} of ${size}`;
+      for (const [places, how] of [[2, 'as its column and the caption write it with two decimals'], [4, 'as the trace keeps it with four decimals']]) {
+        if (halfway(summed, tokens, places)) {
+          return `${which} has ${tokens} tokens at a summed loss of ${(summed / 100).toFixed(2)}, a mean of exactly ${(summed / tokens / 100).toFixed(places + 1)}, halfway between ${between(summed, tokens, places)}: not halfway, ${how}, where the two roundings of the figure could part`;
+        }
+      }
+    }
+  }
+  const [one, two, three] = exact(SIZES[1]);
+  const over = one.summed * two.tokens * three.tokens + two.summed * one.tokens * three.tokens + three.summed * one.tokens * two.tokens;
+  const under = 3 * one.tokens * two.tokens * three.tokens;
+  if (halfway(over, under, 4)) {
+    return `in batches of 4 what shipped is exactly ${(over / under / 100).toFixed(5)}, the mean of the three batch means, halfway between ${between(over, under, 4)}: not halfway, as the table and the caption write it with four decimals, where the two roundings of the figure could part`;
+  }
+  return null;
+}
+
+// The box of a text of 10.5 px, measured as the audits measure text.
+export const textBox = (text, x, y, align = 'left') => {
+  const width = text.length * CHAR;
+  const left = align === 'center' ? x - width / 2 : (align === 'right' ? x - width : x);
+  return { left, right: left + width, top: y - ASCENT, bottom: y + DESCENT };
+};
+// How far apart two boxes stand: less than 0 when they overlap.
+export const apart = (one, other) => Math.max(other.left - one.right, one.left - other.right, other.top - one.bottom, one.top - other.bottom);
+
+// The columns of the batches of 4 and of the one batch of 10, where the drawing puts them, each with the room inside it
+// (inside the seams of 2 px between batches, under the line of its top, down to the axis), its loss written 30 px below
+// its top and its tokens under the axis; and the lines of what shipped and of the rule across the batches of 4.
+export function pictureOf(trace) {
+  const columnsOf = (size) => {
+    const { batches } = bySize(trace, size);
+    let from = 0;
+    return batches.map((batch, place) => {
+      const [left, right, middle] = [xOf(from), xOf(from + batch.tokens), xOf(from + batch.tokens / 2)];
+      from += batch.tokens;
+      const text = batch.loss.toFixed(2);
+      return {
+        size, number: place + 1,
+        inside: { left: place === 0 ? left : left + 1, right: place === batches.length - 1 ? right : right - 1, top: yOf(batch.loss) + 2, bottom: PLOT_BOTTOM },
+        loss: { what: `the loss of ${size === SIZES[2] ? `the one batch of ${size}` : `batch ${place + 1} of ${size}`}, ${text}`, ...textBox(text, middle, yOf(batch.loss) + 30, 'center') },
+        tokens: { what: `the tokens of batch ${place + 1} of ${size}, ${batch.tokens}`, ...textBox(`${batch.tokens} tokens`, middle, PLOT_BOTTOM + 16, 'center') },
+      };
+    });
+  };
+  const { shipped } = bySize(trace, SIZES[1]);
+  const lines = [
+    { what: `the line of what shipped, at ${shipped.toFixed(4)}`, left: PLOT_X, right: xOf(trace.tokens), top: yOf(shipped) - 1, bottom: yOf(shipped) + 1 },
+    { what: `the line of the rule, at ${trace.byTokens.toFixed(4)}`, left: PLOT_X, right: xOf(trace.tokens), top: yOf(trace.byTokens), bottom: yOf(trace.byTokens) + 2 },
+  ];
+  return { columns: [...columnsOf(SIZES[1]), ...columnsOf(SIZES[2])], lines };
+}
+
+// The first number of the picture that stands less than GAP inside its column, or from another text or a line. A loss
+// stands 30 px below the top of its column, so only the sides and the axis can come near it. The tokens under the batches
+// of 4 are centered on them, and the lines of what shipped and of the rule run across the batches of 4 while their losses
+// are written; with one batch of 10 both lines stand at its top, 30 px above its loss.
+function clashOf(trace) {
+  const { columns, lines } = pictureOf(trace);
+  for (const { loss, inside } of columns) {
+    for (const [side, room] of [['the left side of its column', loss.left - inside.left], ['the right side of its column', inside.right - loss.right], ['the axis under it', inside.bottom - loss.bottom]]) {
+      if (room < GAP) return `${loss.what} stands ${room.toFixed(1)} px from ${side}: at least ${GAP} px inside its column, as the loss of each batch is written inside the column of the batch`;
+    }
+  }
+  const fours = columns.filter((column) => column.size === SIZES[1]);
+  for (const [place, column] of fours.entries()) {
+    for (const other of fours.slice(place + 1)) {
+      if (apart(column.tokens, other.tokens) < GAP) return `${column.tokens.what}, and ${other.tokens.what}, come within ${GAP} px of each other under the axis: apart, as each names the batch above it`;
+    }
+  }
+  for (const line of lines) {
+    for (const { loss } of fours) {
+      if (apart(line, loss) < GAP) return `${line.what} comes within ${GAP} px of ${loss.what}: clear of it, as a line through a number would strike it out`;
+    }
+  }
+  return null;
+}
+
 export function buildTrace(data) {
+  refuseInput(data);
+  const trace = traceOf(data);
+  refuseTrace(trace, data);
+  return trace;
+}
+
+function traceOf(data) {
   const { sizes, examples } = data;
   const old = [];
   const now = [];

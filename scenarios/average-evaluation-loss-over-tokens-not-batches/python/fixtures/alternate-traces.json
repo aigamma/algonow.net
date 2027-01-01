@@ -1,0 +1,272 @@
+[
+ {
+  "examples": [
+   {
+    "tokens": 12,
+    "loss": 2.95
+   },
+   {
+    "tokens": 15,
+    "loss": 2.8
+   },
+   {
+    "tokens": 19,
+    "loss": 2.7
+   },
+   {
+    "tokens": 24,
+    "loss": 2.55
+   },
+   {
+    "tokens": 31,
+    "loss": 2.4
+   },
+   {
+    "tokens": 42,
+    "loss": 2.2
+   },
+   {
+    "tokens": 58,
+    "loss": 2.05
+   },
+   {
+    "tokens": 85,
+    "loss": 1.9
+   },
+   {
+    "tokens": 130,
+    "loss": 1.75
+   },
+   {
+    "tokens": 240,
+    "loss": 1.6
+   }
+  ],
+  "tokens": 656,
+  "byTokens": 1.9034,
+  "sizes": [
+   {
+    "size": 1,
+    "batches": [
+     {
+      "tokens": 12,
+      "loss": 2.95
+     },
+     {
+      "tokens": 15,
+      "loss": 2.8
+     },
+     {
+      "tokens": 19,
+      "loss": 2.7
+     },
+     {
+      "tokens": 24,
+      "loss": 2.55
+     },
+     {
+      "tokens": 31,
+      "loss": 2.4
+     },
+     {
+      "tokens": 42,
+      "loss": 2.2
+     },
+     {
+      "tokens": 58,
+      "loss": 2.05
+     },
+     {
+      "tokens": 85,
+      "loss": 1.9
+     },
+     {
+      "tokens": 130,
+      "loss": 1.75
+     },
+     {
+      "tokens": 240,
+      "loss": 1.6
+     }
+    ],
+    "shipped": 2.29,
+    "byTokens": 1.9034,
+    "perplexityShipped": 10.84,
+    "perplexity": 6.71
+   },
+   {
+    "size": 4,
+    "batches": [
+     {
+      "tokens": 70,
+      "loss": 2.7129
+     },
+     {
+      "tokens": 216,
+      "loss": 2.0704
+     },
+     {
+      "tokens": 370,
+      "loss": 1.6527
+     }
+    ],
+    "shipped": 2.1453,
+    "byTokens": 1.9034,
+    "perplexityShipped": 9.41,
+    "perplexity": 6.71
+   },
+   {
+    "size": 10,
+    "batches": [
+     {
+      "tokens": 656,
+      "loss": 1.9034
+     }
+    ],
+    "shipped": 1.9034,
+    "byTokens": 1.9034,
+    "perplexityShipped": 6.71,
+    "perplexity": 6.71
+   }
+  ],
+  "spread": {
+   "shipped": 0.3866,
+   "byTokens": 0.0
+  }
+ },
+ {
+  "examples": [
+   {
+    "tokens": 20,
+    "loss": 3.2
+   },
+   {
+    "tokens": 26,
+    "loss": 3.05
+   },
+   {
+    "tokens": 33,
+    "loss": 2.85
+   },
+   {
+    "tokens": 40,
+    "loss": 2.7
+   },
+   {
+    "tokens": 48,
+    "loss": 2.5
+   },
+   {
+    "tokens": 57,
+    "loss": 2.35
+   },
+   {
+    "tokens": 70,
+    "loss": 2.25
+   },
+   {
+    "tokens": 88,
+    "loss": 2.1
+   },
+   {
+    "tokens": 110,
+    "loss": 2.0
+   },
+   {
+    "tokens": 150,
+    "loss": 1.9
+   }
+  ],
+  "tokens": 642,
+  "byTokens": 2.2533,
+  "sizes": [
+   {
+    "size": 1,
+    "batches": [
+     {
+      "tokens": 20,
+      "loss": 3.2
+     },
+     {
+      "tokens": 26,
+      "loss": 3.05
+     },
+     {
+      "tokens": 33,
+      "loss": 2.85
+     },
+     {
+      "tokens": 40,
+      "loss": 2.7
+     },
+     {
+      "tokens": 48,
+      "loss": 2.5
+     },
+     {
+      "tokens": 57,
+      "loss": 2.35
+     },
+     {
+      "tokens": 70,
+      "loss": 2.25
+     },
+     {
+      "tokens": 88,
+      "loss": 2.1
+     },
+     {
+      "tokens": 110,
+      "loss": 2.0
+     },
+     {
+      "tokens": 150,
+      "loss": 1.9
+     }
+    ],
+    "shipped": 2.49,
+    "byTokens": 2.2533,
+    "perplexityShipped": 13.22,
+    "perplexity": 9.52
+   },
+   {
+    "size": 4,
+    "batches": [
+     {
+      "tokens": 119,
+      "loss": 2.9021
+     },
+     {
+      "tokens": 263,
+      "loss": 2.2671
+     },
+     {
+      "tokens": 260,
+      "loss": 1.9423
+     }
+    ],
+    "shipped": 2.3705,
+    "byTokens": 2.2533,
+    "perplexityShipped": 11.61,
+    "perplexity": 9.52
+   },
+   {
+    "size": 10,
+    "batches": [
+     {
+      "tokens": 642,
+      "loss": 2.2533
+     }
+    ],
+    "shipped": 2.2533,
+    "byTokens": 2.2533,
+    "perplexityShipped": 9.52,
+    "perplexity": 9.52
+   }
+  ],
+  "spread": {
+   "shipped": 0.2367,
+   "byTokens": 0.0
+  }
+ }
+]

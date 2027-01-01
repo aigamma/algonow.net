@@ -1,0 +1,302 @@
+[
+ {
+  "k": 5,
+  "cap": 2,
+  "chunks": [
+   {
+    "id": "handbook#31",
+    "document": "handbook",
+    "score": 0.86,
+    "answers": false,
+    "shipped": true,
+    "rule": true,
+    "passed": false
+   },
+   {
+    "id": "handbook#05",
+    "document": "handbook",
+    "score": 0.84,
+    "answers": false,
+    "shipped": true,
+    "rule": true,
+    "passed": false
+   },
+   {
+    "id": "release-notes#9",
+    "document": "release-notes",
+    "score": 0.81,
+    "answers": true,
+    "shipped": true,
+    "rule": true,
+    "passed": false
+   },
+   {
+    "id": "handbook#18",
+    "document": "handbook",
+    "score": 0.8,
+    "answers": false,
+    "shipped": true,
+    "rule": false,
+    "passed": true
+   },
+   {
+    "id": "handbook#26",
+    "document": "handbook",
+    "score": 0.77,
+    "answers": false,
+    "shipped": true,
+    "rule": false,
+    "passed": true
+   },
+   {
+    "id": "handbook#11",
+    "document": "handbook",
+    "score": 0.74,
+    "answers": false,
+    "shipped": false,
+    "rule": false,
+    "passed": true
+   },
+   {
+    "id": "handbook#09",
+    "document": "handbook",
+    "score": 0.72,
+    "answers": false,
+    "shipped": false,
+    "rule": false,
+    "passed": true
+   },
+   {
+    "id": "handbook#22",
+    "document": "handbook",
+    "score": 0.71,
+    "answers": false,
+    "shipped": false,
+    "rule": false,
+    "passed": true
+   },
+   {
+    "id": "refund-policy#4",
+    "document": "refund-policy",
+    "score": 0.69,
+    "answers": false,
+    "shipped": false,
+    "rule": true,
+    "passed": false
+   },
+   {
+    "id": "billing-faq#6",
+    "document": "billing-faq",
+    "score": 0.67,
+    "answers": true,
+    "shipped": false,
+    "rule": true,
+    "passed": false
+   },
+   {
+    "id": "release-notes#3",
+    "document": "release-notes",
+    "score": 0.57,
+    "answers": false,
+    "shipped": false,
+    "rule": false,
+    "passed": false
+   },
+   {
+    "id": "handbook#40",
+    "document": "handbook",
+    "score": 0.52,
+    "answers": false,
+    "shipped": false,
+    "rule": false,
+    "passed": false
+   }
+  ],
+  "shipped": {
+   "ids": [
+    "handbook#31",
+    "handbook#05",
+    "release-notes#9",
+    "handbook#18",
+    "handbook#26"
+   ],
+   "handbook": 4,
+   "answering": 1
+  },
+  "rule": {
+   "ids": [
+    "handbook#31",
+    "handbook#05",
+    "release-notes#9",
+    "refund-policy#4",
+    "billing-faq#6"
+   ],
+   "handbook": 2,
+   "answering": 2
+  },
+  "answers": 2,
+  "practice": {
+   "strict": 4,
+   "filled": [
+    "handbook#05"
+   ],
+   "ids": [
+    "handbook#31",
+    "handbook#05",
+    "release-notes#9",
+    "refund-policy#4",
+    "billing-faq#6"
+   ]
+  }
+ },
+ {
+  "k": 5,
+  "cap": 2,
+  "chunks": [
+   {
+    "id": "handbook#50",
+    "document": "handbook",
+    "score": 0.88,
+    "answers": false,
+    "shipped": true,
+    "rule": true,
+    "passed": false
+   },
+   {
+    "id": "handbook#16",
+    "document": "handbook",
+    "score": 0.86,
+    "answers": false,
+    "shipped": true,
+    "rule": true,
+    "passed": false
+   },
+   {
+    "id": "handbook#33",
+    "document": "handbook",
+    "score": 0.83,
+    "answers": false,
+    "shipped": true,
+    "rule": false,
+    "passed": true
+   },
+   {
+    "id": "handbook#08",
+    "document": "handbook",
+    "score": 0.81,
+    "answers": false,
+    "shipped": true,
+    "rule": false,
+    "passed": true
+   },
+   {
+    "id": "billing-faq#3",
+    "document": "billing-faq",
+    "score": 0.78,
+    "answers": true,
+    "shipped": true,
+    "rule": true,
+    "passed": false
+   },
+   {
+    "id": "billing-faq#7",
+    "document": "billing-faq",
+    "score": 0.75,
+    "answers": false,
+    "shipped": false,
+    "rule": true,
+    "passed": false
+   },
+   {
+    "id": "billing-faq#5",
+    "document": "billing-faq",
+    "score": 0.74,
+    "answers": false,
+    "shipped": false,
+    "rule": false,
+    "passed": true
+   },
+   {
+    "id": "refund-policy#6",
+    "document": "refund-policy",
+    "score": 0.7,
+    "answers": true,
+    "shipped": false,
+    "rule": true,
+    "passed": false
+   },
+   {
+    "id": "handbook#27",
+    "document": "handbook",
+    "score": 0.68,
+    "answers": false,
+    "shipped": false,
+    "rule": false,
+    "passed": false
+   },
+   {
+    "id": "release-notes#2",
+    "document": "release-notes",
+    "score": 0.62,
+    "answers": false,
+    "shipped": false,
+    "rule": false,
+    "passed": false
+   },
+   {
+    "id": "refund-policy#9",
+    "document": "refund-policy",
+    "score": 0.59,
+    "answers": false,
+    "shipped": false,
+    "rule": false,
+    "passed": false
+   },
+   {
+    "id": "handbook#35",
+    "document": "handbook",
+    "score": 0.55,
+    "answers": false,
+    "shipped": false,
+    "rule": false,
+    "passed": false
+   }
+  ],
+  "shipped": {
+   "ids": [
+    "handbook#50",
+    "handbook#16",
+    "handbook#33",
+    "handbook#08",
+    "billing-faq#3"
+   ],
+   "handbook": 4,
+   "answering": 1
+  },
+  "rule": {
+   "ids": [
+    "handbook#50",
+    "handbook#16",
+    "billing-faq#3",
+    "billing-faq#7",
+    "refund-policy#6"
+   ],
+   "handbook": 2,
+   "answering": 2
+  },
+  "answers": 2,
+  "practice": {
+   "strict": 4,
+   "filled": [
+    "handbook#16"
+   ],
+   "ids": [
+    "handbook#50",
+    "handbook#16",
+    "billing-faq#3",
+    "refund-policy#6",
+    "release-notes#2"
+   ]
+  }
+ }
+]

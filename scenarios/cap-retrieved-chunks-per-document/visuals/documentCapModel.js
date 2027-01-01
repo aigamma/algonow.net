@@ -5,6 +5,8 @@
 // reading-pace timeline, and turned into a drawable scene for any moment.
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
+// After each rest the figure replays two further sets of chunks, and
+// buildTrace refuses any input it cannot draw truthfully.
 
 import { clamp01, ease, lerp, ramp } from '../../../src/viz/lessonMotion.js';
 
@@ -54,7 +56,81 @@ export const count = (chunks, document) => chunks.filter((chunk) => chunk.docume
 export const answering = (chunks, answers) => chunks.filter((chunk) => answers.includes(chunk.id)).length;
 const idsOf = (chunks) => chunks.map((chunk) => chunk.id);
 
+// ------------------------------------------------------------------ limits
+// The figure draws any twelve chunks whose two contexts it can tell truthfully and whose picture fits: the lesson's own
+// and two further sets (python/fixtures/alternate-inputs.json), which it replays after each rest. Anything else is
+// refused here, with the first limit it breaks, and the Python suite mirrors every limit in the same order.
+export const PREFIX = 'these chunks cannot be drawn truthfully: ';
+export const FIELDS = ['k', 'cap', 'answers', 'scored'];
+export const CHUNK_FIELDS = ['id', 'document', 'score'];
+// The title counts twelve chunks, and five places in the context.
+export const COUNT = 12;
+export const PLACES = 5;
+// The cap of the lesson: with a cap of 1 the four documents would fill only four of the five places, and with a cap of 3
+// or more at most one chunk of the handbook as shipped would stay outside, where the price names two.
+export const CAP = 2;
+// The four documents that the key names and colors, in its order.
+export const DOCUMENTS = ['handbook', 'refund-policy', 'billing-faq', 'release-notes'];
+// An id is written from 56 px: 22 characters of 6.3 px, 0.6 em, end at 194.6 px, short of the bar at 196, and 23 would
+// reach 200.9.
+export const LONGEST = 22;
+// A score is written with two decimals, 8 px past the end of its bar, which is 200 px a point long: from 0.01, a bar of
+// 2 px, to 0.93, whose score ends at 415.2 px, short of the mark of a chunk that answers at 416; 0.94 would reach 417.2.
+export const SCORES = [0.01, 0.93];
+const cannotDraw = (reason) => { throw new RangeError(PREFIX + reason); };
+const isRecord = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+const keyed = (value, keys) => isRecord(value) && Object.keys(value).length === keys.length && keys.every((name) => Object.hasOwn(value, name));
+const asText = (value) => (typeof value === 'number' ? String(value) : (JSON.stringify(value) ?? String(value)));
+const asList = (value) => (Array.isArray(value) ? `a list of ${value.length}` : asText(value));
+// An id is its document's name, a # and a number, as the figure writes the id and colors the bar by the document.
+const isId = (id, document) => typeof id === 'string' && id.length <= LONGEST && id.startsWith(`${document}#`) && /^[0-9]+$/.test(id.slice(document.length + 1));
+// A score that the figure writes as it is: a number of two decimals, in its range.
+const isScore = (score) => typeof score === 'number' && score >= SCORES[0] && score <= SCORES[1] && Math.round(score * 100) / 100 === score;
+function refuseInput(data) {
+  if (!keyed(data, FIELDS)) cannotDraw('the input holds exactly k, cap, answers and scored');
+  const { k, cap, answers, scored } = data;
+  if (k !== PLACES) cannotDraw(`k is ${asText(k)}: ${PLACES}, as the title counts five places in the context`);
+  if (cap !== CAP) {
+    cannotDraw(`the cap is ${asText(cap)}: ${CAP}, as with a cap of 1 the four documents would fill only four of the five places, and with a cap of 3 or more at most one chunk of the handbook as shipped would stay outside, where the price names two`);
+  }
+  if (!(Array.isArray(scored) && scored.length === COUNT)) cannotDraw(`scored is ${asList(scored)}: a list of ${COUNT}, as the title counts twelve chunks`);
+  const odd = (holds) => scored.findIndex((chunk) => !holds(chunk));
+  let place = odd((chunk) => keyed(chunk, CHUNK_FIELDS));
+  if (place >= 0) cannotDraw(`chunk ${place + 1} is ${asText(scored[place])}: exactly an id, a document and a score`);
+  place = odd((chunk) => DOCUMENTS.includes(chunk.document));
+  if (place >= 0) cannotDraw(`the document of chunk ${place + 1} is ${asText(scored[place].document)}: one of ${DOCUMENTS.join(', ')}, as the key names four documents and gives each its color`);
+  place = odd((chunk) => isId(chunk.id, chunk.document));
+  if (place >= 0) {
+    cannotDraw(`the id of chunk ${place + 1} is ${asText(scored[place].id)}: its document's name, a # and a number, in at most ${LONGEST} characters, as the figure writes the id from 56 px and colors its bar by the document, and ${LONGEST} characters end at 194.6 px, short of the bar at 196`);
+  }
+  place = odd((chunk) => isScore(chunk.score));
+  if (place >= 0) {
+    cannotDraw(`the score of chunk ${place + 1} is ${asText(scored[place].score)}: a number of two decimals from ${SCORES[0]} to ${SCORES[1]}, as the figure writes it with two, 8 px past the end of its bar, which is 200 px a point long, so that ${SCORES[1]} ends at 415.2 px, short of the mark of a chunk that answers, at 416`);
+  }
+  const ids = scored.map((chunk) => chunk.id);
+  const twice = ids.findIndex((id, at) => ids.indexOf(id) !== at);
+  if (twice >= 0) cannotDraw(`chunk ${twice + 1} is chunk ${ids.indexOf(ids[twice]) + 1} again: ${COUNT} different ids, as the figure tells the chunks apart by their ids`);
+  const held = DOCUMENTS.map((document) => count(scored, document));
+  if (held.includes(0)) cannotDraw(`the documents hold ${held.join(', ')} chunks: at least one each, as the practice variation says that a cap of 1 fills four of the five places`);
+  if (!held.slice(1).every((chunks) => chunks < held[0])) cannotDraw(`the documents hold ${held.join(', ')} chunks: the handbook more than any other, as the caption calls it one long handbook`);
+  const homes = Array.isArray(answers) ? answers.map((id) => scored.find((chunk) => chunk.id === id)?.document) : [];
+  if (!(Array.isArray(answers) && answers.length === 2 && homes.every((home) => home !== undefined && home !== 'handbook') && homes[0] !== homes[1])) {
+    cannotDraw(`the answers are ${asText(answers)}: the ids of two chunks, from two documents other than the handbook, as the caption says that two chunks answer the question, in two other documents`);
+  }
+  const best = topShipped(scored, PLACES);
+  if (!(count(best, 'handbook') === 4 && answering(best, answers) === 1)) {
+    cannotDraw(`the five best hold ${count(best, 'handbook')} chunks of the handbook and ${answering(best, answers)} of the two that answer: 4 and 1, as the line as shipped says that one chunk that answers is in the context, and the price names two chunks of the handbook that stay outside`);
+  }
+  const capped = topCapped(scored, PLACES, CAP);
+  if (answering(capped, answers) !== 2) cannotDraw(`with the rule the context holds ${answering(capped, answers)} of the two chunks that answer: both, as the line of the rule says that they are in the context`);
+}
+
 export function buildTrace(data) {
+  refuseInput(data);
+  return traceOf(data);
+}
+
+function traceOf(data) {
   const { k, cap, answers, scored } = data;
   const old = topShipped(scored, k);
   const now = topCapped(scored, k, cap);

@@ -103,6 +103,10 @@ export const content = {
       description: 'Runs the three lesson files alone and compares their output byte for byte, checks the order of equal scores, what shipped for several sizes of the context, the capped list for caps from below zero to above the largest document, every capped list against one found another way (the best chunks of every document first, then the best of that pool), the two contexts of the lesson, and the practice variation with four wrong versions of it, and pins the animation fixtures to the solution. The seeded property checks and the measurement of what shipped are in test_measurements.py, in the project download.' },
     { path: 'python/fixtures/chunks.json', role: 'fixture', language: 'json',
       description: 'The size of the context, the cap, the answering chunks, and the twelve scored chunks exactly as solution.py defines them; the animation runs on this copy and a test pins it to the file.' },
+    { path: 'python/fixtures/alternate-inputs.json', role: 'fixture', language: 'json',
+      description: 'Two further sets of twelve scored chunks that the animation replays after each rest.' },
+    { path: 'python/fixtures/alternate-traces.json', role: 'fixture', language: 'json',
+      description: 'The trace the Python solution produces for each further set of chunks; only the tests read it.' },
   ],
 
   evidence: (

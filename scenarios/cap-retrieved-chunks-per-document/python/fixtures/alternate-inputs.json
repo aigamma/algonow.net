@@ -1,0 +1,142 @@
+[
+ {
+  "k": 5,
+  "cap": 2,
+  "answers": [
+   "release-notes#9",
+   "billing-faq#6"
+  ],
+  "scored": [
+   {
+    "id": "handbook#31",
+    "document": "handbook",
+    "score": 0.86
+   },
+   {
+    "id": "handbook#05",
+    "document": "handbook",
+    "score": 0.84
+   },
+   {
+    "id": "release-notes#9",
+    "document": "release-notes",
+    "score": 0.81
+   },
+   {
+    "id": "handbook#18",
+    "document": "handbook",
+    "score": 0.8
+   },
+   {
+    "id": "handbook#26",
+    "document": "handbook",
+    "score": 0.77
+   },
+   {
+    "id": "handbook#11",
+    "document": "handbook",
+    "score": 0.74
+   },
+   {
+    "id": "handbook#09",
+    "document": "handbook",
+    "score": 0.72
+   },
+   {
+    "id": "handbook#22",
+    "document": "handbook",
+    "score": 0.71
+   },
+   {
+    "id": "refund-policy#4",
+    "document": "refund-policy",
+    "score": 0.69
+   },
+   {
+    "id": "billing-faq#6",
+    "document": "billing-faq",
+    "score": 0.67
+   },
+   {
+    "id": "release-notes#3",
+    "document": "release-notes",
+    "score": 0.57
+   },
+   {
+    "id": "handbook#40",
+    "document": "handbook",
+    "score": 0.52
+   }
+  ]
+ },
+ {
+  "k": 5,
+  "cap": 2,
+  "answers": [
+   "billing-faq#3",
+   "refund-policy#6"
+  ],
+  "scored": [
+   {
+    "id": "handbook#50",
+    "document": "handbook",
+    "score": 0.88
+   },
+   {
+    "id": "handbook#16",
+    "document": "handbook",
+    "score": 0.86
+   },
+   {
+    "id": "handbook#33",
+    "document": "handbook",
+    "score": 0.83
+   },
+   {
+    "id": "handbook#08",
+    "document": "handbook",
+    "score": 0.81
+   },
+   {
+    "id": "billing-faq#3",
+    "document": "billing-faq",
+    "score": 0.78
+   },
+   {
+    "id": "billing-faq#7",
+    "document": "billing-faq",
+    "score": 0.75
+   },
+   {
+    "id": "billing-faq#5",
+    "document": "billing-faq",
+    "score": 0.74
+   },
+   {
+    "id": "refund-policy#6",
+    "document": "refund-policy",
+    "score": 0.7
+   },
+   {
+    "id": "handbook#27",
+    "document": "handbook",
+    "score": 0.68
+   },
+   {
+    "id": "release-notes#2",
+    "document": "release-notes",
+    "score": 0.62
+   },
+   {
+    "id": "refund-policy#9",
+    "document": "refund-policy",
+    "score": 0.59
+   },
+   {
+    "id": "handbook#35",
+    "document": "handbook",
+    "score": 0.55
+   }
+  ]
+ }
+]

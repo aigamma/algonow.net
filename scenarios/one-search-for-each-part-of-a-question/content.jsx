@@ -236,10 +236,14 @@ export const content = {
           how well each chunk matches each part alone. The turns are taken one by one and
           turn green, each with its number: the best of part 1, the best of part 2, and the
           next of part 1. Lines at the bottom give both results and the result of the
-          practice variation, with a line for the floor. Step through with the buttons. The
-          figure rests for two minutes before it plays again, and the motion setting in the
-          site header can slow or stop it. Every result comes from the same search in the
-          browser and is compared with the Python run.
+          practice variation, with a line for the floor. In motion, the rows rise in one
+          after another, the bars grow, and each number of a chunk taken rises in as it
+          comes; rings close on the part with more words, on the dot of the chunk left out,
+          and on the best match of each part, the box closes in, and the floor grows down
+          each column. Step through with the buttons. The figure rests for two minutes
+          before it plays again, and the motion setting in the site header can slow or stop
+          it. Every result comes from the same search in the browser and is compared with
+          the Python run.
         </span>
       </figcaption>
     </figure>

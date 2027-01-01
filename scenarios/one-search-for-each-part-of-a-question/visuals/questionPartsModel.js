@@ -5,6 +5,7 @@
 // reading-pace timeline, and turned into a drawable scene for any moment.
 // Tests compare the trace with python/fixtures/expected-trace.json, which the
 // Python suite derives from the real functions, so the picture cannot drift.
+import { ease, away, ringsFor, drawRings, CLOSE_IN } from '../../../src/viz/lessonMotion.js';
 
 export const W = 900;
 export const H = 486;
@@ -142,6 +143,24 @@ export function sceneAt(timeline, trace, data, elapsed) {
   const finished = t >= timeline.duration;
   const indexOf = (kind) => timeline.beats.findIndex((b) => b.kind === kind);
   const state = (kind, from, duration) => (beatIndex > indexOf(kind) ? 1 : (beatIndex === indexOf(kind) ? ramp(local, from, duration) : 0));
+  // Rings close where the captions point: white on the part with more words as the bars of the whole question start to
+  // grow, when there are two parts of unequal length; white on the dot of the answer that the whole question leaves out,
+  // as its box has come; and white on the number of the best match of each part, one after the other, once the bars have
+  // grown (not green: green marks a chunk taken in turns, and none is taken yet). A ring stands 3 px around a text at
+  // 6.3 px a character, from 11 px over its foot to 3 px under it, and 3 px around a dot.
+  const [rings, ring] = ringsFor(beat.kind, local), { parts, chunks, answers, shipped, lists } = trace;
+  const counts = parts.map((part) => words(part).size);
+  if (parts.length === 2 && counts[0] !== counts[1]) {
+    const longer = counts[0] > counts[1] ? 0 : 1, texts = parts.map((part, place) => `part ${place + 1}: ${part}`);
+    const before = texts.slice(0, longer).reduce((sum, text) => sum + text.length + 4, 0);
+    ring({ box: [X_NOTE + 6.3 * before - 3, 55, 6.3 * texts[longer].length + 6, 14] }, INK, 'shipped', 0.5);
+  }
+  const lost = chunks.findIndex((chunk) => chunk.name === answers.find((answer) => !shipped.includes(answer)));
+  if (lost >= 0) ring({ box: [X_NOTE - 14.5, rowY(lost) - 5.5, 11, 11] }, INK, 'miss', 1.3);
+  lists.forEach((found, which) => {
+    const place = found.length ? chunks.findIndex((chunk) => chunk.name === found[0][0]) : -1;
+    if (place >= 0) ring({ box: [partX(which) + found[0][1] * SCALE + 3, rowY(place) - 7, 37.5, 14] }, INK, 'parts', 1.9 + 0.4 * which);
+  });
   return { t, beatIndex, beat: beat.kind, caption: beat.caption, trace,
     // How many chunks stand on the picture.
     rows: Math.ceil(state('start', 0.4, 1.6) * trace.chunks.length),
@@ -155,6 +174,9 @@ export function sceneAt(timeline, trace, data, elapsed) {
     shippedLine: state('totals', 0.5, 0.5),
     ruleLine: state('totals', 1.4, 0.5),
     practiceLine: state('practice', 0.6, 0.5),
+    // In motion: how far the rows, the marks of the whole question and the turns have come, one after another, at the pace
+    // at which they come at rest; and the rings.
+    motion: { rows: state('start', 0.4, 1.6) * trace.chunks.length, marks: state('shipped', 2.0, 1.4) * trace.shipped.length, picks: state('turns', 0.6, 2.6) * trace.taken.length, rings },
     finished };
 }
 
@@ -194,13 +216,19 @@ export function drawScene(ctx, scene) {
   };
   const { trace } = scene;
   const { parts, answers, chunks, shipped, taken, givers, room, practice } = trace;
+  // In motion a text that fades in rises DROP px into its place as it does, a text that comes fades and rises in as it
+  // comes, and a bar grows with an ease, where at rest it grows at an even pace.
+  const m = scene.motion;
+  const rise = (alpha, text, tx, ty, color, size = 10.5, align = 'left') => say(alpha, text, tx, ty + (m ? away(alpha) : 0), color, size, align);
+  const come = (p, text, tx, ty, color) => (m ? say(p, text, tx, ty + away(p), color) : label_(ctx, text, tx, ty, color));
+  const grow = (p) => (m ? ease(p) : p);
   label_(ctx, 'a question in parts: one search for each part, and turns between the results', X_NOTE, 30, INK, 13);
   label_(ctx, `the question: ${trace.question}`, X_NOTE, 50, DIM);
   label_(ctx, parts.map((part, place) => `part ${place + 1}: ${part}`).join('    '), X_NOTE, 66, DIM);
 
   // The heads of the columns.
-  if (scene.wholeBars > 0) label_(ctx, 'the whole question', X_WHOLE, HEAD, DIM);
-  if (scene.partBars > 0) parts.forEach((part, place) => label_(ctx, `part ${place + 1}`, partX(place), HEAD, DIM));
+  if (scene.wholeBars > 0) come(scene.wholeBars, 'the whole question', X_WHOLE, HEAD, DIM);
+  if (scene.partBars > 0) parts.forEach((part, place) => come(scene.partBars, `part ${place + 1}`, partX(place), HEAD, DIM));
 
   // Which chunk the whole question leaves out though it answers a part, and its place among the matches.
   const ranked = [...chunks].filter((chunk) => chunk.whole > 0).sort((first, second) => (second.whole - first.whole) || (first.name < second.name ? -1 : 1));
@@ -209,23 +237,29 @@ export function drawScene(ctx, scene) {
   chunks.forEach((chunk, place) => {
     if (place >= scene.rows) return;
     const y = rowY(place);
-    // A dot for a chunk that answers a part, and the name of the chunk.
-    if (answers.includes(chunk.name)) { ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(X_NOTE - 9, y, 2.5, 0, Math.PI * 2); ctx.fill(); }
-    label_(ctx, chunk.name, X_NOTE, y + 4, INK);
+    // A dot for a chunk that answers a part, and the name of the chunk; in motion they fade and rise into their place as
+    // the row comes.
+    const p = m ? clamp01(m.rows - place) : 1, lift = m ? away(p) : 0;
+    ctx.globalAlpha = p;
+    if (answers.includes(chunk.name)) { ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(X_NOTE - 9, y + lift, 2.5, 0, Math.PI * 2); ctx.fill(); }
+    label_(ctx, chunk.name, X_NOTE, y + 4 + lift, INK);
+    ctx.globalAlpha = 1;
     // Its match for the whole question: red, with its place, when one search takes it.
     if (scene.wholeBars > 0 && chunk.whole > 0) {
       const order = shipped.indexOf(chunk.name);
       const marked = order >= 0 && order < scene.shippedMarks;
-      const wide = chunk.whole * SCALE * scene.wholeBars;
+      const wide = chunk.whole * SCALE * grow(scene.wholeBars);
       bar(ctx, X_WHOLE, y, wide, marked ? RED : TRACK);
       say(scene.wholeBars, three(chunk.whole), X_WHOLE + wide + 6, y + 4, marked ? RED : INK);
-      if (marked) label_(ctx, `#${order + 1}`, X_WHOLE + wide + X_ORDER, y + 4, RED);
+      if (marked) come(m ? clamp01(m.marks - order) : 1, `#${order + 1}`, X_WHOLE + wide + X_ORDER, y + 4, RED);
       if (chunk.name === missed && scene.miss > 0) {
         ctx.globalAlpha = scene.miss;
         ctx.strokeStyle = RED;
         ctx.lineWidth = 1.5;
-        ctx.strokeRect(X_WHOLE - 4, y - 9, wide + 8, 18);
-        label_(ctx, `#${ranked.findIndex((entry) => entry.name === missed) + 1}: left out`, X_WHOLE + wide + X_ORDER, y + 4, RED);
+        // In motion the box closes in from CLOSE_IN px out as it fades in, and its words rise in.
+        const out = m ? CLOSE_IN * (1 - ease(scene.miss)) : 0;
+        ctx.strokeRect(X_WHOLE - 4 - out, y - 9 - out, wide + 8 + 2 * out, 18 + 2 * out);
+        label_(ctx, `#${ranked.findIndex((entry) => entry.name === missed) + 1}: left out`, X_WHOLE + wide + X_ORDER, y + 4 + (m ? away(scene.miss) : 0), RED);
         ctx.globalAlpha = 1;
       }
     }
@@ -235,36 +269,40 @@ export function drawScene(ctx, scene) {
         if (chunk.parts[which] <= 0) return;
         const turn = taken.indexOf(chunk.name);
         const marked = turn >= 0 && turn < scene.picks && givers[turn] === which;
-        const wide = chunk.parts[which] * SCALE * scene.partBars;
+        const wide = chunk.parts[which] * SCALE * grow(scene.partBars);
         bar(ctx, partX(which), y, wide, marked ? GREEN : TRACK);
         say(scene.partBars, three(chunk.parts[which]), partX(which) + wide + 6, y + 4, marked ? GREEN : INK);
-        if (marked) label_(ctx, `#${turn + 1}`, partX(which) + wide + X_ORDER, y + 4, GREEN);
+        if (marked) come(m ? clamp01(m.picks - turn) : 1, `#${turn + 1}`, partX(which) + wide + X_ORDER, y + 4, GREEN);
       });
     }
   });
 
-  // The practice variation: the floor, as a line in the column of each part.
+  // The practice variation: the floor, as a line in the column of each part. In motion it grows down its column from the
+  // top as it fades in, and its words rise in.
   if (scene.practiceLine > 0) {
     ctx.globalAlpha = scene.practiceLine;
+    const top = ROW_TOP - 14, front = top + (rowY(chunks.length - 1) + 14 - top) * (m ? ease(scene.practiceLine) : 1);
     parts.forEach((part, which) => {
       const at = partX(which) + practice.least * SCALE;
       // A piece of the line between every two rows, so that it runs through no bar and no number.
       for (let gap = 0; gap <= chunks.length; gap += 1) {
         ctx.strokeStyle = AMBER;
         ctx.lineWidth = 1.5;
+        const from = gap === 0 ? top : rowY(gap - 1) + 8;
+        if (from >= front) break;
         ctx.beginPath();
-        ctx.moveTo(at, gap === 0 ? ROW_TOP - 14 : rowY(gap - 1) + 8);
-        ctx.lineTo(at, gap === chunks.length ? rowY(chunks.length - 1) + 14 : rowY(gap) - 8);
+        ctx.moveTo(at, from);
+        ctx.lineTo(at, Math.min(front, gap === chunks.length ? rowY(chunks.length - 1) + 14 : rowY(gap) - 8));
         ctx.stroke();
       }
-      label_(ctx, `floor ${two(practice.least)}`, at + 6, HEAD, AMBER);
+      label_(ctx, `floor ${two(practice.least)}`, at + 6, HEAD + (m ? away(scene.practiceLine) : 0), AMBER);
     });
     ctx.globalAlpha = 1;
   }
 
-  say(scene.shippedLine, `as shipped: ${shipped.join(', ')}: ${trace.shippedAnswered} of ${parts.length} parts can be answered`, X_NOTE, 386, RED);
-  say(scene.ruleLine, `with the rule: ${taken.join(', ')}: ${trace.ruleAnswered} of ${parts.length} parts can be answered`, X_NOTE, 404, GREEN);
-  say(scene.practiceLine, `practice: with a floor of ${two(practice.least)}, a part that nothing answers gives its turns away: ${practice.taken.length ? practice.taken.join(', ') : 'nothing is taken'}`, X_NOTE, 422, AMBER);
+  rise(scene.shippedLine, `as shipped: ${shipped.join(', ')}: ${trace.shippedAnswered} of ${parts.length} parts can be answered`, X_NOTE, 386, RED);
+  rise(scene.ruleLine, `with the rule: ${taken.join(', ')}: ${trace.ruleAnswered} of ${parts.length} parts can be answered`, X_NOTE, 404, GREEN);
+  rise(scene.practiceLine, `practice: with a floor of ${two(practice.least)}, a part that nothing answers gives its turns away: ${practice.taken.length ? practice.taken.join(', ') : 'nothing is taken'}`, X_NOTE, 422, AMBER);
 
   // The key.
   ctx.fillStyle = INK;
@@ -285,4 +323,6 @@ export function drawScene(ctx, scene) {
   ctx.lineTo(562, 455);
   ctx.stroke();
   label_(ctx, 'practice: a floor', 572, 451);
+  // The rings of the scene, over everything.
+  if (m) drawRings(ctx, m.rings, (each) => each.box);
 }
